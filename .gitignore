@@ -59,3 +59,6 @@ desktop.ini
 
 # --- Local QA renders ---
 .qa/
+
+# --- load test raw output ---
+load-testing/results/
