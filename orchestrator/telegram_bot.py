@@ -1,0 +1,245 @@
+"""Phone-to-dev pipeline (Issue #23): a long-polling Telegram bot in front of the orchestrator.
+
+Configuration comes only from the environment, never from the repository:
+  TURAQ_ORCH_TELEGRAM_TOKEN             bot token from @BotFather
+  TURAQ_ORCH_TELEGRAM_ALLOWED_CHAT_IDS  comma-separated chat ids allowed to trigger runs
+  TURAQ_ORCH_STT_PROVIDER               optional, "openai" enables voice messages
+  TURAQ_ORCH_STT_API_KEY                key for the STT provider
+  TURAQ_ORCH_DRIVER                     "real" (default) or "fake"
+
+Run: uv run --project orchestrator python -m orchestrator.telegram_bot
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+import time
+import urllib.parse
+import urllib.request
+import uuid
+from collections.abc import Callable
+from typing import Any, Protocol
+
+from orchestrator.cli import build_context, new_state
+from orchestrator.config import Budgets
+from orchestrator.graph import Runner
+from orchestrator.state import RunState
+
+API = "https://api.telegram.org"
+HELP = (
+    "Send a feature request or bug as text (voice works when STT is configured). "
+    "First line = title. I validate it, then run PM, eng review, dev and QA, open a PR "
+    "and reply with the Issue, PR, test summary and cost."
+)
+
+
+class Transport(Protocol):
+    def get_updates(self, offset: int, timeout: int) -> list[dict[str, Any]]: ...
+    def send_message(self, chat_id: int, text: str) -> None: ...
+    def download_file(self, file_id: str) -> bytes: ...
+
+
+class HttpTransport:
+    def __init__(self, token: str) -> None:
+        self.base = f"{API}/bot{token}"
+        self.file_base = f"{API}/file/bot{token}"
+
+    def _call(self, method: str, params: dict[str, Any], timeout: int = 70) -> Any:
+        data = urllib.parse.urlencode(params).encode()
+        req = urllib.request.Request(f"{self.base}/{method}", data=data)  # noqa: S310
+        with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310
+            body = json.loads(resp.read().decode("utf-8"))
+        if not body.get("ok"):
+            raise RuntimeError(f"telegram {method} failed: {body.get('description')}")
+        return body["result"]
+
+    def get_updates(self, offset: int, timeout: int) -> list[dict[str, Any]]:
+        result: list[dict[str, Any]] = self._call(
+            "getUpdates", {"offset": offset, "timeout": timeout}, timeout=timeout + 10
+        )
+        return result
+
+    def send_message(self, chat_id: int, text: str) -> None:
+        self._call("sendMessage", {"chat_id": chat_id, "text": text[:4000]})
+
+    def download_file(self, file_id: str) -> bytes:
+        info = self._call("getFile", {"file_id": file_id})
+        url = f"{self.file_base}/{info['file_path']}"
+        with urllib.request.urlopen(url, timeout=60) as resp:  # noqa: S310
+            data: bytes = resp.read()
+        return data
+
+
+class Transcriber(Protocol):
+    def transcribe(self, audio: bytes, filename: str) -> str: ...
+
+
+class OpenAITranscriber:
+    """OpenAI-compatible /v1/audio/transcriptions (Whisper)."""
+
+    def __init__(self, api_key: str, url: str = "https://api.openai.com/v1/audio/transcriptions"):
+        self.api_key = api_key
+        self.url = url
+
+    def transcribe(self, audio: bytes, filename: str) -> str:
+        boundary = uuid.uuid4().hex
+        parts = [
+            f'--{boundary}\r\nContent-Disposition: form-data; name="model"\r\n\r\nwhisper-1\r\n',
+            f'--{boundary}\r\nContent-Disposition: form-data; name="file"; '
+            f'filename="{filename}"\r\nContent-Type: audio/ogg\r\n\r\n',
+        ]
+        body = parts[0].encode() + parts[1].encode() + audio + f"\r\n--{boundary}--\r\n".encode()
+        req = urllib.request.Request(  # noqa: S310
+            self.url,
+            data=body,
+            headers={
+                "Authorization": f"Bearer {self.api_key}",
+                "Content-Type": f"multipart/form-data; boundary={boundary}",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=120) as resp:  # noqa: S310
+            return str(json.loads(resp.read().decode("utf-8"))["text"])
+
+
+def transcriber_from_env(env: dict[str, str]) -> Transcriber | None:
+    if env.get("TURAQ_ORCH_STT_PROVIDER") == "openai" and env.get("TURAQ_ORCH_STT_API_KEY"):
+        return OpenAITranscriber(env["TURAQ_ORCH_STT_API_KEY"])
+    return None
+
+
+def parse_allowed(raw: str) -> set[int]:
+    return {int(x) for x in raw.replace(" ", "").split(",") if x}
+
+
+def format_result(state: RunState) -> str:
+    issue = state.issue.get("url", "")
+    cost = (
+        f"Cost ${state.totals.cost_usd:.4f}, tokens in/out "
+        f"{state.totals.input_tokens}/{state.totals.output_tokens}, retries {state.retries}."
+    )
+    if state.status in ("rejected", "awaiting_user"):
+        return f"{state.result.get('user_reply', '')}\nIssue: {issue}\n{cost}"
+    if state.status == "escalated":
+        return f"Escalated to a human: {state.result.get('escalation', '')}\nIssue: {issue}\n{cost}"
+    pr = state.result.get("pr", {}).get("url", "")
+    return (
+        f"Ready for review (not merged).\nIssue: {issue}\nPR: {pr}\n"
+        f"Tests: {state.result.get('test_summary', '')}\n"
+        f"Secret scan: {state.result.get('security', {}).get('files_with_leaks', '?')} leaks\n"
+        f"{cost}\nDEV preview: not deployed yet (no dev cluster)."
+    )
+
+
+StateFactory = Callable[[str, str], RunState]
+
+
+class Bot:
+    def __init__(
+        self,
+        transport: Transport,
+        allowed: set[int],
+        runner: Runner,
+        make_state: StateFactory,
+        transcriber: Transcriber | None = None,
+    ) -> None:
+        self.transport = transport
+        self.allowed = allowed
+        self.runner = runner
+        self.make_state = make_state
+        self.transcriber = transcriber
+        self.pending: dict[int, RunState] = {}  # chat id -> run waiting for a clarification
+        self.offset = 0
+
+    def reply(self, chat_id: int, text: str) -> None:
+        self.transport.send_message(chat_id, text)
+
+    def message_text(self, chat_id: int, msg: dict[str, Any]) -> str | None:
+        if "voice" in msg or "audio" in msg:
+            if self.transcriber is None:
+                self.reply(
+                    chat_id,
+                    "Voice needs configuration: set TURAQ_ORCH_STT_PROVIDER=openai and "
+                    "TURAQ_ORCH_STT_API_KEY on the bot host, or send text.",
+                )
+                return None
+            media = msg.get("voice") or msg["audio"]
+            audio = self.transport.download_file(media["file_id"])
+            heard = self.transcriber.transcribe(audio, "voice.ogg")
+            self.reply(chat_id, f"Heard: {heard}")
+            return heard
+        raw = msg.get("text")
+        return str(raw) if raw else None
+
+    def handle(self, update: dict[str, Any]) -> None:
+        msg = update.get("message") or {}
+        chat_id = int(msg.get("chat", {}).get("id", 0))
+        if not chat_id:
+            return
+        if chat_id not in self.allowed:
+            self.reply(chat_id, "This chat is not on the allow-list.")
+            return
+        text = self.message_text(chat_id, msg)
+        if not text:
+            return
+        if text.strip() in ("/start", "/help"):
+            self.reply(chat_id, HELP)
+            return
+        waiting = self.pending.pop(chat_id, None)
+        if waiting is not None:
+            self.reply(chat_id, "Thanks, re-running intake with your answer.")
+            state = self.runner.answer(waiting, text)
+        else:
+            title = text.strip().splitlines()[0][:80]
+            self.reply(chat_id, f"Got it: {title}. Running intake (necessity check) first.")
+            state = self.runner.run(self.make_state(title, text))
+        if state.status == "awaiting_user":
+            self.pending[chat_id] = state
+        self.reply(chat_id, format_result(state))
+
+    def poll_once(self, timeout: int = 50) -> int:
+        updates = self.transport.get_updates(self.offset, timeout)
+        for update in updates:
+            self.offset = max(self.offset, int(update["update_id"]) + 1)
+            self.handle(update)
+        return len(updates)
+
+
+def make_bot(env: dict[str, str], transport: Transport | None = None) -> Bot:
+    token = env.get("TURAQ_ORCH_TELEGRAM_TOKEN", "")
+    allowed = parse_allowed(env.get("TURAQ_ORCH_TELEGRAM_ALLOWED_CHAT_IDS", ""))
+    if not token or not allowed:
+        raise SystemExit(
+            "Set TURAQ_ORCH_TELEGRAM_TOKEN and TURAQ_ORCH_TELEGRAM_ALLOWED_CHAT_IDS "
+            "(see docs/agents/PHONE.md)."
+        )
+    driver = env.get("TURAQ_ORCH_DRIVER", "real")
+    ctx = build_context(driver)
+    budget = Budgets().max_total_usd
+
+    def make_state(title: str, body: str) -> RunState:
+        return new_state(title, body, "phone", [], driver, budget)
+
+    return Bot(
+        transport or HttpTransport(token),
+        allowed,
+        Runner(ctx),
+        make_state,
+        transcriber_from_env(env),
+    )
+
+
+def main() -> int:
+    bot = make_bot(dict(os.environ))
+    sys.stdout.write(f"polling; allowed chats: {len(bot.allowed)}\n")
+    while True:
+        try:
+            bot.poll_once()
+        except (OSError, RuntimeError) as exc:  # network blips must not kill the bot
+            sys.stderr.write(f"poll error: {exc}\n")
+            time.sleep(5)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
