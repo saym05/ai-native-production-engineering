@@ -1,0 +1,34 @@
+[project]
+name = "turaq-orchestrator"
+version = "0.1.0"
+description = "Deterministic state-graph runner that drives headless Claude Code through intake, PM, eng review, dev, QA and deploy-dev"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest==8.4.2", "ruff==0.14.3", "mypy==1.18.2"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "C90"]
+# S603/S607: the orchestrator runs git, gh, claude and gitleaks with list argv and no shell.
+ignore = ["S101", "S603", "S607"]
+[tool.ruff.lint.isort]
+known-first-party = ["orchestrator"]
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S105", "S106", "S108"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".."]
