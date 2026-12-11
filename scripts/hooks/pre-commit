@@ -1,0 +1,12 @@
+#!/bin/sh
+# Blocks commits that stage env files or contain secrets.
+# Enable once per clone: git config core.hooksPath scripts/hooks
+if git diff --cached --name-only | grep -E '(^|/)\.env($|\.)' | grep -v '\.env\.example$'; then
+  echo "pre-commit: refusing to commit an .env file" >&2
+  exit 1
+fi
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks git --pre-commit --staged --redact --config .gitleaks.toml . || exit 1
+else
+  echo "pre-commit: gitleaks not installed, skipping secret scan" >&2
+fi
