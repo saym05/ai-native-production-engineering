@@ -38,3 +38,18 @@ None of the rows above is a project result. Every project result slot is marked 
 | R13 | Live URLs, TLS grade, cluster | S8 | Missing | `docs/infra/` |
 | R14 | Load test results per tier | S9 | Missing | `docs/load-testing/REPORT.md` |
 | R15 | Bottleneck before/after | S9 | Missing | tuning log + dashboards |
+
+## Candidate repository (not project evidence)
+
+Facts read from `saym05/rentscout` at commit `73b7244` on 2026-12-11. None of these may appear on a slide unless the owner confirms rentscout as the project base.
+
+| # | Fact | Status | Source |
+|---|---|---|---|
+| C1 | 1 commit, 1 author, 2026-10-20 | Measured | `git log` |
+| C2 | 10 Issues, all open, opened 2026-11-02; 0 PRs | Measured | GitHub API |
+| C3 | Stack: React + TS + Vite, FastAPI + SQLAlchemy + Alembic, SQLite | Measured | `README.md`, tree |
+| C4 | OpenAPI 3.0.3, 12 operations; no CI | Measured | `openapi.yml`, no `.github/` |
+| C5 | Tests: 126 pytest, 26 Vitest, 44 domain, Playwright 8/10 then not re-run | Self-reported, not re-run | `docs/testing.md` |
+| C6 | All listings and exchange rates are demo data | Measured (repo's own statement) | `docs/known-limitations.md` |
+| C7 | Built for an assignment called "Part II" | Measured (repo's own statement) | `docs/brainstorming.md` |
+

@@ -1,72 +1,93 @@
-# Requirements Matrix
+# Requirements matrix
 
-Source: `presentation/source/final-project-requirements.md` (copy of the official file, read in full).
-Status of every row: **NOT VERIFIED** because the project repository has not been provided yet. Repo path, Issue/PR and "missing evidence" columns are filled when it arrives.
-Slide numbers refer to `presentation-structure.md`.
+Source: `presentation/source/final-project-requirements.md` (copy of the official file).
+Updated 2026-12-11 after the project search in `project-identification.md`.
 
-## A. Defense and submission rules
+Status values
+- VERIFIED: the artifact was inspected and meets the requirement.
+- PARTIALLY VERIFIED: the artifact exists and meets part of the requirement.
+- NOT IMPLEMENTED: the artifact was inspected and the requirement is absent or contradicted.
+- NOT VERIFIED: a claim exists but could not be checked here.
+- MISSING EVIDENCE: nothing was found in any source searched.
 
-| ID | Official requirement | Slide / file | Status |
+Two status columns. "Course repo" is `saym05/ai-native-production-engineering`, the only repository confirmed for this course. "rentscout" shows what `saym05/rentscout` (commit `73b7244`) would contribute if the owner confirms it as the project base. It is not confirmed.
+
+## A. Defense and submission rules (not weighted)
+
+| ID | Requirement | Course repo | Evidence |
 |---|---|---|---|
-| D1 | 10 min total: 7 min presentation + 3 min individual Q&A | all; `professor-questions.md` | NOT VERIFIED (timing not rehearsed) |
-| D2 | Section order: Product, then Architecture + AI dev process, then ONE feature demo, then Infra diagram + load tests | S1-3, S4-6, S7, S8-9 | plan complies |
-| D3 | Demo only 1 feature, no login / CRUD | S7, `demo-script.md` | NOT VERIFIED |
-| D4 | Public GitHub repo, link in `.txt` on Moodle (not in comments) | submission | NOT VERIFIED |
-| D5 | Deadline 17 Dec 23:59; later commits do not count | submission | NOT VERIFIED |
-| D6 | Every change via properly labeled GitHub Issue; PRs say `Closes #n` | audit | PARTIALLY VERIFIED: labels created, Issues #1 and #2 opened 2026-12-11; app history not yet available |
-| D7 | Zero `.env` or secrets in tree and history (gitleaks) | audit | NOT VERIFIED |
-| D8 | `presentation/final_presentation.pdf`, `product-info.md`, `dev-info.md`, `infra-info.md`, each infographic max 3 pages, not shown in defense | `presentation/` | PARTIALLY VERIFIED: files exist (2 pages each), content waits on project evidence |
+| D1 | 7 min presentation + 3 min individual Q&A | NOT VERIFIED | 6:38 planned in `source/deck_content.py`; no human rehearsal yet |
+| D2 | Order: Product, Architecture + AI process, one demo, Infra + load | VERIFIED | slide list in `source/deck_content.py`, `index.html` |
+| D3 | One feature demo, not login or CRUD | MISSING EVIDENCE | feature not chosen (`demo-script.md`) |
+| D4 | Public GitHub repo, link in `.txt` on Moodle | NOT IMPLEMENTED | repo is PRIVATE (`gh repo view`, 2026-12-11) |
+| D5 | Deadline 17 Dec 23:59 | NOT VERIFIED | open until the deadline |
+| D6 | Every change through a labelled Issue; PRs say `Closes #n` | PARTIALLY VERIFIED | Issues #1, #2; PR #4 `Closes #1`, PR #5 `Refs #2`; no application history yet |
+| D7 | No `.env` or secrets in tree or history | PARTIALLY VERIFIED | gitleaks CI passed on PRs #4 and #5; covers the course repo only |
+| D8 | Final PDF + 3 infographics, each max 3 pages | PARTIALLY VERIFIED | files exist, 2 pages each; content waits on evidence |
 
 ## B. Part 1 Product (30%)
 
-| ID | Requirement | Slide / file | Status |
-|---|---|---|---|
-| P1 | Track A (TrustMRR) or Track B (1M+ app) chosen, not a blind clone | S2, product-info | NOT VERIFIED |
-| P2 | gstack: office-hours, plan-ceo-review, plan-design-review, plan-eng-review outputs in `docs/product/`, plus what was cut | S3, product-info | NOT VERIFIED |
-| P3 | >=15 real ICP Mom Test interviews: script, log, synthesis | S3, product-info | NOT VERIFIED |
-| P4 | >=3 AI-era validation methods (anti-wrapper, fake door, concierge, pain mining 100+, outreach, LOIs) | S3, product-info | NOT VERIFIED |
-| P5 | Benchmark 3 competitors + kill/pivot criteria | S2, product-info | NOT VERIFIED |
-| P6 | V1 walking skeleton in 7 days, features trace to pains | product-info | NOT VERIFIED |
-| P7 | >=20 external users (or 5 pilot teams), UTM-to-Day-7 funnel | S3 | NOT VERIFIED |
-| P8 | `unit-economics.md` at 1K/10K/100K, one growth loop | product-info | NOT VERIFIED |
-| P9 | >=3 iteration cycles, feedback to ship <24h, public `CHANGELOG.md` | S3, product-info | NOT VERIFIED |
+| ID | Requirement | Course repo | rentscout | Note |
+|---|---|---|---|---|
+| P1 | Track A or B, reference product, not a blind clone | MISSING EVIDENCE | MISSING EVIDENCE | rentscout has a feature spec, no track or reference product |
+| P2 | Four gstack reviews in `docs/product/` | MISSING EVIDENCE | MISSING EVIDENCE | |
+| P3 | 15+ Mom Test interviews | MISSING EVIDENCE | MISSING EVIDENCE | |
+| P4 | 3+ AI-era validation methods | MISSING EVIDENCE | MISSING EVIDENCE | |
+| P5 | 3 competitors, kill/pivot criteria | MISSING EVIDENCE | MISSING EVIDENCE | |
+| P6 | V1 walking skeleton, features trace to validated pains | MISSING EVIDENCE | NOT VERIFIED | working app built 2026-10-19..20, but no validated pains to trace to |
+| P7 | 20+ external users, UTM to Day-7 funnel | MISSING EVIDENCE | MISSING EVIDENCE | |
+| P8 | Unit economics at 1K/10K/100K, growth loop | MISSING EVIDENCE | MISSING EVIDENCE | |
+| P9 | 3+ feedback-to-ship cycles under 24 h, `CHANGELOG.md` | MISSING EVIDENCE | MISSING EVIDENCE | |
 
 ## C. Part 2 Development (40%)
 
-| ID | Requirement | Slide / file | Status |
-|---|---|---|---|
-| V1 | `docs/specs/` PRD, ARCHITECTURE, DATA_MODEL; OpenAPI 3.1 as source of truth, CI fails on drift | S4, dev-info | NOT VERIFIED |
-| V2 | AGENTS.md / CLAUDE.md, ADRs | S5, dev-info | NOT VERIFIED |
-| V3 | Loop engineering with hard token/iteration budget | S5 | NOT VERIFIED |
-| V4 | >=10 GitHub skills with `SKILLS_INVENTORY.md` and usage evidence | S6, dev-info | NOT VERIFIED |
-| V5 | 2-3 custom skills in `.agents/skills/` or `.claude/skills/` | S6, dev-info | NOT VERIFIED |
-| V6 | Managed state-persisted orchestrator; nodes, conditional edges, retries, run logs, cost, isolated branch, no push to main | S5 | NOT VERIFIED |
-| V7 | Evidence-rich PRs (Issue, spec diff, tests, E2E, security summary) | S6, dev-info | NOT VERIFIED |
-| V8 | Phone text/voice to Issue to PM to Dev to QA to DEV URL; keep run logs, `phone-triggered` Issue, merged PR, phone screenshots in `dev-info.md` | S6, dev-info | NOT VERIFIED |
-| V9 | Prod outage / SLO phone alert + read-only AI On-Call Responder | S8, infra-info | NOT VERIFIED |
-| V10 | >=3 real external APIs, timeouts, backoff+jitter, circuit breakers, webhook signatures, mocks in CI | S4, S6, dev-info | NOT VERIFIED |
-| V11 | Load sim suite (browser + protocol), 7 tiers, personas, Little's Law, no `/health` benchmarking | S9 | NOT VERIFIED |
-| V12 | `docs/load-testing/REPORT.md` all 7 tiers, OTel screenshots, bottleneck log with before/after | S9, infra-info | NOT VERIFIED |
-| V13 | Advanced (optional): zero-drift gates, red-team QA subagent, TDD bug loop, $/feature FinOps, anti-slop gates, evals | dev-info | NOT VERIFIED. Include only if verified |
+| ID | Requirement | Course repo | rentscout | Note |
+|---|---|---|---|---|
+| V1 | PRD, ARCHITECTURE, DATA_MODEL; OpenAPI 3.1 source of truth; CI fails on drift | MISSING EVIDENCE | PARTIALLY VERIFIED | `docs/product-spec.md`, `docs/architecture.md`, `openapi.yml` is 3.0.3, `scripts/check_openapi.py` exists, no CI |
+| V2 | AGENTS.md / CLAUDE.md, ADRs | MISSING EVIDENCE | PARTIALLY VERIFIED | `AGENTS.md`, `CLAUDE.md`, `docs/decisions.md` (decision log, not ADR files) |
+| V3 | Bounded agent loop with hard budget | MISSING EVIDENCE | MISSING EVIDENCE | |
+| V4 | 10+ open-source skills, `SKILLS_INVENTORY.md` | MISSING EVIDENCE | MISSING EVIDENCE | |
+| V5 | 2-3 custom skills | MISSING EVIDENCE | NOT IMPLEMENTED | role files exist, but they are not skills |
+| V6 | State-persisted orchestrator graph, run logs, cost | MISSING EVIDENCE | NOT IMPLEMENTED | manual role hand-off described in `AGENTS.md` |
+| V7 | Evidence-rich PRs | MISSING EVIDENCE | NOT IMPLEMENTED | 0 PRs; 1 commit |
+| V8 | Phone to Issue to DEV URL, with proof | MISSING EVIDENCE | MISSING EVIDENCE | |
+| V9 | SLO phone alert + read-only AI on-call | MISSING EVIDENCE | MISSING EVIDENCE | |
+| V10 | 3+ real external APIs with resilience, mocks in CI | MISSING EVIDENCE | NOT IMPLEMENTED | demo sources and fixed demo rates only (`docs/known-limitations.md`) |
+| V11 | Load simulation suite, 7 tiers, Little's Law | MISSING EVIDENCE | MISSING EVIDENCE | |
+| V12 | `docs/load-testing/REPORT.md` with bottleneck log | MISSING EVIDENCE | MISSING EVIDENCE | |
+| V13 | Advanced items (optional) | MISSING EVIDENCE | MISSING EVIDENCE | |
+
+rentscout also reports tests that are not a separate row: 126 pytest, 26 Vitest, 44 domain tests, Playwright 8 of 10 then "fixed, not re-run" (`docs/testing.md`). Status NOT VERIFIED until re-run.
 
 ## D. Part 3 Infrastructure (30%)
 
-| ID | Requirement | Slide / file | Status |
+| ID | Requirement | Course repo | rentscout | Note |
+|---|---|---|---|---|
+| I1 | `.kz` domain and subdomains | MISSING EVIDENCE | MISSING EVIDENCE | |
+| I2 | TLS, HSTS, SSL Labs A/A+ | MISSING EVIDENCE | MISSING EVIDENCE | |
+| I3 | Ingress: routing, rate limits, headers, compression | MISSING EVIDENCE | MISSING EVIDENCE | |
+| I4 | Registry + Kubernetes, scanned images, probes, HPA, PDB | MISSING EVIDENCE | MISSING EVIDENCE | |
+| I5 | OpenTelemetry end to end, dashboards, SLO alerts | MISSING EVIDENCE | MISSING EVIDENCE | |
+| I6 | IaC with remote state, plan on PRs | MISSING EVIDENCE | MISSING EVIDENCE | |
+| I7 | CI/CD with rollout and auto-rollback | MISSING EVIDENCE | MISSING EVIDENCE | |
+| I8 | Managed Postgres + pooling, queue, backups, restore drill | MISSING EVIDENCE | NOT IMPLEMENTED | SQLite only |
+| I9 | No secrets in Git, secrets manager, GitHub OIDC | PARTIALLY VERIFIED | MISSING EVIDENCE | course repo: `.gitignore`, gitleaks pre-commit + CI; no secrets manager or OIDC |
+| I10 | 2 chaos drills, postmortem, 5 runbooks | MISSING EVIDENCE | MISSING EVIDENCE | |
+| I11 | WAF/DDoS, billing alerts, `finops.md` | MISSING EVIDENCE | MISSING EVIDENCE | |
+
+## E. Evidence coverage (not a grade)
+
+Formula per part: (VERIFIED rows + 0.5 × PARTIALLY VERIFIED rows) ÷ rows in that part. Weighted total uses the official part weights. This measures how much of the rubric has inspectable evidence. It is not the instructor's grade.
+
+| Part (weight) | Rows | Course repo | rentscout, if confirmed |
 |---|---|---|---|
-| I1 | Real `.kz` domain; app/api/dev/obs subdomains; SPF/DKIM/DMARC if email | S8, infra-info | NOT VERIFIED |
-| I2 | TLS on all subdomains, HSTS, SSL Labs A/A+ (`tls-proof.png`) | infra-info | NOT VERIFIED |
-| I3 | Ingress/reverse proxy: host routing, rate limits, security headers, compression | S8 | NOT VERIFIED |
-| I4 | Registry + Kubernetes (ECR+EKS or equivalent); hardened Dockerfile; Trivy/Grype; dev/prod split; 3 probes; requests/limits; HPA; PDB | S8, infra-info | NOT VERIFIED |
-| I5 | OpenTelemetry traces + metrics + logs; trace_id through proxy-API-DB-queue-external; JSON logs, no PII; RED/USE dashboards; SLO alerts to phone | S8, infra-info | NOT VERIFIED |
-| I6 | IaC in `infra/`, remote state, plan on PRs | S8 | NOT VERIFIED |
-| I7 | CI/CD with rolling/canary and auto-rollback | infra-info | NOT VERIFIED |
-| I8 | Managed Postgres + pooling; Redis/queue; daily backups + restore drill; forward-only migrations | S8 | NOT VERIFIED |
-| I9 | No secrets in Git; secrets manager; GitHub OIDC | infra-info | NOT VERIFIED |
-| I10 | Chaos: >=2 failures, alert <2 min, AI diagnostic accurate; 1 postmortem; runbooks for 5 failure modes | infra-info | NOT VERIFIED |
-| I11 | WAF/DDoS, billing alerts, `finops.md` idle vs peak cost | infra-info | NOT VERIFIED |
+| Product (30%) | 9 | 0 of 9 = 0% | 0 of 9 = 0% |
+| Development (40%) | 13 | 0 of 13 = 0% | 2 partial = 1.0 of 13 = 7.7% |
+| Infrastructure (30%) | 11 | 1 partial = 0.5 of 11 = 4.5% | 0 of 11 = 0% |
+| Weighted | | 1.4% | 3.1% |
 
-## E. Notes on the brief itself
+## F. Notes
 
-1. Per-slide durations in the brief sum to exactly 420 s (7:00) with no buffer, but the brief also asks for a 6:40-6:50 rehearsal target. Proposed durations in `presentation-structure.md` sum to 400 s.
-2. Perplexity MCP is not installed (see `skills-usage.md`).
-3. Official rubric asks for "ECR+EKS or equivalent", so S8 must name the real platform from the repo, not AWS by default.
+1. The brief's per-slide durations sum to 420 s with no buffer; the deck plans 398 s.
+2. Perplexity MCP is not installed; Firecrawl is the substitute (`skills-usage.md`).
+3. The rubric asks for "ECR+EKS or equivalent", so slide 8 must name the platform actually used.

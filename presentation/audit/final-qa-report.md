@@ -36,3 +36,7 @@ Date: 2026-12-11. Scope: presentation files as built from `source/` with no proj
 
 - PPTX uses Calibri; Geist is bundled as TTF in `assets/fonts/` if the team wants to install it.
 - PPTX caption chips are positioned by estimated text width and may shift slightly in PowerPoint.
+
+## Update 2026-12-11 (project audit)
+
+The project search found no confirmed project repository (`project-identification.md`), so slide content was not changed and the deck exports were not rebuilt. Audit files updated: requirements matrix (five status values, coverage), evidence register (candidate repository section), missing materials, and a new action plan.
