@@ -223,3 +223,30 @@ def test_telegram_webhook_secret_and_linking(client: TestClient, renter: dict[st
 
 def test_readiness_checks_database(client: TestClient) -> None:
     assert client.get("/readyz").json() == {"status": "ok"}
+
+
+def test_unhandled_error_is_logged_with_route_and_status(caplog) -> None:  # type: ignore[no-untyped-def]
+    """Regression for #41: failing requests must still produce an access-log line."""
+    from fastapi import APIRouter
+
+    from app.main import app
+
+    boom = APIRouter()
+
+    @boom.get("/api/v1/_test/boom")
+    def _boom() -> None:
+        raise RuntimeError("secret internals")
+
+    app.include_router(boom)
+    try:
+        with caplog.at_level("INFO", logger="turaq.http"):
+            r = TestClient(app, raise_server_exceptions=False).get("/api/v1/_test/boom")
+        assert r.status_code == 500
+        assert "secret internals" not in r.text
+        rows = [rec for rec in caplog.records if rec.name == "turaq.http"]
+        assert rows and getattr(rows[-1], "status", None) == 500
+        assert getattr(rows[-1], "route", None) == "/api/v1/_test/boom"
+    finally:
+        app.router.routes[:] = [
+            rt for rt in app.router.routes if getattr(rt, "path", "") != "/api/v1/_test/boom"
+        ]
