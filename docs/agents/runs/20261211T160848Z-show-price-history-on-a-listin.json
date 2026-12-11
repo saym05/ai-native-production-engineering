@@ -1,0 +1,106 @@
+{
+  "run_id": "20261211T160848Z-show-price-history-on-a-listin",
+  "request": {
+    "title": "Show price history on a listing",
+    "body": "Renters need to see whether a listing's honest monthly total went up or down before they book a viewing. The data already exists: every PATCH that changes monthly_total_kzt writes a PriceChange row (old_total_kzt, new_total_kzt, changed_at), but no endpoint exposes it.\n\n## Scope\n- GET /api/v1/listings/{id}/price-history returns the listing's PriceChange rows, oldest first.\n- Public read, same visibility as GET /api/v1/listings/{id}; 404 when the listing does not exist.\n- Regenerate docs/specs/openapi.yaml; add acceptance criteria and pytest tests.\n\n## Acceptance criteria\n- [ ] Empty list for a listing whose price never changed\n- [ ] After two price changes, two rows in chronological order with old and new totals\n- [ ] 404 for an unknown listing id",
+    "source": "cli",
+    "labels": [
+      "feature",
+      "ai-agent",
+      "backend"
+    ]
+  },
+  "budgets": {
+    "max_retries": 2,
+    "max_total_usd": 3.0,
+    "nodes": {
+      "intake": {
+        "max_turns": 3,
+        "max_usd": 0.15
+      },
+      "pm": {
+        "max_turns": 12,
+        "max_usd": 0.45
+      },
+      "eng_review": {
+        "max_turns": 8,
+        "max_usd": 0.3
+      },
+      "dev": {
+        "max_turns": 40,
+        "max_usd": 1.2
+      }
+    }
+  },
+  "driver": "real",
+  "status": "escalated",
+  "current_node": "escalate",
+  "issue": {
+    "number": 35,
+    "url": "https://github.com/saym05/ai-native-production-engineering/issues/35"
+  },
+  "branch": "",
+  "worktree": "",
+  "retries": 0,
+  "created_at": "2026-12-11T16:08:48+00:00",
+  "updated_at": "2026-12-11T16:09:00+00:00",
+  "totals": {
+    "cost_usd": 0.0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation_input_tokens": 0,
+    "num_turns": 1,
+    "llm_duration_ms": 660
+  },
+  "stages": [
+    {
+      "node": "intake",
+      "attempt": 1,
+      "started_at": "2026-12-11T16:08:50+00:00",
+      "llm": {
+        "ok": false,
+        "total_cost_usd": 0.0,
+        "usage": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation_input_tokens": 0
+        },
+        "num_turns": 1,
+        "duration_ms": 660,
+        "error": "Failed to authenticate: OAuth session expired and could not be refreshed",
+        "session_id": "4ed66f94-4269-4c1a-baa8-48aaf4451f93",
+        "subtype": "success",
+        "terminal_reason": "api_error",
+        "max_turns": 3,
+        "max_budget_usd": 0.15
+      },
+      "text": "Failed to authenticate: OAuth session expired and could not be refreshed",
+      "detail": "Failed to authenticate: OAuth session expired and could not be refreshed",
+      "outcome": "driver_error",
+      "ended_at": "2026-12-11T16:08:58+00:00",
+      "duration_s": 8.25
+    },
+    {
+      "node": "escalate",
+      "attempt": 1,
+      "started_at": "2026-12-11T16:08:58+00:00",
+      "outcome": "paused",
+      "ended_at": "2026-12-11T16:09:00+00:00",
+      "duration_s": 1.531
+    }
+  ],
+  "transitions": [
+    {
+      "from": "intake",
+      "to": "escalate",
+      "outcome": "driver_error",
+      "at": "2026-12-11T16:08:58+00:00"
+    }
+  ],
+  "artifacts": {},
+  "result": {
+    "escalation": "intake: driver_error Failed to authenticate: OAuth session expired and could not be refreshed"
+  }
+}

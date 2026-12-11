@@ -18,14 +18,14 @@ Status values:
 | [kill-criteria.md](kill-criteria.md) | 1.5 | Done | Set before any interview |
 | [competitors.md](competitors.md) | 1.5 | Missing evidence | Public facts with sources; several fields Unknown (krisha.kz listing pages blocked automated fetch) |
 | [anti-wrapper.md](anti-wrapper.md) | 1.4 method 1 | Done | Argument only; does not prove demand |
-| cusdev-script.md | 1.3 | Missing (tracked in #9) | |
-| cusdev-log.md | 1.3 | Missing (tracked in #9) | Needs 15+ real interviews |
-| cusdev-synthesis.md | 1.3 | Missing (tracked in #9) | |
-| validation/fake-door.md | 1.4 method 2 | Missing (tracked in #9) | |
-| validation/concierge-pilot.md | 1.4 method 3 | Missing (tracked in #9) | |
-| validation/pain-mining.md | 1.4 method 4 | Missing (tracked in #9) | |
-| validation/loi-template.md | 1.4 method 6 | Missing (tracked in #9) | |
-| unit-economics.md | 1.5 | Missing (tracked in #9) | |
-| CHANGELOG.md (repo root) | 1.5 | Missing (tracked in #9) | |
+| [cusdev-script.md](cusdev-script.md) | 1.3 | Done | English and Russian, two personas, screener |
+| [cusdev-log.md](cusdev-log.md) | 1.3 | Template | 0 of 15 interviews recorded |
+| [cusdev-synthesis.md](cusdev-synthesis.md) | 1.3 | Template | Filled after interviews |
+| [validation/fake-door.md](validation/fake-door.md) | 1.4 method 2 | Template | Page not launched |
+| [validation/concierge-pilot.md](validation/concierge-pilot.md) | 1.4 method 3 | Template | 0 of 5 pilot users |
+| [validation/pain-mining.md](validation/pain-mining.md) | 1.4 method 4 | Template | 0 of 100 complaints coded |
+| [validation/loi-template.md](validation/loi-template.md) | 1.4 method 6 | Template | 0 of 3 LOIs signed |
+| [unit-economics.md](unit-economics.md) | 1.5 | Template | Inputs sourced or TODO |
+| [CHANGELOG.md](../../CHANGELOG.md) (repo root, public) | 1.5 | Template | 0 of 3 feedback-to-ship cycles |
 
 Rule for every file here: no invented interviews, quotes, users or metrics. Market claims carry a source URL and access date, or the label "Hypothesis, not validated".

@@ -1,0 +1,89 @@
+name: e2e
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  playwright:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: turaq
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: turaq_e2e
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U turaq" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TURAQ_DATABASE_URL: postgresql+psycopg://turaq:ci-only-password@localhost:5432/turaq_e2e
+      TURAQ_EXTERNAL_APIS_ENABLED: "false"
+      TURAQ_ENV: e2e
+      # vite preview proxies /api here; IPv4 literal avoids localhost resolving to ::1
+      TURAQ_API_PROXY_TARGET: http://127.0.0.1:8000
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate a throwaway JWT signing key for this run
+        run: |
+          key="$(openssl rand -hex 32)"
+          echo "::add-mask::$key"
+          echo "TURAQ_JWT_SECRET=$key" >> "$GITHUB_ENV"
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Backend dependencies and migrations
+        working-directory: backend
+        run: uv sync --frozen && uv run alembic upgrade head
+      - name: Start the API
+        working-directory: backend
+        run: |
+          nohup uv run uvicorn app.main:app --host 127.0.0.1 --port 8000 > ../uvicorn.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:8000/readyz && exit 0
+            sleep 1
+          done
+          echo "::error::API did not become ready"; cat ../uvicorn.log; exit 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Frontend dependencies and Chromium
+        working-directory: frontend
+        run: npm ci && npx playwright install --with-deps chromium
+      - name: Playwright (builds and serves the app with vite preview, /api proxied to :8000)
+        working-directory: frontend
+        run: npm run e2e
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: frontend/playwright-report/
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-screenshots
+          path: |
+            frontend/e2e/artifacts/
+            frontend/test-results/
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: api-log
+          path: uvicorn.log
+          retention-days: 7

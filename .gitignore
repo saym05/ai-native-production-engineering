@@ -59,3 +59,10 @@ desktop.ini
 
 # --- Local QA renders ---
 .qa/
+
+# --- Orchestrator worktrees (agent branches live here) ---
+.orchestrator/
+# --- Frontend E2E output (screenshots live here, curated copies go to docs/evidence/e2e) ---
+frontend/e2e/artifacts/
+# --- load test raw output ---
+load-testing/results/

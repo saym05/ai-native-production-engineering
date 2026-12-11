@@ -1,0 +1,155 @@
+"""Command line: python -m orchestrator {run,resume,answer,approve,status,mermaid}."""
+
+from __future__ import annotations
+
+import argparse
+import io
+import json
+import sys
+import tempfile
+from dataclasses import replace
+from datetime import UTC, datetime
+from pathlib import Path
+
+from orchestrator.config import (
+    GITHUB_REPO,
+    REPO_ROOT,
+    RUNS_DIR,
+    WORKTREES_DIR,
+    Budgets,
+    missing_tools,
+)
+from orchestrator.graph import Context, Runner, mermaid
+from orchestrator.llm import ClaudeCliDriver, FakeDriver
+from orchestrator.state import RunState, RunStore, slugify
+from orchestrator.tools import (
+    FakeGit,
+    FakeGitHub,
+    FakeQA,
+    FakeScanner,
+    GhCli,
+    GitCli,
+    GitleaksScanner,
+    ShellQA,
+)
+
+
+def build_context(driver: str, runs_dir: Path | None = None) -> Context:
+    if driver == "fake":
+        tmp = Path(tempfile.mkdtemp(prefix="turaq-orch-"))
+        return Context(
+            driver=FakeDriver(),
+            github=FakeGitHub(),
+            git=FakeGit(),
+            qa=FakeQA(),
+            scanner=FakeScanner(),
+            store=RunStore(runs_dir or tmp / "runs"),
+            repo_root=REPO_ROOT,
+            worktrees_dir=tmp / "worktrees",
+        )
+    missing = missing_tools()
+    if missing:
+        raise SystemExit(f"preflight failed, missing: {', '.join(missing)}")
+    return Context(
+        driver=ClaudeCliDriver(),
+        github=GhCli(cwd=REPO_ROOT),
+        git=GitCli(REPO_ROOT),
+        qa=ShellQA(),
+        scanner=GitleaksScanner(),
+        store=RunStore(runs_dir or RUNS_DIR),
+        repo_root=REPO_ROOT,
+        worktrees_dir=WORKTREES_DIR,
+    )
+
+
+def new_state(
+    title: str,
+    body: str,
+    source: str,
+    labels: list[str],
+    driver: str,
+    max_total_usd: float,
+    issue: int | None = None,
+) -> RunState:
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+    budgets = replace(Budgets(), max_total_usd=max_total_usd)
+    state = RunState(
+        run_id=f"{stamp}-{slugify(title, 30)}",
+        request={"title": title, "body": body, "source": source, "labels": labels},
+        budgets=budgets.to_dict(),
+        driver=driver,
+    )
+    if issue is not None:
+        state.issue = {"number": issue, "url": f"https://github.com/{GITHUB_REPO}/issues/{issue}"}
+    return state
+
+
+def summary(state: RunState) -> dict[str, object]:
+    return {
+        "run_id": state.run_id,
+        "status": state.status,
+        "current_node": state.current_node,
+        "issue": state.issue.get("url"),
+        "pr": state.result.get("pr", {}).get("url"),
+        "tests": state.result.get("test_summary"),
+        "cost_usd": state.totals.cost_usd,
+        "tokens_in_out": [state.totals.input_tokens, state.totals.output_tokens],
+        "retries": state.retries,
+        "reply": state.result.get("user_reply") or state.result.get("escalation"),
+    }
+
+
+def parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="orchestrator")
+    sub = p.add_subparsers(dest="cmd", required=True)
+    run = sub.add_parser("run", help="start a run (creates a labelled Issue unless --issue)")
+    run.add_argument("--title", required=True)
+    run.add_argument("--body", default="")
+    run.add_argument("--issue", type=int)
+    run.add_argument("--labels", default="", help="extra Issue labels, comma separated")
+    run.add_argument("--source", choices=["cli", "phone"], default="cli")
+    run.add_argument("--max-budget-usd", type=float, default=Budgets().max_total_usd)
+    for name in ("run", "resume", "answer", "approve", "status"):
+        target = run if name == "run" else sub.add_parser(name)
+        if name != "run":
+            target.add_argument("run_id")
+        target.add_argument("--driver", choices=["real", "fake"], default="real")
+        target.add_argument("--runs-dir", type=Path)
+    sub.choices["answer"].add_argument("--text", required=True)
+    sub.choices["approve"].add_argument("--by", required=True)
+    sub.add_parser("mermaid", help="print the graph generated from EDGES")
+    return p
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parser().parse_args(argv)
+    if args.cmd == "mermaid":
+        sys.stdout.write(mermaid())
+        return 0
+    ctx = build_context(args.driver, args.runs_dir)
+    runner = Runner(ctx)
+    if args.cmd == "run":
+        labels = [x.strip() for x in args.labels.split(",") if x.strip()]
+        state = new_state(
+            args.title,
+            args.body,
+            args.source,
+            labels,
+            args.driver,
+            args.max_budget_usd,
+            args.issue,
+        )
+        state = runner.run(state)
+    else:
+        state = ctx.store.load(args.run_id)
+        if args.cmd == "resume":
+            state = runner.run(state)
+        elif args.cmd == "answer":
+            state = runner.answer(state, args.text)
+        elif args.cmd == "approve":
+            state = runner.approve(state, args.by)
+    out = summary(state) | {"run_file": str(ctx.store.path(state.run_id))}
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(encoding="utf-8")  # repo path contains Cyrillic; cp1252 crashed
+    sys.stdout.write(json.dumps(out, indent=2, ensure_ascii=False) + "\n")
+    return 0
