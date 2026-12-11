@@ -1,0 +1,8 @@
+title = "ai-native-production-engineering"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Template files contain placeholders only"
+paths = ['''\.env\.example$''']

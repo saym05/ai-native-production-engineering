@@ -1,0 +1,58 @@
+# --- Secrets: never commit ---
+.env
+.env.*
+!.env.example
+*.env
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+*.tfvars
+!*.tfvars.example
+*.tfstate
+*.tfstate.*
+.terraform/
+kubeconfig*
+*.kubeconfig
+credentials*.json
+service-account*.json
+secrets/
+.secrets/
+
+# --- Dependencies and builds ---
+node_modules/
+.pnpm-store/
+dist/
+build/
+.next/
+out/
+coverage/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# --- Test and tool output ---
+playwright-report/
+test-results/
+blob-report/
+*.log
+.gstack/
+
+# --- Editors and OS ---
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
+
+# --- Local agent state ---
+.claude/settings.local.json
+.claude/worktrees/
