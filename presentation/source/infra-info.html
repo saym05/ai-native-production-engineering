@@ -1,0 +1,283 @@
+<!doctype html><meta charset=utf-8><title>infra-info</title><style>@font-face{font-family:Geist;src:url(../assets/fonts/Geist-Variable.woff2);font-weight:100 900}
+@page{size:A4;margin:14mm 13mm}body{font:10pt/1.4 Geist,system-ui,sans-serif;color:#15171c}
+h1{font-size:18pt;margin:0 0 4pt}h2{font-size:12pt;margin:12pt 0 4pt;color:#1f4fd1}
+p{margin:3pt 0}table{border-collapse:collapse;width:100%;margin:3pt 0;font-size:9pt;break-inside:avoid}
+th,td{border-bottom:1px solid #e0e3e8;padding:3pt 5pt;text-align:left;vertical-align:top}
+th{border-bottom:1.5px solid #15171c;font-weight:600}code{font-size:8.5pt}</style><h1>Infrastructure: grading summary</h1>
+<p>Part 3 of the rubric (30%). Status on 2026-12-11: no infrastructure evidence committed. No cloud resources were created or changed while preparing these documents.</p>
+<h2>Live endpoints</h2>
+<table>
+<thead>
+<tr>
+<th>Endpoint</th>
+<th>URL</th>
+<th>TLS (SSL Labs)</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Production app</td>
+<td></td>
+<td></td>
+<td>Missing</td>
+</tr>
+<tr>
+<td>Production API</td>
+<td></td>
+<td></td>
+<td>Missing</td>
+</tr>
+<tr>
+<td>DEV</td>
+<td></td>
+<td></td>
+<td>Missing</td>
+</tr>
+<tr>
+<td>Observability</td>
+<td></td>
+<td></td>
+<td>Missing</td>
+</tr>
+</tbody>
+</table>
+<h2>Platform</h2>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Implementation</th>
+<th>Proof</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>.kz domain and DNS</td>
+<td></td>
+<td>DNS records</td>
+<td>Missing</td>
+</tr>
+<tr>
+<td>TLS everywhere, HSTS, auto-renew</td>
+<td></td>
+<td>docs/infra/tls-proof.png</td>
+<td>Missing</td>
+</tr>
+<tr>
+<td>Reverse proxy / ingress (routing, rate limits, headers, compression)</td>
+<td></td>
+<td>config</td>
+<td>Missing</td>
+</tr>
+<tr>
+<td>Container registry + image scan (Trivy/Grype)</td>
+<td></td>
+<td>CI log</td>
+<td>Missing</td>
+</tr>
+<tr>
+<td>Kubernetes (dev/prod split, probes, limits, HPA, PDB)</td>
+<td></td>
+<td>manifests</td>
+<td>Missing</td>
+</tr>
+<tr>
+<td>IaC with remote state, plan on PR</td>
+<td></td>
+<td>infra/</td>
+<td>Missing</td>
+</tr>
+<tr>
+<td>CI/CD with rollout and auto-rollback</td>
+<td></td>
+<td>workflow</td>
+<td>Missing</td>
+</tr>
+<tr>
+<td>PostgreSQL + pooling, daily backups</td>
+<td></td>
+<td>docs/infra/backup-restore-drill.md</td>
+<td>Missing</td>
+</tr>
+<tr>
+<td>Redis / async queue</td>
+<td></td>
+<td></td>
+<td>Missing</td>
+</tr>
+<tr>
+<td>Secrets manager, GitHub OIDC</td>
+<td></td>
+<td></td>
+<td>Missing</td>
+</tr>
+<tr>
+<td>WAF / DDoS, billing alerts</td>
+<td></td>
+<td></td>
+<td>Missing</td>
+</tr>
+</tbody>
+</table>
+<h2>Observability</h2>
+<table>
+<thead>
+<tr>
+<th>Proof</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>End-to-end trace_id (ingress, API, DB, queue, external)</td>
+<td>Missing</td>
+</tr>
+<tr>
+<td>JSON logs with trace_id, no PII</td>
+<td>Missing</td>
+</tr>
+<tr>
+<td>RED and USE dashboards</td>
+<td>Missing</td>
+</tr>
+<tr>
+<td>SLO alerts to phone</td>
+<td>Missing</td>
+</tr>
+<tr>
+<td>AI on-call diagnosis attached to alert</td>
+<td>Missing</td>
+</tr>
+</tbody>
+</table>
+<h2>Load tests (docs/load-testing/REPORT.md)</h2>
+<table>
+<thead>
+<tr>
+<th>Target users</th>
+<th>1K</th>
+<th>5K</th>
+<th>10K</th>
+<th>25K</th>
+<th>50K</th>
+<th>75K</th>
+<th>100K</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Concurrent VUs (browser + protocol)</td>
+<td>untested</td>
+<td>untested</td>
+<td>untested</td>
+<td>untested</td>
+<td>untested</td>
+<td>untested</td>
+<td>untested</td>
+</tr>
+<tr>
+<td>Achieved RPS</td>
+<td>untested</td>
+<td>untested</td>
+<td>untested</td>
+<td>untested</td>
+<td>untested</td>
+<td>untested</td>
+<td>untested</td>
+</tr>
+<tr>
+<td>API p50 / p95 / p99</td>
+<td>untested</td>
+<td>untested</td>
+<td>untested</td>
+<td>untested</td>
+<td>untested</td>
+<td>untested</td>
+<td>untested</td>
+</tr>
+<tr>
+<td>LCP / FCP under load</td>
+<td>untested</td>
+<td>untested</td>
+<td>untested</td>
+<td>untested</td>
+<td>untested</td>
+<td>untested</td>
+<td>untested</td>
+</tr>
+<tr>
+<td>Error rate</td>
+<td>untested</td>
+<td>untested</td>
+<td>untested</td>
+<td>untested</td>
+<td>untested</td>
+<td>untested</td>
+<td>untested</td>
+</tr>
+<tr>
+<td>DB CPU / connections</td>
+<td>untested</td>
+<td>untested</td>
+<td>untested</td>
+<td>untested</td>
+<td>untested</td>
+<td>untested</td>
+<td>untested</td>
+</tr>
+<tr>
+<td>Pod replicas</td>
+<td>untested</td>
+<td>untested</td>
+<td>untested</td>
+<td>untested</td>
+<td>untested</td>
+<td>untested</td>
+<td>untested</td>
+</tr>
+<tr>
+<td>Cost estimate</td>
+<td>untested</td>
+<td>untested</td>
+<td>untested</td>
+<td>untested</td>
+<td>untested</td>
+<td>untested</td>
+<td>untested</td>
+</tr>
+</tbody>
+</table>
+<p>Little's Law: concurrent users L = arrival rate λ × average session time W. Bottleneck and tuning log: Missing.</p>
+<h2>Resilience</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chaos scenario 1 (self-healing, alert &lt; 2 min, AI diagnosis)</td>
+<td>Missing</td>
+</tr>
+<tr>
+<td>Chaos scenario 2</td>
+<td>Missing</td>
+</tr>
+<tr>
+<td>Postmortem (docs/infra/postmortem-01.md)</td>
+<td>Missing</td>
+</tr>
+<tr>
+<td>Runbooks for top 5 failure modes</td>
+<td>Missing</td>
+</tr>
+<tr>
+<td>FinOps: idle vs peak monthly cost (docs/infra/finops.md)</td>
+<td>Missing</td>
+</tr>
+</tbody>
+</table>
