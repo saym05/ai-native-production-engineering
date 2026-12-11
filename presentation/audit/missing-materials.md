@@ -26,7 +26,10 @@ Nothing below may be estimated or written from memory. Each item unlocks the sli
 | 20 | Backup-restore drill, chaos postmortem, runbooks, FinOps | infra-info | Platform |
 | 21 | Real product screenshots and a short demo recording | S1, S7 | all |
 
-## Repository-level blockers
+## Repository-level blockers (updated 2026-12-11)
 
-- The GitHub repository is **private**. The course requires a public repo. Make it public only after a clean secret scan (`gitleaks git`) of the full history.
-- The repository is empty apart from the setup branch. `main` does not exist yet, so no PR can target it (see final report).
+- No confirmed project repository. `saym05/rentscout` was inspected and looks like the earlier "Part II" assignment (`project-identification.md`). Item 1 above is still the first blocker: the owner must name the team repository or confirm rentscout as the base.
+- The course repository is **private**. The course requires a public repo. Make it public only after a clean full-history secret scan (gitleaks CI already passes on `main`'s PRs).
+- `main` now exists (empty bootstrap commit, then PRs #4 and #5 merged).
+
+The prioritized plan for closing these gaps before 17 December is in `action-plan.md`.
