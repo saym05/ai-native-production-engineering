@@ -1,0 +1,15 @@
+{
+  "name": "defense-presentation-tooling",
+  "private": true,
+  "description": "Export and QA tooling for the defense deck (PDF via Chromium, screenshots).",
+  "scripts": {
+    "pdf": "node export-pdf.mjs",
+    "shots": "node screenshots.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.57.0"
+  },
+  "dependencies": {
+    "geist": "^1.10.0"
+  }
+}

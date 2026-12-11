@@ -1,0 +1,224 @@
+<!doctype html><meta charset=utf-8><title>dev-info</title><style>@font-face{font-family:Geist;src:url(../assets/fonts/Geist-Variable.woff2);font-weight:100 900}
+@page{size:A4;margin:14mm 13mm}body{font:10pt/1.4 Geist,system-ui,sans-serif;color:#15171c}
+h1{font-size:18pt;margin:0 0 4pt}h2{font-size:12pt;margin:12pt 0 4pt;color:#1f4fd1}
+p{margin:3pt 0}table{border-collapse:collapse;width:100%;margin:3pt 0;font-size:9pt;break-inside:avoid}
+th,td{border-bottom:1px solid #e0e3e8;padding:3pt 5pt;text-align:left;vertical-align:top}
+th{border-bottom:1.5px solid #15171c;font-weight:600}code{font-size:8.5pt}</style><h1>Development: grading summary</h1>
+<p>Part 2 of the rubric (40%). Status on 2026-12-11: repository initialized with Issue/PR workflow and secret scanning; application and agent evidence not committed yet.</p>
+<h2>Verified so far</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Labeled Issue workflow (16 labels incl. phone-triggered, ai-agent, skills, load-test)</td>
+<td>GitHub labels; Issues #1, #2</td>
+</tr>
+<tr>
+<td>Secret guards: .gitignore, gitleaks pre-commit hook, gitleaks CI on full history</td>
+<td><code>.gitignore</code>, <code>scripts/hooks/pre-commit</code>, <code>.github/workflows/secret-scan.yml</code></td>
+</tr>
+</tbody>
+</table>
+<h2>Four pillars</h2>
+<table>
+<thead>
+<tr>
+<th>Pillar</th>
+<th>Required artifact</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Specification</td>
+<td>docs/specs/PRD.md, ARCHITECTURE.md, DATA_MODEL.md, openapi.yaml (3.1), CI drift check</td>
+<td>Missing</td>
+</tr>
+<tr>
+<td>Context</td>
+<td>AGENTS.md / CLAUDE.md, conventions, docs/adr/</td>
+<td>Missing</td>
+</tr>
+<tr>
+<td>Loop</td>
+<td>Bounded loop: goal, implement, lint/type/test/E2E proof, guardrails, token budget</td>
+<td>Missing</td>
+</tr>
+<tr>
+<td>Graph</td>
+<td>Multi-agent graph with conditional edges, retries, persisted run logs</td>
+<td>Missing</td>
+</tr>
+</tbody>
+</table>
+<h2>Application architecture</h2>
+<p>Diagram: Missing (to be generated from docs/specs/ARCHITECTURE.md).</p>
+<table>
+<thead>
+<tr>
+<th>External API</th>
+<th>Purpose</th>
+<th>Timeouts / backoff / breaker</th>
+<th>Webhook signature / idempotency</th>
+<th>CI mock</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2>Skills</h2>
+<table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Required</th>
+<th>Achieved</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Open-source GitHub skills in active use</td>
+<td>10</td>
+<td>Missing</td>
+<td>docs/agents/SKILLS_INVENTORY.md</td>
+</tr>
+<tr>
+<td>Custom team skills</td>
+<td>2-3</td>
+<td>Missing</td>
+<td>.agents/skills/</td>
+</tr>
+</tbody>
+</table>
+<h2>Orchestrator runs</h2>
+<table>
+<thead>
+<tr>
+<th>Run</th>
+<th>Issue</th>
+<th>Stages and timings</th>
+<th>Retries</th>
+<th>Tokens</th>
+<th>Cost</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Average $/feature: Missing.</p>
+<h2>Phone-to-DEV delivery</h2>
+<table>
+<thead>
+<tr>
+<th>Proof</th>
+<th>Link</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>phone-triggered Issue</td>
+<td>Missing</td>
+</tr>
+<tr>
+<td>Full orchestrator run log</td>
+<td>Missing</td>
+</tr>
+<tr>
+<td>Merged and deployed PR</td>
+<td>Missing</td>
+</tr>
+<tr>
+<td>DEV preview URL</td>
+<td>Missing</td>
+</tr>
+<tr>
+<td>Phone chat screenshots</td>
+<td>Missing</td>
+</tr>
+<tr>
+<td>Test and cost summary sent back to phone</td>
+<td>Missing</td>
+</tr>
+</tbody>
+</table>
+<h2>Tests and quality gates</h2>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Count</th>
+<th>Runs on PR</th>
+<th>Report</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unit</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Integration</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Contract (OpenAPI)</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>E2E (browser)</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Security (gitleaks, SAST)</td>
+<td>gitleaks configured</td>
+<td>yes</td>
+<td>secret-scan workflow</td>
+</tr>
+</tbody>
+</table>
+<p>Advanced items (zero-drift gates, red-team agent, TDD bug loop, FinOps dashboard, evals) will be listed only if implemented.</p>

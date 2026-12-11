@@ -15,7 +15,7 @@ Slide numbers refer to `presentation-structure.md`.
 | D5 | Deadline 17 Dec 23:59; later commits do not count | submission | NOT VERIFIED |
 | D6 | Every change via properly labeled GitHub Issue; PRs say `Closes #n` | audit | PARTIALLY VERIFIED: labels created, Issues #1 and #2 opened 2026-12-11; app history not yet available |
 | D7 | Zero `.env` or secrets in tree and history (gitleaks) | audit | NOT VERIFIED |
-| D8 | `presentation/final_presentation.pdf`, `product-info.md`, `dev-info.md`, `infra-info.md`, each infographic max 3 pages, not shown in defense | `presentation/` | NOT IMPLEMENTED (empty) |
+| D8 | `presentation/final_presentation.pdf`, `product-info.md`, `dev-info.md`, `infra-info.md`, each infographic max 3 pages, not shown in defense | `presentation/` | PARTIALLY VERIFIED: files exist (2 pages each), content waits on project evidence |
 
 ## B. Part 1 Product (30%)
 
