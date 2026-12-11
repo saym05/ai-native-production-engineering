@@ -1,0 +1,90 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    if: ${{ hashFiles('backend/pyproject.toml') != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: turaq
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: turaq_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U turaq" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TURAQ_DATABASE_URL: postgresql+psycopg://turaq:ci-only-password@localhost:5432/turaq_test
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - name: Lint and format
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: Strict typing
+        run: uv run mypy app
+      - name: Migrations apply and match the models
+        run: uv run alembic upgrade head && uv run alembic check
+      - name: Tests (unit, integration, contract)
+        run: uv run pytest -q --junitxml=../test-results/backend.xml
+      - name: OpenAPI 3.1 drift gate
+        run: |
+          uv run python -m scripts.export_openapi
+          git diff --exit-code -- ../docs/specs/openapi.yaml || {
+            echo "::error::docs/specs/openapi.yaml is out of date. Run: cd backend && uv run python -m scripts.export_openapi"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend-test-results
+          path: test-results/
+
+  frontend:
+    if: ${{ hashFiles('frontend/package.json') != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Generated API types match openapi.yaml (drift gate)
+        run: |
+          npm run gen:api
+          git diff --exit-code -- src/api/schema.d.ts || {
+            echo "::error::frontend types are out of date. Run: cd frontend && npm run gen:api"; exit 1; }
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  sast:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    container:
+      image: semgrep/semgrep:1.140.0
+    steps:
+      - uses: actions/checkout@v4
+      - name: Semgrep SAST (blocking on findings)
+        run: semgrep scan --config p/python --config p/typescript --config p/secrets --error --metrics off --exclude presentation
