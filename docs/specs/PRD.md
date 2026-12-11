@@ -1,0 +1,37 @@
+# PRD: Turaq
+
+Version 0.1, 2026-12-11. Issue #11. Status: draft built on hypotheses. Each pain below is marked with its evidence status and is updated from `docs/product/cusdev-synthesis.md` as interviews come in.
+
+## Problem (hypothesis)
+
+Students and newcomers renting long term in Almaty and Astana compare listings whose advertised price leaves out utilities, deposit and agent commission. Arranging viewings takes many messages, and the same flat is often already taken. Status: hypothesis, not validated by interviews yet.
+
+## Users
+
+| Persona | Job to be done |
+|---|---|
+| Renter (student, newcomer) | Find a flat whose real monthly cost fits the budget, near the university or work, and see it in person soon |
+| Lister (landlord, agent) | Fill viewing times without back-and-forth chat and stop showing the flat to people who cannot afford it |
+
+## Features in scope (V1)
+
+| ID | Feature | Traces to pain (status) |
+|---|---|---|
+| F1 | Full monthly cost in KZT: rent + utilities (or flagged unknown), and move-in cost (first month + deposit + commission) | Hidden costs (hypothesis) |
+| F2 | Search by city, district, budget on the monthly total, rooms, and distance from a point | Hidden costs, location (hypothesis) |
+| F3 | Viewing slots that two renters cannot book at the same time | Wasted viewings (hypothesis) |
+| F4 | Price-drop alerts via Telegram when the monthly total falls | Missing good offers (hypothesis) |
+| F5 | Nearby places (universities, transit, groceries, pharmacies) from OpenStreetMap | Location (hypothesis) |
+| F6 | Accounts with renter and lister roles | Needed by F3, F4 |
+
+## Out of scope (cut, see docs/product/*-review.md)
+
+Payments and escrow, in-app chat, reviews, scraping other listing sites, multiple languages beyond English UI with Russian copy planned, mobile apps.
+
+## Success metrics (to measure, not yet measured)
+
+Activation: a renter books a viewing slot. Lister activation: a listing gets its first booking. Day-7 retention of renters with an active alert.
+
+## Acceptance criteria
+
+See `ACCEPTANCE.md`.
