@@ -28,6 +28,8 @@ jobs:
       TURAQ_DATABASE_URL: postgresql+psycopg://turaq:ci-only-password@localhost:5432/turaq_e2e
       TURAQ_EXTERNAL_APIS_ENABLED: "false"
       TURAQ_ENV: e2e
+      # vite preview proxies /api here; IPv4 literal avoids localhost resolving to ::1
+      TURAQ_API_PROXY_TARGET: http://127.0.0.1:8000
     steps:
       - uses: actions/checkout@v4
 

@@ -114,7 +114,7 @@ test("lister publishes, renter books by monthly total, second renter sees the sl
 
   // 4. The first renter opens the listing and books the slot.
   await knownCard.getByRole("link", { name: inBudget.title }).click();
-  await expect(renter).toHaveURL(new RegExp(`/listings/${listingId}$`));
+  await expect(renter).toHaveURL(`/listings/${listingId}`);
   await expect(renter.getByTestId("move-in")).toHaveText(/^630\s000\sKZT$/); // 270k total + 240k deposit + 120k commission
   await renter.getByRole("button", { name: "Alert me when the price drops" }).click();
   await expect(renter.getByText("Alert set.", { exact: false })).toBeVisible();

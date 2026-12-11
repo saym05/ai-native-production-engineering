@@ -15,9 +15,10 @@ const complete: Cost = {
   move_in_kzt: 655_000, // 280 000 + 250 000 + 125 000
 };
 
-/** Testing Library normalises whitespace, so match the formatted amount with \s for NBSP. */
-function amount(kzt: number): RegExp {
-  return new RegExp(`^${formatKzt(kzt).split(String.fromCharCode(0xa0)).join("\\s")}$`);
+/** Testing Library normalises whitespace (NBSP becomes a space), so compare normalised text. */
+function amount(kzt: number): (content: string) => boolean {
+  const expected = formatKzt(kzt).replace(/\s/g, " ");
+  return (content) => content === expected;
 }
 
 function row(term: string): HTMLElement {
