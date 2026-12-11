@@ -13,7 +13,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Protocol
 
-from orchestrator.config import BASE_BRANCH, GITHUB_REPO, QA_BACKEND_CMD
+from orchestrator.config import BASE_BRANCH, GITHUB_REPO, QA_BACKEND_CMD, gitleaks_binary
 
 CO_AUTHOR = "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
 
@@ -285,8 +285,8 @@ class SecurityScanner(Protocol):
 class GitleaksScanner:
     """`gitleaks dir` over every file the agent changed (scanning .venv would be noise)."""
 
-    def __init__(self, binary: str = "gitleaks") -> None:
-        self.binary = binary
+    def __init__(self, binary: str | None = None) -> None:
+        self.binary = binary or gitleaks_binary()
 
     def scan(self, worktree: Path, files: list[str]) -> dict[str, object]:
         findings = 0

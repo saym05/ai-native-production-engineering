@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from orchestrator.cli import new_state
 from orchestrator.graph import EDGES, Context, Runner, route
 from orchestrator.llm import LLMResult, default_fake
 from orchestrator.state import RunState
@@ -204,8 +205,71 @@ def test_resume_after_crash_continues_from_persisted_node(
     assert resumed.totals.cost_usd == pytest.approx(0.04)
 
 
-def test_every_edge_is_exercised_by_these_tests() -> None:
-    # cheap guard: route() agrees with the table for every edge
+def fresh(max_usd: float = 3.0) -> RunState:
+    return new_state("Show price history", "body", "cli", [], "fake", max_usd)
+
+
+def flat_cost(cost: float) -> Callable[..., LLMResult]:
+    def script(node: str, prompt: str, n: int) -> LLMResult:
+        return default_fake(node, cost)
+
+    return script
+
+
+def fail_on(target: str) -> Callable[..., LLMResult]:
+    def script(node: str, prompt: str, n: int) -> LLMResult:
+        if node == target:
+            return LLMResult(False, "", error="boom")
+        return default_fake(node, 0.01)
+
+    return script
+
+
+@pytest.mark.parametrize(
+    ("node", "max_usd", "cost"),
+    [("intake", 0.0, 0.01), ("pm", 3.0, 3.0), ("eng_review", 3.0, 1.5), ("dev", 3.0, 1.0)],
+)
+def test_budget_exhausted_before_each_llm_node(
+    make_ctx: MakeCtx, node: str, max_usd: float, cost: float
+) -> None:
+    final = Runner(make_ctx(script=flat_cost(cost))).run(fresh(max_usd))
+    assert final.status == "escalated"
+    assert (final.transitions[-1]["from"], final.transitions[-1]["outcome"]) == (
+        node,
+        "budget_exhausted",
+    )
+
+
+def test_fake_scenarios_cover_every_edge_in_the_table(make_ctx: MakeCtx) -> None:
+    """Run every scenario and assert the union of taken edges equals EDGES exactly."""
+    runs: list[RunState] = []
+    runner = Runner(make_ctx())
+    runs.append(runner.approve(runner.run(fresh()), "owner"))
+    runs.append(Runner(make_ctx(script=intake_says("reject"))).run(fresh()))
+    answers = iter(["clarify", "approve"])
+
+    def clarify_then_approve(node: str, prompt: str, n: int) -> LLMResult:
+        if node == "intake":
+            body = {"decision": next(answers), "reason": "r", "questions": ["q?"]}
+            return LLMResult(True, json.dumps(body), 0.01, {}, 1, 1)
+        return default_fake(node, 0.01)
+
+    r = Runner(make_ctx(script=clarify_then_approve))
+    runs.append(r.answer(r.run(fresh()), "answer"))
+    runs.append(Runner(make_ctx(verdicts=[False])).run(fresh()))  # fail_retry, exhausted
+    runs.append(Runner(make_ctx(script=flat_cost(0.75), verdicts=[False])).run(fresh()))
+    for _node, max_usd, cost in [
+        ("intake", 0.0, 0.01),
+        ("pm", 3.0, 3.0),
+        ("eng_review", 3.0, 1.5),
+        ("dev", 3.0, 1.0),
+    ]:
+        runs.append(Runner(make_ctx(script=flat_cost(cost))).run(fresh(max_usd)))
+    for node in ("intake", "pm", "eng_review", "dev"):
+        runs.append(Runner(make_ctx(script=fail_on(node))).run(fresh()))
+    runs.append(Runner(make_ctx(fail_pr=True)).run(fresh()))
+    taken = {(t["from"], t["outcome"]) for run in runs for t in run.transitions}
+    assert taken == {(e.src, e.outcome) for e in EDGES}
     for e in EDGES:
         assert route(e.src, e.outcome) == e.dst
     with pytest.raises(KeyError):

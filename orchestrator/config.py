@@ -5,13 +5,15 @@ Every number here is a ceiling the runner enforces, not a hint for the model.
 
 from __future__ import annotations
 
+import os
+import shutil
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 GITHUB_REPO = "saym05/ai-native-production-engineering"
-BASE_BRANCH = "feat/13-backend"
+BASE_BRANCH = os.environ.get("TURAQ_ORCH_BASE_BRANCH", "feat/13-backend")
 RUNS_DIR = REPO_ROOT / "docs" / "agents" / "runs"
 WORKTREES_DIR = REPO_ROOT / ".orchestrator" / "worktrees"
 
@@ -71,3 +73,17 @@ ALLOWED_TOOLS: dict[str, list[str]] = {
 }
 
 QA_BACKEND_CMD = "uv run ruff check . && uv run mypy app && uv run pytest -q"
+
+
+def gitleaks_binary() -> str:
+    return os.environ.get("TURAQ_ORCH_GITLEAKS") or shutil.which("gitleaks") or "gitleaks"
+
+
+def missing_tools() -> list[str]:
+    """Preflight for real runs: fail before creating an Issue, not halfway through QA."""
+    wanted = {"git": "git", "gh": "gh", "uv": "uv", "claude": "claude"}
+    missing = [name for name, binary in wanted.items() if shutil.which(binary) is None]
+    leaks = gitleaks_binary()
+    if shutil.which(leaks) is None and not os.path.isfile(leaks):
+        missing.append("gitleaks (set TURAQ_ORCH_GITLEAKS to its path)")
+    return missing

@@ -122,6 +122,11 @@ uv run --project orchestrator python -m orchestrator mermaid
 uv run --project orchestrator python -m orchestrator run --title Demo --driver fake
 ```
 
+Real runs start with a preflight: `git`, `gh`, `uv`, `claude` and `gitleaks` must resolve, or
+the run stops before any Issue is created. Environment overrides: `TURAQ_ORCH_BASE_BRANCH`
+(default `feat/13-backend`) and `TURAQ_ORCH_GITLEAKS` (path to the binary when it is not on
+`PATH`).
+
 Every run without `--issue` starts by creating an Issue with labels `feature`, `ai-agent`, any
 `--labels`, and `phone-triggered` when the source is the phone.
 
@@ -131,10 +136,12 @@ Checks for the orchestrator itself:
 cd orchestrator && uv run ruff check . && uv run mypy . && uv run pytest -q
 ```
 
-The fake-driver tests cover every edge: the happy path stopping at the human gate, the
+`test_fake_scenarios_cover_every_edge_in_the_table` runs every scenario with the fake
+driver and asserts that the set of `(from, outcome)` pairs actually taken equals `EDGES`. The
+scenarios: the happy path stopping at the human gate, the
 approval, intake reject, clarify then answer, a QA fail followed by a pass on retry, retries
-exhausted, budget exhausted (before a node and at the QA retry decision), a driver error on
-each LLM node, a gitleaks finding, a PR failure, phone labelling, and a crash with `--resume`.
+exhausted, budget exhausted (before each LLM node and at the QA retry decision), a driver
+error on each LLM node, a gitleaks finding, a PR failure, phone labelling, and a crash with `--resume`.
 
 ## Real runs
 

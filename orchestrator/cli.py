@@ -11,7 +11,14 @@ from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
-from orchestrator.config import GITHUB_REPO, REPO_ROOT, RUNS_DIR, WORKTREES_DIR, Budgets
+from orchestrator.config import (
+    GITHUB_REPO,
+    REPO_ROOT,
+    RUNS_DIR,
+    WORKTREES_DIR,
+    Budgets,
+    missing_tools,
+)
 from orchestrator.graph import Context, Runner, mermaid
 from orchestrator.llm import ClaudeCliDriver, FakeDriver
 from orchestrator.state import RunState, RunStore, slugify
@@ -40,6 +47,9 @@ def build_context(driver: str, runs_dir: Path | None = None) -> Context:
             repo_root=REPO_ROOT,
             worktrees_dir=tmp / "worktrees",
         )
+    missing = missing_tools()
+    if missing:
+        raise SystemExit(f"preflight failed, missing: {', '.join(missing)}")
     return Context(
         driver=ClaudeCliDriver(),
         github=GhCli(cwd=REPO_ROOT),
