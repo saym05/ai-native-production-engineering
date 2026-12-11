@@ -51,7 +51,7 @@ The original hypothesis listed price-drop alerts via Telegram as a headline feat
 So alerts are table stakes. What stays unclaimed in what we could observe:
 
 - Total monthly cost. On OLX long-term rental search, the 8 cards we looked at showed no commission, utilities or deposit, and the filter list has no such filter. For krisha.kz this is unknown, because the listing pages refused automated fetch (HTTP 468).
-- Booking a viewing slot for a long-term rental. The krisha.kz app advertises online booking, but its help article covers daily rentals ("посуточно"). We found no evidence of viewing-slot booking for long-term rentals on any of the three competitors. That is absence of evidence, not proof.
+- Booking a viewing slot for a long-term rental. The krisha.kz app advertises online booking, but its help article on online booking covers daily rentals ("посуточно") only, with a 15% commission on completed bookings (`competitors.md`, K5). We found no evidence of viewing-slot booking for long-term rentals on any of the three competitors. That is absence of evidence, not proof.
 
 Decision: the headline is "total monthly cost in KZT before you go to a viewing". Price-drop alerts are demoted to a secondary feature built on the same Telegram channel used for booking notifications.
 

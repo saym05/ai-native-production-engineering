@@ -4,7 +4,7 @@
 - Skill file: `~/.claude/skills/gstack-office-hours/SKILL.md` (Phase 2A "Startup Mode", the Six Forcing Questions, Phase 3 "Premise Challenge", Phase 4 "Alternatives Generation")
 - Date: 2026-12-11
 - Issue: #8
-- Input: product hypothesis in `docs/adr/0001-rentscout-reuse.md` (branch `adr/7-rentscout-reuse`) and `docs/product/competitors.md`
+- Input: product hypothesis in `docs/adr/0001-rentscout-reuse.md` (merged to main in PR #27) and `docs/product/competitors.md`
 
 ## How the review was run
 
