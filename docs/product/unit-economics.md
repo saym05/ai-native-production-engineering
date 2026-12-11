@@ -62,7 +62,7 @@ Note on 730 hours: 365 x 24 / 12 = 730 hours per month, a convention, not a meas
 - Agencies pay per seat or per listing bundle.
 - Renters pay for a concierge check (tested in the concierge pilot).
 
-None of these has a price yet. Krisha.kz sells promotion packages and a "Plus" subscription (App Store in-app purchases: 3,350 KZT and 4,200 KZT; see `competitors.md`, issue #8), which shows listers in this market already pay for visibility. That is a reference point, not our ARPU.
+None of these has a price yet. Krisha.kz sells promotion packages and a "Plus" subscription (App Store in-app purchases: 3,350 KZT and 4,200 KZT; see `competitors.md`, issue #8), so the incumbent already charges listers for visibility; how many listers buy it is unknown. That is a reference point, not our ARPU.
 
 ## Growth loop (requirement 1.5, to design)
 
