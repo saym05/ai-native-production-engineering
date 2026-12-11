@@ -1,0 +1,54 @@
+# Prometheus alerting rules for the Turaq API (SLO-style, RED based).
+# Metric names are the ones opentelemetry-instrumentation-fastapi 0.59b0 emits via OTLP, as seen
+# in Prometheus: http_server_duration_milliseconds_{bucket,count,sum} with job="turaq-api".
+# Metrics arrive by OTLP push, so there is no scrape `up` series for the API; "API down" is
+# detected as the request metric disappearing.
+# Validate: promtool check rules infra/observability/alerts.yaml
+groups:
+  - name: turaq-api-slo
+    rules:
+      - alert: TuraqApiHigh5xxRatio
+        expr: |
+          (
+            sum by (deployment_environment) (rate(http_server_duration_milliseconds_count{job="turaq-api", http_status_code=~"5.."}[2m]))
+            /
+            sum by (deployment_environment) (rate(http_server_duration_milliseconds_count{job="turaq-api"}[2m]))
+          ) > 0.05
+        for: 2m
+        labels:
+          severity: page
+          service: turaq-api
+        annotations:
+          summary: "Turaq API 5xx ratio above 5% in {{ $labels.deployment_environment }}"
+          description: "{{ $value | humanizePercentage }} of requests returned 5xx over the last 2 minutes."
+          runbook_url: "https://github.com/saym05/ai-native-production-engineering/blob/main/docs/infra/README.md"
+
+      - alert: TuraqApiHighP95Latency
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le, deployment_environment) (rate(http_server_duration_milliseconds_bucket{job="turaq-api"}[5m]))
+          ) > 500
+        for: 5m
+        labels:
+          severity: page
+          service: turaq-api
+        annotations:
+          summary: "Turaq API p95 latency above 500 ms in {{ $labels.deployment_environment }}"
+          description: "p95 is {{ $value | humanize }} ms over the last 5 minutes."
+          runbook_url: "https://github.com/saym05/ai-native-production-engineering/blob/main/docs/infra/README.md"
+
+      - alert: TuraqApiDown
+        # No request metric at all for 2 minutes: every pod is gone or cannot export.
+        # Caveat: an idle API also stops producing new samples, so this needs steady traffic
+        # (real users or a synthetic probe through the ingress) to be meaningful.
+        expr: |
+          absent_over_time(http_server_duration_milliseconds_count{job="turaq-api"}[2m])
+        for: 1m
+        labels:
+          severity: page
+          service: turaq-api
+        annotations:
+          summary: "Turaq API is down: no request metrics for 2 minutes"
+          description: "No http_server_duration_milliseconds samples from job turaq-api. Check pods, the OTel collector and /readyz."
+          runbook_url: "https://github.com/saym05/ai-native-production-engineering/blob/main/docs/infra/README.md"

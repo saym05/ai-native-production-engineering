@@ -1,0 +1,5 @@
+# docker run --rm --entrypoint promtool prom/prometheus:v3.8.0 check rules infra/observability/alerts.yaml
+Checking /rules/alerts.yaml
+  SUCCESS: 3 rules found
+
+exit=0

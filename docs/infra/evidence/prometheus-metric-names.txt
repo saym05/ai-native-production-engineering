@@ -1,0 +1,12 @@
+# Prometheus metric names (http_/db_/target_ prefixes) from the docker compose stack (grafana/otel-lgtm 0.43.0),
+# GET /api/datasources/proxy/uid/prometheus/api/v1/label/__name__/values after traffic to /api/v1/listings.
+# Instrumentation: opentelemetry-instrumentation-fastapi 0.59b0 (old HTTP semconv: http.server.duration in ms).
+db_client_connections_usage
+http_server_active_requests
+http_server_duration_milliseconds_bucket
+http_server_duration_milliseconds_count
+http_server_duration_milliseconds_sum
+http_server_response_size_bytes_bucket
+http_server_response_size_bytes_count
+http_server_response_size_bytes_sum
+target_info

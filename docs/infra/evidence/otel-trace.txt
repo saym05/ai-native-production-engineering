@@ -1,0 +1,25 @@
+# OTel trace correlation | 2026-12-11T16:44:09Z
+
+## 1. traffic through ingress-nginx
+sent 120 listing searches (prod + dev), 5 x 404, and one marker request ?limit=7 -> 200
+
+## 2. API JSON log line (turaq-prod) for a listings request
+pod: api-765dcb8c6-w8sst
+{"ts": "2026-12-11T16:44:36+0000", "level": "INFO", "logger": "turaq.http", "msg": "request", "trace_id": "21fa4c8187e142e8f53ef1c11a26b6b2", "span_id": "8d3f6f2171603d00", "route": "/api/v1/listings", "status": 200, "duration_ms": 15.6}
+trace_id=21fa4c8187e142e8f53ef1c11a26b6b2
+
+## 3. ingress-nginx access log line with the same trace_id
+{"time":"2026-12-11T16:44:36+00:00","remote_addr":"172.18.0.1","host":"api.turaq.local","method":"GET","uri":"/api/v1/listings","status":200,"request_time":0.019,"upstream":"turaq-prod-api-http","upstream_time":"0.020","req_id":"404e6559f6f70c95807618572ed0e1fc","trace_id":"21fa4c8187e142e8f53ef1c11a26b6b2"}
+
+## 4. Tempo lookup via Grafana datasource proxy: GET /api/datasources/proxy/uid/tempo/api/v2/traces/21fa4c8187e142e8f53ef1c11a26b6b2
+http_status=200
+spans in trace: 8
+service          env    duration_ms  span
+ingress-nginx                 19.73  (unnamed) [server]   (root)
+turaq-api        prod         17.79  GET /api/v1/listings [server]
+turaq-api        prod          1.08  connect [client]
+turaq-api        prod          1.89  SELECT turaq [client]
+turaq-api        prod          1.84  SELECT turaq [client]
+turaq-api        prod          0.08  GET /api/v1/listings http send [internal]
+turaq-api        prod          0.04  GET /api/v1/listings http send [internal]
+turaq-api        prod          0.04  GET /api/v1/listings http send [internal]
