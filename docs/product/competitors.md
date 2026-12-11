@@ -21,7 +21,7 @@
 | Onboarding friction (renter) | Unknown (search pages returned HTTP 468 to automated fetch [K4]) | Search works without login (category page loaded without sign-in [O2][O3]) | Unknown |
 | Retention hooks | Search subscriptions ("подписка на поиск"), price analytics, valuation tool, map view [K3] | Favorites and notifications about similar items and price drops; in-app chat [O1] | Unknown for renters; long-term cancellation policy needs about 30 days notice [A2] |
 | What they do not show (in what we saw) | Unknown for total monthly cost: listing pages blocked automated fetch [K4]. Regulations reviewed do not mention commission, utilities or deposit for ordinary listings [K2] | Long-term rental search: no filter for commission, utilities or deposit; first 8 search cards show title, price, location, date only [O3]. Listing detail pages not opened | Monthly price not shown on the Almaty monthly page we loaded; 4 listings shown without price [A3] |
-| Long-term viewing booking | Online booking exists for daily rentals [K5]. For long-term rentals: Unknown | Not seen | Not applicable (instant booking of the stay itself, no viewing) |
+| Long-term viewing booking | Online booking is for daily rentals in Astana, Almaty and Karaganda; connection free, 15% commission on completed bookings [K5]. For long-term rentals or viewings: not mentioned in that article | Not seen | Not applicable (instant booking of the stay itself, no viewing) |
 | Unit economics | Not public | Not public | Not public at city level |
 | Gap for us (hypothesis) | Total monthly cost and long-term viewing slots, if interviews confirm the pain | Same; OLX already does price-drop alerts, so alerts are not our gap | Serves short furnished stays; a 12-month unfurnished lease for a student is a different product. Price level in Almaty: Unknown |
 
@@ -47,7 +47,7 @@
 | K2 | https://krisha.kz/content/special/info/regulations | 2026-12-11 | Regulations: limits, paid over-limit posting (1.17.1), one-week placement (6), agent rules (3.4.1) |
 | K3 | https://apps.apple.com/kz/app/krisha-kz-%D0%B2%D1%81%D1%8F-%D0%BD%D0%B5%D0%B4%D0%B2%D0%B8%D0%B6%D0%B8%D0%BC%D0%BE%D1%81%D1%82%D1%8C/id965180355 | 2026-12-11 | App Store: developer, rating, in-app purchase prices, feature list |
 | K4 | https://krisha.kz/arenda/kvartiry/almaty/ | 2026-12-11 | Returned HTTP 468 to automated fetch; nothing verified |
-| K5 | https://krisha.kz/content/articles/2025/2025-onlayn-bronirovanie-kak-sdat-kvartiru-posutochno | 2026-12-11 (title from search result only, page not opened) | Online booking is described for daily rentals |
+| K5 | https://krisha.kz/content/articles/2025/2025-onlayn-bronirovanie-kak-sdat-kvartiru-posutochno | 2026-12-11 | Daily-rental online booking: "Подключение к сервису бесплатное", commission 15% of rent on successful bookings; no mention of long-term rentals |
 | O1 | https://apps.apple.com/ru/app/olx-kz-%D0%B2%D0%B0%D0%BA%D0%B0%D0%BD%D1%81%D0%B8%D0%B8-%D0%BD%D0%B5%D0%B4%D0%B2%D0%B8%D0%B6%D0%B8%D0%BC%D0%BE%D1%81%D1%82%D1%8C/id663699492 | 2026-12-11 | App Store: developer, rating, chat, favorites, price-drop notifications |
 | O2 | https://www.olx.kz/d/nedvizhimost/kvartiry/ | 2026-12-11 | Real estate category, subcategory URLs |
 | O3 | https://www.olx.kz/nedvizhimost/arenda-kvartiry/ | 2026-12-11 | Long-term rental filter labels; first 8 cards; "more than 1 000 listings" (all of Kazakhstan) |
