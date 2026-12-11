@@ -1,0 +1,1283 @@
+openapi: 3.1.0
+info:
+  title: Turaq API
+  summary: Long-term rentals in Kazakhstan with the full monthly cost in KZT
+  version: 0.1.0
+servers:
+- url: /
+  description: Same origin
+paths:
+  /api/v1/auth/register:
+    post:
+      tags:
+      - auth
+      summary: Register
+      operationId: register
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterIn'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserOut'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/auth/login:
+    post:
+      tags:
+      - auth
+      summary: Login
+      operationId: login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginIn'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenOut'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/me:
+    get:
+      tags:
+      - auth
+      summary: Me
+      operationId: getMe
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserOut'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security:
+      - HTTPBearer: []
+  /api/v1/me/telegram-link:
+    post:
+      tags:
+      - auth
+      summary: Telegram Link
+      operationId: createTelegramLink
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TelegramLinkOut'
+      security:
+      - HTTPBearer: []
+  /api/v1/listings:
+    get:
+      tags:
+      - listings
+      summary: Search
+      operationId: searchListings
+      parameters:
+      - name: city
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: City
+      - name: district
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: District
+      - name: min_total
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+            minimum: 0
+          - type: 'null'
+          title: Min Total
+      - name: max_total
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+            minimum: 0
+          - type: 'null'
+          title: Max Total
+      - name: rooms
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+            maximum: 20
+            minimum: 0
+          - type: 'null'
+          title: Rooms
+      - name: complete_only
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+          title: Complete Only
+      - name: near_lat
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: number
+            maximum: 90
+            minimum: -90
+          - type: 'null'
+          title: Near Lat
+      - name: near_lng
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: number
+            maximum: 180
+            minimum: -180
+          - type: 'null'
+          title: Near Lng
+      - name: radius_km
+        in: query
+        required: false
+        schema:
+          type: number
+          maximum: 50
+          exclusiveMinimum: 0
+          default: 3.0
+          title: Radius Km
+      - name: sort
+        in: query
+        required: false
+        schema:
+          enum:
+          - total_asc
+          - total_desc
+          - newest
+          - distance
+          type: string
+          default: total_asc
+          title: Sort
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 1000
+          minimum: 1
+          default: 1
+          title: Page
+      - name: page_size
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 50
+          minimum: 1
+          default: 20
+          title: Page Size
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListingPage'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    post:
+      tags:
+      - listings
+      summary: Create
+      operationId: createListing
+      security:
+      - HTTPBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ListingIn'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListingOut'
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Forbidden
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/listings/{listing_id}:
+    get:
+      tags:
+      - listings
+      summary: Get One
+      operationId: getListing
+      parameters:
+      - name: listing_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Listing Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListingOut'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not Found
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    patch:
+      tags:
+      - listings
+      summary: Update
+      operationId: updateListing
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: listing_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Listing Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ListingPatch'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListingOut'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not Found
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Forbidden
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/listings/{listing_id}/nearby:
+    get:
+      tags:
+      - listings
+      summary: Nearby
+      operationId: getNearby
+      parameters:
+      - name: listing_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Listing Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NearbyOut'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not Found
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/listings/{listing_id}/slots:
+    get:
+      tags:
+      - listings
+      summary: List Slots
+      operationId: listSlots
+      parameters:
+      - name: listing_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Listing Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SlotOut'
+                title: Response Listslots
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not Found
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    post:
+      tags:
+      - listings
+      summary: Create Slot
+      operationId: createSlot
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: listing_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Listing Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SlotIn'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SlotOut'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not Found
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Forbidden
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Unprocessable Entity
+  /api/v1/listings/{listing_id}/alerts:
+    post:
+      tags:
+      - listings
+      summary: Create Alert
+      operationId: createPriceAlert
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: listing_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Listing Id
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AlertOut'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Conflict
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/me/alerts:
+    get:
+      tags:
+      - listings
+      summary: My Alerts
+      operationId: listMyAlerts
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/AlertOut'
+                type: array
+                title: Response Listmyalerts
+      security:
+      - HTTPBearer: []
+  /api/v1/slots/{slot_id}/bookings:
+    post:
+      tags:
+      - bookings
+      summary: Book
+      operationId: bookSlot
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: slot_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Slot Id
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingOut'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Conflict
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Forbidden
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/me/bookings:
+    get:
+      tags:
+      - bookings
+      summary: Mine
+      operationId: listMyBookings
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/BookingOut'
+                type: array
+                title: Response Listmybookings
+      security:
+      - HTTPBearer: []
+  /api/v1/bookings/{booking_id}/cancel:
+    post:
+      tags:
+      - bookings
+      summary: Cancel
+      operationId: cancelBooking
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: booking_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Booking Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingOut'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not Found
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/telegram/webhook:
+    post:
+      tags:
+      - telegram
+      summary: Webhook
+      operationId: telegramWebhook
+      parameters:
+      - name: x-telegram-bot-api-secret-token
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Telegram-Bot-Api-Secret-Token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+              title: Update
+      responses:
+        '204':
+          description: Successful Response
+        '401':
+          description: Bad secret token
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /healthz:
+    get:
+      tags:
+      - ops
+      summary: Healthz
+      operationId: liveness
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+  /readyz:
+    get:
+      tags:
+      - ops
+      summary: Readyz
+      operationId: readiness
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        '503':
+          description: Service Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+components:
+  schemas:
+    AlertOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        listing_id:
+          type: integer
+          title: Listing Id
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - id
+      - listing_id
+      - created_at
+      title: AlertOut
+    BookingOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        slot_id:
+          type: integer
+          title: Slot Id
+        listing_id:
+          type: integer
+          title: Listing Id
+        starts_at:
+          type: string
+          format: date-time
+          title: Starts At
+        status:
+          $ref: '#/components/schemas/BookingStatus'
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - id
+      - slot_id
+      - listing_id
+      - starts_at
+      - status
+      - created_at
+      title: BookingOut
+    BookingStatus:
+      type: string
+      enum:
+      - confirmed
+      - cancelled
+      title: BookingStatus
+    CostBreakdown:
+      properties:
+        rent_kzt:
+          type: integer
+          title: Rent Kzt
+        utilities_included:
+          type: boolean
+          title: Utilities Included
+        utilities_kzt:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Utilities Kzt
+        monthly_total_kzt:
+          type: integer
+          title: Monthly Total Kzt
+        monthly_total_complete:
+          type: boolean
+          title: Monthly Total Complete
+          description: False when utilities are excluded and their amount is unknown
+        deposit_kzt:
+          type: integer
+          title: Deposit Kzt
+        commission_pct:
+          type: number
+          title: Commission Pct
+        move_in_kzt:
+          type: integer
+          title: Move In Kzt
+      type: object
+      required:
+      - rent_kzt
+      - utilities_included
+      - utilities_kzt
+      - monthly_total_kzt
+      - monthly_total_complete
+      - deposit_kzt
+      - commission_pct
+      - move_in_kzt
+      title: CostBreakdown
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    Health:
+      properties:
+        status:
+          type: string
+          title: Status
+      type: object
+      required:
+      - status
+      title: Health
+    ListingIn:
+      properties:
+        title:
+          type: string
+          maxLength: 140
+          minLength: 3
+          title: Title
+        description:
+          type: string
+          maxLength: 4000
+          title: Description
+          default: ''
+        city:
+          type: string
+          maxLength: 60
+          minLength: 2
+          title: City
+        district:
+          type: string
+          maxLength: 80
+          title: District
+          default: ''
+        address:
+          type: string
+          maxLength: 200
+          minLength: 3
+          title: Address
+        lat:
+          anyOf:
+          - type: number
+            maximum: 90.0
+            minimum: -90.0
+          - type: 'null'
+          title: Lat
+        lng:
+          anyOf:
+          - type: number
+            maximum: 180.0
+            minimum: -180.0
+          - type: 'null'
+          title: Lng
+        rooms:
+          type: integer
+          maximum: 20.0
+          minimum: 0.0
+          title: Rooms
+        area_m2:
+          anyOf:
+          - type: number
+            maximum: 2000.0
+            exclusiveMinimum: 0.0
+          - type: 'null'
+          title: Area M2
+        rent_kzt:
+          type: integer
+          maximum: 100000000.0
+          minimum: 0.0
+          exclusiveMinimum: 0.0
+          title: Rent Kzt
+          description: Amount in Kazakhstani tenge
+        utilities_included:
+          type: boolean
+          title: Utilities Included
+          default: false
+        utilities_kzt:
+          anyOf:
+          - type: integer
+            maximum: 100000000.0
+            minimum: 0.0
+            description: Amount in Kazakhstani tenge
+          - type: 'null'
+          title: Utilities Kzt
+        deposit_kzt:
+          type: integer
+          maximum: 100000000.0
+          minimum: 0.0
+          title: Deposit Kzt
+          description: Amount in Kazakhstani tenge
+          default: 0
+        commission_pct:
+          type: number
+          maximum: 100.0
+          minimum: 0.0
+          title: Commission Pct
+          default: 0
+        available_from:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Available From
+      type: object
+      required:
+      - title
+      - city
+      - address
+      - rooms
+      - rent_kzt
+      title: ListingIn
+    ListingOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        owner_id:
+          type: integer
+          title: Owner Id
+        title:
+          type: string
+          title: Title
+        description:
+          type: string
+          title: Description
+        city:
+          type: string
+          title: City
+        district:
+          type: string
+          title: District
+        address:
+          type: string
+          title: Address
+        lat:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Lat
+        lng:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Lng
+        rooms:
+          type: integer
+          title: Rooms
+        area_m2:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Area M2
+        available_from:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Available From
+        status:
+          $ref: '#/components/schemas/ListingStatus'
+        cost:
+          $ref: '#/components/schemas/CostBreakdown'
+        distance_km:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Distance Km
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        updated_at:
+          type: string
+          format: date-time
+          title: Updated At
+      type: object
+      required:
+      - id
+      - owner_id
+      - title
+      - description
+      - city
+      - district
+      - address
+      - lat
+      - lng
+      - rooms
+      - area_m2
+      - available_from
+      - status
+      - cost
+      - created_at
+      - updated_at
+      title: ListingOut
+    ListingPage:
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/ListingOut'
+          type: array
+          title: Items
+        total:
+          type: integer
+          title: Total
+        page:
+          type: integer
+          title: Page
+        page_size:
+          type: integer
+          title: Page Size
+      type: object
+      required:
+      - items
+      - total
+      - page
+      - page_size
+      title: ListingPage
+    ListingPatch:
+      properties:
+        title:
+          anyOf:
+          - type: string
+            maxLength: 140
+            minLength: 3
+          - type: 'null'
+          title: Title
+        description:
+          anyOf:
+          - type: string
+            maxLength: 4000
+          - type: 'null'
+          title: Description
+        rent_kzt:
+          anyOf:
+          - type: integer
+            maximum: 100000000.0
+            minimum: 0.0
+            exclusiveMinimum: 0.0
+            description: Amount in Kazakhstani tenge
+          - type: 'null'
+          title: Rent Kzt
+        utilities_included:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Utilities Included
+        utilities_kzt:
+          anyOf:
+          - type: integer
+            maximum: 100000000.0
+            minimum: 0.0
+            description: Amount in Kazakhstani tenge
+          - type: 'null'
+          title: Utilities Kzt
+        deposit_kzt:
+          anyOf:
+          - type: integer
+            maximum: 100000000.0
+            minimum: 0.0
+            description: Amount in Kazakhstani tenge
+          - type: 'null'
+          title: Deposit Kzt
+        commission_pct:
+          anyOf:
+          - type: number
+            maximum: 100.0
+            minimum: 0.0
+          - type: 'null'
+          title: Commission Pct
+        status:
+          anyOf:
+          - $ref: '#/components/schemas/ListingStatus'
+          - type: 'null'
+      type: object
+      title: ListingPatch
+    ListingStatus:
+      type: string
+      enum:
+      - active
+      - archived
+      title: ListingStatus
+    LoginIn:
+      properties:
+        email:
+          type: string
+          format: email
+          title: Email
+        password:
+          type: string
+          maxLength: 128
+          title: Password
+      type: object
+      required:
+      - email
+      - password
+      title: LoginIn
+    NearbyOut:
+      properties:
+        listing_id:
+          type: integer
+          title: Listing Id
+        available:
+          type: boolean
+          title: Available
+          description: False when the places provider is unavailable
+        places:
+          items:
+            $ref: '#/components/schemas/PlaceNearby'
+          type: array
+          title: Places
+      type: object
+      required:
+      - listing_id
+      - available
+      - places
+      title: NearbyOut
+    PlaceNearby:
+      properties:
+        name:
+          type: string
+          title: Name
+        kind:
+          type: string
+          title: Kind
+        distance_m:
+          type: integer
+          title: Distance M
+      type: object
+      required:
+      - name
+      - kind
+      - distance_m
+      title: PlaceNearby
+    Problem:
+      properties:
+        detail:
+          type: string
+          title: Detail
+      type: object
+      required:
+      - detail
+      title: Problem
+    RegisterIn:
+      properties:
+        email:
+          type: string
+          format: email
+          title: Email
+        password:
+          type: string
+          maxLength: 128
+          minLength: 10
+          title: Password
+        display_name:
+          type: string
+          maxLength: 80
+          minLength: 1
+          title: Display Name
+        role:
+          $ref: '#/components/schemas/Role'
+      type: object
+      required:
+      - email
+      - password
+      - display_name
+      - role
+      title: RegisterIn
+    Role:
+      type: string
+      enum:
+      - renter
+      - lister
+      title: Role
+    SlotIn:
+      properties:
+        starts_at:
+          type: string
+          format: date-time
+          title: Starts At
+        ends_at:
+          type: string
+          format: date-time
+          title: Ends At
+      type: object
+      required:
+      - starts_at
+      - ends_at
+      title: SlotIn
+    SlotOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        listing_id:
+          type: integer
+          title: Listing Id
+        starts_at:
+          type: string
+          format: date-time
+          title: Starts At
+        ends_at:
+          type: string
+          format: date-time
+          title: Ends At
+        booked:
+          type: boolean
+          title: Booked
+          default: false
+      type: object
+      required:
+      - id
+      - listing_id
+      - starts_at
+      - ends_at
+      title: SlotOut
+    TelegramLinkOut:
+      properties:
+        code:
+          type: string
+          title: Code
+        instructions:
+          type: string
+          title: Instructions
+      type: object
+      required:
+      - code
+      - instructions
+      title: TelegramLinkOut
+    TokenOut:
+      properties:
+        access_token:
+          type: string
+          title: Access Token
+        token_type:
+          type: string
+          title: Token Type
+          default: bearer
+        expires_in:
+          type: integer
+          title: Expires In
+      type: object
+      required:
+      - access_token
+      - expires_in
+      title: TokenOut
+    UserOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        email:
+          type: string
+          format: email
+          title: Email
+        display_name:
+          type: string
+          title: Display Name
+        role:
+          $ref: '#/components/schemas/Role'
+        telegram_linked:
+          type: boolean
+          title: Telegram Linked
+      type: object
+      required:
+      - id
+      - email
+      - display_name
+      - role
+      - telegram_linked
+      title: UserOut
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
+  securitySchemes:
+    HTTPBearer:
+      type: http
+      scheme: bearer
