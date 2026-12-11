@@ -1,6 +1,6 @@
 # Skills, Plugins, Agents and MCP Inventory
 
-Status: **discovery phase only** (2026-12-09). Paths use `~` for the user home folder.
+Status: discovery 2026-12-09, usage updated 2026-12-11. Paths use `~` for the user home folder.
 "SKILL.md read" means I read the full file. Nothing below has been *used* yet, so every Actual-usage field is empty on purpose.
 
 ## 1. Environment facts (observed)
@@ -83,3 +83,18 @@ One design direction, no mixing of incompatible styles.
 | Research | Firecrawl, Context7 (`ctx7`) for tech facts only |
 
 Open issue: the three infographic `.md` files must render to <=3 pages each. Plan: constrained Markdown to PDF via headless Chrome, page count checked with PyMuPDF.
+
+## 7. Actual usage for this presentation (2026-12-11)
+
+| Skill / tool | SKILL.md read | How it was applied | Evidence |
+|---|---|---|---|
+| design-taste-frontend | yes (sections 0-9, 13-14) | Design read and dials (technical deck for a classroom panel, Linear-like, dials 4/3/3); one accent, one radius, no em/en dashes, no eyebrow labels, no fake screenshots (labeled placeholder slots instead), no invented numbers | `styles.css`, `source/build.py` lint step |
+| animate | yes | Slide change is a 200 ms opacity crossfade (keyboard-driven, high frequency); entrance motion only for explanation; ease-out curve `cubic-bezier(0.23, 1, 0.32, 1)`; transform/opacity only; reduced-motion respected | `styles.css`, `presentation.js` |
+| choreograph | yes | One lead + support per slide, 90 ms overlap; diagram nodes in reading order with short varied delays; no stagger on navigation; reduced motion collapses all of it | `styles.css` motion block |
+| animation-performance | no (rules covered by animate) | Request packet uses rAF only on slide 8 and stops on slide change | `presentation.js` |
+| anthropic-skills:pptx | yes | Native shapes, tables, freeform connectors, notes; `validate.py` passed; LibreOffice render QA | `final_presentation.pptx` |
+| humanizer:humanizer | yes | Applied to speaker notes, Q&A, plans and infographics: no staged contrasts, no closers, no bold labels, no dashes | `speaker-notes-*.md`, `professor-questions.md` |
+| ux-ui-agent-skills (scripts) | gate scripts used | `check_no_emoji.py` OK; `contrast.py` caught muted grey at 4.47:1, fixed to 5.59:1 | `audit/final-qa-report.md` |
+| ux-ui-agent-skills:design-critic (agent) | n/a | Independent visual review of rendered pages | `audit/final-qa-report.md` |
+| Playwright 1.57 | n/a | PDF export, screenshots at 4 resolutions, overflow and console checks | `source/export-pdf.mjs`, `source/shots.mjs` |
+| brandkit, dataviz, gstack-qa, Firecrawl, Context7, Canva | not used yet | Need the product's brand, real data or a running app first | pending |
