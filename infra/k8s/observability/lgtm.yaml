@@ -1,0 +1,83 @@
+# LOCAL ONLY. grafana/otel-lgtm bundles an OpenTelemetry Collector, Prometheus, Tempo, Loki,
+# Pyroscope and Grafana in one container. It stands in for the managed backend (ADOT +
+# Amazon Managed Prometheus/Grafana or Grafana Cloud) until budget is approved.
+# It runs as root and keeps data in an emptyDir, so it is not hardened and not durable.
+# Grafana is reached with `kubectl -n observability port-forward svc/lgtm 13000:3000`, not through
+# the ingress: the edge CSP header (set globally on ingress-nginx) blocks Grafana's inline scripts.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: observability
+  labels:
+    pod-security.kubernetes.io/enforce: baseline
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lgtm
+  namespace: observability
+  labels:
+    app.kubernetes.io/name: lgtm
+    turaq.kz/local-only: "true"
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: lgtm
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: lgtm
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: lgtm
+          image: grafana/otel-lgtm:0.43.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - {name: grafana, containerPort: 3000}
+            - {name: otlp-grpc, containerPort: 4317}
+            - {name: otlp-http, containerPort: 4318}
+            - {name: prometheus, containerPort: 9090}
+            - {name: tempo, containerPort: 3200}
+          resources:
+            requests:
+              cpu: 200m
+              memory: 768Mi
+            limits:
+              cpu: "2"
+              memory: 2Gi
+          startupProbe:
+            httpGet: {path: /api/health, port: grafana}
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: {path: /api/health, port: grafana}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /api/health, port: grafana}
+            periodSeconds: 20
+            failureThreshold: 6
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: lgtm
+  namespace: observability
+spec:
+  selector:
+    app.kubernetes.io/name: lgtm
+  ports:
+    - {name: grafana, port: 3000, targetPort: grafana}
+    - {name: otlp-grpc, port: 4317, targetPort: otlp-grpc}
+    - {name: otlp-http, port: 4318, targetPort: otlp-http}
+    - {name: prometheus, port: 9090, targetPort: prometheus}
+    - {name: tempo, port: 3200, targetPort: tempo}

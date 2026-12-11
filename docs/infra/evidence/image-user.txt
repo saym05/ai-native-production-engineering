@@ -1,0 +1,11 @@
+$ docker run --rm --entrypoint id turaq-api:local
+uid=10001(turaq) gid=10001(turaq) groups=10001(turaq)
+$ docker image ls turaq-api:local
+IMAGE             ID             DISK USAGE   CONTENT SIZE   EXTRA
+turaq-api:local   e39e64c604ac        361MB           85MB        
+$ kubectl --context kind-turaq -n turaq-prod exec deploy/api -- id
+uid=10001(turaq) gid=10001(turaq) groups=10001(turaq)
+$ kubectl --context kind-turaq -n turaq-prod exec deploy/api -- touch /app/x   (read-only root filesystem)
+$ kubectl --context kind-turaq -n turaq-prod exec deploy/api -- touch /app/x   (read-only root filesystem)
+touch: cannot touch '/app/x': Read-only file system
+command terminated with exit code 1

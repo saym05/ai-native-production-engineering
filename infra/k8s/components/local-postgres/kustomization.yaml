@@ -1,0 +1,6 @@
+# LOCAL ONLY component: in-cluster PostgreSQL for kind. Drop it from an overlay when the
+# overlay points at a managed database.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+resources:
+  - postgres.yaml

@@ -1,0 +1,38 @@
+# captured 2026-12-11T16:52:01Z from kind cluster 'turaq' (v1.37.0)
+
+$ kubectl --context kind-turaq get pods,svc,hpa,pdb,ingress -n turaq-prod -o wide
+NAME                       READY   STATUS      RESTARTS   AGE     IP            NODE                  NOMINATED NODE   READINESS GATES
+pod/api-57bd45f4bd-88kzt   1/1     Running     0          5m47s   10.244.0.35   turaq-control-plane   <none>           <none>
+pod/api-57bd45f4bd-jn5tq   1/1     Running     0          6m18s   10.244.0.34   turaq-control-plane   <none>           <none>
+pod/api-migrate-7t5b9      0/1     Completed   0          116s    10.244.0.40   turaq-control-plane   <none>           <none>
+pod/postgres-0             1/1     Running     0          21m     10.244.0.25   turaq-control-plane   <none>           <none>
+pod/web-5d78b6856d-77ldx   1/1     Running     0          21m     10.244.0.18   turaq-control-plane   <none>           <none>
+pod/web-5d78b6856d-f8gvn   1/1     Running     0          21m     10.244.0.16   turaq-control-plane   <none>           <none>
+
+NAME               TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)    AGE   SELECTOR
+service/api        ClusterIP   10.96.129.55   <none>        8000/TCP   21m   app.kubernetes.io/name=turaq-api
+service/postgres   ClusterIP   None           <none>        5432/TCP   21m   app.kubernetes.io/name=turaq-postgres
+service/web        ClusterIP   10.96.114.68   <none>        8080/TCP   21m   app.kubernetes.io/name=turaq-web
+
+NAME                                      REFERENCE        TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/api   Deployment/api   cpu: 6%/70%   2         6         2          21m
+horizontalpodautoscaler.autoscaling/web   Deployment/web   cpu: 5%/70%   2         4         2          21m
+
+NAME                             MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+poddisruptionbudget.policy/api   1               N/A               1                     21m
+poddisruptionbudget.policy/web   1               N/A               1                     21m
+
+NAME                                     CLASS   HOSTS                             ADDRESS     PORTS     AGE
+ingress.networking.k8s.io/api-auth       nginx   app.turaq.local,api.turaq.local   localhost   80, 443   21m
+ingress.networking.k8s.io/api-telegram   nginx   app.turaq.local,api.turaq.local   localhost   80, 443   21m
+ingress.networking.k8s.io/web            nginx   app.turaq.local,api.turaq.local   localhost   80, 443   21m
+
+$ kubectl --context kind-turaq get jobs,statefulsets,pvc -n turaq-prod
+NAME                    STATUS     COMPLETIONS   DURATION   AGE
+job.batch/api-migrate   Complete   1/1           11s        116s
+
+NAME                        READY   AGE
+statefulset.apps/postgres   1/1     21m
+
+NAME                                    STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/data-postgres-0   Bound    pvc-c41723fc-6e1d-4f30-b5e4-e9655cf7050c   1Gi        RWO            standard       <unset>                 21m

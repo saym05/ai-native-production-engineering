@@ -1,0 +1,45 @@
+# dev: namespace turaq-dev, host dev.turaq.local (web at /, API at /api).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: turaq-dev
+resources:
+  - namespace.yaml
+  - ../../base
+components:
+  - ../../components/local-postgres   # LOCAL ONLY
+labels:
+  - pairs:
+      app.kubernetes.io/instance: turaq-dev
+      turaq.kz/environment: dev
+    includeSelectors: false
+configMapGenerator:
+  - name: api-config
+    behavior: merge
+    literals:
+      - TURAQ_ENV=dev
+      - TURAQ_CORS_ORIGINS=https://dev.turaq.local
+patches:
+  - target:
+      kind: Ingress
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: dev.turaq.local
+      - op: replace
+        path: /spec/tls/0/hosts/0
+        value: dev.turaq.local
+  # dev scales less far than prod.
+  - target:
+      kind: HorizontalPodAutoscaler
+      name: api
+    patch: |-
+      - op: replace
+        path: /spec/maxReplicas
+        value: 3
+  - target:
+      kind: HorizontalPodAutoscaler
+      name: web
+    patch: |-
+      - op: replace
+        path: /spec/maxReplicas
+        value: 2

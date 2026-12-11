@@ -1,0 +1,106 @@
+# captured 2026-12-11T16:52:04Z from kind cluster 'turaq' (v1.37.0)
+# All requests go through ingress-nginx on the kind node (host ports 80/443), self-signed TLS (-k).
+# Hosts are resolved to 127.0.0.1 with curl --resolve; no hosts-file edits needed.
+
+$ curl -sk --resolve dev.turaq.local:443:127.0.0.1 --resolve app.turaq.local:443:127.0.0.1 --resolve api.turaq.local:443:127.0.0.1 --resolve api.turaq.local:80:127.0.0.1 -D - -o /dev/null -H 'Accept-Encoding: gzip' https://api.turaq.local/api/v1/listings
+HTTP/1.1 200 OK
+Date: Fri, 11 Dec 2026 16:52:04 GMT
+Content-Type: application/json
+Content-Length: 1227
+Connection: keep-alive
+vary: Accept-Encoding
+content-encoding: gzip
+x-content-type-options: nosniff
+x-frame-options: DENY
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+Content-Security-Policy: default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+Permissions-Policy: geolocation=(), camera=(), microphone=()
+Referrer-Policy: strict-origin-when-cross-origin
+
+
+$ curl -sk --resolve dev.turaq.local:443:127.0.0.1 --resolve app.turaq.local:443:127.0.0.1 --resolve api.turaq.local:443:127.0.0.1 --resolve api.turaq.local:80:127.0.0.1 -D - -o /dev/null -H 'Accept-Encoding: gzip' https://app.turaq.local/api/v1/listings
+HTTP/1.1 200 OK
+Date: Fri, 11 Dec 2026 16:52:04 GMT
+Content-Type: application/json
+Content-Length: 1227
+Connection: keep-alive
+vary: Accept-Encoding
+content-encoding: gzip
+x-content-type-options: nosniff
+x-frame-options: DENY
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+Content-Security-Policy: default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+Permissions-Policy: geolocation=(), camera=(), microphone=()
+Referrer-Policy: strict-origin-when-cross-origin
+
+
+$ curl -sk --resolve dev.turaq.local:443:127.0.0.1 --resolve app.turaq.local:443:127.0.0.1 --resolve api.turaq.local:443:127.0.0.1 --resolve api.turaq.local:80:127.0.0.1 -D - -o /dev/null -H 'Accept-Encoding: gzip' https://dev.turaq.local/api/v1/listings
+HTTP/1.1 200 OK
+Date: Fri, 11 Dec 2026 16:52:04 GMT
+Content-Type: application/json
+Content-Length: 1223
+Connection: keep-alive
+vary: Accept-Encoding
+content-encoding: gzip
+x-content-type-options: nosniff
+x-frame-options: DENY
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+Content-Security-Policy: default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+Permissions-Policy: geolocation=(), camera=(), microphone=()
+Referrer-Policy: strict-origin-when-cross-origin
+
+
+$ curl -sk --resolve dev.turaq.local:443:127.0.0.1 --resolve app.turaq.local:443:127.0.0.1 --resolve api.turaq.local:443:127.0.0.1 --resolve api.turaq.local:80:127.0.0.1 'https://api.turaq.local/api/v1/listings?page_size=1'
+{"items":[{"id":1,"owner_id":1,"title":"2-room flat #1 in Astana","description":"Demo listing 1, long-term rent.","city":"Astana","district":"Center","address":"Demo street 1","lat":null,"lng":null,"rooms":2,"area_m2":65.0,"available_from":null,"status":"active","cost":{"rent_kzt":157500,"utilities_included":false,"utilities_kzt":25000,"monthly_total_kzt":182500,"monthly_total_complete":true,"deposit_kzt":157500,"commission_pct":50.0,"move_in_kzt":418750},"distance_km":null,"created_at":"2026-12-11T16:37:22.592725Z","updated_at":"2026-12-11T16:37:22.592730Z"}],"total":30,"page":1,"page_size":1}
+# web host serves the SPA (placeholder build until frontend/ lands)
+
+$ curl -sk --resolve dev.turaq.local:443:127.0.0.1 --resolve app.turaq.local:443:127.0.0.1 --resolve api.turaq.local:443:127.0.0.1 --resolve api.turaq.local:80:127.0.0.1 -D - https://app.turaq.local/
+HTTP/1.1 200 OK
+Date: Fri, 11 Dec 2026 16:52:04 GMT
+Content-Type: text/html
+Content-Length: 104
+Connection: keep-alive
+Last-Modified: Fri, 11 Dec 2026 16:19:47 GMT
+ETag: "6b1c22a3-68"
+Cache-Control: no-cache
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Content-Security-Policy: default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+Accept-Ranges: bytes
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+Permissions-Policy: geolocation=(), camera=(), microphone=()
+Referrer-Policy: strict-origin-when-cross-origin
+
+<!doctype html><title>Turaq</title><p>Turaq web placeholder: frontend build not on this branch yet.</p>
+
+# plain HTTP is redirected to HTTPS
+
+$ curl -s --resolve dev.turaq.local:443:127.0.0.1 --resolve app.turaq.local:443:127.0.0.1 --resolve api.turaq.local:443:127.0.0.1 --resolve api.turaq.local:80:127.0.0.1 -D - -o /dev/null http://api.turaq.local/api/v1/listings
+HTTP/1.1 308 Permanent Redirect
+Date: Fri, 11 Dec 2026 16:52:05 GMT
+Content-Type: text/html
+Content-Length: 164
+Connection: keep-alive
+Location: https://api.turaq.local/api/v1/listings
+Content-Security-Policy: default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+Permissions-Policy: geolocation=(), camera=(), microphone=()
+Referrer-Policy: strict-origin-when-cross-origin
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+
+
+# body size cap on /api/v1/auth (16k): 64 KiB login body
+
+$ head -c 65536 /dev/zero | tr '\\0' a > C:/Users/Muslim/AppData/Local/Temp/tmp.ZTyorhpPUC; curl -sk --resolve dev.turaq.local:443:127.0.0.1 --resolve app.turaq.local:443:127.0.0.1 --resolve api.turaq.local:443:127.0.0.1 --resolve api.turaq.local:80:127.0.0.1 -o /dev/null -w 'status=%{http_code}\n' -X POST -H 'Content-Type: application/json' --data-binary @C:/Users/Muslim/AppData/Local/Temp/tmp.ZTyorhpPUC https://api.turaq.local/api/v1/auth/login
+status=413
+
+# per-route rate limit on /api/v1/auth (2 rps, burst x3): 30 quick logins
+
+$ for i in $(seq 1 30); do curl -sk --resolve dev.turaq.local:443:127.0.0.1 --resolve app.turaq.local:443:127.0.0.1 --resolve api.turaq.local:443:127.0.0.1 --resolve api.turaq.local:80:127.0.0.1 -o /dev/null -w '%{http_code} ' -X POST -H 'Content-Type: application/json' -d '{"email":"nobody@example.com","password":"wrong-password"}' https://api.turaq.local/api/v1/auth/login; done; echo
+401 401 401 401 401 401 401 401 429 401 429 429 429 401 429 429 429 429 401 429 429 429 401 429 429 429 429 401 429 429 
+
+# general API limit (20 rps, burst x3) on /api/v1/listings: 300 requests from one curl process, 100 in parallel (~1 s)
+
+$ curl -sk -Z --parallel-max 100 --resolve dev.turaq.local:443:127.0.0.1 --resolve app.turaq.local:443:127.0.0.1 --resolve api.turaq.local:443:127.0.0.1 --resolve api.turaq.local:80:127.0.0.1 -w '%{http_code}\n' $(for i in $(seq 1 300); do echo -o /dev/null https://api.turaq.local/api/v1/listings?page_size=1; done) | sort | uniq -c
+    126 200
+    174 429

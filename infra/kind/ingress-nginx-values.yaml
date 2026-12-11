@@ -1,0 +1,69 @@
+# Helm values for ingress-nginx on kind (chart ingress-nginx/ingress-nginx 4.15.x, controller 1.15.x).
+# Edge policy that applies to every host lives here; per-route policy (rate limits, body size)
+# lives in the Ingress annotations under infra/k8s.
+controller:
+  # kind: bind the controller to the node that has host ports 80/443 mapped.
+  hostPort:
+    enabled: true
+  nodeSelector:
+    ingress-ready: "true"
+  tolerations:
+    - key: node-role.kubernetes.io/control-plane
+      operator: Equal
+      effect: NoSchedule
+  service:
+    type: NodePort
+  publishService:
+    enabled: false
+  extraArgs:
+    publish-status-address: localhost
+  watchIngressWithoutClass: false
+  ingressClassResource:
+    name: nginx
+    default: true
+  allowSnippetAnnotations: false
+  admissionWebhooks:
+    enabled: true
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      memory: 384Mi
+  # Security headers: the chart renders these into a ConfigMap referenced by the controller's
+  # `add-headers` option. Used instead of configuration-snippet, which controller 1.12+
+  # rejects by default (snippet annotations are disabled and flagged as Critical risk).
+  addHeaders:
+    X-Content-Type-Options: "nosniff"
+    X-Frame-Options: "DENY"
+    Referrer-Policy: "strict-origin-when-cross-origin"
+    Content-Security-Policy: "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+    Permissions-Policy: "geolocation=(), camera=(), microphone=()"
+  config:
+    # HSTS is sent on TLS responses only (nginx behaviour); HTTP is redirected to HTTPS.
+    hsts: "true"
+    hsts-max-age: "31536000"
+    hsts-include-subdomains: "true"
+    ssl-redirect: "true"
+    server-tokens: "false"
+    hide-headers: "Server,X-Powered-By"
+    use-gzip: "true"
+    gzip-level: "5"
+    gzip-min-length: "1024"
+    gzip-types: "application/json application/javascript text/css text/plain image/svg+xml application/problem+json"
+    # Request body cap default; individual Ingresses may lower it.
+    proxy-body-size: "1m"
+    # Rate limiting keys on the client IP. On kind the client is the Docker host gateway.
+    limit-req-status-code: "429"
+    limit-conn-status-code: "429"
+    # JSON access log with the W3C trace id, so edge logs join API logs on trace_id.
+    log-format-escape-json: "true"
+    log-format-upstream: '{"time":"$time_iso8601","remote_addr":"$remote_addr","host":"$host","method":"$request_method","uri":"$uri","status":$status,"request_time":$request_time,"upstream":"$proxy_upstream_name","upstream_time":"$upstream_response_time","req_id":"$req_id","trace_id":"$opentelemetry_trace_id"}'
+    # OpenTelemetry: the controller starts the trace and propagates traceparent to the API.
+    enable-opentelemetry: "true"
+    opentelemetry-trust-incoming-span: "true"
+    otlp-collector-host: "lgtm.observability.svc.cluster.local"
+    otlp-collector-port: "4317"
+    otel-service-name: "ingress-nginx"
+    otel-sampler: "AlwaysOn"
+    otel-sampler-ratio: "1.0"
