@@ -1,0 +1,81 @@
+import logging
+import time
+from collections.abc import Awaitable, Callable
+
+from fastapi import FastAPI, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
+from sqlalchemy import text
+
+from app.config import get_settings
+from app.db import get_engine
+from app.routers import auth, bookings, listings, telegram
+from app.schemas import Health
+from app.telemetry import setup_logging, setup_otel
+
+setup_logging()
+log = logging.getLogger("turaq.http")
+
+app = FastAPI(
+    title="Turaq API",
+    version="0.1.0",
+    summary="Long-term rentals in Kazakhstan with the full monthly cost in KZT",
+    servers=[{"url": "/", "description": "Same origin"}],
+)
+app.add_middleware(GZipMiddleware, minimum_size=1024)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=get_settings().cors_origins.split(","),
+    allow_methods=["GET", "POST", "PATCH"],
+    allow_headers=["Authorization", "Content-Type"],
+)
+
+
+@app.middleware("http")
+async def access_log(
+    request: Request, call_next: Callable[[Request], Awaitable[Response]]
+) -> Response:
+    start = time.perf_counter()
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    route = request.scope.get("route")
+    if request.url.path not in ("/healthz", "/readyz"):
+        log.info(
+            "request",
+            extra={
+                "route": getattr(route, "path", request.url.path),
+                "status": response.status_code,
+                "duration_ms": round((time.perf_counter() - start) * 1000, 1),
+            },
+        )
+    return response
+
+
+for r in (auth.router, listings.router, bookings.router, telegram.router):
+    app.include_router(r)
+
+
+@app.get("/healthz", response_model=Health, tags=["ops"], operation_id="liveness")
+def healthz() -> Health:
+    return Health(status="ok")
+
+
+@app.get(
+    "/readyz",
+    response_model=Health,
+    tags=["ops"],
+    operation_id="readiness",
+    responses={503: {"model": Health}},
+)
+def readyz(response: Response) -> Health:
+    try:
+        with get_engine().connect() as conn:
+            conn.execute(text("SELECT 1"))
+    except Exception:  # noqa: BLE001
+        response.status_code = 503
+        return Health(status="db_unavailable")
+    return Health(status="ok")
+
+
+setup_otel(app)

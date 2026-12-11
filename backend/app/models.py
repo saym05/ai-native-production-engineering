@@ -1,0 +1,165 @@
+"""ORM models. See docs/specs/DATA_MODEL.md."""
+
+import enum
+from datetime import UTC, date, datetime
+
+from sqlalchemy import (
+    BigInteger,
+    Boolean,
+    CheckConstraint,
+    Date,
+    DateTime,
+    Enum,
+    Float,
+    ForeignKey,
+    Index,
+    Integer,
+    Numeric,
+    String,
+    UniqueConstraint,
+    text,
+)
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.db import Base
+
+
+def now() -> datetime:
+    return datetime.now(UTC)
+
+
+class Role(enum.StrEnum):
+    renter = "renter"
+    lister = "lister"
+
+
+class ListingStatus(enum.StrEnum):
+    active = "active"
+    archived = "archived"
+
+
+class BookingStatus(enum.StrEnum):
+    confirmed = "confirmed"
+    cancelled = "cancelled"
+
+
+class User(Base):
+    __tablename__ = "users"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    email: Mapped[str] = mapped_column(String(254), unique=True)
+    password_hash: Mapped[str] = mapped_column(String(255))
+    display_name: Mapped[str] = mapped_column(String(80))
+    role: Mapped[Role] = mapped_column(Enum(Role, name="user_role"))
+    telegram_chat_id: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    telegram_link_code: Mapped[str | None] = mapped_column(String(32), unique=True, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class Listing(Base):
+    __tablename__ = "listings"
+    __table_args__ = (
+        CheckConstraint("rent_kzt > 0", name="ck_listing_rent_positive"),
+        CheckConstraint("utilities_kzt IS NULL OR utilities_kzt >= 0", name="ck_listing_util"),
+        CheckConstraint("deposit_kzt >= 0", name="ck_listing_deposit"),
+        CheckConstraint("commission_pct >= 0 AND commission_pct <= 100", name="ck_listing_comm"),
+        CheckConstraint("rooms >= 0 AND rooms <= 20", name="ck_listing_rooms"),
+        Index("ix_listings_search", "city", "status", "monthly_total_kzt"),
+        Index("ix_listings_geo", "lat", "lng"),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    title: Mapped[str] = mapped_column(String(140))
+    description: Mapped[str] = mapped_column(String(4000), default="")
+    city: Mapped[str] = mapped_column(String(60))
+    district: Mapped[str] = mapped_column(String(80), default="")
+    address: Mapped[str] = mapped_column(String(200))
+    lat: Mapped[float | None] = mapped_column(Float, nullable=True)
+    lng: Mapped[float | None] = mapped_column(Float, nullable=True)
+    rooms: Mapped[int] = mapped_column(Integer)
+    area_m2: Mapped[float | None] = mapped_column(Float, nullable=True)
+    rent_kzt: Mapped[int] = mapped_column(Integer)
+    utilities_included: Mapped[bool] = mapped_column(Boolean, default=False)
+    utilities_kzt: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    deposit_kzt: Mapped[int] = mapped_column(Integer, default=0)
+    commission_pct: Mapped[float] = mapped_column(Numeric(5, 2), default=0)
+    monthly_total_kzt: Mapped[int] = mapped_column(Integer)
+    monthly_total_complete: Mapped[bool] = mapped_column(Boolean)
+    available_from: Mapped[date | None] = mapped_column(Date, nullable=True)
+    status: Mapped[ListingStatus] = mapped_column(
+        Enum(ListingStatus, name="listing_status"), default=ListingStatus.active
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, onupdate=now)
+    owner: Mapped[User] = relationship()
+
+
+class PriceChange(Base):
+    __tablename__ = "price_changes"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    listing_id: Mapped[int] = mapped_column(
+        ForeignKey("listings.id", ondelete="CASCADE"), index=True
+    )
+    old_total_kzt: Mapped[int] = mapped_column(Integer)
+    new_total_kzt: Mapped[int] = mapped_column(Integer)
+    changed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class ViewingSlot(Base):
+    __tablename__ = "viewing_slots"
+    __table_args__ = (
+        UniqueConstraint("listing_id", "starts_at", name="uq_slot_listing_start"),
+        CheckConstraint("ends_at > starts_at", name="ck_slot_order"),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    listing_id: Mapped[int] = mapped_column(
+        ForeignKey("listings.id", ondelete="CASCADE"), index=True
+    )
+    starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    ends_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class Booking(Base):
+    """One confirmed booking per slot, enforced by a partial unique index (no double booking)."""
+
+    __tablename__ = "bookings"
+    __table_args__ = (
+        Index(
+            "uq_booking_one_confirmed_per_slot",
+            "slot_id",
+            unique=True,
+            postgresql_where=text("status = 'confirmed'"),
+        ),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    slot_id: Mapped[int] = mapped_column(ForeignKey("viewing_slots.id", ondelete="CASCADE"))
+    renter_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    status: Mapped[BookingStatus] = mapped_column(
+        Enum(BookingStatus, name="booking_status"), default=BookingStatus.confirmed
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    slot: Mapped[ViewingSlot] = relationship()
+
+
+class PriceAlert(Base):
+    __tablename__ = "price_alerts"
+    __table_args__ = (UniqueConstraint("user_id", "listing_id", name="uq_alert_user_listing"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    listing_id: Mapped[int] = mapped_column(
+        ForeignKey("listings.id", ondelete="CASCADE"), index=True
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class Notification(Base):
+    """Outbox row for each alert; delivery happens out of the request path."""
+
+    __tablename__ = "notifications"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(String(40))
+    payload: Mapped[str] = mapped_column(String(2000))
+    idempotency_key: Mapped[str] = mapped_column(String(80), unique=True)
+    sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
