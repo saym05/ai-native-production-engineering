@@ -112,7 +112,7 @@ this PR).
 |---|---|---|
 | Both overlays applied, all pods Ready, migration Job Complete | turaq-dev and turaq-prod: api 2/2, web 2/2, postgres 1/1, PVC Bound | [k8s-turaq-dev.txt](evidence/k8s-turaq-dev.txt), [k8s-turaq-prod.txt](evidence/k8s-turaq-prod.txt) |
 | Cluster add-ons | ingress-nginx, metrics-server, lgtm Running | [k8s-cluster-overview.txt](evidence/k8s-cluster-overview.txt) |
-| HPA reads real CPU and scales | prod api scaled 2 -> 4 -> 3 -> 2 under test traffic (`SuccessfulRescale` events) | [k8s-hpa-describe.txt](evidence/k8s-hpa-describe.txt) |
+| HPA reads real CPU and scales | prod api `SuccessfulRescale` events: 2 -> 4 (CPU above target under test traffic), -> 3, -> 2 (below target), then -> 3 again while new pods were starting at the old 500m CPU limit; back to 2 replicas at capture time | [k8s-hpa-describe.txt](evidence/k8s-hpa-describe.txt) |
 | `up.sh` is re-runnable | second run exit 0, kept existing secrets, re-ran the migration Job | [kind-up-rerun.txt](evidence/kind-up-rerun.txt) |
 | Host routing | `api.turaq.local` and `app.turaq.local` -> turaq-prod, `dev.turaq.local` -> turaq-dev, `/` on app host -> web | [ingress-curl.txt](evidence/ingress-curl.txt) |
 | Security headers at the edge | HSTS (`max-age=31536000; includeSubDomains`), X-Content-Type-Options, X-Frame-Options, CSP, Referrer-Policy, Permissions-Policy | [ingress-curl.txt](evidence/ingress-curl.txt) |
@@ -146,8 +146,8 @@ Notes, so nobody over-reads the table:
 | Metric names in Prometheus | `http_server_duration_milliseconds_{bucket,count,sum}`, `http_server_active_requests`, `db_client_connections_usage` (instrumentation 0.59b0, old HTTP semconv) | [prometheus-metric-names.txt](evidence/prometheus-metric-names.txt) |
 | One trace from the edge to the database | `trace_id` from the API JSON log found in the ingress-nginx access log and in Tempo: ingress-nginx server span (root) -> FastAPI `GET /api/v1/listings` -> `connect` + 2 SQL spans | [otel-trace.txt](evidence/otel-trace.txt) |
 | RED dashboard renders with live data | rate, 4xx/5xx ratio, p50/p95/p99, p95 by route, DB pool, in-flight | [grafana-turaq-red.png](evidence/grafana-turaq-red.png), JSON in `infra/observability/dashboards/turaq-red.json` |
-| Alert rules are valid | `promtool check rules`: 3 rules, SUCCESS | [promtool-check-rules.txt](evidence/promtool-check-rules.txt) |
-| Alert expressions return data | 5xx ratio 0 (dev, prod), p95 about 47-49 ms, api-down empty (healthy) and 1 for a missing job (negative control) | [alert-expressions-live.txt](evidence/alert-expressions-live.txt) |
+| Alert rules are valid | `promtool check rules`: 4 rules, SUCCESS | [promtool-check-rules.txt](evidence/promtool-check-rules.txt) |
+| Alert expressions return data | 5xx ratio 0 (dev, prod), p95 about 21-24 ms, api-down empty for prod and dev (healthy) and 1 for a non-existent environment (negative control) | [alert-expressions-live.txt](evidence/alert-expressions-live.txt) |
 
 Small fix found along the way: the OTel resource had no `service.instance.id`, so the two uvicorn
 workers pushed identical series. `backend/app/telemetry.py` now adds `hostname-pid`.

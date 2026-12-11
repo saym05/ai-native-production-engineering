@@ -25,9 +25,8 @@ M=http_server_duration_milliseconds
     "(sum by (deployment_environment) (rate(${M}_count{job=\"turaq-api\", http_status_code=~\"5..\"}[2m])) or sum by (deployment_environment) (rate(${M}_count{job=\"turaq-api\"}[2m])) * 0) / sum by (deployment_environment) (rate(${M}_count{job=\"turaq-api\"}[2m]))"
   q "TuraqApiHighP95Latency (fires when > 500 ms for 5m)" \
     "histogram_quantile(0.95, sum by (le, deployment_environment) (rate(${M}_bucket{job=\"turaq-api\"}[5m])))"
-  q "TuraqApiDown (fires when the result is non-empty for 1m)" \
-    "absent_over_time(${M}_count{job=\"turaq-api\"}[2m])"
-  q "TuraqApiDown, negative control: a job that does not exist" \
-    "absent_over_time(${M}_count{job=\"no-such-job\"}[2m])"
+  q "TuraqApiDownProd (fires when the result is non-empty for 1m)"     "absent_over_time(${M}_count{job=\"turaq-api\", deployment_environment=\"prod\"}[2m])"
+  q "TuraqApiDownDev (fires when the result is non-empty for 1m)"     "absent_over_time(${M}_count{job=\"turaq-api\", deployment_environment=\"dev\"}[2m])"
+  q "TuraqApiDown, negative control: an environment with no API (staging does not exist)"     "absent_over_time(${M}_count{job=\"turaq-api\", deployment_environment=\"staging\"}[2m])"
 } > "${OUT}" 2>&1
 cat "${OUT}"
