@@ -1,0 +1,350 @@
+import logging
+import math
+from datetime import UTC, datetime
+from decimal import Decimal
+from typing import Annotated, Any, Literal
+
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, status
+from sqlalchemy import Select, func, select
+from sqlalchemy.exc import IntegrityError
+
+from app import notifications
+from app.costs import monthly_cost
+from app.db import get_session
+from app.integrations import geo
+from app.integrations.resilience import ExternalUnavailable
+from app.models import (
+    Booking,
+    BookingStatus,
+    Listing,
+    ListingStatus,
+    PriceAlert,
+    PriceChange,
+    User,
+    ViewingSlot,
+)
+from app.schemas import (
+    AlertOut,
+    CostBreakdown,
+    ListingIn,
+    ListingOut,
+    ListingPage,
+    ListingPatch,
+    NearbyOut,
+    PlaceNearby,
+    Problem,
+    SlotIn,
+    SlotOut,
+)
+from app.security import DB, CurrentUser, Lister
+
+router = APIRouter(prefix="/api/v1", tags=["listings"])
+log = logging.getLogger("turaq.listings")
+NOT_FOUND: dict[int | str, dict[str, Any]] = {404: {"model": Problem}}
+
+
+def apply_cost(listing: Listing) -> None:
+    c = monthly_cost(
+        listing.rent_kzt,
+        listing.utilities_included,
+        listing.utilities_kzt,
+        listing.deposit_kzt,
+        listing.commission_pct,
+    )
+    listing.monthly_total_kzt, listing.monthly_total_complete = c.total_kzt, c.complete
+
+
+def to_out(item: Listing, distance_km: float | None = None) -> ListingOut:
+    c = monthly_cost(
+        item.rent_kzt,
+        item.utilities_included,
+        item.utilities_kzt,
+        item.deposit_kzt,
+        item.commission_pct,
+    )
+    return ListingOut(
+        id=item.id,
+        owner_id=item.owner_id,
+        title=item.title,
+        description=item.description,
+        city=item.city,
+        district=item.district,
+        address=item.address,
+        lat=item.lat,
+        lng=item.lng,
+        rooms=item.rooms,
+        area_m2=item.area_m2,
+        available_from=item.available_from,
+        status=item.status,
+        created_at=item.created_at,
+        updated_at=item.updated_at,
+        distance_km=distance_km,
+        cost=CostBreakdown(
+            rent_kzt=item.rent_kzt,
+            utilities_included=item.utilities_included,
+            utilities_kzt=item.utilities_kzt,
+            monthly_total_kzt=c.total_kzt,
+            monthly_total_complete=c.complete,
+            deposit_kzt=item.deposit_kzt,
+            commission_pct=float(item.commission_pct),
+            move_in_kzt=c.move_in_kzt,
+        ),
+    )
+
+
+def get_owned(db: DB, listing_id: int, user: User) -> Listing:
+    item = db.get(Listing, listing_id)
+    if item is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Listing not found")
+    if item.owner_id != user.id:  # object-level authorization (IDOR guard)
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Not your listing")
+    return item
+
+
+@router.get("/listings", response_model=ListingPage, operation_id="searchListings")
+def search(
+    db: DB,
+    city: str | None = None,
+    district: str | None = None,
+    min_total: Annotated[int | None, Query(ge=0)] = None,
+    max_total: Annotated[int | None, Query(ge=0)] = None,
+    rooms: Annotated[int | None, Query(ge=0, le=20)] = None,
+    complete_only: bool = False,
+    near_lat: Annotated[float | None, Query(ge=-90, le=90)] = None,
+    near_lng: Annotated[float | None, Query(ge=-180, le=180)] = None,
+    radius_km: Annotated[float, Query(gt=0, le=50)] = 3.0,
+    sort: Literal["total_asc", "total_desc", "newest", "distance"] = "total_asc",
+    page: Annotated[int, Query(ge=1, le=1000)] = 1,
+    page_size: Annotated[int, Query(ge=1, le=50)] = 20,
+) -> ListingPage:
+    q: Select[tuple[Listing]] = select(Listing).where(Listing.status == ListingStatus.active)
+    if city:
+        q = q.where(func.lower(Listing.city) == city.lower())
+    if district:
+        q = q.where(func.lower(Listing.district) == district.lower())
+    if min_total is not None:
+        q = q.where(Listing.monthly_total_kzt >= min_total)
+    if max_total is not None:
+        q = q.where(Listing.monthly_total_kzt <= max_total)
+    if rooms is not None:
+        q = q.where(Listing.rooms == rooms)
+    if complete_only:
+        q = q.where(Listing.monthly_total_complete.is_(True))
+    geo_mode = near_lat is not None and near_lng is not None
+    if geo_mode:
+        assert near_lat is not None and near_lng is not None
+        dlat = radius_km / 111.0  # bounding box prefilter on the (lat, lng) index
+        dlng = radius_km / (111.0 * max(0.1, abs(math.cos(math.radians(near_lat)))))
+        q = q.where(
+            Listing.lat.between(near_lat - dlat, near_lat + dlat),
+            Listing.lng.between(near_lng - dlng, near_lng + dlng),
+        )
+    order: dict[str, Any] = {
+        "total_asc": Listing.monthly_total_kzt.asc(),
+        "total_desc": Listing.monthly_total_kzt.desc(),
+        "newest": Listing.created_at.desc(),
+    }
+    if geo_mode:
+        rows = db.scalars(q).all()
+        scored = [
+            (r, geo.haversine_m(near_lat, near_lng, r.lat, r.lng) / 1000)  # type: ignore[arg-type]
+            for r in rows
+            if r.lat is not None and r.lng is not None
+        ]
+        scored = [s for s in scored if s[1] <= radius_km]
+        key = {
+            "distance": lambda s: s[1],
+            "total_desc": lambda s: -s[0].monthly_total_kzt,
+            "newest": lambda s: -s[0].created_at.timestamp(),
+        }.get(sort, lambda s: s[0].monthly_total_kzt)
+        scored.sort(key=key)
+        start = (page - 1) * page_size
+        items = [to_out(r, round(d, 2)) for r, d in scored[start : start + page_size]]
+        return ListingPage(items=items, total=len(scored), page=page, page_size=page_size)
+    total = db.scalar(select(func.count()).select_from(q.subquery())) or 0
+    rows = db.scalars(
+        q.order_by(order.get(sort, order["total_asc"]), Listing.id)
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+    ).all()
+    return ListingPage(items=[to_out(r) for r in rows], total=total, page=page, page_size=page_size)
+
+
+@router.post(
+    "/listings",
+    status_code=201,
+    response_model=ListingOut,
+    responses={403: {"model": Problem}},
+    operation_id="createListing",
+)
+def create(body: ListingIn, user: Lister, db: DB) -> ListingOut:
+    data = body.model_dump()
+    data["commission_pct"] = Decimal(str(body.commission_pct))
+    item = Listing(owner_id=user.id, **data)
+    if item.lat is None or item.lng is None:
+        try:
+            point = geo.geocode(body.address, body.city)
+            if point:
+                item.lat, item.lng = point
+        except ExternalUnavailable as exc:  # graceful degradation: save without coordinates
+            log.warning("geocoding skipped: %s", exc)
+    apply_cost(item)
+    db.add(item)
+    db.commit()
+    return to_out(item)
+
+
+@router.get(
+    "/listings/{listing_id}",
+    response_model=ListingOut,
+    responses=NOT_FOUND,
+    operation_id="getListing",
+)
+def get_one(listing_id: int, db: DB) -> ListingOut:
+    item = db.get(Listing, listing_id)
+    if item is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Listing not found")
+    return to_out(item)
+
+
+@router.patch(
+    "/listings/{listing_id}",
+    response_model=ListingOut,
+    responses={**NOT_FOUND, 403: {"model": Problem}},
+    operation_id="updateListing",
+)
+def update(
+    listing_id: int, body: ListingPatch, user: Lister, db: DB, tasks: BackgroundTasks
+) -> ListingOut:
+    item = get_owned(db, listing_id, user)
+    old_total = item.monthly_total_kzt
+    for k, v in body.model_dump(exclude_unset=True).items():
+        setattr(item, k, Decimal(str(v)) if k == "commission_pct" else v)
+    apply_cost(item)
+    if item.monthly_total_kzt < old_total:
+        change = PriceChange(
+            listing_id=item.id, old_total_kzt=old_total, new_total_kzt=item.monthly_total_kzt
+        )
+        db.add(change)
+        db.flush()
+        if notifications.enqueue_price_drop(db, item, old_total, change.id):
+            tasks.add_task(_deliver)
+    db.commit()
+    return to_out(item)
+
+
+def _deliver() -> None:
+    for db in get_session():
+        notifications.deliver_pending(db)
+
+
+@router.get(
+    "/listings/{listing_id}/nearby",
+    response_model=NearbyOut,
+    responses=NOT_FOUND,
+    operation_id="getNearby",
+)
+def nearby(listing_id: int, db: DB) -> NearbyOut:
+    item = db.get(Listing, listing_id)
+    if item is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Listing not found")
+    if item.lat is None or item.lng is None:
+        return NearbyOut(listing_id=item.id, available=False, places=[])
+    try:
+        places = geo.nearby(round(item.lat, 4), round(item.lng, 4))
+    except ExternalUnavailable as exc:
+        log.warning("nearby degraded: %s", exc)
+        return NearbyOut(listing_id=item.id, available=False, places=[])
+    return NearbyOut(
+        listing_id=item.id,
+        available=True,
+        places=[PlaceNearby(name=p.name, kind=p.kind, distance_m=p.distance_m) for p in places],
+    )
+
+
+@router.get(
+    "/listings/{listing_id}/slots",
+    response_model=list[SlotOut],
+    responses=NOT_FOUND,
+    operation_id="listSlots",
+)
+def list_slots(listing_id: int, db: DB) -> list[SlotOut]:
+    if db.get(Listing, listing_id) is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Listing not found")
+    booked = set(
+        db.scalars(
+            select(Booking.slot_id)
+            .join(ViewingSlot)
+            .where(ViewingSlot.listing_id == listing_id, Booking.status == BookingStatus.confirmed)
+        )
+    )
+    slots = db.scalars(
+        select(ViewingSlot)
+        .where(ViewingSlot.listing_id == listing_id, ViewingSlot.starts_at >= datetime.now(UTC))
+        .order_by(ViewingSlot.starts_at)
+    ).all()
+    return [
+        SlotOut(
+            id=s.id,
+            listing_id=s.listing_id,
+            starts_at=s.starts_at,
+            ends_at=s.ends_at,
+            booked=s.id in booked,
+        )
+        for s in slots
+    ]
+
+
+@router.post(
+    "/listings/{listing_id}/slots",
+    status_code=201,
+    response_model=SlotOut,
+    responses={
+        **NOT_FOUND,
+        403: {"model": Problem},
+        409: {"model": Problem},
+        422: {"model": Problem},
+    },
+    operation_id="createSlot",
+)
+def create_slot(listing_id: int, body: SlotIn, user: Lister, db: DB) -> SlotOut:
+    item = get_owned(db, listing_id, user)
+    if body.ends_at <= body.starts_at or body.starts_at <= datetime.now(UTC):
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            "Slot must be in the future and end after it starts",
+        )
+    slot = ViewingSlot(listing_id=item.id, starts_at=body.starts_at, ends_at=body.ends_at)
+    db.add(slot)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status.HTTP_409_CONFLICT, "Slot already exists") from None
+    return SlotOut.model_validate(slot)
+
+
+@router.post(
+    "/listings/{listing_id}/alerts",
+    status_code=201,
+    response_model=AlertOut,
+    responses={**NOT_FOUND, 409: {"model": Problem}},
+    operation_id="createPriceAlert",
+)
+def create_alert(listing_id: int, user: CurrentUser, db: DB) -> AlertOut:
+    if db.get(Listing, listing_id) is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Listing not found")
+    alert = PriceAlert(user_id=user.id, listing_id=listing_id)
+    db.add(alert)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status.HTTP_409_CONFLICT, "Alert already exists") from None
+    return AlertOut.model_validate(alert)
+
+
+@router.get("/me/alerts", response_model=list[AlertOut], operation_id="listMyAlerts")
+def my_alerts(user: CurrentUser, db: DB) -> list[AlertOut]:
+    rows = db.scalars(select(PriceAlert).where(PriceAlert.user_id == user.id)).all()
+    return [AlertOut.model_validate(a) for a in rows]

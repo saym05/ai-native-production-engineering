@@ -1,0 +1,159 @@
+from datetime import date, datetime
+from typing import Annotated
+
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
+
+from app.models import BookingStatus, ListingStatus, Role
+
+KZT = Annotated[int, Field(ge=0, le=100_000_000, description="Amount in Kazakhstani tenge")]
+
+
+class Problem(BaseModel):
+    detail: str
+
+
+class RegisterIn(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=10, max_length=128)
+    display_name: str = Field(min_length=1, max_length=80)
+    role: Role
+
+
+class LoginIn(BaseModel):
+    email: EmailStr
+    password: str = Field(max_length=128)
+
+
+class TokenOut(BaseModel):
+    access_token: str
+    token_type: str = "bearer"  # noqa: S105  OAuth token type, not a secret
+    expires_in: int
+
+
+class UserOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    email: EmailStr
+    display_name: str
+    role: Role
+    telegram_linked: bool
+
+
+class TelegramLinkOut(BaseModel):
+    code: str
+    instructions: str
+
+
+class ListingIn(BaseModel):
+    title: str = Field(min_length=3, max_length=140)
+    description: str = Field(default="", max_length=4000)
+    city: str = Field(min_length=2, max_length=60)
+    district: str = Field(default="", max_length=80)
+    address: str = Field(min_length=3, max_length=200)
+    lat: float | None = Field(default=None, ge=-90, le=90)
+    lng: float | None = Field(default=None, ge=-180, le=180)
+    rooms: int = Field(ge=0, le=20)
+    area_m2: float | None = Field(default=None, gt=0, le=2000)
+    rent_kzt: KZT = Field(gt=0)
+    utilities_included: bool = False
+    utilities_kzt: KZT | None = None
+    deposit_kzt: KZT = 0
+    commission_pct: float = Field(default=0, ge=0, le=100)
+    available_from: date | None = None
+
+
+class ListingPatch(BaseModel):
+    title: str | None = Field(default=None, min_length=3, max_length=140)
+    description: str | None = Field(default=None, max_length=4000)
+    rent_kzt: KZT | None = Field(default=None, gt=0)
+    utilities_included: bool | None = None
+    utilities_kzt: KZT | None = None
+    deposit_kzt: KZT | None = None
+    commission_pct: float | None = Field(default=None, ge=0, le=100)
+    status: ListingStatus | None = None
+
+
+class CostBreakdown(BaseModel):
+    rent_kzt: int
+    utilities_included: bool
+    utilities_kzt: int | None
+    monthly_total_kzt: int
+    monthly_total_complete: bool = Field(
+        description="False when utilities are excluded and their amount is unknown"
+    )
+    deposit_kzt: int
+    commission_pct: float
+    move_in_kzt: int
+
+
+class ListingOut(BaseModel):
+    id: int
+    owner_id: int
+    title: str
+    description: str
+    city: str
+    district: str
+    address: str
+    lat: float | None
+    lng: float | None
+    rooms: int
+    area_m2: float | None
+    available_from: date | None
+    status: ListingStatus
+    cost: CostBreakdown
+    distance_km: float | None = None
+    created_at: datetime
+    updated_at: datetime
+
+
+class ListingPage(BaseModel):
+    items: list[ListingOut]
+    total: int
+    page: int
+    page_size: int
+
+
+class SlotIn(BaseModel):
+    starts_at: datetime
+    ends_at: datetime
+
+
+class SlotOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    listing_id: int
+    starts_at: datetime
+    ends_at: datetime
+    booked: bool = False
+
+
+class BookingOut(BaseModel):
+    id: int
+    slot_id: int
+    listing_id: int
+    starts_at: datetime
+    status: BookingStatus
+    created_at: datetime
+
+
+class AlertOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    listing_id: int
+    created_at: datetime
+
+
+class PlaceNearby(BaseModel):
+    name: str
+    kind: str
+    distance_m: int
+
+
+class NearbyOut(BaseModel):
+    listing_id: int
+    available: bool = Field(description="False when the places provider is unavailable")
+    places: list[PlaceNearby]
+
+
+class Health(BaseModel):
+    status: str

@@ -1,0 +1,6 @@
+{"elements": [
+ {"type": "node", "lat": 43.2395, "lon": 76.9460, "tags": {"amenity": "university", "name": "Test University"}},
+ {"type": "way", "center": {"lat": 43.2381, "lon": 76.9452}, "tags": {"shop": "supermarket", "name": "Market"}},
+ {"type": "node", "lat": 43.2385, "lon": 76.9440, "tags": {"highway": "bus_stop"}},
+ {"type": "node", "lat": 43.2385, "lon": 76.9440, "tags": {"amenity": "bench"}}
+]}
