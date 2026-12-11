@@ -1,0 +1,92 @@
+# prod: namespace turaq-prod, hosts app.turaq.local (web + /api) and api.turaq.local (API only).
+# The .turaq.local names stand in for the real .kz domain, which is pending budget approval.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: turaq-prod
+resources:
+  - namespace.yaml
+  - ../../base
+components:
+  - ../../components/local-postgres   # LOCAL ONLY: replaced by managed PostgreSQL in the cloud
+labels:
+  - pairs:
+      app.kubernetes.io/instance: turaq-prod
+      turaq.kz/environment: prod
+    includeSelectors: false
+configMapGenerator:
+  - name: api-config
+    behavior: merge
+    literals:
+      - TURAQ_ENV=prod
+      - TURAQ_CORS_ORIGINS=https://app.turaq.local
+patches:
+  # Every Ingress: app.turaq.local as the first host, certificate also covers api.turaq.local.
+  - target:
+      kind: Ingress
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: app.turaq.local
+      - op: replace
+        path: /spec/tls/0/hosts/0
+        value: app.turaq.local
+      - op: add
+        path: /spec/tls/0/hosts/-
+        value: api.turaq.local
+  # api.turaq.local serves only the API.
+  - target:
+      kind: Ingress
+      name: web
+    patch: |-
+      - op: add
+        path: /spec/rules/-
+        value:
+          host: api.turaq.local
+          http:
+            paths:
+              - path: /
+                pathType: Prefix
+                backend:
+                  service:
+                    name: api
+                    port: {name: http}
+  - target:
+      kind: Ingress
+      name: api-auth
+    patch: |-
+      - op: add
+        path: /spec/rules/-
+        value:
+          host: api.turaq.local
+          http:
+            paths:
+              - path: /api/v1/auth
+                pathType: Prefix
+                backend:
+                  service:
+                    name: api
+                    port: {name: http}
+  - target:
+      kind: Ingress
+      name: api-telegram
+    patch: |-
+      - op: add
+        path: /spec/rules/-
+        value:
+          host: api.turaq.local
+          http:
+            paths:
+              - path: /api/v1/telegram
+                pathType: Prefix
+                backend:
+                  service:
+                    name: api
+                    port: {name: http}
+  # prod API: more headroom per pod.
+  - target:
+      kind: Deployment
+      name: api
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/limits/memory
+        value: 512Mi

@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: turaq-prod
+  labels:
+    turaq.kz/environment: prod
+    # Pod Security Admission: workloads here must meet the "restricted" profile.
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest

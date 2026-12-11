@@ -1,0 +1,169 @@
+# Turaq API: Deployment, Service, HPA, PDB.
+# Secrets come from the `turaq-secrets` Secret, which is never committed; see
+# docs/infra/README.md for the `kubectl create secret` command (infra/kind/up.sh runs it).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  labels:
+    app.kubernetes.io/name: turaq-api
+    app.kubernetes.io/component: api
+spec:
+  # replicas is owned by the HPA; this is only the initial value.
+  replicas: 2
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: turaq-api
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: turaq-api
+        app.kubernetes.io/component: api
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: turaq-api
+      containers:
+        - name: api
+          image: turaq-api:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: api-config
+          env:
+            - name: TURAQ_DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: turaq-secrets
+                  key: database-url
+            - name: TURAQ_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: turaq-secrets
+                  key: jwt-secret
+            - name: TURAQ_TELEGRAM_BOT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: turaq-secrets
+                  key: telegram-bot-token
+                  optional: true
+            - name: TURAQ_TELEGRAM_WEBHOOK_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: turaq-secrets
+                  key: telegram-webhook-secret
+                  optional: true
+          # CPU limit of 1 core: with 500m the two uvicorn workers needed ~35 s to start
+          # (OTel + SQLAlchemy imports), which slowed self-healing and made the HPA flap.
+          resources:
+            requests:
+              cpu: 200m
+              memory: 192Mi
+            limits:
+              cpu: "1"
+              memory: 384Mi
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 2
+            failureThreshold: 30
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 2
+          lifecycle:
+            # Let the ingress drop this endpoint before uvicorn stops accepting connections.
+            preStop:
+              exec:
+                command: ["sleep", "5"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+  labels:
+    app.kubernetes.io/name: turaq-api
+spec:
+  selector:
+    app.kubernetes.io/name: turaq-api
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: api
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: api
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 120
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: api
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: turaq-api

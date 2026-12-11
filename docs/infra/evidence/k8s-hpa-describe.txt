@@ -1,0 +1,156 @@
+# captured 2026-12-11T16:52:01Z from kind cluster 'turaq' (v1.37.0)
+
+$ kubectl --context kind-turaq top pods -n turaq-dev
+NAME                   CPU(cores)   MEMORY(bytes)   
+api-977bf89fb-672mv    10m          184Mi           
+api-977bf89fb-fkzsm    8m           182Mi           
+postgres-0             18m          39Mi            
+web-5d78b6856d-6px7h   1m           13Mi            
+web-5d78b6856d-kj9ql   1m           7Mi             
+
+$ kubectl --context kind-turaq top pods -n turaq-prod
+NAME                   CPU(cores)   MEMORY(bytes)   
+api-57bd45f4bd-88kzt   12m          182Mi           
+api-57bd45f4bd-jn5tq   12m          183Mi           
+postgres-0             36m          114Mi           
+web-5d78b6856d-77ldx   1m           7Mi             
+web-5d78b6856d-f8gvn   1m           7Mi             
+
+$ kubectl --context kind-turaq describe hpa -n turaq-dev
+Name:                                                  api
+Namespace:                                             turaq-dev
+Labels:                                                app.kubernetes.io/instance=turaq-dev
+                                                       app.kubernetes.io/managed-by=kustomize
+                                                       app.kubernetes.io/part-of=turaq
+                                                       turaq.kz/environment=dev
+Annotations:                                           <none>
+CreationTimestamp:                                     Fri, 11 Dec 2026 21:30:48 +0500
+Reference:                                             Deployment/api
+Metrics:                                               ( current / target )
+  resource cpu on pods  (as a percentage of request):  4% (9m) / 70%
+Min replicas:                                          2
+Max replicas:                                          3
+Behavior:
+  Scale Up:
+    Stabilization Window: 0 seconds
+    Select Policy: Max
+    Policies:
+      - Type: Pods     Value: 4    Period: 15 seconds
+      - Type: Percent  Value: 100  Period: 15 seconds
+  Scale Down:
+    Stabilization Window: 120 seconds
+    Select Policy: Max
+    Policies:
+      - Type: Percent  Value: 100  Period: 15 seconds
+Deployment pods:       2 current / 2 desired
+Conditions:
+  Type            Status  Reason            Message
+  ----            ------  ------            -------
+  AbleToScale     True    ReadyForNewScale  recommended size matches current size
+  ScalingActive   True    ValidMetricFound  the HPA was able to successfully calculate a replica count from cpu resource utilization (percentage of request)
+  ScalingLimited  True    TooFewReplicas    the desired replica count is less than the minimum replica count
+
+
+Name:                                                  web
+Namespace:                                             turaq-dev
+Labels:                                                app.kubernetes.io/instance=turaq-dev
+                                                       app.kubernetes.io/managed-by=kustomize
+                                                       app.kubernetes.io/part-of=turaq
+                                                       turaq.kz/environment=dev
+Annotations:                                           <none>
+CreationTimestamp:                                     Fri, 11 Dec 2026 21:30:48 +0500
+Reference:                                             Deployment/web
+Metrics:                                               ( current / target )
+  resource cpu on pods  (as a percentage of request):  5% (1m) / 70%
+Min replicas:                                          2
+Max replicas:                                          2
+Deployment pods:                                       2 current / 2 desired
+Conditions:
+  Type            Status  Reason            Message
+  ----            ------  ------            -------
+  AbleToScale     True    ReadyForNewScale  recommended size matches current size
+  ScalingActive   True    ValidMetricFound  the HPA was able to successfully calculate a replica count from cpu resource utilization (percentage of request)
+  ScalingLimited  True    TooFewReplicas    the desired replica count is less than the minimum replica count
+
+$ kubectl --context kind-turaq describe hpa -n turaq-prod
+Name:                                                  api
+Namespace:                                             turaq-prod
+Labels:                                                app.kubernetes.io/instance=turaq-prod
+                                                       app.kubernetes.io/managed-by=kustomize
+                                                       app.kubernetes.io/part-of=turaq
+                                                       turaq.kz/environment=prod
+Annotations:                                           <none>
+CreationTimestamp:                                     Fri, 11 Dec 2026 21:30:53 +0500
+Reference:                                             Deployment/api
+Metrics:                                               ( current / target )
+  resource cpu on pods  (as a percentage of request):  6% (12m) / 70%
+Min replicas:                                          2
+Max replicas:                                          6
+Behavior:
+  Scale Up:
+    Stabilization Window: 0 seconds
+    Select Policy: Max
+    Policies:
+      - Type: Pods     Value: 4    Period: 15 seconds
+      - Type: Percent  Value: 100  Period: 15 seconds
+  Scale Down:
+    Stabilization Window: 120 seconds
+    Select Policy: Max
+    Policies:
+      - Type: Percent  Value: 100  Period: 15 seconds
+Deployment pods:       2 current / 2 desired
+Conditions:
+  Type            Status  Reason               Message
+  ----            ------  ------               -------
+  AbleToScale     True    ScaleDownStabilized  recent recommendations were higher than current one, applying the highest recent recommendation
+  ScalingActive   True    ValidMetricFound     the HPA was able to successfully calculate a replica count from cpu resource utilization (percentage of request)
+  ScalingLimited  False   DesiredWithinRange   the desired count is within the acceptable range
+  ScaledToZero    False   NotScaledToZero      the HPA controller did not scale the workload to zero
+
+
+Name:                                                  web
+Namespace:                                             turaq-prod
+Labels:                                                app.kubernetes.io/instance=turaq-prod
+                                                       app.kubernetes.io/managed-by=kustomize
+                                                       app.kubernetes.io/part-of=turaq
+                                                       turaq.kz/environment=prod
+Annotations:                                           <none>
+CreationTimestamp:                                     Fri, 11 Dec 2026 21:30:53 +0500
+Reference:                                             Deployment/web
+Metrics:                                               ( current / target )
+  resource cpu on pods  (as a percentage of request):  5% (1m) / 70%
+Min replicas:                                          2
+Max replicas:                                          4
+Deployment pods:                                       2 current / 2 desired
+Conditions:
+  Type            Status  Reason            Message
+  ----            ------  ------            -------
+  AbleToScale     True    ReadyForNewScale  recommended size matches current size
+  ScalingActive   True    ValidMetricFound  the HPA was able to successfully calculate a replica count from cpu resource utilization (percentage of request)
+  ScalingLimited  True    TooFewReplicas    the desired replica count is less than the minimum replica count
+
+$ kubectl --context kind-turaq get events -n turaq-dev --field-selector involvedObject.kind=HorizontalPodAutoscaler
+LAST SEEN   TYPE      REASON                         OBJECT                        MESSAGE
+21m         Warning   FailedGetResourceMetric        horizontalpodautoscaler/api   failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+21m         Warning   FailedComputeMetricsReplicas   horizontalpodautoscaler/api   invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+5m59s       Warning   FailedGetResourceMetric        horizontalpodautoscaler/api   failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+5m59s       Warning   FailedComputeMetricsReplicas   horizontalpodautoscaler/api   invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+21m         Warning   FailedGetResourceMetric        horizontalpodautoscaler/web   failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+21m         Warning   FailedComputeMetricsReplicas   horizontalpodautoscaler/web   invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+20m         Warning   FailedGetResourceMetric        horizontalpodautoscaler/web   failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+20m         Warning   FailedComputeMetricsReplicas   horizontalpodautoscaler/web   invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+
+$ kubectl --context kind-turaq get events -n turaq-prod --field-selector involvedObject.kind=HorizontalPodAutoscaler
+LAST SEEN   TYPE      REASON                         OBJECT                        MESSAGE
+20m         Warning   FailedGetResourceMetric        horizontalpodautoscaler/api   failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+20m         Warning   FailedComputeMetricsReplicas   horizontalpodautoscaler/api   invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+5m38s       Warning   FailedGetResourceMetric        horizontalpodautoscaler/api   failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+5m38s       Warning   FailedComputeMetricsReplicas   horizontalpodautoscaler/api   invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+12m         Normal    SuccessfulRescale              horizontalpodautoscaler/api   New size: 4; reason: cpu resource utilization (percentage of request) above target
+9m24s       Normal    SuccessfulRescale              horizontalpodautoscaler/api   New size: 3; reason: All metrics below target
+8m54s       Normal    SuccessfulRescale              horizontalpodautoscaler/api   New size: 2; reason: All metrics below target
+7m23s       Normal    SuccessfulRescale              horizontalpodautoscaler/api   New size: 3; reason: cpu resource utilization (percentage of request) above target
+20m         Warning   FailedGetResourceMetric        horizontalpodautoscaler/web   failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+20m         Warning   FailedComputeMetricsReplicas   horizontalpodautoscaler/web   invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+20m         Warning   FailedGetResourceMetric        horizontalpodautoscaler/web   failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+20m         Warning   FailedComputeMetricsReplicas   horizontalpodautoscaler/web   invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)

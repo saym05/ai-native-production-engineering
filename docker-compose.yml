@@ -1,0 +1,97 @@
+# Local stack: Postgres, migrations, API, optional web, and Grafana LGTM
+# (OTel collector + Grafana + Tempo + Loki + Prometheus in one image).
+#
+#   cp .env.example .env            # optional: override the local placeholders
+#   docker compose up -d --build     # postgres, migrate, api, otel-lgtm
+#   docker compose --profile web up -d --build   # also the web container (needs frontend/package.json)
+#
+# API: http://localhost:8000/docs   Grafana: http://localhost:3000 (admin/admin, local only)
+# Values below are local-only placeholders. Deployed environments take secrets from
+# Kubernetes Secrets (see infra/k8s and docs/infra/README.md), never from this file.
+
+name: turaq
+
+x-api-env: &api-env
+  TURAQ_ENV: ${TURAQ_ENV:-compose}
+  TURAQ_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-turaq}:${POSTGRES_PASSWORD:-turaq-local}@postgres:5432/${POSTGRES_DB:-turaq}
+  TURAQ_JWT_SECRET: ${TURAQ_JWT_SECRET:-change-me-local-only}
+  TURAQ_CORS_ORIGINS: ${TURAQ_CORS_ORIGINS:-http://localhost:8080,http://localhost:5173}
+  TURAQ_EXTERNAL_APIS_ENABLED: ${TURAQ_EXTERNAL_APIS_ENABLED:-false}
+  TURAQ_TELEGRAM_BOT_TOKEN: ${TURAQ_TELEGRAM_BOT_TOKEN:-}
+  TURAQ_TELEGRAM_WEBHOOK_SECRET: ${TURAQ_TELEGRAM_WEBHOOK_SECRET:-}
+  TURAQ_OTEL_ENABLED: ${TURAQ_OTEL_ENABLED:-true}
+  TURAQ_OTEL_ENDPOINT: http://otel-lgtm:4318
+  TURAQ_SERVICE_NAME: turaq-api
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-turaq}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-turaq-local}
+      POSTGRES_DB: ${POSTGRES_DB:-turaq}
+    # Not published on the host on purpose (host port 55432 belongs to the dev container).
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build:
+      context: ./backend
+      target: migrate
+    image: turaq-migrate:local
+    environment: *api-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    build:
+      context: ./backend
+      target: runtime
+    image: turaq-api:local
+    environment: *api-env
+    ports:
+      - "8000:8000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      otel-lgtm:
+        condition: service_started
+
+  web:
+    profiles: ["web"]
+    build:
+      context: ./frontend
+    image: turaq-web:local
+    ports:
+      - "8080:8080"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    depends_on:
+      - api
+
+  otel-lgtm:
+    image: grafana/otel-lgtm:0.43.0
+    ports:
+      - "3000:3000"   # Grafana
+      - "4317:4317"   # OTLP gRPC
+      - "4318:4318"   # OTLP HTTP
+
+volumes:
+  pgdata:

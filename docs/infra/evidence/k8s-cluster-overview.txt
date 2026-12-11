@@ -1,0 +1,35 @@
+# captured 2026-12-11T16:52:03Z from kind cluster 'turaq' (v1.37.0)
+
+$ kubectl --context kind-turaq get pods -A -o wide
+NAMESPACE            NAME                                          READY   STATUS      RESTARTS   AGE     IP            NODE                  NOMINATED NODE   READINESS GATES
+ingress-nginx        ingress-nginx-controller-7fd8867dc8-z5g9k     1/1     Running     0          22m     10.244.0.8    turaq-control-plane   <none>           <none>
+kube-system          coredns-559f6c778d-2rnl6                      1/1     Running     0          33m     10.244.0.4    turaq-control-plane   <none>           <none>
+kube-system          coredns-559f6c778d-wdd5x                      1/1     Running     0          33m     10.244.0.2    turaq-control-plane   <none>           <none>
+kube-system          etcd-turaq-control-plane                      1/1     Running     0          33m     172.18.0.2    turaq-control-plane   <none>           <none>
+kube-system          kindnet-sq2l7                                 1/1     Running     0          33m     172.18.0.2    turaq-control-plane   <none>           <none>
+kube-system          kube-apiserver-turaq-control-plane            1/1     Running     0          33m     172.18.0.2    turaq-control-plane   <none>           <none>
+kube-system          kube-controller-manager-turaq-control-plane   1/1     Running     0          33m     172.18.0.2    turaq-control-plane   <none>           <none>
+kube-system          kube-proxy-vtmhw                              1/1     Running     0          33m     172.18.0.2    turaq-control-plane   <none>           <none>
+kube-system          kube-scheduler-turaq-control-plane            1/1     Running     0          33m     172.18.0.2    turaq-control-plane   <none>           <none>
+kube-system          metrics-server-995d47bd7-xjw4d                1/1     Running     0          22m     10.244.0.5    turaq-control-plane   <none>           <none>
+local-path-storage   local-path-provisioner-758cc8d9c7-j5lnv       1/1     Running     0          4m59s   10.244.0.36   turaq-control-plane   <none>           <none>
+observability        lgtm-7c9fbffcb4-bh842                         1/1     Running     0          22m     10.244.0.6    turaq-control-plane   <none>           <none>
+turaq-dev            api-977bf89fb-672mv                           1/1     Running     0          6m23s   10.244.0.33   turaq-control-plane   <none>           <none>
+turaq-dev            api-977bf89fb-fkzsm                           1/1     Running     0          6m40s   10.244.0.31   turaq-control-plane   <none>           <none>
+turaq-dev            api-migrate-xbg5w                             0/1     Completed   0          2m      10.244.0.39   turaq-control-plane   <none>           <none>
+turaq-dev            postgres-0                                    1/1     Running     0          21m     10.244.0.26   turaq-control-plane   <none>           <none>
+turaq-dev            web-5d78b6856d-6px7h                          1/1     Running     0          21m     10.244.0.13   turaq-control-plane   <none>           <none>
+turaq-dev            web-5d78b6856d-kj9ql                          1/1     Running     0          21m     10.244.0.12   turaq-control-plane   <none>           <none>
+turaq-prod           api-57bd45f4bd-88kzt                          1/1     Running     0          5m49s   10.244.0.35   turaq-control-plane   <none>           <none>
+turaq-prod           api-57bd45f4bd-jn5tq                          1/1     Running     0          6m20s   10.244.0.34   turaq-control-plane   <none>           <none>
+turaq-prod           api-migrate-7t5b9                             0/1     Completed   0          118s    10.244.0.40   turaq-control-plane   <none>           <none>
+turaq-prod           postgres-0                                    1/1     Running     0          21m     10.244.0.25   turaq-control-plane   <none>           <none>
+turaq-prod           web-5d78b6856d-77ldx                          1/1     Running     0          21m     10.244.0.18   turaq-control-plane   <none>           <none>
+turaq-prod           web-5d78b6856d-f8gvn                          1/1     Running     0          21m     10.244.0.16   turaq-control-plane   <none>           <none>
+
+$ kubectl --context kind-turaq get ingressclass
+NAME              CONTROLLER             PARAMETERS   AGE
+nginx (default)   k8s.io/ingress-nginx   <none>       22m
+
+$ helm --kube-context kind-turaq list -A
+infra/kind/capture-evidence.sh: line 14: helm: command not found

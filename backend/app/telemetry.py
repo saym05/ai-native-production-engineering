@@ -2,6 +2,8 @@
 
 import json
 import logging
+import os
+import socket
 import sys
 from typing import Any
 
@@ -55,7 +57,15 @@ def setup_otel(app: FastAPI) -> None:
 
     from app.db import get_engine
 
-    res = Resource.create({"service.name": s.service_name, "deployment.environment": s.env})
+    # service.instance.id keeps series from each uvicorn worker / pod apart; without it two
+    # workers push identical label sets and Prometheus sees counter resets.
+    res = Resource.create(
+        {
+            "service.name": s.service_name,
+            "service.instance.id": f"{socket.gethostname()}-{os.getpid()}",
+            "deployment.environment": s.env,
+        }
+    )
     tp = TracerProvider(resource=res)
     tp.add_span_processor(BatchSpanProcessor(OTLPSpanExporter(f"{s.otel_endpoint}/v1/traces")))
     trace.set_tracer_provider(tp)

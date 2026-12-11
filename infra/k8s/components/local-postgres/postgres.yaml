@@ -1,0 +1,105 @@
+# LOCAL ONLY. Single-instance PostgreSQL for kind clusters, so dev and prod overlays can run
+# on a laptop. A real deployment replaces this component with managed PostgreSQL (or
+# CloudNativePG) plus PgBouncer, backups and a restore drill; that is pending budget approval.
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  labels:
+    app.kubernetes.io/name: turaq-postgres
+    turaq.kz/local-only: "true"
+spec:
+  clusterIP: None
+  selector:
+    app.kubernetes.io/name: turaq-postgres
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+  labels:
+    app.kubernetes.io/name: turaq-postgres
+    turaq.kz/local-only: "true"
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: turaq-postgres
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: turaq-postgres
+        turaq.kz/local-only: "true"
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        # postgres:17-alpine runs as the `postgres` user, uid/gid 70.
+        runAsNonRoot: true
+        runAsUser: 70
+        runAsGroup: 70
+        fsGroup: 70
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: postgres
+          image: postgres:17-alpine
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: postgres
+              containerPort: 5432
+          env:
+            - name: POSTGRES_USER
+              value: turaq
+            - name: POSTGRES_DB
+              value: turaq
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: turaq-secrets
+                  key: postgres-password
+            # Subdirectory so initdb does not trip over lost+found on the volume root.
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+          startupProbe:
+            exec:
+              command: ["pg_isready", "-U", "turaq", "-d", "turaq"]
+            periodSeconds: 2
+            failureThreshold: 60
+          livenessProbe:
+            exec:
+              command: ["pg_isready", "-U", "turaq", "-d", "turaq"]
+            periodSeconds: 10
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "turaq", "-d", "turaq"]
+            periodSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            # Not read-only: postgres writes its socket to /var/run/postgresql. Acceptable for
+            # a local-only database; the managed database replaces it in the cloud.
+            readOnlyRootFilesystem: false
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 1Gi

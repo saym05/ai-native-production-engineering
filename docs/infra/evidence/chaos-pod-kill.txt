@@ -1,0 +1,45 @@
+# chaos drill: delete one api pod in turaq-prod under traffic | 2026-12-11T16:46:07Z
+# traffic: 1 request every ~200 ms to https://api.turaq.local/api/v1/listings through ingress-nginx for 45 s
+
+## before
+NAME                   READY   STATUS    RESTARTS   AGE   IP            NODE                  NOMINATED NODE   READINESS GATES
+api-57bd45f4bd-hnggw   1/1     Running   0          41s   10.244.0.32   turaq-control-plane   <none>           <none>
+api-57bd45f4bd-jn5tq   1/1     Running   0          25s   10.244.0.34   turaq-control-plane   <none>           <none>
+
+## kill
+16:46:13.964 kubectl delete pod api-57bd45f4bd-hnggw --wait=false
+pod "api-57bd45f4bd-hnggw" deleted from turaq-prod namespace
+16:46:14.974 replacement pod seen: api-57bd45f4bd-88kzt
+16:46:29.414 replacement api-57bd45f4bd-88kzt Ready
+
+## after
+NAME                   READY   STATUS    RESTARTS   AGE   IP            NODE                  NOMINATED NODE   READINESS GATES
+api-57bd45f4bd-88kzt   1/1     Running   0          39s   10.244.0.35   turaq-control-plane   <none>           <none>
+api-57bd45f4bd-jn5tq   1/1     Running   0          70s   10.244.0.34   turaq-control-plane   <none>           <none>
+
+## timings (client-side polling, 250 ms resolution)
+kill -> replacement pod object seen : 977 ms
+kill -> replacement Ready           : 15425 ms
+
+## traffic during the drill (status code counts, 70 requests)
+     70 200
+
+## non-200 responses (if any)
+none
+
+## events
+85s         Normal    Started     pod/api-57bd45f4bd-hnggw   Container started
+73s         Warning   Unhealthy   pod/api-57bd45f4bd-hnggw   Startup probe failed: Get "http://10.244.0.32:8000/healthz": dial tcp 10.244.0.32:8000: connect: connection refused
+71s         Normal    Killing     pod/api-765dcb8c6-6vrh6    Stopping container api
+70s         Normal    Scheduled   pod/api-57bd45f4bd-jn5tq   Successfully assigned turaq-prod/api-57bd45f4bd-jn5tq to turaq-control-plane
+69s         Normal    Pulled      pod/api-57bd45f4bd-jn5tq   Container image "turaq-api:local" already present on machine and can be accessed by the pod
+69s         Normal    Created     pod/api-57bd45f4bd-jn5tq   Container created
+69s         Normal    Started     pod/api-57bd45f4bd-jn5tq   Container started
+58s         Warning   Unhealthy   pod/api-57bd45f4bd-jn5tq   Startup probe failed: Get "http://10.244.0.34:8000/healthz": dial tcp 10.244.0.34:8000: connect: connection refused
+56s         Normal    Killing     pod/api-765dcb8c6-w8sst    Stopping container api
+40s         Normal    Killing     pod/api-57bd45f4bd-hnggw   Stopping container api
+40s         Normal    Scheduled   pod/api-57bd45f4bd-88kzt   Successfully assigned turaq-prod/api-57bd45f4bd-88kzt to turaq-control-plane
+39s         Normal    Started     pod/api-57bd45f4bd-88kzt   Container started
+39s         Normal    Created     pod/api-57bd45f4bd-88kzt   Container created
+39s         Normal    Pulled      pod/api-57bd45f4bd-88kzt   Container image "turaq-api:local" already present on machine and can be accessed by the pod
+28s         Warning   Unhealthy   pod/api-57bd45f4bd-88kzt   Startup probe failed: Get "http://10.244.0.35:8000/healthz": dial tcp 10.244.0.35:8000: connect: connection refused

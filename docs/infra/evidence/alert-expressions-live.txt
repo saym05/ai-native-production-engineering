@@ -1,0 +1,28 @@
+# live evaluation of alert expressions (thresholds removed) | 2026-12-11T16:57:42Z
+
+## TuraqApiHigh5xxRatio (fires when > 0.05 for 2m)
+query: (sum by (deployment_environment) (rate(http_server_duration_milliseconds_count{job="turaq-api", http_status_code=~"5.."}[2m])) or sum by (deployment_environment) (rate(http_server_duration_milliseconds_count{job="turaq-api"}[2m])) * 0) / sum by (deployment_environment) (rate(http_server_duration_milliseconds_count{job="turaq-api"}[2m]))
+status: success
+  {'deployment_environment': 'dev'} => 0
+  {'deployment_environment': 'prod'} => 0
+
+## TuraqApiHighP95Latency (fires when > 500 ms for 5m)
+query: histogram_quantile(0.95, sum by (le, deployment_environment) (rate(http_server_duration_milliseconds_bucket{job="turaq-api"}[5m])))
+status: success
+  {'deployment_environment': 'dev'} => 23.402989303506263
+  {'deployment_environment': 'prod'} => 21.629043636165825
+
+## TuraqApiDownProd (fires when the result is non-empty for 1m)
+query: absent_over_time(http_server_duration_milliseconds_count{job="turaq-api", deployment_environment="prod"}[2m])
+status: success
+  (empty result)
+
+## TuraqApiDownDev (fires when the result is non-empty for 1m)
+query: absent_over_time(http_server_duration_milliseconds_count{job="turaq-api", deployment_environment="dev"}[2m])
+status: success
+  (empty result)
+
+## TuraqApiDown, negative control: an environment with no API (staging does not exist)
+query: absent_over_time(http_server_duration_milliseconds_count{job="turaq-api", deployment_environment="staging"}[2m])
+status: success
+  {'deployment_environment': 'staging', 'job': 'turaq-api'} => 1

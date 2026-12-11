@@ -1,0 +1,5 @@
+NAME                IMAGE                      STATUS                        PORTS
+turaq-api-1         turaq-api:local            Up 51 seconds (healthy)       0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+turaq-otel-lgtm-1   grafana/otel-lgtm:0.43.0   Up About a minute (healthy)   0.0.0.0:3000->3000/tcp, [::]:3000->3000/tcp, 0.0.0.0:4317-4318->4317-4318/tcp, [::]:4317-4318->4317-4318/tcp
+turaq-postgres-1    postgres:17-alpine         Up About a minute (healthy)   5432/tcp
+turaq-migrate-1 Exited (0) 53 seconds ago
