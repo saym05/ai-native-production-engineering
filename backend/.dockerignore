@@ -1,0 +1,22 @@
+# Only pyproject.toml, uv.lock, .python-version, alembic.ini, migrations/ and app/ are needed.
+.venv/
+venv/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+tests/
+scripts/
+.env
+.env.*
+*.env
+*.pem
+*.key
+*.log
+Dockerfile
+.dockerignore
+.git
