@@ -5,7 +5,7 @@ from decimal import Decimal
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, status
-from sqlalchemy import Select, func, select
+from sqlalchemy import ColumnElement, Float, Select, cast, func, null, select, type_coerce
 from sqlalchemy.exc import IntegrityError
 
 from app import notifications
@@ -52,6 +52,16 @@ def apply_cost(listing: Listing) -> None:
         listing.commission_pct,
     )
     listing.monthly_total_kzt, listing.monthly_total_complete = c.total_kzt, c.complete
+
+
+def distance_km_to(lat: float, lng: float) -> ColumnElement[float]:
+    """Great-circle distance in km from (lat, lng) to each listing, as a SQL expression."""
+    half_dlat = func.radians(Listing.lat - lat) / 2
+    half_dlng = func.radians(Listing.lng - lng) / 2
+    a = func.power(func.sin(half_dlat), 2) + math.cos(math.radians(lat)) * func.cos(
+        func.radians(Listing.lat)
+    ) * func.power(func.sin(half_dlng), 2)
+    return type_coerce(2 * 6371.0 * func.asin(func.sqrt(func.least(1.0, a))), Float)
 
 
 def to_out(item: Listing, distance_km: float | None = None) -> ListingOut:
@@ -144,30 +154,23 @@ def search(
         "total_desc": Listing.monthly_total_kzt.desc(),
         "newest": Listing.created_at.desc(),
     }
+    distance: ColumnElement[float] = cast(null(), Float)
     if geo_mode:
-        rows = db.scalars(q).all()
-        scored = [
-            (r, geo.haversine_m(near_lat, near_lng, r.lat, r.lng) / 1000)  # type: ignore[arg-type]
-            for r in rows
-            if r.lat is not None and r.lng is not None
-        ]
-        scored = [s for s in scored if s[1] <= radius_km]
-        key = {
-            "distance": lambda s: s[1],
-            "total_desc": lambda s: -s[0].monthly_total_kzt,
-            "newest": lambda s: -s[0].created_at.timestamp(),
-        }.get(sort, lambda s: s[0].monthly_total_kzt)
-        scored.sort(key=key)
-        start = (page - 1) * page_size
-        items = [to_out(r, round(d, 2)) for r, d in scored[start : start + page_size]]
-        return ListingPage(items=items, total=len(scored), page=page, page_size=page_size)
+        assert near_lat is not None and near_lng is not None
+        # Haversine in SQL so filtering, ordering and pagination happen in the database;
+        # loading every match into the API process got the pods OOMKilled under load.
+        distance = distance_km_to(near_lat, near_lng)
+        q = q.where(distance <= radius_km)
+        order["distance"] = distance.asc()
     total = db.scalar(select(func.count()).select_from(q.subquery())) or 0
-    rows = db.scalars(
-        q.order_by(order.get(sort, order["total_asc"]), Listing.id)
+    rows = db.execute(
+        q.add_columns(distance)
+        .order_by(order.get(sort, order["total_asc"]), Listing.id)
         .offset((page - 1) * page_size)
         .limit(page_size)
     ).all()
-    return ListingPage(items=[to_out(r) for r in rows], total=total, page=page, page_size=page_size)
+    items = [to_out(r, None if d is None else round(d, 2)) for r, d in rows]
+    return ListingPage(items=items, total=total, page=page, page_size=page_size)
 
 
 @router.post(
