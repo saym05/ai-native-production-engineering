@@ -1,0 +1,48 @@
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+     execution: local
+        script: protocol.js
+        output: -
+     scenarios: (100.00%) 1 scenario, 208 max VUs, 1m45s max duration (incl. graceful stop):
+              * users: Up to 208 looping VUs for 1m35s over 3 stages (gracefulRampDown: 10s, gracefulStop: 30s)
+time="2026-12-12T17:08:21+05:00" level=info msg="tier=25K users=25000 lambda=0.694/s W=300s L=208 running_vus=208" source=console
+  █ THRESHOLDS 
+    http_req_duration{name:search}
+    ✗ 'p(95)<500' p(95)=1.88s
+    http_req_failed
+    ✗ 'rate<0.01' rate=1.08%
+  █ TOTAL RESULTS 
+    checks_total.......: 6220   62.813338/s
+    checks_succeeded...: 98.97% 6156 out of 6220
+    checks_failed......: 1.02%  64 out of 6220
+    ✗ search 200
+      ↳  99% — ✓ 2179 / ✗ 17
+    ✗ book 201/409
+      ↳  98% — ✓ 900 / ✗ 13
+    ✗ detail 200
+      ↳  98% — ✓ 2168 / ✗ 28
+    ✗ geo 200
+      ↳  99% — ✓ 368 / ✗ 1
+    ✗ filter 200
+      ↳  98% — ✓ 365 / ✗ 4
+    ✗ patch 200
+      ↳  99% — ✓ 176 / ✗ 1
+    CUSTOM
+    search_latency.................: avg=446.33ms p(50)=59.92ms p(95)=1.87s p(99)=2.52s max=3.04s 
+    HTTP
+    http_req_duration..............: avg=545.65ms p(50)=93.75ms p(95)=2.18s p(99)=2.97s max=4.67s 
+      { expected_response:true }...: avg=534.48ms p(50)=90.48ms p(95)=2.15s p(99)=2.96s max=4.67s 
+      { name:search }..............: avg=460.73ms p(50)=67.28ms p(95)=1.88s p(99)=2.51s max=3.04s 
+    http_req_failed................: 1.08%  108 out of 9968
+    http_reqs......................: 9968   100.662919/s
+    EXECUTION
+    iteration_duration.............: avg=4.49s    p(50)=4.31s   p(95)=7.52s p(99)=9.44s max=13.65s
+    iterations.....................: 3667   37.031593/s
+    vus............................: 1      min=1           max=208
+    vus_max........................: 208    min=208         max=208
+    NETWORK
+    data_received..................: 43 MB  430 kB/s
+    data_sent......................: 1.4 MB 14 kB/s

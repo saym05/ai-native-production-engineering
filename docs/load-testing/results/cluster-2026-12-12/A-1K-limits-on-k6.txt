@@ -1,0 +1,44 @@
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+     execution: local
+        script: protocol.js
+        output: -
+     scenarios: (100.00%) 1 scenario, 8 max VUs, 1m45s max duration (incl. graceful stop):
+              * users: Up to 8 looping VUs for 1m35s over 3 stages (gracefulRampDown: 10s, gracefulStop: 30s)
+time="2026-12-12T16:29:43+05:00" level=info msg="tier=1K users=1000 lambda=0.028/s W=300s L=8 running_vus=8" source=console
+Run     [ 100% ] setup()
+Run     [ 100% ] setup()
+  █ THRESHOLDS 
+    http_req_duration{name:search}
+    ✓ 'p(95)<500' p(95)=56.85ms
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.17%
+  █ TOTAL RESULTS 
+    checks_total.......: 345     3.511673/s
+    checks_succeeded...: 100.00% 345 out of 345
+    checks_failed......: 0.00%   0 out of 345
+    ✓ search 200
+    ✓ detail 200
+    ✓ book 201/409
+    ✓ patch 200
+    ✓ geo 200
+    ✓ filter 200
+    CUSTOM
+    search_latency.................: avg=16.02ms p(50)=12.47ms p(95)=28.08ms p(99)=104.98ms max=136.57ms
+    HTTP
+    http_req_duration..............: avg=39.64ms p(50)=15.21ms p(95)=62.98ms p(99)=484.03ms max=860.3ms 
+      { expected_response:true }...: avg=39.68ms p(50)=15.25ms p(95)=62.99ms p(99)=485.59ms max=860.3ms 
+      { name:search }..............: avg=18.82ms p(50)=12.82ms p(95)=56.85ms p(99)=97.01ms  max=136.57ms
+    http_req_failed................: 0.17%  1 out of 580
+    http_reqs......................: 580    5.903683/s
+    EXECUTION
+    iteration_duration.............: avg=3.12s   p(50)=3.13s   p(95)=4.47s   p(99)=4.64s    max=5.07s   
+    iterations.....................: 202    2.05611/s
+    vus............................: 1      min=0        max=8
+    vus_max........................: 8      min=8        max=8
+    NETWORK
+    data_received..................: 2.0 MB 21 kB/s
+    data_sent......................: 79 kB  808 B/s

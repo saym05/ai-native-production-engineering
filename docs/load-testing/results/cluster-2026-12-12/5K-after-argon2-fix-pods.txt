@@ -1,0 +1,58 @@
+11:41:55
+api-786bcf76f7-d2jdx   547m   177Mi   
+api-786bcf76f7-xbp9c   7m     178Mi   
+postgres-0             25m    25Mi    
+web-5d78b6856d-6px7h   1m     7Mi     
+web-5d78b6856d-kj9ql   1m     7Mi     
+api   Deployment/api   cpu: 3%/70%   2     3     2     19h
+turaq-control-plane cpu=89.16% mem=3.556GiB / 7.662GiB
+turaq-pg cpu=0.00% mem=42MiB / 7.662GiB
+11:42:15
+api-786bcf76f7-d2jdx   217m   261Mi   
+api-786bcf76f7-xbp9c   132m   241Mi   
+postgres-0             44m    31Mi    
+web-5d78b6856d-6px7h   1m     7Mi     
+web-5d78b6856d-kj9ql   1m     7Mi     
+api   Deployment/api   cpu: 87%/70%   2     3     2     19h
+turaq-control-plane cpu=333.61% mem=3.799GiB / 7.662GiB
+turaq-pg cpu=0.00% mem=42MiB / 7.662GiB
+11:42:33
+api-786bcf76f7-d2jdx   433m   263Mi   
+api-786bcf76f7-fj7pf   928m   176Mi   
+api-786bcf76f7-xbp9c   374m   283Mi   
+postgres-0             118m   48Mi    
+web-5d78b6856d-6px7h   1m     7Mi     
+web-5d78b6856d-kj9ql   1m     7Mi     
+api   Deployment/api   cpu: 201%/70%   2     3     3     19h
+turaq-control-plane cpu=121.37% mem=4.028GiB / 7.662GiB
+turaq-pg cpu=0.00% mem=42MiB / 7.662GiB
+11:42:51
+api-786bcf76f7-d2jdx   291m   302Mi   
+api-786bcf76f7-fj7pf   928m   176Mi   
+api-786bcf76f7-xbp9c   273m   303Mi   
+postgres-0             137m   59Mi    
+web-5d78b6856d-6px7h   1m     7Mi     
+web-5d78b6856d-kj9ql   1m     7Mi     
+api   Deployment/api   cpu: 141%/70%   2     3     3     19h
+turaq-control-plane cpu=102.55% mem=4.034GiB / 7.662GiB
+turaq-pg cpu=0.00% mem=42MiB / 7.662GiB
+11:43:10
+api-786bcf76f7-d2jdx   212m   302Mi   
+api-786bcf76f7-fj7pf   200m   203Mi   
+api-786bcf76f7-xbp9c   183m   302Mi   
+postgres-0             127m   63Mi    
+web-5d78b6856d-6px7h   1m     7Mi     
+web-5d78b6856d-kj9ql   1m     7Mi     
+api   Deployment/api   cpu: 99%/70%   2     3     3     19h
+turaq-control-plane cpu=168.05% mem=4.014GiB / 7.662GiB
+turaq-pg cpu=0.00% mem=42MiB / 7.662GiB
+11:43:28
+api-786bcf76f7-d2jdx   149m   301Mi   
+api-786bcf76f7-fj7pf   174m   205Mi   
+api-786bcf76f7-xbp9c   210m   302Mi   
+postgres-0             97m    65Mi    
+web-5d78b6856d-6px7h   1m     7Mi     
+web-5d78b6856d-kj9ql   1m     7Mi     
+api   Deployment/api   cpu: 95%/70%   2     3     3     19h
+turaq-control-plane cpu=55.89% mem=4.02GiB / 7.662GiB
+turaq-pg cpu=0.00% mem=42MiB / 7.662GiB

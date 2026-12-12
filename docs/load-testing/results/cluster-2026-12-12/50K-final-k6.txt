@@ -1,0 +1,48 @@
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+     execution: local
+        script: protocol.js
+        output: -
+     scenarios: (100.00%) 1 scenario, 417 max VUs, 1m45s max duration (incl. graceful stop):
+              * users: Up to 417 looping VUs for 1m35s over 3 stages (gracefulRampDown: 10s, gracefulStop: 30s)
+time="2026-12-12T17:10:33+05:00" level=info msg="tier=50K users=50000 lambda=1.389/s W=300s L=417 running_vus=417" source=console
+  █ THRESHOLDS 
+    http_req_duration{name:search}
+    ✗ 'p(95)<500' p(95)=7.46s
+    http_req_failed
+    ✗ 'rate<0.01' rate=29.20%
+  █ TOTAL RESULTS 
+    checks_total.......: 4806   45.468404/s
+    checks_succeeded...: 71.24% 3424 out of 4806
+    checks_failed......: 28.75% 1382 out of 4806
+    ✗ search 200
+      ↳  73% — ✓ 1333 / ✗ 485
+    ✗ detail 200
+      ↳  71% — ✓ 1259 / ✗ 514
+    ✗ book 201/409
+      ↳  56% — ✓ 277 / ✗ 210
+    ✗ geo 200
+      ↳  78% — ✓ 232 / ✗ 62
+    ✗ filter 200
+      ↳  73% — ✓ 208 / ✗ 74
+    ✗ patch 200
+      ↳  75% — ✓ 115 / ✗ 37
+    CUSTOM
+    search_latency.................: avg=2.54s p(50)=2.15s p(95)=7.47s  p(99)=9.47s  max=30.01s
+    HTTP
+    http_req_duration..............: avg=2.5s  p(50)=2.19s p(95)=7.17s  p(99)=9.29s  max=30.04s
+      { expected_response:true }...: avg=2.45s p(50)=1.84s p(95)=7.56s  p(99)=9.43s  max=30.04s
+      { name:search }..............: avg=2.53s p(50)=2.16s p(95)=7.46s  p(99)=9.47s  max=30.01s
+    http_req_failed................: 29.20% 2441 out of 8359
+    http_reqs......................: 8359   79.082478/s
+    EXECUTION
+    iteration_duration.............: avg=9.77s p(50)=9.32s p(95)=19.07s p(99)=25.36s max=37.08s
+    iterations.....................: 2866   27.114533/s
+    vus............................: 13     min=2            max=417
+    vus_max........................: 417    min=417          max=417
+    NETWORK
+    data_received..................: 27 MB  254 kB/s
+    data_sent......................: 1.7 MB 16 kB/s

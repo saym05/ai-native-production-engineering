@@ -19,5 +19,7 @@ configMapGenerator:
       - TURAQ_OTEL_ENABLED=true
       - TURAQ_OTEL_ENDPOINT=http://lgtm.observability.svc.cluster.local:4318
       - TURAQ_SERVICE_NAME=turaq-api
+      # Few glibc arenas: with ~40 request threads per worker, per-thread arenas inflate memory.
+      - MALLOC_ARENA_MAX=2
       # Load tests and local clusters must not hammer public OSM endpoints.
       - TURAQ_EXTERNAL_APIS_ENABLED=false

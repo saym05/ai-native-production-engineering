@@ -36,7 +36,14 @@ export default async function () {
       await card.click();
       await page.waitForLoadState("networkidle");
     }
-    check(page, { "page has a heading": async (p) => (await p.locator("h1, h2").count()) > 0 });
+    // k6 check() is synchronous: await the DOM first, then assert on the values.
+    // The SPA changes the URL before the data arrives, so wait for the rendered detail heading.
+    const shown = await page
+      .waitForSelector("article.detail h1", { timeout: 10000 })
+      .then(() => true)
+      .catch(() => false);
+    check(shown, { "listing detail rendered": (v) => v });
+    check(page.url(), { "opened a listing from search": (u) => u.includes("/listings/") });
   } finally {
     await page.close();
   }
