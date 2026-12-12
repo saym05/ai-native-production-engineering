@@ -4,7 +4,7 @@ from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
-from app.models import Booking, BookingStatus, ViewingSlot
+from app.models import Booking, BookingStatus, Listing, ListingStatus, ViewingSlot
 from app.schemas import BookingOut, Problem
 from app.security import DB, CurrentUser, Renter
 
@@ -35,6 +35,9 @@ def book(slot_id: int, user: Renter, db: DB) -> BookingOut:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Slot not found")
     if slot.starts_at <= datetime.now(UTC):
         raise HTTPException(status.HTTP_409_CONFLICT, "Slot is in the past")
+    listing = db.get(Listing, slot.listing_id)
+    if listing is None or listing.status == ListingStatus.archived:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Listing is archived")
     booking = Booking(slot_id=slot.id, renter_id=user.id)
     db.add(booking)
     try:

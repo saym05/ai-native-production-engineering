@@ -1,52 +1,61 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { api, errorMessage, getToken, setToken, type Role, type User } from "./api/client";
+import { api, getToken, setToken, type Role, type User } from "./api/client";
+
+/** The API error body of a failed attempt, or null on success. */
+type Failure = { error: unknown } | null;
 
 type AuthState = {
   user: User | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<string | null>;
+  login: (email: string, password: string) => Promise<Failure>;
   register: (input: {
     email: string;
     password: string;
     display_name: string;
     role: Role;
-  }) => Promise<string | null>;
+  }) => Promise<Failure>;
   logout: () => void;
 };
 
 const AuthContext = createContext<AuthState | null>(null);
 
-/** Current user, or an error message (and the stale token is dropped). */
-async function fetchMe(): Promise<User | string> {
+/** Current user, or the failure (and the stale token is dropped). */
+async function fetchMe(): Promise<{ user: User } | { error: unknown }> {
   const { data, error } = await api.GET("/api/v1/me");
-  if (data !== undefined) return data;
+  if (data !== undefined) return { user: data };
   setToken(null);
-  return errorMessage(error, "Session expired, please log in again");
+  return { error };
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(() => getToken() !== null);
 
-  const loadMe = useCallback(async (): Promise<string | null> => {
+  const loadMe = useCallback(async (): Promise<Failure> => {
     const result = await fetchMe();
-    setUser(typeof result === "string" ? null : result);
-    return typeof result === "string" ? result : null;
+    setUser("user" in result ? result.user : null);
+    return "user" in result ? null : result;
   }, []);
 
   useEffect(() => {
     if (getToken() === null) return;
-    void fetchMe().then((result) => {
-      setUser(typeof result === "string" ? null : result);
-      setLoading(false);
-    });
+    void fetchMe()
+      .then((result) => {
+        setUser("user" in result ? result.user : null);
+      })
+      .catch(() => {
+        setUser(null); // server unreachable: stay logged out, keep the token for next load
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   }, []);
 
   const login = useCallback(
-    async (email: string, password: string): Promise<string | null> => {
+    async (email: string, password: string): Promise<Failure> => {
       const { data, error } = await api.POST("/api/v1/auth/login", { body: { email, password } });
-      if (data === undefined) return errorMessage(error, "Login failed");
+      if (data === undefined) return { error };
       setToken(data.access_token);
       return loadMe();
     },
@@ -56,7 +65,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const register = useCallback<AuthState["register"]>(
     async (input) => {
       const { error } = await api.POST("/api/v1/auth/register", { body: input });
-      if (error !== undefined) return errorMessage(error, "Registration failed");
+      if (error !== undefined) return { error };
       // Registration returns the user, not a token: log in right away.
       return login(input.email, input.password);
     },

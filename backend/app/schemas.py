@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 from app.models import BookingStatus, ListingStatus, Role
 
@@ -71,6 +71,23 @@ class ListingPatch(BaseModel):
     deposit_kzt: KZT | None = None
     commission_pct: float | None = Field(default=None, ge=0, le=100)
     status: ListingStatus | None = None
+
+    @field_validator(
+        "title",
+        "description",
+        "rent_kzt",
+        "utilities_included",
+        "deposit_kzt",
+        "commission_pct",
+        "status",
+        mode="before",
+    )
+    @classmethod
+    def _not_null(cls, value: object) -> object:
+        """Omit a field to keep it; only utilities_kzt may be set to null (unknown)."""
+        if value is None:
+            raise ValueError("cannot be null")
+        return value
 
 
 class CostBreakdown(BaseModel):

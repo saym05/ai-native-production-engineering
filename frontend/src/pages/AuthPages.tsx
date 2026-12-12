@@ -3,51 +3,69 @@ import type { SubmitEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import type { Role } from "../api/client";
 import { useAuth } from "../auth";
+import { usePageTitle } from "../components/states";
+import { apiError } from "../i18n/errors";
+import { useI18n } from "../i18n/i18n";
 
 function field(form: FormData, name: string): string {
   const v = form.get(name);
   return typeof v === "string" ? v : "";
 }
 
+const FIELD_LABELS = {
+  email: "auth.email",
+  password: "auth.password",
+  display_name: "auth.name",
+} as const;
+
 export function LoginPage() {
   const { login } = useAuth();
+  const { t } = useI18n();
   const navigate = useNavigate();
-  const [error, setError] = useState<string | null>(null);
+  const [failure, setFailure] = useState<{ error: unknown } | "offline" | null>(null);
   const [busy, setBusy] = useState(false);
+  usePageTitle(t("auth.login.title"));
 
   async function onSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     setBusy(true);
-    const err = await login(field(form, "email"), field(form, "password"));
+    setFailure(null);
+    try {
+      const result = await login(field(form, "email"), field(form, "password"));
+      if (result === null) void navigate("/");
+      else setFailure(result);
+    } catch {
+      setFailure("offline");
+    }
     setBusy(false);
-    if (err !== null) setError(err);
-    else void navigate("/");
   }
 
   return (
     <section className="narrow">
-      <h1>Log in</h1>
-      <form onSubmit={(e) => void onSubmit(e)} className="stack">
+      <h1>{t("auth.login.title")}</h1>
+      <form onSubmit={(e) => void onSubmit(e)} className="panel stack">
         <label>
-          Email
+          {t("auth.email")}
           <input name="email" type="email" autoComplete="email" required />
         </label>
         <label>
-          Password
+          {t("auth.password")}
           <input name="password" type="password" autoComplete="current-password" required />
         </label>
-        {error ? (
-          <p className="error" role="alert">
-            {error}
+        {failure !== null ? (
+          <p className="notice notice-error" role="alert">
+            {failure === "offline"
+              ? t("error.server")
+              : apiError(t, failure.error, "auth.login.failed", FIELD_LABELS)}
           </p>
         ) : null}
         <button type="submit" disabled={busy}>
-          Log in
+          {t("auth.login.submit")}
         </button>
       </form>
       <p>
-        No account? <Link to="/register">Create one</Link>
+        {t("auth.noAccount")} <Link to="/register">{t("auth.createOne")}</Link>
       </p>
     </section>
   );
@@ -55,51 +73,58 @@ export function LoginPage() {
 
 export function RegisterPage() {
   const { register } = useAuth();
+  const { t } = useI18n();
   const navigate = useNavigate();
-  const [error, setError] = useState<string | null>(null);
+  const [failure, setFailure] = useState<{ error: unknown } | "offline" | null>(null);
   const [busy, setBusy] = useState(false);
+  usePageTitle(t("auth.register.title"));
 
   async function onSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     const role: Role = field(form, "role") === "lister" ? "lister" : "renter";
     setBusy(true);
-    const err = await register({
-      email: field(form, "email"),
-      password: field(form, "password"),
-      display_name: field(form, "display_name"),
-      role,
-    });
+    setFailure(null);
+    try {
+      const result = await register({
+        email: field(form, "email"),
+        password: field(form, "password"),
+        display_name: field(form, "display_name"),
+        role,
+      });
+      if (result === null) void navigate(role === "lister" ? "/lister/new" : "/");
+      else setFailure(result);
+    } catch {
+      setFailure("offline");
+    }
     setBusy(false);
-    if (err !== null) setError(err);
-    else void navigate(role === "lister" ? "/lister/new" : "/");
   }
 
   return (
     <section className="narrow">
-      <h1>Create an account</h1>
-      <form onSubmit={(e) => void onSubmit(e)} className="stack">
+      <h1>{t("auth.register.title")}</h1>
+      <form onSubmit={(e) => void onSubmit(e)} className="panel stack">
         <fieldset>
-          <legend>I want to</legend>
+          <legend>{t("auth.iWant")}</legend>
           <label className="checkbox">
             <input type="radio" name="role" value="renter" defaultChecked />
-            Rent a flat (renter)
+            {t("auth.roleRenter")}
           </label>
           <label className="checkbox">
             <input type="radio" name="role" value="lister" />
-            List a flat (landlord or agent)
+            {t("auth.roleLister")}
           </label>
         </fieldset>
         <label>
-          Name
+          {t("auth.name")}
           <input name="display_name" autoComplete="name" required maxLength={80} />
         </label>
         <label>
-          Email
+          {t("auth.email")}
           <input name="email" type="email" autoComplete="email" required />
         </label>
         <label>
-          Password (at least 10 characters)
+          {t("auth.passwordHint")}
           <input
             name="password"
             type="password"
@@ -109,17 +134,19 @@ export function RegisterPage() {
             maxLength={128}
           />
         </label>
-        {error ? (
-          <p className="error" role="alert">
-            {error}
+        {failure !== null ? (
+          <p className="notice notice-error" role="alert">
+            {failure === "offline"
+              ? t("error.server")
+              : apiError(t, failure.error, "auth.register.failed", FIELD_LABELS)}
           </p>
         ) : null}
         <button type="submit" disabled={busy}>
-          Create account
+          {t("auth.register.submit")}
         </button>
       </form>
       <p>
-        Already registered? <Link to="/login">Log in</Link>
+        {t("auth.haveAccount")} <Link to="/login">{t("nav.login")}</Link>
       </p>
     </section>
   );
