@@ -42,7 +42,7 @@ A team member decides between these:
    python scripts/pain_mining/code_reviews.py scripts/pain_mining/data/reviews.csv --collected YYYY-MM-DD --out scripts/pain_mining/coding_table.csv
    ```
 
-   The script applies inclusion rules 1, 2 and 4, assigns keyword codes, and reports how often they differ from the `code` column. It does not judge rule 3 (topic). Its keyword rules have been run only on made-up test rows, so their error on real reviews is unknown.
+   The script applies inclusion rules 1 and 2, removes duplicates by app and text (not by author as rule 4 says, because author data is not collected; texts under 30 characters are never merged), assigns keyword codes, and reports how often they differ from the `code` column. It does not judge rule 3 (topic). Its keyword rules have been run only on made-up test rows, so their error on real reviews is unknown.
 2. **Get permission** from Apple, or from another platform, for automated collection.
 3. **Use an openly licensed dataset.** One candidate is https://github.com/yandex/geo-reviews-dataset-2023 (MIT, Yandex Maps reviews of organizations in Russia, January to July 2023). It is not about our competitors or Kazakhstan, so it would not by itself satisfy requirement 1.4 as written. It was not downloaded.
 
