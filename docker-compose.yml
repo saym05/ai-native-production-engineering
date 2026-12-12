@@ -79,8 +79,6 @@ services:
       - "127.0.0.1:8080:8080"
     volumes:
       - ./infra/compose/api-proxy.conf:/etc/nginx/turaq.d/api-proxy.conf:ro
-    depends_on:
-      - api
     read_only: true
     tmpfs:
       - /tmp
