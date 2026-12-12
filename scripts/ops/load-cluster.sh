@@ -6,6 +6,9 @@
 # Output: $OUT_DIR/<label>/ (default: a temp directory). setup_data is stripped from the k6
 # summaries because it holds login tokens.
 #
+# With BROWSER_VUS=n, n headless Chromium users run browser.js against dev.turaq.local at the same
+# time as the protocol load, the same small cohort at every tier.
+#
 # The dev ingress rate limits are lifted for the run (every client shares one IP on kind) and
 # restored by a trap, also when the run is interrupted.
 set -uo pipefail
@@ -55,7 +58,14 @@ for tier in "$@"; do
   start="$(date -u +%FT%TZ)"; echo "start $label $tier $start"
   sample > "$O/$tier-samples.txt" 2>&1 & monitor=$!
   (cd "$ROOT/load-testing/k6" && k6 run -e TIER="$tier" -e SCALE=1 \
-    --summary-export "$O/$tier-summary.json" protocol.js) > "$O/$tier-k6.txt" 2>&1
+    --summary-export "$O/$tier-summary.json" protocol.js) > "$O/$tier-k6.txt" 2>&1 & protocol=$!
+  if [ "${BROWSER_VUS:-0}" -gt 0 ]; then
+    (cd "$ROOT/load-testing/k6" && WEB_URL=https://dev.turaq.local K6_BROWSER_HEADLESS=true \
+      K6_BROWSER_ARGS='host-resolver-rules=MAP dev.turaq.local 127.0.0.1,ignore-certificate-errors' \
+      k6 run -e TIER="$tier" --summary-export "$O/$tier-browser-summary.json" browser.js) \
+      > "$O/$tier-browser-k6.txt" 2>&1
+  fi
+  wait "$protocol"
   kill "$monitor" 2>/dev/null
   echo "end $label $tier $(date -u +%FT%TZ)"
   {

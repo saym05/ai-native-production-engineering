@@ -1,0 +1,128 @@
+{
+ "metrics": {
+  "browser_data_received": {
+   "count": 3378631,
+   "rate": 40312.26684020756
+  },
+  "vus_max": {
+   "max": 2,
+   "value": 2,
+   "min": 2
+  },
+  "browser_web_vital_inp": {
+   "p(95)": 69.19999999999999,
+   "avg": 46.5,
+   "min": 24,
+   "med": 48,
+   "max": 80,
+   "p(90)": 56
+  },
+  "browser_http_req_duration": {
+   "p(95)": 239.50085,
+   "avg": 90.17154703235292,
+   "min": 7.7,
+   "med": 59.2985005,
+   "max": 707.2,
+   "p(90)": 203.2849999
+  },
+  "browser_http_req_failed": {
+   "fails": 340,
+   "passes": 0,
+   "value": 0
+  },
+  "browser_data_sent": {
+   "count": 181588,
+   "rate": 2166.6242661538386
+  },
+  "browser_web_vital_lcp": {
+   "avg": 603.3103448275862,
+   "min": 424,
+   "med": 600,
+   "max": 968,
+   "p(90)": 717.6,
+   "p(95)": 747.9999999999999,
+   "thresholds": {
+    "p(75)<2500": false
+   }
+  },
+  "iteration_duration": {
+   "med": 3176.0902,
+   "max": 4037.3853,
+   "p(90)": 3692.94908,
+   "p(95)": 3757.50326,
+   "avg": 3167.784817241379,
+   "min": 2284.8141
+  },
+  "browser_web_vital_fcp": {
+   "p(90)": 717.6,
+   "p(95)": 747.9999999999999,
+   "avg": 603.3103448275862,
+   "min": 424,
+   "med": 600,
+   "max": 968
+  },
+  "checks": {
+   "passes": 58,
+   "fails": 0,
+   "thresholds": {
+    "rate>0.95": false
+   },
+   "value": 1
+  },
+  "vus": {
+   "value": 1,
+   "min": 1,
+   "max": 2
+  },
+  "iterations": {
+   "count": 29,
+   "rate": 0.3460146249667452
+  },
+  "data_received": {
+   "count": 0,
+   "rate": 0
+  },
+  "browser_web_vital_cls": {
+   "avg": 0.08213601532567052,
+   "min": 0,
+   "med": 0.08506944444444445,
+   "max": 0.08506944444444445,
+   "p(90)": 0.08506944444444445,
+   "p(95)": 0.08506944444444445
+  },
+  "browser_web_vital_ttfb": {
+   "med": 46.40000000037253,
+   "max": 188.90000000037253,
+   "p(90)": 85.33999999929217,
+   "p(95)": 104.25999999977648,
+   "avg": 51.217241379271805,
+   "min": 10.700000000186265
+  },
+  "data_sent": {
+   "count": 0,
+   "rate": 0
+  }
+ },
+ "root_group": {
+  "name": "",
+  "path": "",
+  "id": "d41d8cd98f00b204e9800998ecf8427e",
+  "groups": {},
+  "checks": {
+   "listing detail rendered": {
+    "path": "::listing detail rendered",
+    "id": "10271c373d43718a784c0fbc7f7aa499",
+    "passes": 29,
+    "fails": 0,
+    "name": "listing detail rendered"
+   },
+   "opened a listing from search": {
+    "id": "497bf159116b3704ae886ad5214ab137",
+    "passes": 29,
+    "fails": 0,
+    "name": "opened a listing from search",
+    "path": "::opened a listing from search"
+   }
+  }
+ }
+}

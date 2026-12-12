@@ -1,0 +1,332 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: browser.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 2 max VUs, 1m50s max duration (incl. graceful stop):
+              * ui: 2 looping VUs for 1m20s (gracefulStop: 30s)
+
+
+running (0m01.0s), 2/2 VUs, 0 complete and 0 interrupted iterations
+ui     [   1% ] 2 VUs  0m01.0s/1m20s
+
+running (0m02.0s), 2/2 VUs, 0 complete and 0 interrupted iterations
+ui     [   2% ] 2 VUs  0m02.0s/1m20s
+
+running (0m03.0s), 2/2 VUs, 0 complete and 0 interrupted iterations
+ui     [   4% ] 2 VUs  0m03.0s/1m20s
+
+running (0m04.0s), 2/2 VUs, 0 complete and 0 interrupted iterations
+ui     [   5% ] 2 VUs  0m04.0s/1m20s
+
+running (0m05.0s), 2/2 VUs, 0 complete and 0 interrupted iterations
+ui     [   6% ] 2 VUs  0m05.0s/1m20s
+
+running (0m06.0s), 2/2 VUs, 0 complete and 0 interrupted iterations
+ui     [   7% ] 2 VUs  0m06.0s/1m20s
+
+running (0m07.0s), 2/2 VUs, 0 complete and 0 interrupted iterations
+ui     [   9% ] 2 VUs  0m07.0s/1m20s
+
+running (0m08.0s), 2/2 VUs, 0 complete and 0 interrupted iterations
+ui     [  10% ] 2 VUs  0m08.0s/1m20s
+
+running (0m09.0s), 2/2 VUs, 0 complete and 0 interrupted iterations
+ui     [  11% ] 2 VUs  0m09.0s/1m20s
+
+running (0m10.0s), 2/2 VUs, 0 complete and 0 interrupted iterations
+ui     [  12% ] 2 VUs  0m10.0s/1m20s
+
+running (0m11.0s), 2/2 VUs, 2 complete and 0 interrupted iterations
+ui     [  14% ] 2 VUs  0m11.0s/1m20s
+
+running (0m12.0s), 2/2 VUs, 2 complete and 0 interrupted iterations
+ui     [  15% ] 2 VUs  0m12.0s/1m20s
+
+running (0m13.0s), 2/2 VUs, 2 complete and 0 interrupted iterations
+ui     [  16% ] 2 VUs  0m13.0s/1m20s
+
+running (0m14.0s), 2/2 VUs, 2 complete and 0 interrupted iterations
+ui     [  18% ] 2 VUs  0m14.0s/1m20s
+
+running (0m15.0s), 2/2 VUs, 2 complete and 0 interrupted iterations
+ui     [  19% ] 2 VUs  0m15.0s/1m20s
+
+running (0m16.0s), 2/2 VUs, 2 complete and 0 interrupted iterations
+ui     [  20% ] 2 VUs  0m16.0s/1m20s
+
+running (0m17.0s), 2/2 VUs, 2 complete and 0 interrupted iterations
+ui     [  21% ] 2 VUs  0m17.0s/1m20s
+
+running (0m18.0s), 2/2 VUs, 2 complete and 0 interrupted iterations
+ui     [  22% ] 2 VUs  0m18.0s/1m20s
+
+running (0m19.0s), 2/2 VUs, 2 complete and 0 interrupted iterations
+ui     [  24% ] 2 VUs  0m19.0s/1m20s
+
+running (0m20.0s), 2/2 VUs, 2 complete and 0 interrupted iterations
+ui     [  25% ] 2 VUs  0m20.0s/1m20s
+
+running (0m21.0s), 2/2 VUs, 2 complete and 0 interrupted iterations
+ui     [  26% ] 2 VUs  0m21.0s/1m20s
+
+running (0m22.0s), 2/2 VUs, 2 complete and 0 interrupted iterations
+ui     [  27% ] 2 VUs  0m22.0s/1m20s
+
+running (0m23.0s), 2/2 VUs, 2 complete and 0 interrupted iterations
+ui     [  29% ] 2 VUs  0m23.0s/1m20s
+
+running (0m24.0s), 2/2 VUs, 2 complete and 0 interrupted iterations
+ui     [  30% ] 2 VUs  0m24.0s/1m20s
+
+running (0m25.0s), 2/2 VUs, 2 complete and 0 interrupted iterations
+ui     [  31% ] 2 VUs  0m25.0s/1m20s
+
+running (0m26.0s), 2/2 VUs, 2 complete and 0 interrupted iterations
+ui     [  32% ] 2 VUs  0m26.0s/1m20s
+
+running (0m27.0s), 2/2 VUs, 2 complete and 0 interrupted iterations
+ui     [  34% ] 2 VUs  0m27.0s/1m20s
+
+running (0m28.0s), 2/2 VUs, 2 complete and 0 interrupted iterations
+ui     [  35% ] 2 VUs  0m28.0s/1m20s
+
+running (0m29.0s), 2/2 VUs, 2 complete and 0 interrupted iterations
+ui     [  36% ] 2 VUs  0m29.0s/1m20s
+
+running (0m30.0s), 2/2 VUs, 2 complete and 0 interrupted iterations
+ui     [  37% ] 2 VUs  0m30.0s/1m20s
+
+running (0m31.0s), 2/2 VUs, 2 complete and 0 interrupted iterations
+ui     [  39% ] 2 VUs  0m31.0s/1m20s
+
+running (0m32.0s), 2/2 VUs, 2 complete and 0 interrupted iterations
+ui     [  40% ] 2 VUs  0m32.0s/1m20s
+
+running (0m33.0s), 2/2 VUs, 2 complete and 0 interrupted iterations
+ui     [  41% ] 2 VUs  0m33.0s/1m20s
+
+running (0m34.0s), 2/2 VUs, 3 complete and 0 interrupted iterations
+ui     [  42% ] 2 VUs  0m34.0s/1m20s
+
+running (0m35.0s), 2/2 VUs, 3 complete and 0 interrupted iterations
+ui     [  44% ] 2 VUs  0m35.0s/1m20s
+
+running (0m36.0s), 2/2 VUs, 3 complete and 0 interrupted iterations
+ui     [  45% ] 2 VUs  0m36.0s/1m20s
+time="2026-12-13T00:03:39+05:00" level=error msg="cleaning up the user data directory: unlinkat %USERPROFILE%\\AppData\\Local\\Temp\\k6browser-data-2681951368\\CrashpadMetrics-active.pma: Access is denied." category="Browser:Close" elapsed="0 ms" source=browser
+
+running (0m37.0s), 2/2 VUs, 4 complete and 0 interrupted iterations
+ui     [  46% ] 2 VUs  0m37.0s/1m20s
+
+running (0m38.0s), 2/2 VUs, 4 complete and 0 interrupted iterations
+ui     [  47% ] 2 VUs  0m38.0s/1m20s
+time="2026-12-13T00:03:41+05:00" level=error msg="process with PID 2336 unexpectedly ended: exit status 1" category=browser elapsed="1312 ms" source=browser
+
+running (0m39.0s), 2/2 VUs, 4 complete and 0 interrupted iterations
+ui     [  49% ] 2 VUs  0m39.0s/1m20s
+
+running (0m40.0s), 2/2 VUs, 4 complete and 0 interrupted iterations
+ui     [  50% ] 2 VUs  0m40.0s/1m20s
+
+running (0m41.0s), 2/2 VUs, 4 complete and 0 interrupted iterations
+ui     [  51% ] 2 VUs  0m41.0s/1m20s
+
+running (0m42.0s), 2/2 VUs, 4 complete and 0 interrupted iterations
+ui     [  52% ] 2 VUs  0m42.0s/1m20s
+
+running (0m43.0s), 2/2 VUs, 4 complete and 0 interrupted iterations
+ui     [  54% ] 2 VUs  0m43.0s/1m20s
+
+running (0m44.0s), 2/2 VUs, 4 complete and 0 interrupted iterations
+ui     [  55% ] 2 VUs  0m44.0s/1m20s
+
+running (0m45.0s), 2/2 VUs, 4 complete and 0 interrupted iterations
+ui     [  56% ] 2 VUs  0m45.0s/1m20s
+
+running (0m46.0s), 2/2 VUs, 4 complete and 0 interrupted iterations
+ui     [  57% ] 2 VUs  0m46.0s/1m20s
+
+running (0m47.0s), 2/2 VUs, 4 complete and 0 interrupted iterations
+ui     [  59% ] 2 VUs  0m47.0s/1m20s
+
+running (0m48.0s), 2/2 VUs, 4 complete and 0 interrupted iterations
+ui     [  60% ] 2 VUs  0m48.0s/1m20s
+
+running (0m49.0s), 2/2 VUs, 4 complete and 0 interrupted iterations
+ui     [  61% ] 2 VUs  0m49.0s/1m20s
+
+running (0m50.0s), 2/2 VUs, 4 complete and 0 interrupted iterations
+ui     [  62% ] 2 VUs  0m50.0s/1m20s
+
+running (0m51.0s), 2/2 VUs, 4 complete and 0 interrupted iterations
+ui     [  64% ] 2 VUs  0m51.0s/1m20s
+
+running (0m52.0s), 2/2 VUs, 4 complete and 0 interrupted iterations
+ui     [  65% ] 2 VUs  0m52.0s/1m20s
+
+running (0m53.0s), 2/2 VUs, 4 complete and 0 interrupted iterations
+ui     [  66% ] 2 VUs  0m53.0s/1m20s
+
+running (0m54.0s), 2/2 VUs, 4 complete and 0 interrupted iterations
+ui     [  67% ] 2 VUs  0m54.0s/1m20s
+
+running (0m55.0s), 2/2 VUs, 5 complete and 0 interrupted iterations
+ui     [  69% ] 2 VUs  0m55.0s/1m20s
+
+running (0m56.0s), 2/2 VUs, 5 complete and 0 interrupted iterations
+ui     [  70% ] 2 VUs  0m56.0s/1m20s
+
+running (0m57.0s), 2/2 VUs, 5 complete and 0 interrupted iterations
+ui     [  71% ] 2 VUs  0m57.0s/1m20s
+
+running (0m58.0s), 2/2 VUs, 5 complete and 0 interrupted iterations
+ui     [  73% ] 2 VUs  0m58.0s/1m20s
+
+running (0m59.0s), 2/2 VUs, 5 complete and 0 interrupted iterations
+ui     [  74% ] 2 VUs  0m59.0s/1m20s
+
+running (1m00.0s), 2/2 VUs, 5 complete and 0 interrupted iterations
+ui     [  75% ] 2 VUs  1m00.0s/1m20s
+
+running (1m01.0s), 2/2 VUs, 5 complete and 0 interrupted iterations
+ui     [  76% ] 2 VUs  1m01.0s/1m20s
+
+running (1m02.0s), 2/2 VUs, 5 complete and 0 interrupted iterations
+ui     [  77% ] 2 VUs  1m02.0s/1m20s
+
+running (1m03.0s), 2/2 VUs, 5 complete and 0 interrupted iterations
+ui     [  79% ] 2 VUs  1m03.0s/1m20s
+
+running (1m04.0s), 2/2 VUs, 5 complete and 0 interrupted iterations
+ui     [  80% ] 2 VUs  1m04.0s/1m20s
+
+running (1m05.0s), 2/2 VUs, 5 complete and 0 interrupted iterations
+ui     [  81% ] 2 VUs  1m05.0s/1m20s
+
+running (1m06.0s), 2/2 VUs, 5 complete and 0 interrupted iterations
+ui     [  82% ] 2 VUs  1m06.0s/1m20s
+
+running (1m07.0s), 2/2 VUs, 5 complete and 0 interrupted iterations
+ui     [  84% ] 2 VUs  1m07.0s/1m20s
+
+running (1m08.0s), 2/2 VUs, 5 complete and 0 interrupted iterations
+ui     [  85% ] 2 VUs  1m08.0s/1m20s
+
+running (1m09.0s), 2/2 VUs, 5 complete and 0 interrupted iterations
+ui     [  86% ] 2 VUs  1m09.0s/1m20s
+
+running (1m10.0s), 2/2 VUs, 5 complete and 0 interrupted iterations
+ui     [  87% ] 2 VUs  1m10.0s/1m20s
+
+running (1m11.0s), 2/2 VUs, 5 complete and 0 interrupted iterations
+ui     [  89% ] 2 VUs  1m11.0s/1m20s
+
+running (1m12.0s), 2/2 VUs, 5 complete and 0 interrupted iterations
+ui     [  90% ] 2 VUs  1m12.0s/1m20s
+
+running (1m13.0s), 2/2 VUs, 5 complete and 0 interrupted iterations
+ui     [  91% ] 2 VUs  1m13.0s/1m20s
+
+running (1m14.0s), 2/2 VUs, 5 complete and 0 interrupted iterations
+ui     [  92% ] 2 VUs  1m14.0s/1m20s
+
+running (1m15.0s), 2/2 VUs, 5 complete and 0 interrupted iterations
+ui     [  94% ] 2 VUs  1m15.0s/1m20s
+
+running (1m16.0s), 2/2 VUs, 6 complete and 0 interrupted iterations
+ui     [  95% ] 2 VUs  1m16.0s/1m20s
+
+running (1m17.0s), 2/2 VUs, 6 complete and 0 interrupted iterations
+ui     [  96% ] 2 VUs  1m17.0s/1m20s
+
+running (1m18.0s), 2/2 VUs, 6 complete and 0 interrupted iterations
+ui     [  97% ] 2 VUs  1m18.0s/1m20s
+
+running (1m19.0s), 2/2 VUs, 6 complete and 0 interrupted iterations
+ui     [  99% ] 2 VUs  1m19.0s/1m20s
+
+running (1m20.0s), 2/2 VUs, 6 complete and 0 interrupted iterations
+ui     [ 100% ] 2 VUs  1m20.0s/1m20s
+
+running (1m21.0s), 2/2 VUs, 6 complete and 0 interrupted iterations
+ui   ↓ [ 100% ] 2 VUs  1m20s
+
+running (1m22.0s), 2/2 VUs, 6 complete and 0 interrupted iterations
+ui   ↓ [ 100% ] 2 VUs  1m20s
+
+running (1m23.0s), 2/2 VUs, 6 complete and 0 interrupted iterations
+ui   ↓ [ 100% ] 2 VUs  1m20s
+
+running (1m24.0s), 1/2 VUs, 7 complete and 0 interrupted iterations
+ui   ↓ [ 100% ] 2 VUs  1m20s
+
+running (1m25.0s), 1/2 VUs, 7 complete and 0 interrupted iterations
+ui   ↓ [ 100% ] 2 VUs  1m20s
+
+running (1m26.0s), 1/2 VUs, 7 complete and 0 interrupted iterations
+ui   ↓ [ 100% ] 2 VUs  1m20s
+
+running (1m27.0s), 1/2 VUs, 7 complete and 0 interrupted iterations
+ui   ↓ [ 100% ] 2 VUs  1m20s
+
+running (1m28.0s), 1/2 VUs, 7 complete and 0 interrupted iterations
+ui   ↓ [ 100% ] 2 VUs  1m20s
+
+
+  █ THRESHOLDS 
+
+    browser_web_vital_lcp
+    ✓ 'p(75)<2500' p(75)=1.04s
+
+    checks
+    ✗ 'rate>0.95' rate=87.50%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 16     0.181267/s
+    checks_succeeded...: 87.50% 14 out of 16
+    checks_failed......: 12.50% 2 out of 16
+
+    ✗ listing detail rendered
+      ↳  87% — ✓ 7 / ✗ 1
+    ✗ opened a listing from search
+      ↳  87% — ✓ 7 / ✗ 1
+
+    EXECUTION
+    iteration_duration..........: avg=18.56s   min=7.35s    med=19.27s   max=36.52s   p(90)=28.61s   p(95)=32.57s  
+    iterations..................: 8      0.090634/s
+    vus.........................: 1      min=1       max=2
+    vus_max.....................: 2      min=2       max=2
+
+    NETWORK
+    data_received...............: 0 B    0 B/s
+    data_sent...................: 0 B    0 B/s
+
+    BROWSER
+    browser_data_received.......: 920 kB 10 kB/s
+    browser_data_sent...........: 45 kB  504 B/s
+    browser_http_req_duration...: avg=2.65s    min=9.04ms   med=604.79ms max=14.33s   p(90)=9.54s    p(95)=12.11s  
+    browser_http_req_failed.....: 3.89%  3 out of 77
+
+    WEB_VITALS
+    browser_web_vital_cls.......: avg=0.074649 min=0.001709 med=0.085069 max=0.085069 p(90)=0.085069 p(95)=0.085069
+    browser_web_vital_fcp.......: avg=933ms    min=540ms    med=866ms    max=1.5s     p(90)=1.38s    p(95)=1.44s   
+    browser_web_vital_inp.......: avg=45.81ms  min=24ms     med=48ms     max=72ms     p(90)=56ms     p(95)=64ms    
+    browser_web_vital_lcp.......: avg=933ms    min=540ms    med=866ms    max=1.5s     p(90)=1.38s    p(95)=1.44s   
+    browser_web_vital_ttfb......: avg=231.8ms  min=81.3ms   med=102.5ms  max=642.7ms  p(90)=635.34ms p(95)=639.02ms
+
+
+
+
+running (1m28.3s), 0/2 VUs, 8 complete and 0 interrupted iterations
+ui   ✓ [ 100% ] 2 VUs  1m20s
+time="2026-12-13T00:04:31+05:00" level=error msg="thresholds on metrics 'checks' have been crossed"
