@@ -311,8 +311,12 @@ class GitleaksScanner:
                 findings += 1
             elif res.code != 0:
                 errors.append(f"{rel}: {res.out[-200:]}")
+        # gitleaks exits 0 with nothing scanned on an unknown range, so check the base first.
+        base = f"origin/{self.base}"
+        if not sh(["git", "rev-parse", "--verify", "--quiet", base], worktree).ok:
+            errors.append(f"history: base {base} not found")
         history = sh(
-            [self.binary, "git", f"--log-opts=origin/{self.base}..HEAD", "--no-banner"]
+            [self.binary, "git", f"--log-opts={base}..HEAD", "--no-banner"]
             + ["--redact", "--exit-code", "3", "."],
             worktree,
         )

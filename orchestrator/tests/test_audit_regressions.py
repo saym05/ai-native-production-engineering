@@ -100,3 +100,17 @@ def test_secret_in_an_earlier_commit_fails_the_scan(
     result = tools.GitleaksScanner("gitleaks").scan(tmp_path, ["clean.py"])
     assert result["ok"] is False
     assert any(f"--log-opts=origin/{BASE_BRANCH}..HEAD" in argv for argv in calls)
+
+
+def test_history_scan_fails_closed_when_the_base_branch_is_missing(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """gitleaks exits 0 with "0 commits scanned" on an unknown revision range."""
+
+    def fake_sh(argv: list[str], cwd: Path, **kwargs: Any) -> tools.CmdResult:
+        missing = argv[:2] == ["git", "rev-parse"]
+        return tools.CmdResult(128 if missing else 0, "")
+
+    monkeypatch.setattr(tools, "sh", fake_sh)
+    result = tools.GitleaksScanner("gitleaks").scan(tmp_path, [])
+    assert result["ok"] is False
