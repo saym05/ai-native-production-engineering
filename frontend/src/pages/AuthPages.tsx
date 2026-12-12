@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import type { Role } from "../api/client";
 import { useAuth } from "../auth";
 import { usePageTitle } from "../components/states";
+import { track } from "../funnel";
 import { apiError } from "../i18n/errors";
 import { useI18n } from "../i18n/i18n";
 
@@ -92,8 +93,10 @@ export function RegisterPage() {
         display_name: field(form, "display_name"),
         role,
       });
-      if (result === null) void navigate(role === "lister" ? "/lister/new" : "/");
-      else setFailure(result);
+      if (result === null) {
+        track("signup");
+        void navigate(role === "lister" ? "/lister/new" : "/");
+      } else setFailure(result);
     } catch {
       setFailure("offline");
     }
