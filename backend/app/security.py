@@ -1,3 +1,4 @@
+import threading
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
@@ -12,18 +13,25 @@ from app.config import get_settings
 from app.db import get_session
 from app.models import Role, User
 
-_hasher = PasswordHasher()
+# Argon2id at the OWASP Password Storage Cheat Sheet minimum: 19 MiB, 2 passes, 1 lane. The
+# library default (64 MiB per hash, unbounded across the request thread pool) got the API pods
+# OOMKilled under concurrent registration. Old hashes carry their own parameters and still verify.
+_hasher = PasswordHasher(memory_cost=19456, time_cost=2, parallelism=1)
+# At most two hashes at a time per process, so hashing adds at most ~38 MiB per worker.
+_hash_slots = threading.BoundedSemaphore(2)
 _bearer = HTTPBearer(auto_error=False)
 ALGO = "HS256"
 
 
 def hash_password(password: str) -> str:
-    return _hasher.hash(password)
+    with _hash_slots:
+        return _hasher.hash(password)
 
 
 def verify_password(password_hash: str, password: str) -> bool:
     try:
-        return _hasher.verify(password_hash, password)
+        with _hash_slots:
+            return _hasher.verify(password_hash, password)
     except VerifyMismatchError:
         return False
 
