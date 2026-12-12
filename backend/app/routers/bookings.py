@@ -122,7 +122,7 @@ def get_one(booking_id: int, user: CurrentUser, db: DB) -> BookingOut:
     return out(b, side)
 
 
-def _move(db: DB, booking_id: int, user: User, action: lifecycle.Action) -> BookingOut:
+def _move(db: DB, booking_id: int, user: User, action: lifecycle.BookingAction) -> BookingOut:
     b, side, _ = load_party(db, booking_id, user, lock=True)
     now = datetime.now(UTC)
     try:
@@ -144,7 +144,7 @@ def _move(db: DB, booking_id: int, user: User, action: lifecycle.Action) -> Book
     operation_id="cancelBooking",
 )
 def cancel(booking_id: int, user: CurrentUser, db: DB) -> BookingOut:
-    return _move(db, booking_id, user, lifecycle.Action.cancel)
+    return _move(db, booking_id, user, lifecycle.BookingAction.cancel)
 
 
 @router.post(
@@ -154,7 +154,7 @@ def cancel(booking_id: int, user: CurrentUser, db: DB) -> BookingOut:
     operation_id="completeBooking",
 )
 def complete(booking_id: int, user: CurrentUser, db: DB) -> BookingOut:
-    return _move(db, booking_id, user, lifecycle.Action.complete)
+    return _move(db, booking_id, user, lifecycle.BookingAction.complete)
 
 
 @router.post(
@@ -164,4 +164,4 @@ def complete(booking_id: int, user: CurrentUser, db: DB) -> BookingOut:
     operation_id="markNoShow",
 )
 def no_show(booking_id: int, user: CurrentUser, db: DB) -> BookingOut:
-    return _move(db, booking_id, user, lifecycle.Action.no_show)
+    return _move(db, booking_id, user, lifecycle.BookingAction.no_show)

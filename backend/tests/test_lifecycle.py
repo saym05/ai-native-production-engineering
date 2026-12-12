@@ -5,7 +5,14 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from fastapi.testclient import TestClient
 
-from app.lifecycle import Action, IllegalTransition, Side, WrongParty, allowed_actions, transition
+from app.lifecycle import (
+    BookingAction,
+    IllegalTransition,
+    Side,
+    WrongParty,
+    allowed_actions,
+    transition,
+)
 from app.models import BookingStatus
 from tests.conftest import auth_headers
 from tests.helpers import Headers, book, make_listing, start_viewing
@@ -15,16 +22,16 @@ PAST, FUTURE = NOW - timedelta(hours=1), NOW + timedelta(hours=1)
 S = BookingStatus
 
 LEGAL = {
-    (S.confirmed, Action.cancel, Side.renter, FUTURE): S.cancelled,
-    (S.confirmed, Action.cancel, Side.lister, FUTURE): S.cancelled,
-    (S.confirmed, Action.complete, Side.lister, PAST): S.completed,
-    (S.confirmed, Action.no_show, Side.lister, PAST): S.no_show,
+    (S.confirmed, BookingAction.cancel, Side.renter, FUTURE): S.cancelled,
+    (S.confirmed, BookingAction.cancel, Side.lister, FUTURE): S.cancelled,
+    (S.confirmed, BookingAction.complete, Side.lister, PAST): S.completed,
+    (S.confirmed, BookingAction.no_show, Side.lister, PAST): S.no_show,
 }
 
 
 def test_every_combination_outside_the_table_is_refused() -> None:
     for state in BookingStatus:
-        for action in Action:
+        for action in BookingAction:
             for side in Side:
                 for start in (PAST, FUTURE):
                     key = (state, action, side, start)
@@ -36,9 +43,12 @@ def test_every_combination_outside_the_table_is_refused() -> None:
 
 
 def test_allowed_actions_follow_the_table() -> None:
-    assert allowed_actions(S.confirmed, Side.renter, FUTURE, NOW) == [Action.cancel]
+    assert allowed_actions(S.confirmed, Side.renter, FUTURE, NOW) == [BookingAction.cancel]
     assert allowed_actions(S.confirmed, Side.renter, PAST, NOW) == []
-    assert allowed_actions(S.confirmed, Side.lister, PAST, NOW) == [Action.complete, Action.no_show]
+    assert allowed_actions(S.confirmed, Side.lister, PAST, NOW) == [
+        BookingAction.complete,
+        BookingAction.no_show,
+    ]
     assert allowed_actions(S.completed, Side.lister, PAST, NOW) == []
 
 

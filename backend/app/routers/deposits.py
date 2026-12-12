@@ -39,7 +39,7 @@ def _view(db: DB, deposit: Deposit, side: Side) -> DepositOut:
         booking_id=deposit.booking_id,
         amount_kzt=deposit.amount_kzt,
         state=deposit.state,
-        resolution=escrow.RESOLUTIONS.get(escrow.Action(last))
+        resolution=escrow.RESOLUTIONS.get(escrow.DepositAction(last))
         if deposit.state == DepositState.resolved
         else None,
         allowed_actions=escrow.allowed_actions(deposit.state, side),

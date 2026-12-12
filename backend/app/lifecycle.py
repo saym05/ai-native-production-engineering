@@ -15,7 +15,7 @@ from app.models import BookingStatus, Side
 REVIEW_WINDOW = timedelta(days=14)
 
 
-class Action(enum.StrEnum):
+class BookingAction(enum.StrEnum):
     cancel = "cancel"
     complete = "complete"
     no_show = "no_show"
@@ -43,15 +43,15 @@ class Rule:
 BOTH = frozenset(Side)
 LISTER = frozenset({Side.lister})
 
-TRANSITIONS: dict[tuple[BookingStatus, Action], Rule] = {
-    (BookingStatus.confirmed, Action.cancel): Rule(BookingStatus.cancelled, BOTH, False),
-    (BookingStatus.confirmed, Action.complete): Rule(BookingStatus.completed, LISTER, True),
-    (BookingStatus.confirmed, Action.no_show): Rule(BookingStatus.no_show, LISTER, True),
+TRANSITIONS: dict[tuple[BookingStatus, BookingAction], Rule] = {
+    (BookingStatus.confirmed, BookingAction.cancel): Rule(BookingStatus.cancelled, BOTH, False),
+    (BookingStatus.confirmed, BookingAction.complete): Rule(BookingStatus.completed, LISTER, True),
+    (BookingStatus.confirmed, BookingAction.no_show): Rule(BookingStatus.no_show, LISTER, True),
 }
 
 
 def transition(
-    state: BookingStatus, action: Action, side: Side, starts_at: datetime, now: datetime
+    state: BookingStatus, action: BookingAction, side: Side, starts_at: datetime, now: datetime
 ) -> BookingStatus:
     rule = TRANSITIONS.get((state, action))
     if rule is None:
@@ -67,9 +67,9 @@ def transition(
 
 def allowed_actions(
     state: BookingStatus, side: Side, starts_at: datetime, now: datetime
-) -> list[Action]:
+) -> list[BookingAction]:
     allowed = []
-    for action in Action:
+    for action in BookingAction:
         try:
             transition(state, action, side, starts_at, now)
         except TransitionError:

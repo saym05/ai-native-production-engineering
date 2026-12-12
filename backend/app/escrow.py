@@ -18,7 +18,7 @@ from app.models import Side
 SANDBOX_NOTICE = "Sandbox: no money moves. No payment provider is connected."
 
 
-class Action(enum.StrEnum):
+class DepositAction(enum.StrEnum):
     hold = "hold"
     release = "release"
     refund = "refund"
@@ -48,23 +48,23 @@ class Rule:
 RENTER = frozenset({Side.renter})
 LISTER = frozenset({Side.lister})
 
-TRANSITIONS: dict[tuple[State, Action], Rule] = {
-    (State.initiated, Action.hold): Rule(State.held, RENTER),
-    (State.held, Action.release): Rule(State.released_to_lister, RENTER),
-    (State.held, Action.refund): Rule(State.refunded_to_renter, LISTER),
-    (State.held, Action.dispute): Rule(State.disputed, frozenset(Side)),
-    (State.disputed, Action.resolve_release): Rule(State.resolved, RENTER),
-    (State.disputed, Action.resolve_refund): Rule(State.resolved, LISTER),
+TRANSITIONS: dict[tuple[State, DepositAction], Rule] = {
+    (State.initiated, DepositAction.hold): Rule(State.held, RENTER),
+    (State.held, DepositAction.release): Rule(State.released_to_lister, RENTER),
+    (State.held, DepositAction.refund): Rule(State.refunded_to_renter, LISTER),
+    (State.held, DepositAction.dispute): Rule(State.disputed, frozenset(Side)),
+    (State.disputed, DepositAction.resolve_release): Rule(State.resolved, RENTER),
+    (State.disputed, DepositAction.resolve_refund): Rule(State.resolved, LISTER),
 }
 
 # Where the deposit would have gone, for a dispute that ended.
 RESOLUTIONS = {
-    Action.resolve_release: State.released_to_lister,
-    Action.resolve_refund: State.refunded_to_renter,
+    DepositAction.resolve_release: State.released_to_lister,
+    DepositAction.resolve_refund: State.refunded_to_renter,
 }
 
 
-def transition(state: State, action: Action, side: Side) -> State:
+def transition(state: State, action: DepositAction, side: Side) -> State:
     rule = TRANSITIONS.get((state, action))
     if rule is None:
         raise IllegalTransition("This deposit cannot change that way now")
@@ -73,5 +73,7 @@ def transition(state: State, action: Action, side: Side) -> State:
     return rule.to
 
 
-def allowed_actions(state: State, side: Side) -> list[Action]:
-    return [a for a in Action if (rule := TRANSITIONS.get((state, a))) and side in rule.sides]
+def allowed_actions(state: State, side: Side) -> list[DepositAction]:
+    return [
+        a for a in DepositAction if (rule := TRANSITIONS.get((state, a))) and side in rule.sides
+    ]

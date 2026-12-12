@@ -9,25 +9,25 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
 from app.db import get_engine
-from app.escrow import TRANSITIONS, Action, IllegalTransition, State, WrongParty, transition
+from app.escrow import TRANSITIONS, DepositAction, IllegalTransition, State, WrongParty, transition
 from app.models import Side
 from tests.conftest import auth_headers
 from tests.helpers import Headers, book, completed_booking, make_listing
 
 LEGAL = {
-    (State.initiated, Action.hold, Side.renter): State.held,
-    (State.held, Action.release, Side.renter): State.released_to_lister,
-    (State.held, Action.refund, Side.lister): State.refunded_to_renter,
-    (State.held, Action.dispute, Side.renter): State.disputed,
-    (State.held, Action.dispute, Side.lister): State.disputed,
-    (State.disputed, Action.resolve_release, Side.renter): State.resolved,
-    (State.disputed, Action.resolve_refund, Side.lister): State.resolved,
+    (State.initiated, DepositAction.hold, Side.renter): State.held,
+    (State.held, DepositAction.release, Side.renter): State.released_to_lister,
+    (State.held, DepositAction.refund, Side.lister): State.refunded_to_renter,
+    (State.held, DepositAction.dispute, Side.renter): State.disputed,
+    (State.held, DepositAction.dispute, Side.lister): State.disputed,
+    (State.disputed, DepositAction.resolve_release, Side.renter): State.resolved,
+    (State.disputed, DepositAction.resolve_refund, Side.lister): State.resolved,
 }
 
 
 def test_every_combination_outside_the_table_is_refused() -> None:
     for state in State:
-        for action in Action:
+        for action in DepositAction:
             for side in Side:
                 key = (state, action, side)
                 if key in LEGAL:
