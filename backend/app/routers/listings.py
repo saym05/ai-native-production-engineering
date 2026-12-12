@@ -1,7 +1,7 @@
 import logging
 import math
-from datetime import UTC, datetime
-from decimal import Decimal
+from datetime import UTC, datetime, timedelta
+from decimal import ROUND_HALF_UP, Decimal
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, status
@@ -102,6 +102,11 @@ def to_out(item: Listing, distance_km: float | None = None) -> ListingOut:
     )
 
 
+def percent(value: float) -> Decimal:
+    """Rounded as the column stores it, so create and read return the same move-in total."""
+    return Decimal(str(value)).quantize(Decimal("0.01"), ROUND_HALF_UP)
+
+
 def get_owned(db: DB, listing_id: int, user: User) -> Listing:
     item = db.get(Listing, listing_id)
     if item is None:
@@ -182,7 +187,7 @@ def search(
 )
 def create(body: ListingIn, user: Lister, db: DB) -> ListingOut:
     data = body.model_dump()
-    data["commission_pct"] = Decimal(str(body.commission_pct))
+    data["commission_pct"] = percent(body.commission_pct)
     item = Listing(owner_id=user.id, **data)
     if item.lat is None or item.lng is None:
         db.commit()  # do not hold a connection during an external call
@@ -223,17 +228,25 @@ def update(
     item = get_owned(db, listing_id, user)
     old_total, old_complete = item.monthly_total_kzt, item.monthly_total_complete
     for k, v in body.model_dump(exclude_unset=True).items():
-        setattr(item, k, Decimal(str(v)) if k == "commission_pct" else v)
+        setattr(item, k, percent(v) if k == "commission_pct" else v)
     apply_cost(item)
     # A total that shrinks only because the utilities amount was removed is not a price drop.
     lost_utilities = old_complete and not item.monthly_total_complete
     if item.monthly_total_kzt < old_total and not lost_utilities:
+        # Alert only on a new low for the day, so moving the price up and down is silent.
+        lowest_today = db.scalar(
+            select(func.min(PriceChange.new_total_kzt)).where(
+                PriceChange.listing_id == item.id,
+                PriceChange.changed_at > datetime.now(UTC) - timedelta(days=1),
+            )
+        )
         change = PriceChange(
             listing_id=item.id, old_total_kzt=old_total, new_total_kzt=item.monthly_total_kzt
         )
         db.add(change)
         db.flush()
-        if notifications.enqueue_price_drop(db, item, old_total, change.id):
+        new_low = lowest_today is None or item.monthly_total_kzt < lowest_today
+        if new_low and notifications.enqueue_price_drop(db, item, old_total, change.id):
             tasks.add_task(_deliver)
     db.commit()
     return to_out(item)
@@ -321,6 +334,19 @@ def create_slot(listing_id: int, body: SlotIn, user: Lister, db: DB) -> SlotOut:
             status.HTTP_422_UNPROCESSABLE_CONTENT,
             "Slot must be in the future and end after it starts",
         )
+    # Lock the listing so two parallel requests cannot create overlapping slots.
+    db.execute(select(Listing.id).where(Listing.id == item.id).with_for_update())
+    overlap = db.scalar(
+        select(ViewingSlot.id)
+        .where(
+            ViewingSlot.listing_id == item.id,
+            ViewingSlot.starts_at < body.ends_at,
+            ViewingSlot.ends_at > body.starts_at,
+        )
+        .limit(1)
+    )
+    if overlap is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Slot overlaps an existing one")
     slot = ViewingSlot(listing_id=item.id, starts_at=body.starts_at, ends_at=body.ends_at)
     db.add(slot)
     try:

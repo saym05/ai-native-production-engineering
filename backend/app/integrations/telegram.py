@@ -32,6 +32,9 @@ def send_message(chat_id: int, text: str) -> None:
 def verify_secret(header_value: str | None) -> bool:
     """Telegram sends X-Telegram-Bot-Api-Secret-Token on every webhook call."""
     expected = get_settings().telegram_webhook_secret
+    # compare_digest rejects non-ASCII text, so compare bytes.
     return (
-        bool(expected) and header_value is not None and hmac.compare_digest(header_value, expected)
+        bool(expected)
+        and header_value is not None
+        and hmac.compare_digest(header_value.encode(), expected.encode())
     )

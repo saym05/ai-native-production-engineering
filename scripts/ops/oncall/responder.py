@@ -262,6 +262,8 @@ def build_packet(alert: Mapping[str, Any], evidence: Evidence) -> tuple[str, str
     labels = alert.get("labels", {})
     name = labels.get("alertname", "unknown")
     env = labels.get("deployment_environment", "unknown")
+    if env not in ("dev", "prod"):  # the label goes into PromQL and LogQL
+        env = "unknown"
     ns = f"turaq-{env}"
     if ns not in NAMESPACES:
         ns = "turaq-prod"

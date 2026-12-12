@@ -57,7 +57,7 @@ services:
     image: turaq-api:local
     environment: *api-env
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     read_only: true
     tmpfs:
       - /tmp
@@ -76,7 +76,7 @@ services:
       context: ./frontend
     image: turaq-web:local
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     read_only: true
     tmpfs:
       - /tmp
@@ -89,9 +89,9 @@ services:
   otel-lgtm:
     image: grafana/otel-lgtm:0.43.0
     ports:
-      - "3000:3000"   # Grafana
-      - "4317:4317"   # OTLP gRPC
-      - "4318:4318"   # OTLP HTTP
+      - "127.0.0.1:3000:3000"   # Grafana
+      - "127.0.0.1:4317:4317"   # OTLP gRPC
+      - "127.0.0.1:4318:4318"   # OTLP HTTP
 
 volumes:
   pgdata:

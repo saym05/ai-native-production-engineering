@@ -1,0 +1,16 @@
+# The on-call webhook has no authentication, so only Alertmanager may reach it.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: oncall-from-alertmanager
+  namespace: observability
+spec:
+  podSelector:
+    matchLabels: {app.kubernetes.io/name: oncall}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {app.kubernetes.io/name: alertmanager}
+      ports:
+        - {protocol: TCP, port: 8080}

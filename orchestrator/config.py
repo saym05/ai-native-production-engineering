@@ -13,7 +13,7 @@ from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 GITHUB_REPO = "saym05/ai-native-production-engineering"
-BASE_BRANCH = os.environ.get("TURAQ_ORCH_BASE_BRANCH", "feat/13-backend")
+BASE_BRANCH = os.environ.get("TURAQ_ORCH_BASE_BRANCH", "main")
 RUNS_DIR = REPO_ROOT / "docs" / "agents" / "runs"
 WORKTREES_DIR = REPO_ROOT / ".orchestrator" / "worktrees"
 
@@ -70,6 +70,18 @@ HOST_ONLY_ENV = ("TURAQ_ORCH_TELEGRAM_TOKEN", "TURAQ_ORCH_STT_API_KEY")
 
 def child_env() -> dict[str, str]:
     return {k: v for k, v in os.environ.items() if k.upper() not in HOST_ONLY_ENV}
+
+
+SECRET_MARKERS = ("TOKEN", "SECRET", "KEY", "PASSWORD", "CREDENTIAL")
+DAILY_MAX_USD = float(os.environ.get("TURAQ_ORCH_DAILY_MAX_USD", "10"))
+
+
+def qa_env() -> dict[str, str]:
+    """For the QA gate, which executes model-written code. Hides secrets held in environment
+    variables and the gh login; it does not isolate the filesystem or a system keyring."""
+    env = {k: v for k, v in child_env().items() if not any(m in k.upper() for m in SECRET_MARKERS)}
+    env["GH_CONFIG_DIR"] = os.devnull
+    return env
 
 
 ALLOWED_TOOLS: dict[str, list[str]] = {

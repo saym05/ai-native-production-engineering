@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
+from sqlalchemy.exc import DataError
 
 from app.admission import AdmissionMiddleware
 from app.config import get_settings
@@ -18,12 +19,23 @@ from app.telemetry import setup_logging, setup_otel
 setup_logging()
 log = logging.getLogger("turaq.http")
 
+_public_docs = get_settings().env != "prod"
 app = FastAPI(
+    docs_url="/docs" if _public_docs else None,
+    redoc_url="/redoc" if _public_docs else None,
     title="Turaq API",
     version="0.1.0",
     summary="Long-term rentals in Kazakhstan with the full monthly cost in KZT",
     servers=[{"url": "/", "description": "Same origin"}],
 )
+
+
+@app.exception_handler(DataError)
+def invalid_data(_request: Request, _exc: DataError) -> JSONResponse:
+    # An id beyond int32 or a NUL byte in a string is the caller's mistake, not a server fault.
+    return JSONResponse({"detail": "Invalid value"}, status_code=422)
+
+
 app.add_middleware(AdmissionMiddleware)  # added first, so it runs closest to the routes
 app.add_middleware(GZipMiddleware, minimum_size=1024)
 app.add_middleware(

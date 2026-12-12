@@ -19,6 +19,7 @@ from orchestrator.config import (
     QA_BACKEND_CMD,
     child_env,
     gitleaks_binary,
+    qa_env,
 )
 
 CO_AUTHOR = "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
@@ -43,7 +44,7 @@ def sh(argv: list[str], cwd: Path, timeout: int = 900, shell_cmd: str | None = N
         proc = subprocess.run(
             argv,
             cwd=cwd,
-            env=child_env(),
+            env=child_env() if shell_cmd is None else qa_env(),
             capture_output=True,
             encoding="utf-8",
             errors="replace",
