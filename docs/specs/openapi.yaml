@@ -344,6 +344,38 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/listings/{listing_id}/price-insight:
+    get:
+      tags:
+      - listings
+      summary: Get Price Insight
+      operationId: getPriceInsight
+      parameters:
+      - name: listing_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Listing Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PriceInsightOut'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not Found
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /api/v1/listings/{listing_id}/nearby:
     get:
       tags:
@@ -571,6 +603,7 @@ paths:
       tags:
       - bookings
       summary: Mine
+      description: Viewings the caller booked, and viewings booked on the caller's listings.
       operationId: listMyBookings
       responses:
         '200':
@@ -584,12 +617,12 @@ paths:
                 title: Response Listmybookings
       security:
       - HTTPBearer: []
-  /api/v1/bookings/{booking_id}/cancel:
-    post:
+  /api/v1/bookings/{booking_id}:
+    get:
       tags:
       - bookings
-      summary: Cancel
-      operationId: cancelBooking
+      summary: Get One
+      operationId: getBooking
       security:
       - HTTPBearer: []
       parameters:
@@ -612,6 +645,383 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
           description: Not Found
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/bookings/{booking_id}/cancel:
+    post:
+      tags:
+      - bookings
+      summary: Cancel
+      operationId: cancelBooking
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: booking_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Booking Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingOut'
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Conflict
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/bookings/{booking_id}/complete:
+    post:
+      tags:
+      - bookings
+      summary: Complete
+      operationId: completeBooking
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: booking_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Booking Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingOut'
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Conflict
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/bookings/{booking_id}/no-show:
+    post:
+      tags:
+      - bookings
+      summary: No Show
+      operationId: markNoShow
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: booking_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Booking Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingOut'
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Conflict
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/bookings/{booking_id}/reviews:
+    get:
+      tags:
+      - reviews
+      summary: Get Reviews
+      operationId: getReviews
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: booking_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Booking Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewsOut'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not Found
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    post:
+      tags:
+      - reviews
+      summary: Create Review
+      operationId: createReview
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: booking_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Booking Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewIn'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewsOut'
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Conflict
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/bookings/{booking_id}/deposit:
+    post:
+      tags:
+      - sandbox deposits
+      summary: Create
+      description: 'SANDBOX: records a deposit for a completed viewing. No money moves.'
+      operationId: createSandboxDeposit
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: booking_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Booking Id
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 64
+          description: Repeating a request with the same key changes nothing
+          title: Idempotency-Key
+        description: Repeating a request with the same key changes nothing
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DepositOut'
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Conflict
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    get:
+      tags:
+      - sandbox deposits
+      summary: Get One
+      description: 'SANDBOX: no money moves.'
+      operationId: getSandboxDeposit
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: booking_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Booking Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DepositOut'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not Found
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/bookings/{booking_id}/deposit/transitions:
+    post:
+      tags:
+      - sandbox deposits
+      summary: Move
+      description: 'SANDBOX: changes the state of the record. No money moves.'
+      operationId: moveSandboxDeposit
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: booking_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Booking Id
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 64
+          description: Repeating a request with the same key changes nothing
+          title: Idempotency-Key
+        description: Repeating a request with the same key changes nothing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DepositActionIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DepositOut'
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Conflict
         '422':
           description: Validation Error
           content:
@@ -714,6 +1124,26 @@ paths:
                 $ref: '#/components/schemas/Health'
 components:
   schemas:
+    Action:
+      type: string
+      enum:
+      - hold
+      - release
+      - refund
+      - dispute
+      - resolve_release
+      - resolve_refund
+      title: Action
+    Action-Input:
+      type: string
+      enum:
+      - hold
+      - release
+      - refund
+      - dispute
+      - resolve_release
+      - resolve_refund
+      title: Action
     AlertOut:
       properties:
         id:
@@ -753,6 +1183,21 @@ components:
           type: string
           format: date-time
           title: Created At
+        completed_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Completed At
+        side:
+          $ref: '#/components/schemas/Side'
+          description: The caller's side of this booking
+        allowed_actions:
+          items:
+            $ref: '#/components/schemas/app__lifecycle__Action'
+          type: array
+          title: Allowed Actions
+          description: Transitions the caller may make now, from the server's transition table
       type: object
       required:
       - id
@@ -761,12 +1206,17 @@ components:
       - starts_at
       - status
       - created_at
+      - completed_at
+      - side
+      - allowed_actions
       title: BookingOut
     BookingStatus:
       type: string
       enum:
       - confirmed
       - cancelled
+      - completed
+      - no_show
       title: BookingStatus
     CostBreakdown:
       properties:
@@ -808,6 +1258,94 @@ components:
       - commission_pct
       - move_in_kzt
       title: CostBreakdown
+    DepositActionIn:
+      properties:
+        action:
+          $ref: '#/components/schemas/Action-Input'
+      type: object
+      required:
+      - action
+      title: DepositActionIn
+    DepositEventOut:
+      properties:
+        action:
+          type: string
+          title: Action
+        from_state:
+          anyOf:
+          - $ref: '#/components/schemas/DepositState'
+          - type: 'null'
+        to_state:
+          $ref: '#/components/schemas/DepositState'
+        actor_side:
+          $ref: '#/components/schemas/Side'
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - action
+      - from_state
+      - to_state
+      - actor_side
+      - created_at
+      title: DepositEventOut
+    DepositOut:
+      properties:
+        sandbox:
+          type: boolean
+          const: true
+          title: Sandbox
+        notice:
+          type: string
+          title: Notice
+        booking_id:
+          type: integer
+          title: Booking Id
+        amount_kzt:
+          type: integer
+          title: Amount Kzt
+          description: The listing's deposit when the record was created
+        state:
+          $ref: '#/components/schemas/DepositState'
+        resolution:
+          anyOf:
+          - $ref: '#/components/schemas/DepositState'
+          - type: 'null'
+          description: How a resolved dispute ended
+        allowed_actions:
+          items:
+            $ref: '#/components/schemas/Action'
+          type: array
+          title: Allowed Actions
+        events:
+          items:
+            $ref: '#/components/schemas/DepositEventOut'
+          type: array
+          title: Events
+      type: object
+      required:
+      - sandbox
+      - notice
+      - booking_id
+      - amount_kzt
+      - state
+      - resolution
+      - allowed_actions
+      - events
+      title: DepositOut
+      description: A SANDBOX record. No money moves and no payment provider is connected.
+    DepositState:
+      type: string
+      enum:
+      - initiated
+      - held
+      - released_to_lister
+      - refunded_to_renter
+      - disputed
+      - resolved
+      title: DepositState
     FunnelEventIn:
       properties:
         event:
@@ -1202,6 +1740,61 @@ components:
       - kind
       - distance_m
       title: PlaceNearby
+    PriceInsightOut:
+      properties:
+        status:
+          type: string
+          enum:
+          - ok
+          - not_enough_data
+          title: Status
+        scope:
+          anyOf:
+          - type: string
+            enum:
+            - district
+            - city
+          - type: 'null'
+          title: Scope
+        sample_size:
+          type: integer
+          title: Sample Size
+        min_sample:
+          type: integer
+          title: Min Sample
+        median_total_kzt:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Median Total Kzt
+        percentile:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Percentile
+          description: Share of comparables that are cheaper; null when utilities are unknown
+        suggested_rent_min_kzt:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Suggested Rent Min Kzt
+        suggested_rent_max_kzt:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Suggested Rent Max Kzt
+      type: object
+      required:
+      - status
+      - scope
+      - sample_size
+      - min_sample
+      - median_total_kzt
+      - percentile
+      - suggested_rent_min_kzt
+      - suggested_rent_max_kzt
+      title: PriceInsightOut
+      description: Computed from other active listings; not a valuation and not a model.
     Problem:
       properties:
         detail:
@@ -1236,12 +1829,89 @@ components:
       - display_name
       - role
       title: RegisterIn
+    ReviewIn:
+      properties:
+        rating:
+          type: integer
+          maximum: 5.0
+          minimum: 1.0
+          title: Rating
+        text:
+          type: string
+          maxLength: 500
+          minLength: 1
+          title: Text
+      type: object
+      required:
+      - rating
+      - text
+      title: ReviewIn
+    ReviewOut:
+      properties:
+        author_side:
+          $ref: '#/components/schemas/Side'
+        rating:
+          type: integer
+          title: Rating
+        text:
+          type: string
+          title: Text
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - author_side
+      - rating
+      - text
+      - created_at
+      title: ReviewOut
+    ReviewsOut:
+      properties:
+        booking_id:
+          type: integer
+          title: Booking Id
+        mine:
+          anyOf:
+          - $ref: '#/components/schemas/ReviewOut'
+          - type: 'null'
+        theirs:
+          anyOf:
+          - $ref: '#/components/schemas/ReviewOut'
+          - type: 'null'
+          description: Null until both sides have reviewed or the review window has passed
+        can_review:
+          type: boolean
+          title: Can Review
+        window_ends_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Window Ends At
+      type: object
+      required:
+      - booking_id
+      - mine
+      - theirs
+      - can_review
+      - window_ends_at
+      title: ReviewsOut
+      description: What the caller may see of the two reviews of one viewing.
     Role:
       type: string
       enum:
       - renter
       - lister
       title: Role
+    Side:
+      type: string
+      enum:
+      - renter
+      - lister
+      title: Side
+      description: The two parties of a booking.
     SlotIn:
       properties:
         starts_at:
@@ -1360,6 +2030,13 @@ components:
       - msg
       - type
       title: ValidationError
+    app__lifecycle__Action:
+      type: string
+      enum:
+      - cancel
+      - complete
+      - no_show
+      title: Action
   securitySchemes:
     HTTPBearer:
       type: http
