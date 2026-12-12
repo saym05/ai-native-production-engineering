@@ -10,7 +10,7 @@ from sqlalchemy import text
 
 from app.config import get_settings
 from app.db import get_engine
-from app.routers import auth, bookings, listings, telegram
+from app.routers import auth, bookings, events, listings, telegram
 from app.schemas import Health
 from app.telemetry import setup_logging, setup_otel
 
@@ -58,7 +58,7 @@ async def access_log(
     return response
 
 
-for r in (auth.router, listings.router, bookings.router, telegram.router):
+for r in (auth.router, listings.router, bookings.router, events.router, telegram.router):
     app.include_router(r)
 
 

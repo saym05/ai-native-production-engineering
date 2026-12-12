@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { errorMessage, getToken, setToken } from "./api/client";
-import { formatKzt, formatRooms } from "./format";
+import { formatDate, formatDateTime, formatKzt, formatRooms, formatTime } from "./format";
 
 describe("formatKzt", () => {
   it("groups thousands with non-breaking spaces and appends KZT", () => {
@@ -39,5 +39,17 @@ describe("token storage", () => {
     setToken(null);
     expect(getToken()).toBeNull();
     expect(sessionStorage.getItem("turaq.token")).toBeNull();
+  });
+});
+
+// Chromium ships no Kazakh date data (it rendered "2026 M12 12"), Node does: so Kazakh dates
+// are built by hand and these strings must not depend on the runtime.
+describe("Kazakh dates", () => {
+  const iso = new Date(2026, 11, 14, 9, 5).toISOString();
+
+  it("uses Kazakh month and weekday names with a 24-hour clock", () => {
+    expect(formatDate(iso, "kk")).toBe("2026 ж. 14 желтоқсан");
+    expect(formatDateTime(iso, "kk")).toBe("дс, 14 жел., 09:05");
+    expect(formatTime(iso, "kk")).toBe("09:05");
   });
 });

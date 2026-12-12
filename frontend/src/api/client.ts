@@ -30,7 +30,9 @@ export function setToken(token: string | null): void {
 }
 
 const authMiddleware: Middleware = {
-  onRequest({ request }) {
+  onRequest({ request, schemaPath }) {
+    // Funnel events are anonymous: the session token must never travel with them.
+    if (schemaPath === "/api/v1/events") return request;
     const token = getToken();
     if (token !== null) request.headers.set("Authorization", `Bearer ${token}`);
     return request;
@@ -43,11 +45,16 @@ export const API_BASE_URL = env.VITE_API_URL ?? "/";
 export const api = createClient<paths>({ baseUrl: API_BASE_URL });
 api.use(authMiddleware);
 
-export async function fetchSlots(listingId: number): Promise<Slot[]> {
-  const { data } = await api.GET("/api/v1/listings/{listing_id}/slots", {
-    params: { path: { listing_id: listingId } },
-  });
-  return data ?? [];
+/** null means the slots could not be loaded, which is not the same as "no slots". */
+export async function fetchSlots(listingId: number): Promise<Slot[] | null> {
+  try {
+    const { data } = await api.GET("/api/v1/listings/{listing_id}/slots", {
+      params: { path: { listing_id: listingId } },
+    });
+    return data ?? null;
+  } catch {
+    return null;
+  }
 }
 
 /** Extracts a readable message from a FastAPI error body ({detail: string | ValidationError[]}). */
