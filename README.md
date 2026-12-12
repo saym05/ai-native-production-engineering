@@ -58,7 +58,7 @@ On Windows, from the repository root:
 .\start-turaq.ps1 -SeedDemo
 ```
 
-It starts PostgreSQL in Docker, applies migrations, and runs the API and web app in the background. `-SeedDemo` adds 12 listings whose titles start with `DEMO`; they are made up. If PowerShell blocks the script, run it with `powershell -ExecutionPolicy Bypass -File .\start-turaq.ps1`, which changes nothing permanently.
+It starts PostgreSQL in Docker, applies migrations, and runs the API, the notification worker and the web app in the background. `-SeedDemo` adds 12 listings whose titles start with `DEMO`; they are made up. If PowerShell blocks the script, run it with `powershell -ExecutionPolicy Bypass -File .\start-turaq.ps1`, which changes nothing permanently.
 
 | What | Local URL |
 |---|---|

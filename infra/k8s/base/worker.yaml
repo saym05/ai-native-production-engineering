@@ -1,0 +1,85 @@
+# Turaq outbox worker: the api image with another command. It sends the queued notifications
+# (app/worker.py) and serves no port, so liveness is the age of a heartbeat file in /tmp.
+# Rows are claimed with SKIP LOCKED, so more replicas are safe; one is enough here.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+  labels:
+    app.kubernetes.io/name: turaq-worker
+    app.kubernetes.io/component: worker
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: turaq-worker
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: turaq-worker
+        app.kubernetes.io/component: worker
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: worker
+          image: turaq-api:local
+          imagePullPolicy: IfNotPresent
+          command: ["python", "-m", "app.worker"]
+          envFrom:
+            - configMapRef:
+                name: api-config
+          env:
+            # Stays first: the pgbouncer component replaces env/0.
+            - name: TURAQ_DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: turaq-secrets
+                  key: database-url
+            - name: TURAQ_JWT_SECRET  # settings refuse to load without it outside local
+              valueFrom:
+                secretKeyRef:
+                  name: turaq-secrets
+                  key: jwt-secret
+            - name: TURAQ_TELEGRAM_BOT_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: turaq-secrets
+                  key: telegram-bot-token
+                  optional: true
+            - name: TURAQ_SERVICE_NAME  # keeps worker telemetry apart from the API alerts
+              value: turaq-worker
+          resources:
+            requests:
+              cpu: 20m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          livenessProbe:
+            exec:
+              command: ["python", "-m", "app.heartbeat"]
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi

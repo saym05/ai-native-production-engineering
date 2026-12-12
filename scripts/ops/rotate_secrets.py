@@ -69,7 +69,9 @@ def main() -> None:
     secret["metadata"].pop("resourceVersion", None)
     secret["metadata"].get("annotations", {}).pop("kubectl.kubernetes.io/last-applied-configuration", None)
     kubectl(namespace, "replace", "-f", "-", stdin=json.dumps(secret))
-    restart = ["deploy/pgbouncer", "deploy/api"] if what == "db" else ["deploy/api"]
+    restart = ["deploy/api", "deploy/worker"]  # both read these values at start
+    if what == "db":
+        restart.insert(0, "deploy/pgbouncer")
     for target in restart:
         kubectl(namespace, "rollout", "restart", target)
     for target in restart:

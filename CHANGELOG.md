@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Notifications are delivered by a separate worker process (`python -m app.worker`) with retry backoff, no longer by the API (#48).
 - Cancelling a viewing that is already cancelled or has started now returns 409. `GET /me/bookings` also lists viewings on the caller's own listings.
 
 ### Fixed

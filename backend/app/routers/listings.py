@@ -5,13 +5,12 @@ from datetime import UTC, datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, status
+from fastapi import APIRouter, HTTPException, Query, status
 from sqlalchemy import ColumnElement, Float, Select, cast, func, null, select, type_coerce
 from sqlalchemy.exc import IntegrityError
 
 from app import notifications
 from app.costs import monthly_cost
-from app.db import get_session
 from app.insight import MIN_SAMPLE, price_insight
 from app.integrations import geo
 from app.integrations.resilience import ExternalUnavailable
@@ -255,9 +254,7 @@ def get_price_insight(listing_id: int, db: DB) -> PriceInsightOut:
     responses={**NOT_FOUND, 403: {"model": Problem}},
     operation_id="updateListing",
 )
-def update(
-    listing_id: int, body: ListingPatch, user: Lister, db: DB, tasks: BackgroundTasks
-) -> ListingOut:
+def update(listing_id: int, body: ListingPatch, user: Lister, db: DB) -> ListingOut:
     item = get_owned(db, listing_id, user)
     old_total, old_complete = item.monthly_total_kzt, item.monthly_total_complete
     for k, v in body.model_dump(exclude_unset=True).items():
@@ -279,15 +276,10 @@ def update(
         db.add(change)
         db.flush()
         new_low = lowest_today is None or item.monthly_total_kzt < lowest_today
-        if new_low and notifications.enqueue_price_drop(db, item, old_total, change.id):
-            tasks.add_task(_deliver)
+        if new_low:  # written in this transaction; the worker process sends it
+            notifications.enqueue_price_drop(db, item, old_total, change.id)
     db.commit()
     return to_out(item)
-
-
-def _deliver() -> None:
-    for db in get_session():
-        notifications.deliver_pending(db)
 
 
 @router.get(

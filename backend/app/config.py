@@ -33,6 +33,7 @@ class Settings(BaseSettings):
     db_max_overflow: int = 20
     max_in_flight: int = 24
     admission_wait_seconds: float = 10.0
+    worker_poll_seconds: float = 5.0
     # Telemetry
     otel_enabled: bool = False
     otel_endpoint: str = "http://localhost:4318"

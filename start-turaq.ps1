@@ -63,6 +63,15 @@ if (-not (Test-Url 'http://127.0.0.1:8000/healthz')) {
 }
 Wait-Url 'http://127.0.0.1:8000/readyz' 'API'
 
+# The worker sends queued notifications; it serves no port, so the recorded process is the check.
+$workerPid = Join-Path $run 'worker.pid'
+if (-not ((Test-Path $workerPid) -and (Get-Process -Id ([int](Get-Content $workerPid)) -ErrorAction SilentlyContinue))) {
+    $worker = Start-Process uv -ArgumentList 'run', 'python', '-m', 'app.worker' `
+        -WorkingDirectory (Join-Path $root 'backend') -WindowStyle Hidden -PassThru `
+        -RedirectStandardOutput (Join-Path $run 'worker.log') -RedirectStandardError (Join-Path $run 'worker.err.log')
+    $worker.Id | Out-File -Encoding ascii $workerPid
+}
+
 if (-not (Test-Url 'http://localhost:5173')) {
     $web = Start-Process cmd -ArgumentList '/c', 'npm run dev' -WorkingDirectory (Join-Path $root 'frontend') `
         -WindowStyle Hidden -PassThru `

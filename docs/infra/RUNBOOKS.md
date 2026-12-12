@@ -22,7 +22,7 @@ Issue #25. Each runbook lists the signal, the first checks, and the fix. Command
 
 - Signal: warning logs `"<name> attempt N failed"` and `circuit open`; nearby panel shows `available: false`; notifications table grows with `sent_at IS NULL`.
 - Check: `SELECT count(*) FROM notifications WHERE sent_at IS NULL;` and provider status pages.
-- Fix: nothing to restart; the breaker reopens after its reset window and the outbox retries up to 5 times. If Telegram is down for hours, re-run delivery later (`deliver_pending`). Do not raise retry counts during an outage.
+- Fix: nothing to restart; the breaker reopens after its reset window. The worker (`deploy/worker`) retries each message after 30, 60, 120 and 240 s and gives up after 5 attempts. After a long outage, re-queue the given-up rows: `UPDATE notifications SET attempts = 0 WHERE sent_at IS NULL AND attempts >= 5;`. Do not raise retry counts during an outage.
 
 ## 4. Latency SLO breach (p95 above 500 ms)
 
