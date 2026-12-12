@@ -85,6 +85,12 @@ class WebhookTest(unittest.TestCase):
         self.assertIn("section 2. Database unavailable", packet)
         self.assertNotIn("rollout undo", packet)
 
+    def test_environment_label_cannot_inject_into_queries(self) -> None:
+        fake = Fake()
+        labels = {"alertname": "X", "deployment_environment": 'dev"} or up{a="'}
+        responder.handle_webhook({"alerts": [{**ALERT, "labels": labels}]}, CONFIG, fake)
+        self.assertFalse([r for r in fake.requests if "or+up" in r.full_url or "or%20up" in r.full_url])
+
     def test_resolved_alert_sends_nothing(self) -> None:
         fake = Fake()
         resolved = ALERT | {"status": "resolved"}

@@ -72,6 +72,18 @@ def child_env() -> dict[str, str]:
     return {k: v for k, v in os.environ.items() if k.upper() not in HOST_ONLY_ENV}
 
 
+SECRET_MARKERS = ("TOKEN", "SECRET", "KEY", "PASSWORD", "CREDENTIAL")
+DAILY_MAX_USD = float(os.environ.get("TURAQ_ORCH_DAILY_MAX_USD", "10"))
+
+
+def qa_env() -> dict[str, str]:
+    """For the QA gate, which executes model-written code. Hides secrets held in environment
+    variables and the gh login; it does not isolate the filesystem or a system keyring."""
+    env = {k: v for k, v in child_env().items() if not any(m in k.upper() for m in SECRET_MARKERS)}
+    env["GH_CONFIG_DIR"] = os.devnull
+    return env
+
+
 ALLOWED_TOOLS: dict[str, list[str]] = {
     "intake": ["Read", "Glob", "Grep"],
     "pm": ["Read", "Glob", "Grep", "Edit", "Write"],

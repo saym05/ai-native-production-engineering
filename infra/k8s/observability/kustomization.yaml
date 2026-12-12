@@ -4,5 +4,6 @@ resources:
   - lgtm.yaml
   - alertmanager.yaml
   - oncall.yaml
+  - networkpolicy.yaml
   - ../../observability              # ConfigMaps: prometheus config, alert rules, alertmanager
   - ../../../scripts/ops/oncall      # ConfigMap: on-call helper source

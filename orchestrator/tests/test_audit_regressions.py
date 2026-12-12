@@ -2,16 +2,19 @@
 
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import sys
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 import pytest
 
 from orchestrator import llm, tools
-from orchestrator.config import ALLOWED_TOOLS, BASE_BRANCH
+from orchestrator.config import ALLOWED_TOOLS, BASE_BRANCH, qa_env
+from orchestrator.telegram_bot import Bot, spent_today
 
 HOST_SECRETS = ("TURAQ_ORCH_TELEGRAM_TOKEN", "TURAQ_ORCH_STT_API_KEY")
 
@@ -114,3 +117,39 @@ def test_history_scan_fails_closed_when_the_base_branch_is_missing(
     monkeypatch.setattr(tools, "sh", fake_sh)
     result = tools.GitleaksScanner("gitleaks").scan(tmp_path, [])
     assert result["ok"] is False
+
+
+def test_group_chat_messages_do_not_start_runs() -> None:
+    bot = Bot(_Silent(), {111}, None, lambda _t, _b: None)  # type: ignore[arg-type, return-value]
+    bot.handle({"update_id": 1, "message": {"chat": {"id": 111, "type": "group"}, "text": "x"}})
+    assert bot.transport.sent == []  # type: ignore[attr-defined]
+
+
+def test_no_new_run_once_the_daily_budget_is_spent(tmp_path: Path) -> None:
+    today = datetime.now(UTC).date().isoformat()
+    for i in range(4):
+        run = tmp_path / f"run{i}"
+        run.mkdir()
+        (run / "state.json").write_text(
+            json.dumps({"created_at": f"{today}T01:00:00+00:00", "totals": {"cost_usd": 2.6}})
+        )
+    assert spent_today(tmp_path) == pytest.approx(10.4)
+    bot = Bot(_Silent(), {111}, None, lambda _t, _b: None, spent=lambda: spent_today(tmp_path))  # type: ignore[arg-type, return-value]
+    bot.handle({"update_id": 1, "message": {"chat": {"id": 111}, "text": "add a feature"}})
+    assert "Daily budget" in bot.transport.sent[-1][1]  # type: ignore[attr-defined]
+
+
+def test_qa_commands_do_not_see_host_secrets(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("GH_TOKEN", "x")
+    monkeypatch.setenv("SOME_API_KEY", "x")
+    env = qa_env()
+    assert "GH_TOKEN" not in env and "SOME_API_KEY" not in env
+    assert env["GH_CONFIG_DIR"] != ""
+
+
+class _Silent:
+    def __init__(self) -> None:
+        self.sent: list[tuple[int, str]] = []
+
+    def send_message(self, chat_id: int, text: str) -> None:
+        self.sent.append((chat_id, text))

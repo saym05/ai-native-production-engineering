@@ -20,10 +20,12 @@ import urllib.parse
 import urllib.request
 import uuid
 from collections.abc import Callable
+from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any, Protocol
 
 from orchestrator.cli import build_context, new_state
-from orchestrator.config import Budgets
+from orchestrator.config import DAILY_MAX_USD, RUNS_DIR, Budgets
 from orchestrator.graph import Runner
 from orchestrator.state import RunState
 
@@ -109,6 +111,17 @@ def transcriber_from_env(env: dict[str, str]) -> Transcriber | None:
     return None
 
 
+def spent_today(runs_dir: Path = RUNS_DIR) -> float:
+    """Cost of today's runs (UTC), read from the persisted run states so a restart keeps it."""
+    today = datetime.now(UTC).date().isoformat()
+    total = 0.0
+    for state_file in runs_dir.glob("*/state.json"):
+        data = json.loads(state_file.read_text(encoding="utf-8"))
+        if str(data.get("created_at", "")).startswith(today):
+            total += float(data.get("totals", {}).get("cost_usd", 0.0))
+    return total
+
+
 def parse_allowed(raw: str) -> set[int]:
     return {int(x) for x in raw.replace(" ", "").split(",") if x}
 
@@ -143,12 +156,14 @@ class Bot:
         runner: Runner,
         make_state: StateFactory,
         transcriber: Transcriber | None = None,
+        spent: Callable[[], float] | None = None,
     ) -> None:
         self.transport = transport
         self.allowed = allowed
         self.runner = runner
         self.make_state = make_state
         self.transcriber = transcriber
+        self.spent = spent or spent_today
         self.pending: dict[int, RunState] = {}  # chat id -> run waiting for a clarification
         self.offset = 0
 
@@ -175,8 +190,8 @@ class Bot:
     def handle(self, update: dict[str, Any]) -> None:
         msg = update.get("message") or {}
         chat_id = int(msg.get("chat", {}).get("id", 0))
-        if not chat_id:
-            return
+        if not chat_id or msg["chat"].get("type", "private") != "private":
+            return  # in a group, every member could start paid runs
         if chat_id not in self.allowed:
             self.reply(chat_id, "This chat is not on the allow-list.")
             return
@@ -185,6 +200,9 @@ class Bot:
             return
         if text.strip() in ("/start", "/help"):
             self.reply(chat_id, HELP)
+            return
+        if self.spent() >= DAILY_MAX_USD:
+            self.reply(chat_id, f"Daily budget of {DAILY_MAX_USD:.2f} USD is spent. Try tomorrow.")
             return
         waiting = self.pending.pop(chat_id, None)
         if waiting is not None:

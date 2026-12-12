@@ -104,3 +104,24 @@ Load and denial-of-service behaviour, the full Playwright suite, container image
 scans, the running kind cluster (manifests were read only), Terraform against a cloud account,
 Semgrep locally (it runs in CI), a real Telegram bot or a real orchestrator run with `claude`,
 browser-based QA of the UI, and dynamic scanning tools.
+
+## Follow-up on the open findings (2026-12-12, later the same day)
+
+| ID | Now | What changed |
+|---|---|---|
+| R1 | **Open (High)**, partly reduced | The QA gate no longer receives secret-named environment variables or the `gh` config directory. It still runs model-written code on the host, and a system keyring or the filesystem stays reachable |
+| R2 | Fixed | No new run once today's recorded spend reaches `TURAQ_ORCH_DAILY_MAX_USD` (default 10). A timed-out call still records 0 |
+| R3 | Fixed | Startup fails on the public default secret outside `local` and `compose`; Compose ports bind to 127.0.0.1 |
+| R4 | Partly fixed | Environment label allow-listed; NetworkPolicy admits only Alertmanager. No webhook secret or rate cap |
+| R5 | Fixed | At most two upcoming viewings per renter and listing; the owner can cancel |
+| R6 | Fixed | Watchers are told only about a new 24-hour low |
+| R7 | Fixed | Overlapping slots are refused under a lock on the listing |
+| R8 | Fixed | Invalid ids, numbers and NUL bytes give 422; non-ASCII webhook secret gives 401 |
+| R9 | Fixed | Commission rounded before the move-in total is computed |
+| R14 | Partly fixed | `/docs` off in prod; uvicorn access log off |
+| R17 | Fixed | The dev bot ignores group chats |
+| R19 | Fixed | Default base branch is `main` |
+| R20 | Partly fixed | Compose ports bind to 127.0.0.1; the local observability pod still runs as root |
+
+R10, R11, R12, R13, R15, R16 and R18 are unchanged and accepted for the course scope.
+
