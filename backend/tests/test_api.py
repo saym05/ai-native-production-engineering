@@ -282,3 +282,39 @@ def test_geo_search_loads_only_the_requested_page(
     assert [i["title"] for i in body["items"]] == ["geo 2", "geo 3"]
     assert body["items"][0]["distance_km"] == 0.22
     assert len(loaded) <= 2
+
+
+def test_patch_rejects_null_for_required_fields(client: TestClient, lister: dict[str, str]) -> None:
+    """An explicit null in a PATCH must be a 422, not a database or arithmetic error."""
+    item = listing(client, lister)
+    safe = TestClient(client.app, raise_server_exceptions=False)
+    for field in ("title", "description", "rent_kzt", "deposit_kzt", "commission_pct", "status"):
+        r = safe.patch(f"/api/v1/listings/{item['id']}", json={field: None}, headers=lister)
+        assert r.status_code == 422, f"{field}: {r.status_code} {r.text}"
+
+
+def test_removing_utilities_amount_is_not_a_price_drop(
+    client: TestClient, lister: dict[str, str], renter: dict[str, str]
+) -> None:
+    """The total shrinks because utilities became unknown; watchers must not be told it dropped."""
+    item = listing(client, lister, utilities_kzt=40_000)
+    client.post(f"/api/v1/listings/{item['id']}/alerts", headers=renter)
+    r = client.patch(f"/api/v1/listings/{item['id']}", json={"utilities_kzt": None}, headers=lister)
+    assert r.json()["cost"]["monthly_total_complete"] is False
+    for db in get_session():
+        assert db.scalars(select(Notification)).all() == []
+
+
+def test_archived_listing_cannot_be_booked(
+    client: TestClient, lister: dict[str, str], renter: dict[str, str]
+) -> None:
+    item = listing(client, lister)
+    sid = client.post(
+        f"/api/v1/listings/{item['id']}/slots",
+        json={"starts_at": future(24), "ends_at": future(25)},
+        headers=lister,
+    ).json()["id"]
+    client.patch(f"/api/v1/listings/{item['id']}", json={"status": "archived"}, headers=lister)
+    r = client.post(f"/api/v1/slots/{sid}/bookings", headers=renter)
+    assert r.status_code == 409
+    assert r.json()["detail"] == "Listing is archived"

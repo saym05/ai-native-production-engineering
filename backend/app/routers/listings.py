@@ -220,11 +220,13 @@ def update(
     listing_id: int, body: ListingPatch, user: Lister, db: DB, tasks: BackgroundTasks
 ) -> ListingOut:
     item = get_owned(db, listing_id, user)
-    old_total = item.monthly_total_kzt
+    old_total, old_complete = item.monthly_total_kzt, item.monthly_total_complete
     for k, v in body.model_dump(exclude_unset=True).items():
         setattr(item, k, Decimal(str(v)) if k == "commission_pct" else v)
     apply_cost(item)
-    if item.monthly_total_kzt < old_total:
+    # A total that shrinks only because the utilities amount was removed is not a price drop.
+    lost_utilities = old_complete and not item.monthly_total_complete
+    if item.monthly_total_kzt < old_total and not lost_utilities:
         change = PriceChange(
             listing_id=item.id, old_total_kzt=old_total, new_total_kzt=item.monthly_total_kzt
         )
