@@ -102,7 +102,12 @@ ALLOWED_TOOLS: dict[str, list[str]] = {
     ],
 }
 
-QA_BACKEND_CMD = "uv run ruff check . && uv run mypy app && uv run pytest -q"
+QA_BACKEND_CMD = (
+    "uv run ruff check . && uv run mypy app && uv run pytest -q"
+    " && uv run alembic upgrade head && uv run alembic check"
+    " && uv run python -m scripts.export_openapi"
+    " && git diff --exit-code -- ../docs/specs/openapi.yaml"
+)
 
 
 def gitleaks_binary() -> str:

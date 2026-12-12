@@ -51,7 +51,7 @@ Changes from the graph in requirements 2.3:
   runs on missing output.
 - `user_reply -> intake` (user answered): a clarification answered from the phone or the CLI
   goes back through intake before any dev budget is spent.
-- `deploy_dev` pushes the branch and opens a PR against `feat/13-backend`. There is no DEV
+- `deploy_dev` pushes the branch and opens a PR against `main`. There is no DEV
   cluster yet, so it does not deploy anything, and the PR body says that.
 - `human_gate` is a pause. `deploy_prod` runs only after `python -m orchestrator approve <run_id>
   --by <name>`, and all it does is record the approval. The orchestrator never merges.
@@ -62,11 +62,11 @@ Changes from the graph in requirements 2.3:
 |---|---|---|
 | intake | Necessity validator. Reads PRD and architecture, returns `approve`, `clarify` (up to 3 questions) or `reject` as JSON | yes, read-only tools |
 | user_reply | Posts the rejection or the questions on the Issue (and in Telegram). Status `rejected` or `awaiting_user` | no |
-| pm | Creates the isolated worktree `.orchestrator/worktrees/<run_id>` on branch `agent/<issue>-<slug>` from `origin/feat/13-backend`, then has the model update `docs/specs/PRD.md` and `ACCEPTANCE.md`. Commits `docs(spec): ... Refs #n` | yes, edit tools |
+| pm | Creates the isolated worktree `.orchestrator/worktrees/<run_id>` on branch `agent/<issue>-<slug>` from `origin/main`, then has the model update `docs/specs/PRD.md` and `ACCEPTANCE.md`. Commits `docs(spec): ... Refs #n` | yes, edit tools |
 | eng_review | Implementation plan: files, route, schema, authz, tests, risks | yes, read-only tools |
 | dev | Implements in the worktree and runs the QA command itself. The runner commits `feat: ... Closes #n` | yes, edit tools plus `uv run` |
-| qa | `cd backend && uv run ruff check . && uv run mypy app && uv run pytest -q`, frontend lint/typecheck/test/build if `frontend/package.json` exists, `gitleaks dir` on every changed file and `gitleaks git` over the branch commits. Fails if dev committed nothing | no |
-| deploy_dev | `git push -u origin agent/...` and `gh pr create --base feat/13-backend` with labels `ai-agent,feature` (+ `phone-triggered`). The body carries `Closes #n`, the spec diff, the test report, the gitleaks summary and a per-node cost table | no |
+| qa | `cd backend`: ruff, mypy, pytest, `alembic upgrade head` and `alembic check` (local development database), then an OpenAPI regeneration that must leave `openapi.yaml` unchanged; frontend lint/typecheck/test/build if `frontend/package.json` exists, `gitleaks dir` on every changed file and `gitleaks git` over the branch commits. Fails if dev committed nothing | no |
+| deploy_dev | `git push -u origin agent/...` and `gh pr create --base main` with labels `ai-agent,feature` (+ `phone-triggered`). The body carries `Closes #n`, the spec diff, the test report, the gitleaks summary and a per-node cost table | no |
 | human_gate | Status `awaiting_human_approval` | no |
 | deploy_prod | Records who approved. The merge and the prod deploy stay with a human | no |
 | escalate | Status `escalated`. Comments the reason on the Issue | no |
@@ -135,7 +135,7 @@ uv run --project orchestrator python -m orchestrator run --title Demo --driver f
 
 Real runs start with a preflight: `git`, `gh`, `uv`, `claude` and `gitleaks` must resolve, or
 the run stops before any Issue is created. Environment overrides: `TURAQ_ORCH_BASE_BRANCH`
-(default `feat/13-backend`) and `TURAQ_ORCH_GITLEAKS` (path to the binary when it is not on
+(default `main`), `TURAQ_ORCH_DAILY_MAX_USD` (default 10, no new run once today's recorded spend reaches it) and `TURAQ_ORCH_GITLEAKS` (path to the binary when it is not on
 `PATH`).
 
 Every run without `--issue` starts by creating an Issue with labels `feature`, `ai-agent`, any
