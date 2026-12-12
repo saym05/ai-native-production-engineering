@@ -13,7 +13,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Protocol
 
-from orchestrator.config import BASE_BRANCH, GITHUB_REPO, QA_BACKEND_CMD, gitleaks_binary
+from orchestrator.config import (
+    BASE_BRANCH,
+    GITHUB_REPO,
+    QA_BACKEND_CMD,
+    child_env,
+    gitleaks_binary,
+)
 
 CO_AUTHOR = "Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"
 
@@ -37,6 +43,7 @@ def sh(argv: list[str], cwd: Path, timeout: int = 900, shell_cmd: str | None = N
         proc = subprocess.run(
             argv,
             cwd=cwd,
+            env=child_env(),
             capture_output=True,
             encoding="utf-8",
             errors="replace",
@@ -283,10 +290,12 @@ class SecurityScanner(Protocol):
 
 
 class GitleaksScanner:
-    """`gitleaks dir` over every file the agent changed (scanning .venv would be noise)."""
+    """`gitleaks dir` over every file the agent changed (scanning .venv would be noise), and
+    `gitleaks git` over the branch commits, because a push publishes those too."""
 
-    def __init__(self, binary: str | None = None) -> None:
+    def __init__(self, binary: str | None = None, base: str = BASE_BRANCH) -> None:
         self.binary = binary or gitleaks_binary()
+        self.base = base
 
     def scan(self, worktree: Path, files: list[str]) -> dict[str, object]:
         findings = 0
@@ -302,8 +311,21 @@ class GitleaksScanner:
                 findings += 1
             elif res.code != 0:
                 errors.append(f"{rel}: {res.out[-200:]}")
+        # gitleaks exits 0 with nothing scanned on an unknown range, so check the base first.
+        base = f"origin/{self.base}"
+        if not sh(["git", "rev-parse", "--verify", "--quiet", base], worktree).ok:
+            errors.append(f"history: base {base} not found")
+        history = sh(
+            [self.binary, "git", f"--log-opts={base}..HEAD", "--no-banner"]
+            + ["--redact", "--exit-code", "3", "."],
+            worktree,
+        )
+        if history.code == 3:
+            findings += 1
+        elif history.code != 0:
+            errors.append(f"history: {history.out[-200:]}")
         return {
-            "tool": "gitleaks dir",
+            "tool": "gitleaks dir + git",
             "files_scanned": scanned,
             "files_with_leaks": findings,
             "errors": errors,

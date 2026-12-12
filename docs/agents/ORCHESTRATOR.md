@@ -65,11 +65,22 @@ Changes from the graph in requirements 2.3:
 | pm | Creates the isolated worktree `.orchestrator/worktrees/<run_id>` on branch `agent/<issue>-<slug>` from `origin/feat/13-backend`, then has the model update `docs/specs/PRD.md` and `ACCEPTANCE.md`. Commits `docs(spec): ... Refs #n` | yes, edit tools |
 | eng_review | Implementation plan: files, route, schema, authz, tests, risks | yes, read-only tools |
 | dev | Implements in the worktree and runs the QA command itself. The runner commits `feat: ... Closes #n` | yes, edit tools plus `uv run` |
-| qa | `cd backend && uv run ruff check . && uv run mypy app && uv run pytest -q`, frontend lint/typecheck/test/build if `frontend/package.json` exists, `gitleaks dir` on every changed file. Fails if dev committed nothing | no |
+| qa | `cd backend && uv run ruff check . && uv run mypy app && uv run pytest -q`, frontend lint/typecheck/test/build if `frontend/package.json` exists, `gitleaks dir` on every changed file and `gitleaks git` over the branch commits. Fails if dev committed nothing | no |
 | deploy_dev | `git push -u origin agent/...` and `gh pr create --base feat/13-backend` with labels `ai-agent,feature` (+ `phone-triggered`). The body carries `Closes #n`, the spec diff, the test report, the gitleaks summary and a per-node cost table | no |
 | human_gate | Status `awaiting_human_approval` | no |
 | deploy_prod | Records who approved. The merge and the prod deploy stay with a human | no |
 | escalate | Status `escalated`. Comments the reason on the Issue | no |
+
+## What the model may run
+
+`ALLOWED_TOOLS` in `orchestrator/config.py`. The dev node may run `uv run` only for ruff, mypy,
+pytest, alembic and the contract export, plus `uv sync`, `git status` and `git diff`. The model
+and QA subprocesses do not inherit the bot's Telegram token or speech-to-text key.
+
+This is not a sandbox. pytest, alembic, `uv sync` and the `npm` QA steps execute code and
+dependencies that the model wrote, with the host user's rights (including `gh` credentials), and
+the run budget is per run, not per day. Only allow-list chats you trust, and prefer a throwaway VM
+or container for unattended runs. Details: `docs/security/AUDIT.md`.
 
 ## Hard budgets (`orchestrator/config.py`)
 

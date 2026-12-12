@@ -4,12 +4,15 @@ import copy
 import json
 import logging
 import os
+import re
 import socket
 import sys
 from typing import Any
 
 from fastapi import FastAPI
 from opentelemetry import metrics, trace
+from opentelemetry.instrumentation.httpx import HTTPXClientInstrumentor, RequestInfo
+from opentelemetry.trace import Span, TracerProvider
 
 from app.config import get_settings
 
@@ -57,12 +60,32 @@ class ExportHandler(logging.Handler):
         self.target.handle(safe)
 
 
+# The Telegram Bot API carries the token in the URL path.
+_BOT_TOKEN = re.compile(r"/bot[^/?#\s]+")
+
+
+def _redact_span_url(span: Span, request: RequestInfo) -> None:
+    url = str(request.url)
+    safe = _BOT_TOKEN.sub("/bot[redacted]", url)
+    if safe != url:  # both the old and the stable HTTP semantic convention names
+        span.set_attribute("http.url", safe)
+        span.set_attribute("url.full", safe)
+
+
+def instrument_httpx(tracer_provider: TracerProvider | None = None) -> None:
+    HTTPXClientInstrumentor().instrument(
+        tracer_provider=tracer_provider, request_hook=_redact_span_url
+    )
+
+
 def setup_logging() -> None:
     handler = logging.StreamHandler(sys.stdout)
     handler.setFormatter(JsonFormatter())
     root = logging.getLogger()
     root.handlers = [handler]
     root.setLevel(logging.INFO)
+    # httpx logs every request URL at INFO: that holds the bot token and searched addresses.
+    logging.getLogger("httpx").setLevel(logging.WARNING)
 
 
 def setup_otel(app: FastAPI) -> None:
@@ -74,7 +97,6 @@ def setup_otel(app: FastAPI) -> None:
     from opentelemetry.exporter.otlp.proto.http.metric_exporter import OTLPMetricExporter
     from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
     from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
-    from opentelemetry.instrumentation.httpx import HTTPXClientInstrumentor
     from opentelemetry.instrumentation.sqlalchemy import SQLAlchemyInstrumentor
     from opentelemetry.sdk._logs import LoggerProvider, LoggingHandler
     from opentelemetry.sdk._logs.export import BatchLogRecordProcessor
@@ -110,4 +132,4 @@ def setup_otel(app: FastAPI) -> None:
     metrics.set_meter_provider(MeterProvider(resource=res, metric_readers=[reader]))
     FastAPIInstrumentor.instrument_app(app, excluded_urls="healthz,readyz")
     SQLAlchemyInstrumentor().instrument(engine=get_engine())
-    HTTPXClientInstrumentor().instrument()
+    instrument_httpx()
