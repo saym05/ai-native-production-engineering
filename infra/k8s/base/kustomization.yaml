@@ -17,6 +17,9 @@ configMapGenerator:
       - TURAQ_ENV=base
       - TURAQ_CORS_ORIGINS=https://HOST_PLACEHOLDER
       - TURAQ_OTEL_ENABLED=true
+      # Keep 10% of traces; metrics and logs stay complete (docs/load-testing/REPORT.md).
+      - OTEL_TRACES_SAMPLER=parentbased_traceidratio
+      - OTEL_TRACES_SAMPLER_ARG=0.1
       - TURAQ_OTEL_ENDPOINT=http://lgtm.observability.svc.cluster.local:4318
       - TURAQ_SERVICE_NAME=turaq-api
       # Few glibc arenas: with ~40 request threads per worker, per-thread arenas inflate memory.
