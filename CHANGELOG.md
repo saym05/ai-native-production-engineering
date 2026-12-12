@@ -6,3 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Added
+
+- Russian, Kazakh and English interface, redesigned screens, listing edit and archive, alerts page, automated accessibility checks.
+- Sharing a listing's monthly cost, and an anonymous first-party funnel (aggregate counters only).
+- PgBouncer, daily database backups with a restore drill, log export to Loki, alert rules, a read-only on-call helper and a chaos drill.
+- Terraform for the target cloud setup (validated, never applied), secret rotation script, cost estimate.
+- Windows start, stop, check and test scripts.
+
+### Fixed
+
+- A null value in a listing update returned 500.
+- Removing the utilities amount sent a false price-drop alert.
+- A viewing slot of an archived listing could be booked.
+- Out-of-memory restarts from password hashing, and geo search loading every row.

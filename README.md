@@ -14,7 +14,7 @@ This is a hypothesis. No customer interviews have been recorded yet (see [Projec
 
 Every listing has a `monthly_total_kzt` computed from rent, utilities, deposit and commission, and search sorts and filters on that total. A listing with unknown utilities is flagged as incomplete instead of being presented as cheap. The maths is pure code in [`backend/app/costs.py`](backend/app/costs.py).
 
-Around it: listing creation for owners, search by city, budget, rooms and distance, viewing slots with booking (no double booking), price-change alerts over Telegram, and nearby places from OpenStreetMap.
+Around it: listing creation for owners, search by city, budget, rooms and distance, viewing slots with booking (no double booking), price-change alerts over Telegram, and nearby places from OpenStreetMap. The interface is in Russian, Kazakh and English (the Russian and Kazakh text still needs [native-speaker review](docs/product/localisation.md)), and a listing can be shared with its full monthly cost.
 
 ## Architecture
 
@@ -23,7 +23,8 @@ flowchart LR
   U[Browser] -->|TLS| I[ingress-nginx]
   I -->|/| W[web: React build on nginx]
   I -->|/api| A[api: FastAPI]
-  A --> P[(PostgreSQL)]
+  A --> B[PgBouncer]
+  B --> P[(PostgreSQL)]
   A -->|timeout, retry, breaker| X[Nominatim, Overpass, Telegram]
   A -->|OTLP| O[Collector, Prometheus, Tempo, Loki, Grafana]
 ```
@@ -101,7 +102,13 @@ The password above is for a local throwaway container. Migrations are forward on
 .\run-tests.ps1
 ```
 
-It runs lint, type checks and tests for the backend, orchestrator and frontend, and prints a pass or fail table. Add `-E2E` for the browser test while the app is running. The individual commands are in [`AGENTS.md`](AGENTS.md).
+It runs lint, type checks and tests for the backend, orchestrator and frontend, and prints a pass or fail table. Add `-E2E` for the browser tests while the app is running; the first time, run `npx playwright install chromium` in `frontend/`. The individual commands are in [`AGENTS.md`](AGENTS.md).
+
+The product funnel report reads the local database (run in `backend/`):
+
+```powershell
+uv run python -m scripts.funnel_report
+```
 
 Load test smoke run:
 
@@ -125,7 +132,7 @@ Needs kind, kubectl, helm and openssl. In Git Bash:
 infra/kind/up.sh
 ```
 
-This creates a local cluster with `turaq-dev` and `turaq-prod` namespaces, ingress, autoscaling and the observability stack. Secrets are generated at run time. Add `127.0.0.1 dev.turaq.local app.turaq.local api.turaq.local` to the hosts file; certificates are self-signed. Details and captured evidence: [`docs/infra/README.md`](docs/infra/README.md), runbooks: [`docs/infra/RUNBOOKS.md`](docs/infra/RUNBOOKS.md).
+This creates a local cluster with `turaq-dev` and `turaq-prod` namespaces, ingress, autoscaling, PgBouncer, daily database backups and the observability stack with alerts. Secrets are generated at run time. Add `127.0.0.1 dev.turaq.local app.turaq.local api.turaq.local` to the hosts file; certificates are self-signed. Details and captured evidence: [`docs/infra/README.md`](docs/infra/README.md), runbooks: [`docs/infra/RUNBOOKS.md`](docs/infra/RUNBOOKS.md). Backups stay on the same node as the database, so they do not protect against losing the machine.
 
 ## AI orchestrator
 
@@ -152,19 +159,22 @@ Both are tested against fakes. Neither has run against Telegram, because no bot 
 kubectl --context kind-turaq -n observability port-forward svc/lgtm 13000:3000
 ```
 
-Then open http://localhost:13000 (`admin`/`admin`, local only). The Turaq dashboard shows rate, errors, duration and database pool usage.
+Then open http://localhost:13000 (`admin`/`admin`, local only). The Turaq dashboard shows rate, errors, duration and database pool usage. Alerts go to a mock phone service until a bot token exists ([alerting](docs/infra/alerting.md)).
 
 ## Deployment
 
-Nothing is deployed publicly. There is no domain and no paid cloud account, and none will be created without the team's approval. The Kubernetes manifests are under [`infra/k8s/`](infra/k8s/).
+Nothing is deployed publicly. There is no domain and no paid cloud account, and none will be created without the team's approval. The Kubernetes manifests are under [`infra/k8s/`](infra/k8s/). Terraform for an AWS target is in [`infra/terraform/`](infra/terraform/); it passes `terraform validate` and has never been planned or applied. Cost estimates are in [`docs/infra/finops.md`](docs/infra/finops.md).
 
 ## Project limitations
 
 - Runs locally only: no `.kz` domain, public TLS or managed cluster.
-- Load: on one laptop 1K, 5K and 10K tiers pass, 25K misses the latency limit and 50K and above exhaust database connections ([report](docs/load-testing/REPORT.md)).
+- Load: on one laptop 1K, 5K and 10K tiers pass, 25K misses the latency limit and 50K and above fail. PgBouncer removed the database connection errors, but 50K then fails inside the API ([report](docs/load-testing/REPORT.md)).
 - Validation: 0 of 15 interviews, 0 pilot users, 0 letters of intent ([how to start](docs/product/USER-VALIDATION-START-HERE.md)).
 - The phone pipeline and orchestrator have not completed a real run.
 - Demo listings are made up.
+- No manual screen-reader test and no usability testing with people.
+- The funnel has no real traffic, so there are no conversion or retention figures.
+- Telegram bot messages are English only.
 
 ## Evidence
 
@@ -173,6 +183,9 @@ Nothing is deployed publicly. There is no domain and no paid cloud account, and 
 | Product artifacts and their status | [`docs/product/README.md`](docs/product/README.md) |
 | Specs and acceptance criteria | [`docs/specs/`](docs/specs/) |
 | Browser end-to-end run | [`docs/evidence/`](docs/evidence/) |
+| Screenshots and accessibility results | [`docs/evidence/ui/`](docs/evidence/ui/) |
+| Growth loop and funnel | [`docs/product/GROWTH.md`](docs/product/GROWTH.md) |
+| Backup drill, chaos drill, postmortem | [`docs/infra/`](docs/infra/) |
 | Infrastructure output | [`docs/infra/evidence/`](docs/infra/evidence/) |
 | Load test | [`docs/load-testing/REPORT.md`](docs/load-testing/REPORT.md) |
 | Agent skills used | [`docs/agents/SKILLS_INVENTORY.md`](docs/agents/SKILLS_INVENTORY.md) |

@@ -26,7 +26,7 @@ Students and newcomers renting long term in Almaty and Astana compare listings w
 
 ## Out of scope (cut, see docs/product/*-review.md)
 
-Payments and escrow, in-app chat, reviews, scraping other listing sites, multiple languages beyond English UI with Russian copy planned, mobile apps.
+Payments and escrow, in-app chat, reviews, scraping other listing sites, native mobile apps. Russian, Kazakh and English interface text was added on 2026-12-12; the Russian and Kazakh strings still need native-speaker review (docs/product/localisation.md).
 
 ## Success metrics (to measure, not yet measured)
 
