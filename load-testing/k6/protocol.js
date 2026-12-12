@@ -87,10 +87,10 @@ function mutate(d) {
   const start = new Date(Date.now() + (1 + Math.random() * 500) * 3600e3);
   start.setUTCMinutes(Math.floor(Math.random() * 60), Math.floor(Math.random() * 60), Math.floor(Math.random() * 1000));
   const end = new Date(start.getTime() + 1800e3);
-  const s = http.post(`${BASE}/api/v1/listings/${id}/slots`, JSON.stringify({ starts_at: start.toISOString(), ends_at: end.toISOString() }), params("create_slot", d.lister));
+  const s = http.post(`${BASE}/api/v1/listings/${id}/slots`, JSON.stringify({ starts_at: start.toISOString(), ends_at: end.toISOString() }), { ...params("create_slot", d.lister), responseCallback: http.expectedStatuses(201, 409) }); // 409: overlaps an existing slot
   if (s.status !== 201) return;
   if (!globalThis.renterToken) globalThis.renterToken = account("renter", __VU);
-  const b = http.post(`${BASE}/api/v1/slots/${s.json("id")}/bookings`, null, params("book_slot", globalThis.renterToken));
+  const b = http.post(`${BASE}/api/v1/slots/${s.json("id")}/bookings`, null, { ...params("book_slot", globalThis.renterToken), responseCallback: http.expectedStatuses(201, 409) }); // 409: taken, or already two viewings
   if (b.status === 409) bookingConflicts.add(1);
   check(b, { "book 201/409": (x) => x.status === 201 || x.status === 409 });
 }
