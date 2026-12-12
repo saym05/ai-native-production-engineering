@@ -15,4 +15,4 @@ Tools used to build this presentation
 - Geist and Geist Mono fonts, SIL Open Font License 1.1 (`assets/fonts/OFL-LICENSE.txt`).
 - Playwright 1.57 (PDF export, screenshots), python-pptx (PPTX), PyMuPDF and LibreOffice (QA renders).
 
-Project evidence: see `audit/evidence-register.md`. No external market data has been used yet.
+Project evidence: see `audit/evidence-register.md`. The only external market facts are the competitor pages read on 2026-12-11, listed with their URLs in `docs/product/competitors.md`.

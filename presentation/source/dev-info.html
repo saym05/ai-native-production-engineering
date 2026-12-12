@@ -3,222 +3,238 @@
 h1{font-size:18pt;margin:0 0 4pt}h2{font-size:12pt;margin:12pt 0 4pt;color:#1f4fd1}
 p{margin:3pt 0}table{border-collapse:collapse;width:100%;margin:3pt 0;font-size:9pt;break-inside:avoid}
 th,td{border-bottom:1px solid #e0e3e8;padding:3pt 5pt;text-align:left;vertical-align:top}
-th{border-bottom:1.5px solid #15171c;font-weight:600}code{font-size:8.5pt}</style><h1>Development: grading summary</h1>
-<p>Part 2 of the rubric (40%). Status on 2026-12-11: repository initialized with Issue/PR workflow and secret scanning; application and agent evidence not committed yet.</p>
-<h2>Verified so far</h2>
-<table>
-<thead>
-<tr>
-<th>Item</th>
-<th>Evidence</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Labeled Issue workflow (16 labels incl. phone-triggered, ai-agent, skills, load-test)</td>
-<td>GitHub labels; Issues #1, #2</td>
-</tr>
-<tr>
-<td>Secret guards: .gitignore, gitleaks pre-commit hook, gitleaks CI on full history</td>
-<td><code>.gitignore</code>, <code>scripts/hooks/pre-commit</code>, <code>.github/workflows/secret-scan.yml</code></td>
-</tr>
-</tbody>
-</table>
-<h2>Four pillars</h2>
+th{border-bottom:1.5px solid #15171c;font-weight:600}code{font-size:8.5pt}img{display:block;max-width:100%;margin:4pt 0 2pt;border:1px solid #d6dae1;break-inside:avoid}
+h2,h3{break-after:avoid}h3{font-size:10.5pt;margin:8pt 0 2pt}ul{margin:3pt 0;padding-left:14pt}
+em{color:#4a505c;font-size:8.5pt;font-style:normal}</style><h1>Turaq: development summary</h1>
+<p>Part 2 of the rubric, 40%. State of main on 2026-12-12. Not part of the 7 minute talk.</p>
+<h2>Application architecture</h2>
+<p><img alt="Application architecture" src="../assets/diagrams/app.png" /></p>
+<p>React 19 web app in Russian, Kazakh and English; FastAPI; PostgreSQL 17 behind PgBouncer. No cache or queue service. Price alerts go through an outbox table. The product has no AI feature.</p>
+<h2>The four pillars</h2>
 <table>
 <thead>
 <tr>
 <th>Pillar</th>
-<th>Required artifact</th>
-<th>Status</th>
+<th>What is in the repository</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Specification</td>
-<td>docs/specs/PRD.md, ARCHITECTURE.md, DATA_MODEL.md, openapi.yaml (3.1), CI drift check</td>
-<td>Missing</td>
+<td>PRD, architecture, data model, acceptance criteria, OpenAPI 3.1; typed web client generated from the contract; CI fails on drift</td>
 </tr>
 <tr>
 <td>Context</td>
-<td>AGENTS.md / CLAUDE.md, conventions, docs/adr/</td>
-<td>Missing</td>
+<td><code>AGENTS.md</code> with folder boundaries, commands and rules; 4 ADRs</td>
 </tr>
 <tr>
 <td>Loop</td>
-<td>Bounded loop: goal, implement, lint/type/test/E2E proof, guardrails, token budget</td>
-<td>Missing</td>
+<td>Lint, strict types, tests, E2E, gitleaks, Semgrep, Trivy, complexity ceiling; the orchestrator adds budget and retry limits</td>
 </tr>
 <tr>
 <td>Graph</td>
-<td>Multi-agent graph with conditional edges, retries, persisted run logs</td>
-<td>Missing</td>
+<td>A deterministic state graph in <code>orchestrator/</code> (below)</td>
 </tr>
 </tbody>
 </table>
-<h2>Application architecture</h2>
-<p>Diagram: Missing (to be generated from docs/specs/ARCHITECTURE.md).</p>
+<h2>How the repository was actually built</h2>
+<p>Interactive Claude Code sessions, each following labelled Issue, branch, proof, pull request. The orchestrator did not build it. 38 Issues, all labelled; 30 merged pull requests, each naming an Issue. All 101 commits on main come from one GitHub account.</p>
 <table>
 <thead>
 <tr>
-<th>External API</th>
-<th>Purpose</th>
-<th>Timeouts / backoff / breaker</th>
-<th>Webhook signature / idempotency</th>
-<th>CI mock</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<h2>Skills</h2>
-<table>
-<thead>
-<tr>
-<th>Requirement</th>
-<th>Required</th>
-<th>Achieved</th>
-<th>Evidence</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Open-source GitHub skills in active use</td>
-<td>10</td>
-<td>Missing</td>
-<td>docs/agents/SKILLS_INVENTORY.md</td>
-</tr>
-<tr>
-<td>Custom team skills</td>
-<td>2-3</td>
-<td>Missing</td>
-<td>.agents/skills/</td>
-</tr>
-</tbody>
-</table>
-<h2>Orchestrator runs</h2>
-<table>
-<thead>
-<tr>
-<th>Run</th>
-<th>Issue</th>
-<th>Stages and timings</th>
-<th>Retries</th>
-<th>Tokens</th>
-<th>Cost</th>
-<th>Result</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<p>Average $/feature: Missing.</p>
-<h2>Phone-to-DEV delivery</h2>
-<table>
-<thead>
-<tr>
-<th>Proof</th>
-<th>Link</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>phone-triggered Issue</td>
-<td>Missing</td>
-</tr>
-<tr>
-<td>Full orchestrator run log</td>
-<td>Missing</td>
-</tr>
-<tr>
-<td>Merged and deployed PR</td>
-<td>Missing</td>
-</tr>
-<tr>
-<td>DEV preview URL</td>
-<td>Missing</td>
-</tr>
-<tr>
-<td>Phone chat screenshots</td>
-<td>Missing</td>
-</tr>
-<tr>
-<td>Test and cost summary sent back to phone</td>
-<td>Missing</td>
-</tr>
-</tbody>
-</table>
-<h2>Tests and quality gates</h2>
-<table>
-<thead>
-<tr>
-<th>Level</th>
+<th>Tests on main</th>
 <th>Count</th>
-<th>Runs on PR</th>
-<th>Report</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Unit</td>
-<td></td>
-<td></td>
-<td></td>
+<td>Backend</td>
+<td>54</td>
 </tr>
 <tr>
-<td>Integration</td>
-<td></td>
-<td></td>
-<td></td>
+<td>Orchestrator</td>
+<td>57</td>
 </tr>
 <tr>
-<td>Contract (OpenAPI)</td>
-<td></td>
-<td></td>
-<td></td>
+<td>Web unit</td>
+<td>24</td>
 </tr>
 <tr>
-<td>E2E (browser)</td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Security (gitleaks, SAST)</td>
-<td>gitleaks configured</td>
-<td>yes</td>
-<td>secret-scan workflow</td>
+<td>Browser end to end</td>
+<td>7</td>
 </tr>
 </tbody>
 </table>
-<p>Advanced items (zero-drift gates, red-team agent, TDD bug loop, FinOps dashboard, evals) will be listed only if implemented.</p>
+<h2>Orchestrator</h2>
+<p><img alt="Orchestrator graph" src="../assets/diagrams/agent.png" /></p>
+<table>
+<thead>
+<tr>
+<th>Guarantee</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Durable run state and trace</td>
+<td>JSON per run in <code>docs/agents/runs/</code>; 1 real run</td>
+</tr>
+<tr>
+<td>Budgets</td>
+<td>3 USD per run, per-node turn and cost caps, at most 2 QA retries</td>
+</tr>
+<tr>
+<td>Isolation</td>
+<td>Own git worktree and branch; never pushes to main. It is not a sandbox: open High risk in the security audit</td>
+</tr>
+<tr>
+<td>Deploy step</td>
+<td>Opens a pull request only. Nothing is deployed. Its default base branch is stale</td>
+</tr>
+<tr>
+<td>Cost per feature</td>
+<td>No figure: no run has completed</td>
+</tr>
+</tbody>
+</table>
+<p>The one real run (2026-12-11, issue #35) stopped at intake because the headless login had expired: 0.00 USD, no branch, no pull request.</p>
+<h2>Phone to DEV</h2>
+<p>A Telegram text bot puts the message into the orchestrator. It is tested against fakes only. There is no bot token, no voice input, no DEV domain, no run log, no <code>phone-triggered</code> result and no chat screenshot. This requirement is not met.</p>
+<p>Production alerts reach a mock phone service in a drill (110 s). The on-call helper is read-only and rule-based: it collects logs, metrics, traces and recent commits. No language model has been run in it.</p>
+<h2>External APIs</h2>
+<table>
+<thead>
+<tr>
+<th>API</th>
+<th>Used for</th>
+<th>Protection</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nominatim</td>
+<td>Address to coordinates</td>
+<td>4 to 8 s timeouts, 3 attempts with jitter, breaker after 5 failures for 30 s</td>
+</tr>
+<tr>
+<td>Overpass</td>
+<td>Nearby places</td>
+<td>Same client</td>
+</tr>
+<tr>
+<td>Telegram Bot API</td>
+<td>Notifications to renters and listers</td>
+<td>Same client; webhook secret check; idempotency key per notification; English text only</td>
+</tr>
+</tbody>
+</table>
+<p>Tests use fixtures and fakes. No live call is recorded.</p>
+<h2>Skills</h2>
+<p>12 open-source skills with a source URL and recorded use, plus 3 custom ones: <code>turaq-cost-invariants</code>, <code>openapi-drift-auditor</code>, <code>otel-incident-triage</code>. List and evidence: <code>docs/agents/SKILLS_INVENTORY.md</code>.</p>
+<h2>Load testing</h2>
+<p>Little's Law turns target users into virtual users (10% of users in the peak hour, 300 s session). Personas 60/25/10/5. One run per tier on one laptop that also ran the cluster.</p>
+<table>
+<thead>
+<tr>
+<th>Target users</th>
+<th>1K</th>
+<th>5K</th>
+<th>10K</th>
+<th>25K</th>
+<th>50K</th>
+<th>75K</th>
+<th>100K</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Virtual users</td>
+<td>8</td>
+<td>42</td>
+<td>83</td>
+<td>208</td>
+<td>417</td>
+<td>625</td>
+<td>833</td>
+</tr>
+<tr>
+<td>Requests per second</td>
+<td>6.1</td>
+<td>28.9</td>
+<td>58.0</td>
+<td>107.9</td>
+<td>96.4</td>
+<td>89.4</td>
+<td>84.4</td>
+</tr>
+<tr>
+<td>p95, ms</td>
+<td>55</td>
+<td>58</td>
+<td>65</td>
+<td>1,555</td>
+<td>5,119</td>
+<td>8,061</td>
+<td>11,103</td>
+</tr>
+<tr>
+<td>Errors, %</td>
+<td>0.00</td>
+<td>0.07</td>
+<td>0.02</td>
+<td>0.04</td>
+<td>0.02</td>
+<td>0.03</td>
+<td>0.74</td>
+</tr>
+<tr>
+<td>Verdict (p95 up to 2 s)</td>
+<td>pass</td>
+<td>pass</td>
+<td>pass</td>
+<td>pass once in 3</td>
+<td>fail</td>
+<td>fail</td>
+<td>fail</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Bottleneck found by the tests</th>
+<th>Fix</th>
+<th>Errors before and after</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Password hashing used 64 MiB per request</td>
+<td>Smaller Argon2 parameters, 2 hashes at a time</td>
+<td>5K: 79.54% to 0.00%</td>
+</tr>
+<tr>
+<td>Geo search loaded all rows</td>
+<td>Filter and sort in SQL</td>
+<td>10K: 13.71% to 5.45%</td>
+</tr>
+<tr>
+<td>Memory arenas per thread</td>
+<td><code>MALLOC_ARENA_MAX=2</code></td>
+<td>10K: 5.45% to 0.00%</td>
+</tr>
+<tr>
+<td>Database connections exhausted</td>
+<td>PgBouncer in transaction mode</td>
+<td>25K: 36.14% to 0.05%</td>
+</tr>
+<tr>
+<td>Too many requests in flight</td>
+<td>Admission limit per process</td>
+<td>50K: 77.38% to 0.31%</td>
+</tr>
+</tbody>
+</table>
+<p>Browser users ran at the 5K tier only (2 Chromium users): LCP p95 896 ms, INP p95 56 ms, CLS 0.085, 56 of 56 checks.</p>
+<h2>Security</h2>
+<p>One AI-run audit (issue #66): 9 findings fixed (3 High, 6 Medium). Open: 1 High (the orchestrator is not a sandbox), 6 Medium, 13 Low. No subagent probes every pull request.</p>

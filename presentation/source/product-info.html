@@ -3,321 +3,247 @@
 h1{font-size:18pt;margin:0 0 4pt}h2{font-size:12pt;margin:12pt 0 4pt;color:#1f4fd1}
 p{margin:3pt 0}table{border-collapse:collapse;width:100%;margin:3pt 0;font-size:9pt;break-inside:avoid}
 th,td{border-bottom:1px solid #e0e3e8;padding:3pt 5pt;text-align:left;vertical-align:top}
-th{border-bottom:1.5px solid #15171c;font-weight:600}code{font-size:8.5pt}</style><h1>Product: grading summary</h1>
-<p>Part 1 of the rubric (30%). Status on 2026-12-11: repository initialized, no product evidence committed yet. Every row turns from Missing to Measured only with a linked file, Issue or PR.</p>
-<h2>Product selection</h2>
+th{border-bottom:1.5px solid #15171c;font-weight:600}code{font-size:8.5pt}img{display:block;max-width:100%;margin:4pt 0 2pt;border:1px solid #d6dae1;break-inside:avoid}
+h2,h3{break-after:avoid}h3{font-size:10.5pt;margin:8pt 0 2pt}ul{margin:3pt 0;padding-left:14pt}
+em{color:#4a505c;font-size:8.5pt;font-style:normal}</style><h1>Turaq: product summary</h1>
+<p>Part 1 of the rubric, 30%. State of main on 2026-12-12. Not part of the 7 minute talk.</p>
+<p>Turaq is long-term rentals in Almaty with the full monthly cost in KZT. It is Track B, row 12 (Airbnb), narrowed to long-term rentals. The product is built and runs locally. No person outside the team has used it, and no market claim on this page is proven.</p>
+<h2>The problem we assume</h2>
+<table>
+<thead>
+<tr>
+<th>Figure</th>
+<th>Formula</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Monthly total</td>
+<td>rent + utilities</td>
+<td>Unknown utilities are flagged and never counted as zero</td>
+</tr>
+<tr>
+<td>Move-in cost</td>
+<td>monthly total + deposit + commission</td>
+<td>The cash needed on the first day</td>
+</tr>
+</tbody>
+</table>
+<p>Hypothesis: students and newcomers cannot compare flats, because utilities, deposit and commission come up on the phone or at the viewing. It has not been tested.</p>
+<p><img alt="Demo listing cards with monthly total and move-in cost" src="../assets/screens/demo-search-cards.png" />
+<em>Real app running locally, invented listings, captured 2026-12-12.</em></p>
+<h2>Core complexity of the reference product</h2>
+<table>
+<thead>
+<tr>
+<th>Track B row 12 asks for</th>
+<th>In Turaq</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Geospatial search</td>
+<td>Distance filter, sort and paging in SQL over OpenStreetMap coordinates</td>
+<td>Built</td>
+</tr>
+<tr>
+<td>No double booking</td>
+<td>One confirmed booking per viewing slot, enforced by a unique index</td>
+<td>Built</td>
+</tr>
+<tr>
+<td>Dynamic pricing</td>
+<td>Cut. Price changes are stored and drive price-drop alerts</td>
+<td>Cut</td>
+</tr>
+<tr>
+<td>Escrow and review state machine</td>
+<td>Escrow cut. Viewing states confirmed and cancelled exist; requested, completed and reviewed do not</td>
+<td>Partly built</td>
+</tr>
+</tbody>
+</table>
+<h2>Competitors, read on 2026-12-11</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>krisha.kz</th>
+<th>OLX.kz</th>
+<th>Airbnb monthly stays</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lister pays</td>
+<td>Free within a limit, then paid posting and promotion</td>
+<td>Not established</td>
+<td>Guest fee 14.1 to 16.5% under split fee</td>
+</tr>
+<tr>
+<td>Renter friction</td>
+<td>Unknown: search pages returned HTTP 468</td>
+<td>Search works without login</td>
+<td>Unknown</td>
+</tr>
+<tr>
+<td>Retention hook</td>
+<td>Search subscriptions, price analytics, map</td>
+<td>Favorites, price-drop notices, chat</td>
+<td>Unknown for long stays</td>
+</tr>
+<tr>
+<td>Total monthly cost</td>
+<td>Unknown</td>
+<td>No filter for commission, utilities or deposit</td>
+<td>Short furnished stays, a different product</td>
+</tr>
+</tbody>
+</table>
+<p>Full table with sources and company figures: <code>docs/product/competitors.md</code>.</p>
+<h2>gstack reviews before code</h2>
+<p>Four reviews (office-hours, CEO, design, engineering) were run by an AI agent, with no founder answering live. What they cut or changed:</p>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Reason recorded</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Headline moved from price alerts to total monthly cost</td>
+<td>OLX already sends price-drop notices</td>
+</tr>
+<tr>
+<td>Cut payments and escrow, in-app chat, dynamic pricing, Astana, importing other sites' listings</td>
+<td>Scope for one team and a short deadline</td>
+</tr>
+<tr>
+<td>Cut a separate search service and a message broker</td>
+<td>PostgreSQL and an outbox table are enough for V1</td>
+</tr>
+<tr>
+<td>Kazakh interface deferred in design review</td>
+<td>Added later under issue #47; strings not reviewed by a native speaker</td>
+</tr>
+</tbody>
+</table>
+<h2>Kill criteria, set before any interview</h2>
+<table>
+<thead>
+<tr>
+<th>Hypothesis</th>
+<th>Continue if</th>
+<th>Stop or pivot if</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H1 renters are surprised by total cost</td>
+<td>5 of 10 renters</td>
+<td>2 or fewer</td>
+</tr>
+<tr>
+<td>H2 commission and deposit strain budgets</td>
+<td>4 of 10 renters</td>
+<td>1 or fewer</td>
+</tr>
+<tr>
+<td>H3 arranging viewings wastes time</td>
+<td>5 of 10 renters</td>
+<td>2 or fewer</td>
+</tr>
+<tr>
+<td>H4 listers will enter cost data</td>
+<td>3 of 5 listers</td>
+<td>0 or 1</td>
+</tr>
+<tr>
+<td>H5 people commit to something</td>
+<td>5 of 15 interviewees</td>
+<td>1 or fewer</td>
+</tr>
+</tbody>
+</table>
+<p>None has been tested.</p>
+<h2>Validation results against the course targets</h2>
+<table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Target</th>
+<th>Achieved</th>
+<th>What exists</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mom Test interviews</td>
+<td>15</td>
+<td><strong>0</strong></td>
+<td>Script and empty log</td>
+</tr>
+<tr>
+<td>AI-era demand or payment proofs</td>
+<td>3</td>
+<td><strong>1 argument, 0 measurements</strong></td>
+<td>Anti-wrapper test; fake door not launched; concierge 0 of 5; pain mining 0 of 100</td>
+</tr>
+<tr>
+<td>Letters of intent or deposits</td>
+<td>3</td>
+<td><strong>0</strong></td>
+<td>Template</td>
+</tr>
+<tr>
+<td>External users</td>
+<td>20</td>
+<td><strong>0</strong></td>
+<td>No public deployment</td>
+</tr>
+<tr>
+<td>Feedback-to-ship cycles under 24 h</td>
+<td>3</td>
+<td><strong>0</strong></td>
+<td><code>CHANGELOG.md</code> has one Unreleased section</td>
+</tr>
+</tbody>
+</table>
+<h2>Why a chat prompt is not a substitute</h2>
+<p>A chat model can add the numbers. It cannot hold today's listings, search them by total cost, lock a viewing slot that two renters want, or send a price alert next week. This argues that Turaq is not a wrapper. It says nothing about demand.</p>
+<h2>Unit economics and growth</h2>
 <table>
 <thead>
 <tr>
 <th>Item</th>
-<th>Value</th>
-<th>Status</th>
-<th>Evidence</th>
+<th>State</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Track (A TrustMRR or B 1M+ app)</td>
-<td></td>
-<td>Missing</td>
-<td></td>
+<td>Unit economics at 1K, 10K, 100K users</td>
+<td>Model and formulas in <code>docs/product/unit-economics.md</code>; ARPU, CAC and measured costs are open</td>
 </tr>
 <tr>
-<td>Reference product</td>
-<td></td>
-<td>Missing</td>
-<td></td>
+<td>Cloud cost</td>
+<td>About 223 USD per month idle for the planned AWS setup, estimated from list prices</td>
 </tr>
 <tr>
-<td>Chosen angle (vertical, KZ/CIS, AI-native)</td>
-<td></td>
-<td>Missing</td>
-<td></td>
+<td>Growth loop</td>
+<td>Built: share a listing's monthly cost, tagged links, no login to view</td>
 </tr>
 <tr>
-<td>Kill / pivot criteria set before interviews</td>
-<td></td>
-<td>Missing</td>
-<td></td>
+<td>Funnel</td>
+<td>Built: first-party aggregate counters from visit to booking, with day-7 return. No traffic</td>
 </tr>
 </tbody>
 </table>
-<h2>Competitor teardown (3 required)</h2>
-<table>
-<thead>
-<tr>
-<th>Competitor</th>
-<th>Pricing</th>
-<th>Onboarding friction</th>
-<th>Retention hook</th>
-<th>Gap we target</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<h2>gstack validation trail</h2>
-<table>
-<thead>
-<tr>
-<th>Review</th>
-<th>File</th>
-<th>What we cut or changed</th>
-<th>Status</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>office-hours</td>
-<td>docs/product/office-hours.md</td>
-<td></td>
-<td>Missing</td>
-</tr>
-<tr>
-<td>plan-ceo-review</td>
-<td>docs/product/ceo-review.md</td>
-<td></td>
-<td>Missing</td>
-</tr>
-<tr>
-<td>plan-design-review</td>
-<td>docs/product/design-review.md</td>
-<td></td>
-<td>Missing</td>
-</tr>
-<tr>
-<td>plan-eng-review</td>
-<td>docs/product/eng-review.md</td>
-<td></td>
-<td>Missing</td>
-</tr>
-</tbody>
-</table>
-<h2>Mom Test interviews (&gt;= 15 real ICP users)</h2>
-<table>
-<thead>
-<tr>
-<th>Metric</th>
-<th>Required</th>
-<th>Achieved</th>
-<th>Evidence</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Interviews</td>
-<td>15</td>
-<td>Missing</td>
-<td>docs/product/cusdev-log.md</td>
-</tr>
-<tr>
-<td>Commitments obtained (calls, intros, deposits)</td>
-<td>real advancement</td>
-<td>Missing</td>
-<td>cusdev-log.md</td>
-</tr>
-<tr>
-<td>Top 3 validated pains</td>
-<td>3</td>
-<td>Missing</td>
-<td>cusdev-synthesis.md</td>
-</tr>
-<tr>
-<td>Invalidated assumptions and resulting spec changes</td>
-<td>listed</td>
-<td>Missing</td>
-<td>cusdev-synthesis.md</td>
-</tr>
-</tbody>
-</table>
-<h2>AI-era validation (&gt;= 3 methods)</h2>
-<table>
-<thead>
-<tr>
-<th>Method</th>
-<th>Done</th>
-<th>Result</th>
-<th>Evidence</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Anti-wrapper proof</td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Fake-door landing page with pricing</td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Concierge pilot with 5 users</td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Pain mining (100+ complaints)</td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Ad test or 100 cold messages</td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>LOIs or paid deposits (3)</td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<h2>Acquisition and activation (&gt;= 20 external users or 5 pilot teams)</h2>
-<table>
-<thead>
-<tr>
-<th>Funnel step</th>
-<th>Count</th>
-<th>Status</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>UTM visits</td>
-<td></td>
-<td>Missing</td>
-</tr>
-<tr>
-<td>Signups</td>
-<td></td>
-<td>Missing</td>
-</tr>
-<tr>
-<td>Core action ("aha")</td>
-<td></td>
-<td>Missing</td>
-</tr>
-<tr>
-<td>Day-7 retained</td>
-<td></td>
-<td>Missing</td>
-</tr>
-</tbody>
-</table>
-<h2>Unit economics</h2>
-<table>
-<thead>
-<tr>
-<th>Per active user / month</th>
-<th>1K users</th>
-<th>10K users</th>
-<th>100K users</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>LLM tokens</td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>External APIs</td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Cloud infrastructure</td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Target ARPU</td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>Gross margin</td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>CAC payback</td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-</tbody>
-</table>
-<p>Growth loop: Missing (referral, shareable artifact, or SEO pages).</p>
-<h2>Feedback-to-ship cycles (&gt;= 3, under 24 h)</h2>
-<table>
-<thead>
-<tr>
-<th>#</th>
-<th>Feedback (source, time)</th>
-<th>Issue</th>
-<th>PR merged (time)</th>
-<th>CHANGELOG entry</th>
-<th>Hours</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>2</td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-<tr>
-<td>3</td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-</tbody>
-</table>
+<h2>Next steps that need people</h2>
+<ol>
+<li>Run 10 renter and 5 lister interviews with <code>docs/product/cusdev-script.md</code>, then apply the kill criteria.</li>
+<li>Offer the concierge pilot to 5 renters and record what they do with the cost summary.</li>
+<li>Publish the app, invite 20 users outside the course and read the funnel.</li>
+</ol>

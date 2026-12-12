@@ -1,5 +1,16 @@
 # Skills, Plugins, Agents and MCP Inventory
 
+## Presentation rebuild, 2026-12-12 (issue #26)
+
+| Skill or tool | How it was used | What changed |
+|---|---|---|
+| `humanizer:humanizer` | Its rules applied while writing and checking slide text, notes, summaries and Q&A | Plain sentences, no dashes, no contrast formulas or slogans |
+| `anthropic-skills:pptx` | Guidance for the PPTX; its `scripts/office/validate.py` run on the output | Validation passed |
+| `ux-ui-agent-skills:design-review` | Six-dimension review of the rendered slides, contrast and no-emoji gates | Diagram sub-labels 18 to 19 px, status chips 18 to 20 px, a chart caption that states the reading |
+| Playwright, PyMuPDF, LibreOffice | Renders of HTML, PDF and PPTX, overflow report | Fixes listed in `final-qa-report.md` |
+
+The sections below were written on 2026-12-09 to 2026-12-11 for the first deck version and are kept as history.
+
 Status: discovery 2026-12-09, usage updated 2026-12-11. Paths use `~` for the user home folder.
 "SKILL.md read" means I read the full file. Nothing below has been *used* yet, so every Actual-usage field is empty on purpose.
 

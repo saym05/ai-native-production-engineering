@@ -1,61 +1,76 @@
-# Likely individual questions
+# Likely questions and honest answers
 
-The Q&A checks personal contribution, so each answer must come from the person who built that part. Answers below are either general method (safe to say as written) or a slot marked VERIFY, which the owner fills from the repository. Do not memorise an answer you cannot explain.
+Q&A is 3 minutes and checks each person's own contribution. These answers describe the repository on 2026-12-12. Before the defense each person reads the files behind their block and can explain them without this page. Do not claim work you did not do.
 
-## Product (Product & Growth Lead)
+## Product (Product & Growth)
 
-1. How do your interviews follow the Mom Test?
-   Method: we asked about the last time the problem happened, what it cost, and what they use now; we never pitched or asked "would you use". VERIFY: interview count, one quote, and one commitment you got (call, intro, deposit).
-2. Which assumption did the interviews kill, and what changed in the spec?
-   VERIFY: name it and the PR or spec diff.
-3. Why this reference product and these three competitors?
-   VERIFY: selection reason and the gap.
-4. Why can't someone get the same result from ChatGPT in 30 seconds?
-   VERIFY: the state, integration or real-time action the product owns.
-5. What does one active user cost you at 10K users, and what is the margin?
-   Method: LLM tokens + external APIs + infrastructure per active user, compared with ARPU. VERIFY: numbers from unit-economics.md.
-6. Show one feedback-to-ship cycle under 24 hours.
-   VERIFY: feedback timestamp, Issue, PR merge time, CHANGELOG entry.
+1. **What is the product in one sentence?** Long-term rentals in Almaty where the full monthly cost in tenge is visible before you contact anyone.
+2. **Which track?** Track B, row 12, Airbnb, narrowed to long-term rentals.
+3. **Where did the idea come from?** The monthly-cost idea came from an earlier rental-comparison assignment. No code from it was reused (ADR-0001).
+4. **How many customer interviews did you do?** None of the required 15. We have the script, the log template and kill criteria.
+5. **So how do you know the problem exists?** We do not. It is a hypothesis. The nearest fact is that OLX search showed no commission, utilities or deposit filter when we looked.
+6. **Any users, revenue or letters of intent?** No users, no revenue, no letters of intent.
+7. **Which demand proofs do you have?** Only the written anti-wrapper argument. It is not a demand measurement. No fake door was launched, no concierge pilot ran, and no 100 complaints were collected.
+8. **Why not collect complaints automatically?** The attempt was stopped by robots rules and a permission refusal, and we did not work around them.
+9. **What are your kill criteria?** Five hypotheses with thresholds in `docs/product/kill-criteria.md`, set before any interview. For example, if 2 of 10 renters or fewer were surprised by the total cost, the wedge is dead.
+10. **What did the gstack reviews change?** The headline moved from price alerts to total monthly cost, and payments, chat, dynamic pricing and Astana were cut. An AI agent ran the reviews without a founder answering live.
+11. **Why can't ChatGPT do this?** It can add numbers. It does not hold today's listings, cannot lock a slot two renters want, and cannot send an alert next week. That shows Turaq is not a prompt wrapper, not that people want it.
+12. **Who are the competitors?** krisha.kz, OLX.kz and Airbnb monthly stays. krisha.kz pages refused our automated request, so several of its cells say Unknown.
+13. **How would you make money?** Undecided. The unit-economics file has a model with open inputs: no price, no acquisition cost.
+14. **What does an active user cost at 10K?** We cannot say. We have a cloud estimate for the planned setup, about 223 USD per month idle, but no measured cost and no user base.
+15. **Where is the growth loop?** A renter shares a listing's monthly cost with a tagged link that opens without login. Nobody outside the team has used it.
+16. **How fast do you ship feedback?** We have no external feedback yet, so zero cycles.
 
-## Development (Full-Stack & API Lead, AI & Agent Systems Engineer)
+## AI process and orchestrator (AI & Agent Systems)
 
-7. Why OpenAPI as the source of truth, and what happens on drift?
-   Method: frontend types and validators are generated from openapi.yaml, so a mismatch fails CI instead of failing in production. VERIFY: the CI job name.
-8. How do you protect against a failing external API?
-   Method: timeouts, retries with exponential backoff and jitter, a circuit breaker, and a fallback; CI uses deterministic mocks. VERIFY: which API, the timeout value and breaker thresholds.
-9. Walk through your orchestrator graph. What stops a runaway loop?
-   Method: QA failure returns to Dev only while the retry budget lasts; then it escalates to a human. Hard token or cost caps end the run. VERIFY: framework used, budget values, where run state is stored.
-10. What does one feature cost to build with your pipeline?
-    VERIFY: $/feature from run logs.
-11. Show the phone-triggered run.
-    VERIFY: Issue number, PR, run log, DEV URL, screenshots.
-12. What do your custom skills do that public ones did not?
-    VERIFY: skill names, trigger rule, one usage.
-13. What does your test pyramid look like and what runs on each PR?
-    VERIFY: counts per level and the gates (lint, types, tests, E2E, secret scan, SAST).
-14. Security: how do you prevent IDOR and leaked secrets?
-    Method: object-level authorization checks on every resource route, secrets only in a secrets manager, gitleaks in CI and pre-commit. VERIFY: what the red-team or security agent found.
+17. **Did your orchestrator build this repository?** No. Interactive Claude Code sessions did, following Issue, branch, checks, pull request.
+18. **Has the orchestrator completed a real run?** No. The one real run stopped at intake because the headless login had expired: 0 USD, no branch, no pull request.
+19. **Then how do you know it works?** 57 tests drive every edge with a fake model. That proves the control flow, not the quality of what a real model would produce.
+20. **What stops a runaway loop?** 3 USD per run, a turn and cost cap per node, at most 2 QA retries, then escalation to a human.
+21. **Who decides the next step?** Code in `orchestrator/graph.py`. A model fills a node; it does not choose the edge.
+22. **Is the agent sandboxed?** No. It runs in its own git worktree, which is not a security boundary. It is the one open High risk in the audit.
+23. **What happens at deploy?** The node opens a pull request. Nothing is deployed, and its default base branch is out of date.
+24. **What does one feature cost with your pipeline?** No figure, because no run completed.
+25. **Can you trigger it from your phone?** The Telegram bot is coded and tested against fakes. There is no token and it has never talked to Telegram. There is no voice input.
+26. **Which skills did you use?** 12 open-source ones with sources and recorded use, plus 3 custom. Several are design and copy skills; the inventory says what each did.
+27. **What do your custom skills do?** One checks cost and booking invariants, one looks for contract drift, one builds a read-only incident packet.
+28. **How do you stop an agent from shipping bad code?** CI: lint, strict types, tests, browser tests, contract drift, secret scan, static analysis, image scan. Branch protection is not available on this repository, so merging is a human rule.
+29. **Why do all commits come from one account?** The work was run from one account. Each of us has to show what we did; if someone cannot, we say so.
 
-## Infrastructure (Platform, SRE & Load Lead)
+## Development (Full-Stack & API)
 
-15. How does the HPA decide to scale, and what are the limits?
-    Method: it compares observed metrics (CPU or custom) against a target per pod and changes the replica count between min and max. VERIFY: metric, target, min, max.
-16. Why connection pooling, and what breaks without it?
-    Method: each pod opens its own database connections; at high replica counts Postgres hits max_connections. A pooler such as PgBouncer multiplexes many client connections over a few server connections. VERIFY: pool mode and sizes.
-17. Explain Little's Law with your own test numbers.
-    Method: L = λ × W. Concurrent users equal arrival rate times average time in the system. VERIFY: arrival rate, session time and resulting VUs for the 100K tier.
-18. Is 100,000 users the same as 100,000 browsers?
-    No. 100K is the target user population. Concurrency comes from Little's Law, and most load at high tiers is protocol VUs, with a smaller set of real browsers measuring LCP and INP. VERIFY: the split you used.
-19. What was your main bottleneck and how do you know the fix worked?
-    VERIFY: before and after p95 or error rate, with the dashboard screenshot.
-20. What happens when a production pod dies?
-    Method: readiness probe removes it from the service, the ReplicaSet replaces it, PDB keeps a minimum available during disruptions, and the alert fires if the SLO breaks. VERIFY: chaos drill result and alert time.
-21. How does a trace move through the system?
-    Method: trace_id propagates as a W3C traceparent header from ingress to API to database and queue spans; logs carry the same trace_id. VERIFY: a trace screenshot.
-22. How much does the infrastructure cost idle vs at peak?
-    VERIFY: finops.md.
+30. **Why one OpenAPI contract?** The API generates it, the web client's types are generated from it, and CI fails if either is stale.
+31. **How do you prevent a double booking?** A partial unique index allows one confirmed viewing per slot, so the database rejects the second request. A concurrency test covers it.
+32. **How is the monthly total computed?** `backend/app/costs.py`, pure functions. Unknown utilities stay unknown and are flagged.
+33. **How does geo search work?** Distance filter, sort and paging run in SQL. The first version loaded every row into the API and ran out of memory under load.
+34. **Which external APIs?** Nominatim, Overpass and the Telegram Bot API, through one client with timeouts, three attempts with jitter and a circuit breaker.
+35. **What happens when one of them is down?** The breaker opens after 5 failures and the feature degrades; the rest of the app keeps working. Tested with fakes, not observed live.
+36. **How is login secured?** Argon2id password hashes and JWT access tokens, with stricter rate limits on auth routes.
+37. **Is the Kazakh interface checked?** No native speaker has reviewed the Kazakh or Russian strings. Telegram messages are English only.
+38. **What is missing from the Airbnb core?** Dynamic pricing was cut. Escrow was cut. Viewing states requested, completed and reviewed, and price history in the UI, are not built.
+39. **Does the product use AI?** No. AI is how it was built.
+40. **What did the security audit find?** Nine issues fixed, three of them High. Open: one High, six Medium, thirteen Low. An AI agent did the audit.
 
-## Team
+## Infrastructure and load (Platform, SRE & Load)
 
-23. What did you personally build?
-    Each person: two Issues and PRs they authored, and one decision they made. VERIFY with `git shortlog -sn` and Issue assignees.
+41. **Where is it deployed?** Only on a local kind cluster. No domain, public certificate or cloud account.
+42. **Why not the cloud?** Nothing was bought. Terraform for the AWS target is validated but was never planned or applied.
+43. **Is your TLS rated A+?** No rating exists. The certificate is self-signed.
+44. **What happens if an API pod dies?** In the drill, 70 of 70 requests were answered and a new pod was ready after 15.4 s.
+45. **And the database?** One pod. Losing it failed 29 of 51 requests at first and 2 of 51 after a fix. It is not highly available.
+46. **Are backups safe?** A daily dump and a tested restore, 20.2 s for 8 tables, but the backup sits on the same node.
+47. **How fast is an alert?** 110 seconds to a mock phone service. No real phone has received one.
+48. **Does the on-call helper use an LLM?** Not in any run. It collects evidence with rules and has read-only access.
+49. **Do you have RED and USE dashboards?** Rate, errors, duration and database pool, yes. A node USE dashboard, no.
+50. **How do you get 100K users from a laptop?** Little's Law: 10% of users in the peak hour with 300 s sessions gives 833 concurrent virtual users. That is an assumption about traffic, not 100K real users.
+51. **What passed?** Up to 10K cleanly. 25K passed once in three runs. 50K, 75K and 100K fail the 2 s p95 limit, at 5.1, 8.1 and 11.1 s, with errors under 1%.
+52. **What is the bottleneck now?** Probably API CPU: the pods sit at their 1 CPU limit with the autoscaler at its maximum of 3. We have not tested it by raising either, and k6 competes for the same CPU.
+53. **What did the tests find?** Password-hash memory, a geo query loading all rows, allocator memory, database connection exhaustion and too many requests in flight.
+54. **Are your numbers repeatable?** Only partly: one run per tier. 25K varied between runs, so treat single figures with care.
+55. **Did you measure the browser under load?** At 5K only, two Chromium users: LCP p95 896 ms, INP p95 56 ms.
+56. **What would you do first with a budget?** Buy the domain, apply Terraform, get public TLS and rerun the load tiers from a separate machine.
+
+## Deadline and submission
+
+57. **Is the repository public?** Not yet. It has to be public before submission.
+58. **What is the weakest part of the project?** Validation. No interviews and no users, so we built something whose demand we have not shown.
