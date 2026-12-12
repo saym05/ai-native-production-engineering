@@ -123,7 +123,7 @@ REQS = {
         ("V3", "Context engineering: AGENTS.md, boundaries, commands, ADRs", V, D, D, "#12", "#34 5d6fcae", "AGENTS.md, docs/adr/", D, "5"),
         ("V4", "Bounded self-verifying loop with hard token or iteration budget", P, "orchestrator/graph.py, config.py", "orchestrator/tests", "#21", "#40 cc64d1f", "docs/agents/ORCHESTRATOR.md", "Coded and unit tested; the repository was built in interactive sessions, not by this loop", "5, 6"),
         ("V5", "At least 10 open-source GitHub skills with source and evidence of use", V, D, D, "#22, #49", "#28 454b8f2", "docs/agents/SKILLS_INVENTORY.md", "Several uses are design and copy passes", "5"),
-        ("V6", "2 to 3 custom skills in .agents/skills with workflow and helper scripts", V, ".agents/skills/", "scripts inside the skills", "#22", "c311f1e", "docs/agents/SKILLS_INVENTORY.md", D, "5"),
+        ("V6", "2 to 3 custom skills in .agents/skills with workflow and helper scripts", V, ".agents/skills/", "scripts inside the skills", "#22", "#40 cc64d1f", "docs/agents/SKILLS_INVENTORY.md", D, "5"),
         ("V7", "State-persisted graph orchestrator with the required nodes and edges", P, "orchestrator/", "57 tests", "#21", "#40 cc64d1f", "docs/agents/ORCHESTRATOR.md", "No completed real run; no sandbox (High risk R1); deploy node only opens a PR", "6"),
         ("V8", "Run state and trace with stage timings, tokens and dollar cost", P, "orchestrator/state.py", "orchestrator/tests", "#21", "#40 cc64d1f", "docs/agents/runs/", "Only one real run, 0 tokens", "6"),
         ("V9", "Evidence-rich PRs: spec diff, test report, screenshots, security scan", P, ".github/workflows", D, "all", D, D, "CI results and descriptions on PRs; screenshots and traces not attached to every PR", "5"),

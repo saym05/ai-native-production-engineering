@@ -4,9 +4,9 @@ The same text is in the PPTX notes pane. Numbers and their sources are in `audit
 
 ## Slide 1. Turaq (title)
 
-0:00 to 0:10 (10 s), Product & Growth. 34 words.
+0:00 to 0:10 (10 s), Product & Growth. 19 words.
 
-This is Turaq: long-term rentals in Almaty where you see the full monthly cost in tenge before you call anyone. We go through the product, how it was built, one feature, and the infrastructure.
+This is Turaq: long-term rentals in Almaty with the full monthly cost in tenge. Product, process, one feature, infrastructure.
 
 ## Slide 2. The listed rent is not what a renter pays
 

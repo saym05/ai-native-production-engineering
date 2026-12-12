@@ -211,7 +211,7 @@ SLIDES = [
             ("50K: admission limit (p95 still fails)", 77.38, 0.31),
         ],
         "shot": "assets/screens/grafana-p95.png",
-        "shot_caption": "Grafana p95 over the seven final runs (top bucket 10 s)",
+        "shot_caption": "Grafana p95: flat to 10K, then up to the 10 s cap",
         "footnote": "*25K passed once in three runs. Browser users at 5K only: LCP p95 896 ms, INP p95 56 ms. Virtual users come from Little's Law: L = arrival rate x 300 s session.",
         "ev": ["L1", "L2", "L3", "L4", "L5"],
         "notes": "Seven tiers from one thousand to one hundred thousand users. Little's Law turns 100K users into 833 virtual users. In the final run every tier stayed under 1% errors. Latency fails: p95 is about 1.6 seconds at 25K, 5 at 50K and 11 at 100K. The 25K pass happened once in three runs. The tests found five defects, among them memory exhaustion and database connection exhaustion. At the top tiers the API pods sit at their CPU limit, which we have not yet tested as the cause.",

@@ -60,7 +60,7 @@ p { margin: 0; }
 
 /* ---------- evidence chips ---------- */
 .chip {
-  display: inline-block; font-size: 18px; font-weight: 600; line-height: 1;
+  display: inline-block; font-size: 20px; font-weight: 600; line-height: 1;
   padding: 7px 10px; border-radius: var(--radius); white-space: nowrap; vertical-align: middle;
   font-family: var(--sans); border: 2px solid transparent; letter-spacing: 0;
 }
@@ -126,7 +126,7 @@ p { margin: 0; }
 .diagram .node-unrun rect { stroke: var(--ink-3); stroke-dasharray: 3 5; fill: #eef0f3; }
 .diagram .node-notbuilt rect { stroke: var(--warn); stroke-dasharray: 8 6; fill: var(--warn-soft); }
 .diagram .n-label { font: 600 23px var(--sans); fill: var(--ink); text-anchor: middle; }
-.diagram .n-sub { font: 400 18px var(--sans); fill: var(--ink-2); text-anchor: middle; }
+.diagram .n-sub { font: 400 19px var(--sans); fill: var(--ink-2); text-anchor: middle; }
 .diagram .node-notbuilt .n-label, .diagram .node-notbuilt .n-sub { fill: var(--warn); }
 .diagram .edge { fill: none; stroke: var(--ink-2); stroke-width: 2.5; }
 .diagram .edge-back { stroke: var(--warn); }
@@ -200,7 +200,7 @@ p { margin: 0; }
 .fix .val { font-family: var(--mono); font-size: 19px; color: var(--ink-2); white-space: nowrap; }
 .load-low img { width: 700px; }
 .layout-load .body { gap: 18px; justify-content: flex-start; }
-.layout-load .content { gap: 18px; }
+.layout-load .content { gap: 16px; }
 .layout-load .caption { font-size: 20px; }
 
 /* ---------- HUD ---------- */

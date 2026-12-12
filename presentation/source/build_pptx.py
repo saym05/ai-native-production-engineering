@@ -102,7 +102,7 @@ def chip(slide, x, y, status):
         "required": (None, INK3, False, INK2),
     }.get(status, (MUTED, None, False, INK))
     b = box(slide, x, y, w, 28, fill=fill, line=line, dash=dash, width=1, name=f"chip {label}")
-    inside(b, [[(label, {"size": 9.5, "bold": True, "color": color})]])
+    inside(b, [[(label, {"size": 10, "bold": True, "color": color})]])
     return w
 
 
@@ -274,7 +274,7 @@ def diagram(slide, spec, ox, oy, scale):
         b = box(slide, *T((x, y)), w * scale, h * scale, fill=fill, line=line, dash=dash, width=1, name=f"node {label}")
         if dash and state == "unrun":
             b.line.dash_style = 3  # round dot, as in the HTML legend
-        inside(b, [[(label, {"bold": True, "size": 11.5, "color": fg})], [(sub, {"size": 9.5, "color": fg2})]])
+        inside(b, [[(label, {"bold": True, "size": 11.5, "color": fg})], [(sub, {"size": 10, "color": fg2})]])
 
 
 # ---------- slides ----------

@@ -4,9 +4,9 @@ A translation of the English notes for preparation. Not reviewed by a native spe
 
 ## Slide 1. Turaq (title)
 
-0:00 to 0:10 (10 s), Product & Growth. 29 words.
+0:00 to 0:10 (10 s), Product & Growth. 18 words.
 
-Это Turaq: долгосрочная аренда в Алматы, где полная стоимость в месяц в тенге видна до звонка. Расскажем про продукт, про то, как он сделан, покажем одну функцию и инфраструктуру.
+Это Turaq: долгосрочная аренда в Алматы с полной стоимостью в месяц в тенге. Продукт, процесс, одна функция, инфраструктура.
 
 ## Slide 2. The listed rent is not what a renter pays
 

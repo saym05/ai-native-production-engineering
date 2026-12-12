@@ -26,7 +26,7 @@
         <figcaption>One listing card from the real app <span class="chip chip-demo">Demo data</span></figcaption></figure>
     </div></div></div>
   <footer class="foot"><span>Turaq · AI-Native Production Engineering</span><span class="num">1 / 9</span></footer>
-  <aside class="notes" hidden>This is Turaq: long-term rentals in Almaty where you see the full monthly cost in tenge before you call anyone. We go through the product, how it was built, one feature, and the infrastructure.</aside>
+  <aside class="notes" hidden>This is Turaq: long-term rentals in Almaty with the full monthly cost in tenge. Product, process, one feature, infrastructure.</aside>
 </section>
 <section class="slide layout-problem" id="s2" data-section="product" data-seconds="40"
   aria-label="Slide 2 of 9: The listed rent is not what a renter pays">
@@ -111,7 +111,7 @@
     <div class="load-low" data-anim="support">
       <div><h2 class="sub">Errors before and after four fixes, %</h2><div class="fixes"><div class='fix'><p class='fix-name'>5K: password-hash memory</p><div class='bar'><span class='fill before' style='width:100.0%'></span><span class='val'>before 79.54</span></div><div class='bar'><span class='fill after' style='width:0.4%'></span><span class='val'>after 0.00</span></div></div><div class='fix'><p class='fix-name'>10K: search and allocator memory</p><div class='bar'><span class='fill before' style='width:17.2%'></span><span class='val'>before 13.71</span></div><div class='bar'><span class='fill after' style='width:0.4%'></span><span class='val'>after 0.00</span></div></div><div class='fix'><p class='fix-name'>25K: PgBouncer (p95 still failed)</p><div class='bar'><span class='fill before' style='width:45.4%'></span><span class='val'>before 36.14</span></div><div class='bar'><span class='fill after' style='width:0.4%'></span><span class='val'>after 0.05</span></div></div><div class='fix'><p class='fix-name'>50K: admission limit (p95 still fails)</p><div class='bar'><span class='fill before' style='width:97.3%'></span><span class='val'>before 77.38</span></div><div class='bar'><span class='fill after' style='width:0.4%'></span><span class='val'>after 0.31</span></div></div></div></div>
       <figure class="shot"><img src="assets/screens/grafana-p95.png" alt="Grafana p95 latency panel: near zero for the first three tiers, about 2 s at 25K, then 6 to 10 s">
-        <figcaption>Grafana p95 over the seven final runs (top bucket 10 s) <span class="chip chip-measured">Measured</span></figcaption></figure>
+        <figcaption>Grafana p95: flat to 10K, then up to the 10 s cap <span class="chip chip-measured">Measured</span></figcaption></figure>
     </div>
     <p class="caption">*25K passed once in three runs. Browser users at 5K only: LCP p95 896 ms, INP p95 56 ms. Virtual users come from Little&#x27;s Law: L = arrival rate x 300 s session.</p></div></div>
   <footer class="foot"><span>Turaq · AI-Native Production Engineering</span><span class="num">9 / 9</span></footer>
