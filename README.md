@@ -122,7 +122,7 @@ k6 run -e TIER=1K -e BASE_URL=http://localhost:8000 load-testing/k6/protocol.js
 docker compose up -d --build
 ```
 
-Starts PostgreSQL, migrations, the API on port 8000 and Grafana on port 3000 (`admin`/`admin`, local only). The optional `web` profile serves the UI on port 8080, but its nginx does not proxy `/api`, so use the start script or Kubernetes to run the whole application.
+Starts PostgreSQL, migrations, the API on port 8000 and Grafana on port 3000 (`admin`/`admin`, local only). Add `--profile web` for the whole application on http://localhost:8080, where nginx proxies `/api` to the API.
 
 ## Kubernetes
 

@@ -77,6 +77,8 @@ services:
     image: turaq-web:local
     ports:
       - "127.0.0.1:8080:8080"
+    volumes:
+      - ./infra/compose/api-proxy.conf:/etc/nginx/turaq.d/api-proxy.conf:ro
     read_only: true
     tmpfs:
       - /tmp
