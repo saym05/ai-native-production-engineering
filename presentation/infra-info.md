@@ -1,63 +1,50 @@
-# Infrastructure: grading summary
+# Turaq: infrastructure summary
 
-Part 3 of the rubric (30%). Status on 2026-12-11: no infrastructure evidence committed. No cloud resources were created or changed while preparing these documents.
+Part 3 of the rubric, 30%. State of main on 2026-12-12. Not part of the 7 minute talk.
 
-## Live endpoints
+Everything runs on one Windows laptop in a kind cluster. There is no domain, public certificate or cloud account, and nothing has been bought.
 
-| Endpoint | URL | TLS (SSL Labs) | Status |
-|---|---|---|---|
-| Production app | | | Missing |
-| Production API | | | Missing |
-| DEV | | | Missing |
-| Observability | | | Missing |
+![Infrastructure diagram: built parts and parts that do not exist](assets/diagrams/infra.png)
 
-## Platform
+## Running locally
 
-| Component | Implementation | Proof | Status |
-|---|---|---|---|
-| .kz domain and DNS | | DNS records | Missing |
-| TLS everywhere, HSTS, auto-renew | | docs/infra/tls-proof.png | Missing |
-| Reverse proxy / ingress (routing, rate limits, headers, compression) | | config | Missing |
-| Container registry + image scan (Trivy/Grype) | | CI log | Missing |
-| Kubernetes (dev/prod split, probes, limits, HPA, PDB) | | manifests | Missing |
-| IaC with remote state, plan on PR | | infra/ | Missing |
-| CI/CD with rollout and auto-rollback | | workflow | Missing |
-| PostgreSQL + pooling, daily backups | | docs/infra/backup-restore-drill.md | Missing |
-| Redis / async queue | | | Missing |
-| Secrets manager, GitHub OIDC | | | Missing |
-| WAF / DDoS, billing alerts | | | Missing |
+| Area | What works | Limit |
+|---|---|---|
+| Ingress | ingress-nginx, HTTP to HTTPS redirect, HSTS, security headers, gzip, rate limits (20 per second general, 2 for auth), body size caps | Self-signed certificate for `*.turaq.local` |
+| Containers | Multi-stage, non-root, digest-pinned images; Trivy blocks fixable critical CVEs | Images are loaded into kind, no registry |
+| Kubernetes | Kustomize with dev and prod namespaces, probes, requests and limits, HPA (prod API 2 to 6, web 2 to 4), PodDisruptionBudgets | One node |
+| Data | PostgreSQL 17 behind 2 PgBouncer pods, migration job, daily `pg_dump` | One database pod; backups on the same node |
+| Telemetry | OpenTelemetry to Loki, Tempo, Prometheus and Grafana; one trace id from ingress to database query | No external-API span captured; logs carry no user id |
+| Alerts | 4 Prometheus rules, Alertmanager, read-only on-call helper | Mock phone, not Telegram; one rule fired on purpose |
 
-## Observability
+## Dashboards under load
 
-| Proof | Status |
+![Grafana panels over the seven final load runs: request rate, p95 latency, 5xx share, database pool](assets/screens/grafana-final-run.png)
+*Grafana Explore with the dashboard queries, namespace turaq-dev, 2026-12-12 14:52 to 15:12 UTC. Rate, errors, duration and database pool. A USE dashboard for the node does not exist.*
+
+## Drills
+
+| Drill | Result |
 |---|---|
-| End-to-end trace_id (ingress, API, DB, queue, external) | Missing |
-| JSON logs with trace_id, no PII | Missing |
-| RED and USE dashboards | Missing |
-| SLO alerts to phone | Missing |
-| AI on-call diagnosis attached to alert | Missing |
+| Kill an API pod | 70 of 70 requests answered; new pod ready after 15.4 s |
+| Lose the database pod | 29 of 51 requests failed; after a fix 2 of 51 |
+| Restore a backup | 20.2 s for backup, restore and comparison of 8 tables |
+| API down alert | Message on the mock phone 110 s after the outage started |
 
-## Load tests (docs/load-testing/REPORT.md)
+Postmortem: `docs/infra/postmortem-01.md`. Runbooks: `docs/infra/RUNBOOKS.md`.
 
-| Target users | 1K | 5K | 10K | 25K | 50K | 75K | 100K |
-|---|---|---|---|---|---|---|---|
-| Concurrent VUs (browser + protocol) | untested | untested | untested | untested | untested | untested | untested |
-| Achieved RPS | untested | untested | untested | untested | untested | untested | untested |
-| API p50 / p95 / p99 | untested | untested | untested | untested | untested | untested | untested |
-| LCP / FCP under load | untested | untested | untested | untested | untested | untested | untested |
-| Error rate | untested | untested | untested | untested | untested | untested | untested |
-| DB CPU / connections | untested | untested | untested | untested | untested | untested | untested |
-| Pod replicas | untested | untested | untested | untested | untested | untested | untested |
-| Cost estimate | untested | untested | untested | untested | untested | untested | untested |
+## Not built, and why
 
-Little's Law: concurrent users L = arrival rate λ × average session time W. Bottleneck and tuning log: Missing.
+| Requirement | State | What it needs |
+|---|---|---|
+| `.kz` domain and DNS hosts | Not done | Purchase through a registrar |
+| Public TLS, SSL Labs A or A+ | Not done | The domain |
+| EKS and ECR or an approved equivalent | Terraform written, validated, never planned or applied | Cloud account and budget |
+| Managed database, Redis or queue | Not done | Budget; a queue also needs a design change |
+| Secrets manager, GitHub OIDC | Role written in Terraform only | Cloud account |
+| Zero-downtime deploy with automatic rollback | Rolling updates only | A real environment |
+| WAF and billing budget alerts | Budget alerts in Terraform only | Cloud account |
 
-## Resilience
+## Cost
 
-| Item | Status |
-|---|---|
-| Chaos scenario 1 (self-healing, alert < 2 min, AI diagnosis) | Missing |
-| Chaos scenario 2 | Missing |
-| Postmortem (docs/infra/postmortem-01.md) | Missing |
-| Runbooks for top 5 failure modes | Missing |
-| FinOps: idle vs peak monthly cost (docs/infra/finops.md) | Missing |
+Spent: 0. Estimate for the planned AWS setup in eu-central-1: about 223 USD per month idle and about 0.40 USD per hour at peak, from list prices. Detail and spot options: `docs/infra/finops.md`.

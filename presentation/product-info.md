@@ -1,79 +1,89 @@
-# Product: grading summary
+# Turaq: product summary
 
-Part 1 of the rubric (30%). Status on 2026-12-11: repository initialized, no product evidence committed yet. Every row turns from Missing to Measured only with a linked file, Issue or PR.
+Part 1 of the rubric, 30%. State of main on 2026-12-12. Not part of the 7 minute talk.
 
-## Product selection
+Turaq is long-term rentals in Almaty with the full monthly cost in KZT. It is Track B, row 12 (Airbnb), narrowed to long-term rentals. The product is built and runs locally. No person outside the team has used it, and no market claim on this page is proven.
 
-| Item | Value | Status | Evidence |
-|---|---|---|---|
-| Track (A TrustMRR or B 1M+ app) | | Missing | |
-| Reference product | | Missing | |
-| Chosen angle (vertical, KZ/CIS, AI-native) | | Missing | |
-| Kill / pivot criteria set before interviews | | Missing | |
+## The problem we assume
 
-## Competitor teardown (3 required)
-
-| Competitor | Pricing | Onboarding friction | Retention hook | Gap we target |
-|---|---|---|---|---|
-| | | | | |
-| | | | | |
-| | | | | |
-
-## gstack validation trail
-
-| Review | File | What we cut or changed | Status |
-|---|---|---|---|
-| office-hours | docs/product/office-hours.md | | Missing |
-| plan-ceo-review | docs/product/ceo-review.md | | Missing |
-| plan-design-review | docs/product/design-review.md | | Missing |
-| plan-eng-review | docs/product/eng-review.md | | Missing |
-
-## Mom Test interviews (>= 15 real ICP users)
-
-| Metric | Required | Achieved | Evidence |
-|---|---|---|---|
-| Interviews | 15 | Missing | docs/product/cusdev-log.md |
-| Commitments obtained (calls, intros, deposits) | real advancement | Missing | cusdev-log.md |
-| Top 3 validated pains | 3 | Missing | cusdev-synthesis.md |
-| Invalidated assumptions and resulting spec changes | listed | Missing | cusdev-synthesis.md |
-
-## AI-era validation (>= 3 methods)
-
-| Method | Done | Result | Evidence |
-|---|---|---|---|
-| Anti-wrapper proof | | | |
-| Fake-door landing page with pricing | | | |
-| Concierge pilot with 5 users | | | |
-| Pain mining (100+ complaints) | | | |
-| Ad test or 100 cold messages | | | |
-| LOIs or paid deposits (3) | | | |
-
-## Acquisition and activation (>= 20 external users or 5 pilot teams)
-
-| Funnel step | Count | Status |
+| Figure | Formula | Why it matters |
 |---|---|---|
-| UTM visits | | Missing |
-| Signups | | Missing |
-| Core action ("aha") | | Missing |
-| Day-7 retained | | Missing |
+| Monthly total | rent + utilities | Unknown utilities are flagged and never counted as zero |
+| Move-in cost | monthly total + deposit + commission | The cash needed on the first day |
 
-## Unit economics
+Hypothesis: students and newcomers cannot compare flats, because utilities, deposit and commission come up on the phone or at the viewing. It has not been tested.
 
-| Per active user / month | 1K users | 10K users | 100K users |
+![Demo listing cards with monthly total and move-in cost](assets/screens/demo-search-cards.png)
+*Real app running locally, invented listings, captured 2026-12-12.*
+
+## Core complexity of the reference product
+
+| Track B row 12 asks for | In Turaq | State |
+|---|---|---|
+| Geospatial search | Distance filter, sort and paging in SQL over OpenStreetMap coordinates | Built |
+| No double booking | One confirmed booking per viewing slot, enforced by a unique index | Built |
+| Dynamic pricing | Cut. Price changes are stored and drive price-drop alerts | Cut |
+| Escrow and review state machine | Escrow cut. Viewing states confirmed and cancelled exist; requested, completed and reviewed do not | Partly built |
+
+## Competitors, read on 2026-12-11
+
+| | krisha.kz | OLX.kz | Airbnb monthly stays |
 |---|---|---|---|
-| LLM tokens | | | |
-| External APIs | | | |
-| Cloud infrastructure | | | |
-| Target ARPU | | | |
-| Gross margin | | | |
-| CAC payback | | | |
+| Lister pays | Free within a limit, then paid posting and promotion | Not established | Guest fee 14.1 to 16.5% under split fee |
+| Renter friction | Unknown: search pages returned HTTP 468 | Search works without login | Unknown |
+| Retention hook | Search subscriptions, price analytics, map | Favorites, price-drop notices, chat | Unknown for long stays |
+| Total monthly cost | Unknown | No filter for commission, utilities or deposit | Short furnished stays, a different product |
 
-Growth loop: Missing (referral, shareable artifact, or SEO pages).
+Full table with sources and company figures: `docs/product/competitors.md`.
 
-## Feedback-to-ship cycles (>= 3, under 24 h)
+## gstack reviews before code
 
-| # | Feedback (source, time) | Issue | PR merged (time) | CHANGELOG entry | Hours |
-|---|---|---|---|---|---|
-| 1 | | | | | |
-| 2 | | | | | |
-| 3 | | | | | |
+Four reviews (office-hours, CEO, design, engineering) were run by an AI agent, with no founder answering live. What they cut or changed:
+
+| Change | Reason recorded |
+|---|---|
+| Headline moved from price alerts to total monthly cost | OLX already sends price-drop notices |
+| Cut payments and escrow, in-app chat, dynamic pricing, Astana, importing other sites' listings | Scope for one team and a short deadline |
+| Cut a separate search service and a message broker | PostgreSQL and an outbox table are enough for V1 |
+| Kazakh interface deferred in design review | Added later under issue #47; strings not reviewed by a native speaker |
+
+## Kill criteria, set before any interview
+
+| Hypothesis | Continue if | Stop or pivot if |
+|---|---|---|
+| H1 renters are surprised by total cost | 5 of 10 renters | 2 or fewer |
+| H2 commission and deposit strain budgets | 4 of 10 renters | 1 or fewer |
+| H3 arranging viewings wastes time | 5 of 10 renters | 2 or fewer |
+| H4 listers will enter cost data | 3 of 5 listers | 0 or 1 |
+| H5 people commit to something | 5 of 15 interviewees | 1 or fewer |
+
+None has been tested.
+
+## Validation results against the course targets
+
+| Requirement | Target | Achieved | What exists |
+|---|---|---|---|
+| Mom Test interviews | 15 | **0** | Script and empty log |
+| AI-era demand or payment proofs | 3 | **1 argument, 0 measurements** | Anti-wrapper test; fake door not launched; concierge 0 of 5; pain mining 0 of 100 |
+| Letters of intent or deposits | 3 | **0** | Template |
+| External users | 20 | **0** | No public deployment |
+| Feedback-to-ship cycles under 24 h | 3 | **0** | `CHANGELOG.md` has one Unreleased section |
+
+## Why a chat prompt is not a substitute
+
+A chat model can add the numbers. It cannot hold today's listings, search them by total cost, lock a viewing slot that two renters want, or send a price alert next week. This argues that Turaq is not a wrapper. It says nothing about demand.
+
+## Unit economics and growth
+
+| Item | State |
+|---|---|
+| Unit economics at 1K, 10K, 100K users | Model and formulas in `docs/product/unit-economics.md`; ARPU, CAC and measured costs are open |
+| Cloud cost | About 223 USD per month idle for the planned AWS setup, estimated from list prices |
+| Growth loop | Built: share a listing's monthly cost, tagged links, no login to view |
+| Funnel | Built: first-party aggregate counters from visit to booking, with day-7 return. No traffic |
+
+## Next steps that need people
+
+1. Run 10 renter and 5 lister interviews with `docs/product/cusdev-script.md`, then apply the kill criteria.
+2. Offer the concierge pilot to 5 renters and record what they do with the cost summary.
+3. Publish the app, invite 20 users outside the course and read the funnel.
