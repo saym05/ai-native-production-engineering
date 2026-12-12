@@ -3,7 +3,7 @@
 - Issue: #9
 - Requirement: 1.3
 - Based on Rob Fitzpatrick, *The Mom Test*: talk about the interviewee's life and past behavior, never pitch first, ask for commitment, treat compliments as zero signal.
-- Languages: English and Russian. Use the language the interviewee prefers. Kazakh version: TODO (a team member who speaks Kazakh writes it; do not machine-translate without review).
+- Languages: English and Russian. Use the language the interviewee prefers. Kazakh draft of the core questions: [USER-VALIDATION-START-HERE.md](USER-VALIDATION-START-HERE.md#kazakh-interview-questions); a Kazakh speaker on the team must check it before use.
 - Results go to `cusdev-log.md`. Kill thresholds are fixed in `kill-criteria.md` (issue #8) before the first interview.
 
 ## 0. Rules for the interviewer
