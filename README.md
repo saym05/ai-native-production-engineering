@@ -168,7 +168,7 @@ Nothing is deployed publicly. There is no domain and no paid cloud account, and 
 ## Project limitations
 
 - Runs locally only: no `.kz` domain, public TLS or managed cluster.
-- Load: on one laptop 1K, 5K and 10K tiers pass, 25K misses the latency limit and 50K and above fail. PgBouncer removed the database connection errors, but 50K then fails inside the API ([report](docs/load-testing/REPORT.md)).
+- Load: on one laptop all seven tiers from 1K to 100K users run with under 1% errors, but p95 latency meets the 2 s limit only up to 25K, and 25K did so in one of three runs ([report](docs/load-testing/REPORT.md)).
 - Validation: 0 of 15 interviews, 0 pilot users, 0 letters of intent ([how to start](docs/product/USER-VALIDATION-START-HERE.md)).
 - The phone pipeline and orchestrator have not completed a real run.
 - Demo listings are made up.

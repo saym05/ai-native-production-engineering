@@ -4,7 +4,7 @@ Issue #24. Measured on 2026-12-12. All raw k6 output, summaries and pod samples 
 
 ## Result in one paragraph
 
-On a local kind cluster the API handles the 1K, 5K and 10K tiers with no failed requests after three fixes found by these tests. The 25K tier is the first to miss the limits (1.08% errors, p95 2.18 s). At 50K and above the system fails: the API runs out of PostgreSQL connections. PgBouncer, added later the same day, removes that error but [50K still failed](#pgbouncer-50k-before-and-after-48) inside the API. [Limiting requests in flight](#admission-limit-before-and-after-48) stopped that collapse: errors at 50K fell to under 0.4%, though p95 is still over the limit. No tier has been run against a public or managed deployment.
+On a local kind cluster, with the final code, all seven tiers from 1K to 100K ran with under 1% errors. Latency is what fails: p95 stays within 2 s up to 25K and reaches 5 s at 50K, 8 s at 75K and 11 s at 100K. The 25K pass is not stable: two earlier runs of the same fix missed the limit (2.9 and 3.3 s). Getting there took five fixes found by these tests; the first full run had failed from 25K with up to 52% errors. No tier has been run against a public or managed deployment.
 
 ## Environment (read before quoting a number)
 
@@ -17,11 +17,47 @@ On a local kind cluster the API handles the 1K, 5K and 10K tiers with no failed 
 | Traffic path | k6 → ingress-nginx (TLS) → API → PostgreSQL |
 | Rate limits | Lifted on the dev ingress for all runs except A; restored afterwards |
 | Shape | 20 s ramp (15 s for the hybrid run), 60 s hold, personas 60/25/10/5 |
-| Repeats | One run per configuration. The database grows by 30 listings per run |
+| Repeats | One run per configuration unless a table says otherwise. The database grows by 30 listings per run |
 
-## The seven tiers
+## The seven tiers, final code
 
-All seven rows use the same configuration, with every fix below applied. Pass line: at most 5% errors and p95 at most 2 s (the k6 thresholds themselves are stricter: 1% errors, search p95 500 ms).
+`main` with PgBouncer and the admission limit, one run per tier in one session, 2026-12-12. Pass line: at most 5% errors and p95 at most 2 s (the k6 thresholds themselves are stricter: 1% errors, search p95 500 ms). Raw output: [`results/final-2026-12-12/`](results/final-2026-12-12/).
+
+| Target users | VUs | Requests | RPS | p50 ms | p95 ms | p99 ms | Errors | API pods | Peak CPU per API pod (m) | Peak memory per API pod (Mi) | Peak PostgreSQL CPU (m) | Pod restarts | Verdict |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1,000 | 8 | 593 | 6.1 | 15 | 55 | 64 | 0.00% | 2 | 46 | 221 | 56 | 0 | Pass |
+| 5,000 | 42 | 2,850 | 28.9 | 16 | 58 | 73 | 0.07% | 3 | 526 | 233 | 110 | 0 | Pass |
+| 10,000 | 83 | 5,710 | 58.0 | 20 | 65 | 119 | 0.02% | 3 | 392 | 266 | 231 | 0 | Pass |
+| 25,000 | 208 | 10,569 | 107.9 | 149 | 1,555 | 2,069 | 0.04% | 3 | 1,002 | 316 | 519 | 0 | Pass (once in three runs) |
+| 50,000 | 417 | 9,608 | 96.4 | 2,903 | 5,119 | 5,697 | 0.02% | 3 | 1,001 | 335 | 452 | 0 | **Fail** (p95) |
+| 75,000 | 625 | 9,190 | 89.4 | 4,716 | 8,061 | 8,631 | 0.03% | 3 | 1,002 | 355 | 390 | 0 | **Fail** (p95) |
+| 100,000 | 833 | 8,865 | 84.4 | 7,916 | 11,103 | 11,649 | 0.74% | 3 | 1,001 | 357 | 361 | 0 | **Fail** (p95) |
+
+VUs are concurrent virtual users from Little's Law, not the target user count. CPU, memory and pod figures come from samples taken about every 10 to 20 s, so short peaks can be missed.
+
+From 25K up, the API pods reach their 1 CPU limit while the autoscaler is already at its maximum of 3 pods, so API CPU is the likely next limit. It has not been tested by raising either number, and on one laptop more pods would compete with k6 for the same 8 CPUs.
+
+**Cost:** 0 spent; everything ran on the laptop. Cloud cost estimates are in [`../infra/finops.md`](../infra/finops.md).
+
+## Browser users and Core Web Vitals
+
+5K tier with 42 protocol VUs and 2 headless Chromium users at the same time, final code and the redesigned web app.
+
+| Metric | Average | p95 |
+|---|---|---|
+| LCP | 705 ms | 896 ms |
+| FCP | 705 ms | 896 ms |
+| INP | 41 ms | 56 ms |
+| CLS | 0.085 | 0.085 |
+| TTFB | 85 ms | 180 ms |
+
+Browser checks: 56 of 56 passed. Protocol side of the same run: 2,658 requests, 1 failed, p95 342 ms. Browser users were run at this tier only.
+
+Two browser runs are **discarded**: one where the web image in the cluster was still a placeholder page, and one where the previous load script restored the ingress rate limits partway through.
+
+## First full run (before PgBouncer and the admission limit)
+
+Kept for comparison. Raw output: [`results/cluster-2026-12-12/`](results/cluster-2026-12-12/).
 
 | Target users | VUs (protocol + browser) | Requests | RPS | p50 ms | p95 ms | p99 ms | Errors | API pods | Peak CPU per API pod (m) | Peak memory per API pod (Mi) | Peak PostgreSQL CPU (m) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -32,26 +68,6 @@ All seven rows use the same configuration, with every fix below applied. Pass li
 | 50,000 | 417 + 0 | 8,359 | 79.1 | 2,191 | 7,179 | 9,299 | 29.20% | 3 | 959 | 326 | 642 | **Fail** |
 | 75,000 | 625 + 0 | 10,277 | 99.4 | 1,827 | 16,500 | 35,906 | 48.48% | 3 | 998 | 344 | 689 | **Fail** |
 | 100,000 | 833 + 0 | 9,383 | 88.7 | 1,003 | 29,259 | 32,880 | 51.77% | 3 | 1,000 | 333 | 716 | **Fail** |
-
-VUs are concurrent virtual users from Little's Law, not the target user count. CPU, memory and pod figures come from samples taken every 15 to 20 s, so short peaks can be missed.
-
-**Cost:** 0 spent; everything ran on the laptop. A cloud cost per tier has not been estimated.
-
-## Browser users and Core Web Vitals
-
-5K tier with 42 protocol VUs and 2 headless Chromium users at the same time.
-
-| Metric | Average | p95 |
-|---|---|---|
-| LCP | 623 ms | 887 ms |
-| FCP | 623 ms | 887 ms |
-| INP | 46 ms | 67 ms |
-| CLS | 0.076 | 0.082 |
-| TTFB | 65 ms | 124 ms |
-
-Browser checks: 58 of 58 passed. Protocol side of the same run: 2,755 requests, 0.07% errors, p95 226 ms. Browser users were run at this tier only.
-
-An earlier browser run is **discarded**: the web image in the cluster was still a placeholder page, which the failing checks exposed.
 
 ## Run A: rate limit on
 
