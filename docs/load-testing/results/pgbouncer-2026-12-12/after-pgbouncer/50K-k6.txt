@@ -1,0 +1,488 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: protocol.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 417 max VUs, 1m45s max duration (incl. graceful stop):
+              * users: Up to 417 looping VUs for 1m35s over 3 stages (gracefulRampDown: 10s, gracefulStop: 30s)
+
+time="2026-12-12T17:46:56+05:00" level=info msg="tier=50K users=50000 lambda=1.389/s W=300s L=417 running_vus=417" source=console
+
+running (0m00.9s), 003/417 VUs, 0 complete and 0 interrupted iterations
+users   [   0% ] 003/417 VUs  0m00.2s/1m35.0s
+
+running (0m01.9s), 024/417 VUs, 0 complete and 0 interrupted iterations
+users   [   1% ] 024/417 VUs  0m01.2s/1m35.0s
+
+running (0m02.9s), 045/417 VUs, 2 complete and 0 interrupted iterations
+users   [   2% ] 045/417 VUs  0m02.2s/1m35.0s
+
+running (0m03.9s), 065/417 VUs, 8 complete and 0 interrupted iterations
+users   [   3% ] 065/417 VUs  0m03.2s/1m35.0s
+
+running (0m04.9s), 086/417 VUs, 12 complete and 0 interrupted iterations
+users   [   4% ] 086/417 VUs  0m04.2s/1m35.0s
+
+running (0m05.9s), 107/417 VUs, 19 complete and 0 interrupted iterations
+users   [   5% ] 107/417 VUs  0m05.2s/1m35.0s
+
+running (0m06.9s), 128/417 VUs, 32 complete and 0 interrupted iterations
+users   [   6% ] 128/417 VUs  0m06.2s/1m35.0s
+
+running (0m07.9s), 149/417 VUs, 45 complete and 0 interrupted iterations
+users   [   8% ] 149/417 VUs  0m07.2s/1m35.0s
+
+running (0m08.9s), 170/417 VUs, 52 complete and 0 interrupted iterations
+users   [   9% ] 170/417 VUs  0m08.2s/1m35.0s
+
+running (0m09.9s), 190/417 VUs, 63 complete and 0 interrupted iterations
+users   [  10% ] 190/417 VUs  0m09.2s/1m35.0s
+
+running (0m10.9s), 211/417 VUs, 76 complete and 0 interrupted iterations
+users   [  11% ] 211/417 VUs  0m10.2s/1m35.0s
+
+running (0m11.9s), 232/417 VUs, 93 complete and 0 interrupted iterations
+users   [  12% ] 232/417 VUs  0m11.2s/1m35.0s
+
+running (0m12.9s), 253/417 VUs, 105 complete and 0 interrupted iterations
+users   [  13% ] 253/417 VUs  0m12.2s/1m35.0s
+
+running (0m13.9s), 274/417 VUs, 114 complete and 0 interrupted iterations
+users   [  14% ] 274/417 VUs  0m13.2s/1m35.0s
+
+running (0m14.9s), 295/417 VUs, 122 complete and 0 interrupted iterations
+users   [  15% ] 295/417 VUs  0m14.2s/1m35.0s
+
+running (0m15.9s), 316/417 VUs, 127 complete and 0 interrupted iterations
+users   [  16% ] 316/417 VUs  0m15.2s/1m35.0s
+
+running (0m16.9s), 336/417 VUs, 137 complete and 0 interrupted iterations
+users   [  17% ] 336/417 VUs  0m16.2s/1m35.0s
+
+running (0m17.9s), 357/417 VUs, 146 complete and 0 interrupted iterations
+users   [  18% ] 357/417 VUs  0m17.2s/1m35.0s
+
+running (0m18.9s), 378/417 VUs, 155 complete and 0 interrupted iterations
+users   [  19% ] 378/417 VUs  0m18.2s/1m35.0s
+
+running (0m19.9s), 399/417 VUs, 161 complete and 0 interrupted iterations
+users   [  20% ] 399/417 VUs  0m19.2s/1m35.0s
+
+running (0m20.9s), 417/417 VUs, 167 complete and 0 interrupted iterations
+users   [  21% ] 417/417 VUs  0m20.2s/1m35.0s
+
+running (0m21.9s), 417/417 VUs, 173 complete and 0 interrupted iterations
+users   [  22% ] 417/417 VUs  0m21.2s/1m35.0s
+
+running (0m22.9s), 417/417 VUs, 176 complete and 0 interrupted iterations
+users   [  23% ] 417/417 VUs  0m22.2s/1m35.0s
+
+running (0m23.9s), 417/417 VUs, 176 complete and 0 interrupted iterations
+users   [  24% ] 417/417 VUs  0m23.2s/1m35.0s
+
+running (0m24.9s), 417/417 VUs, 178 complete and 0 interrupted iterations
+users   [  25% ] 417/417 VUs  0m24.2s/1m35.0s
+
+running (0m25.9s), 417/417 VUs, 180 complete and 0 interrupted iterations
+users   [  26% ] 417/417 VUs  0m25.2s/1m35.0s
+
+running (0m26.9s), 417/417 VUs, 182 complete and 0 interrupted iterations
+users   [  28% ] 417/417 VUs  0m26.2s/1m35.0s
+
+running (0m27.9s), 417/417 VUs, 184 complete and 0 interrupted iterations
+users   [  29% ] 417/417 VUs  0m27.2s/1m35.0s
+
+running (0m28.9s), 417/417 VUs, 184 complete and 0 interrupted iterations
+users   [  30% ] 417/417 VUs  0m28.2s/1m35.0s
+
+running (0m29.9s), 417/417 VUs, 185 complete and 0 interrupted iterations
+users   [  31% ] 417/417 VUs  0m29.2s/1m35.0s
+
+running (0m30.9s), 417/417 VUs, 188 complete and 0 interrupted iterations
+users   [  32% ] 417/417 VUs  0m30.2s/1m35.0s
+
+running (0m31.9s), 417/417 VUs, 188 complete and 0 interrupted iterations
+users   [  33% ] 417/417 VUs  0m31.2s/1m35.0s
+
+running (0m32.9s), 417/417 VUs, 191 complete and 0 interrupted iterations
+users   [  34% ] 417/417 VUs  0m32.2s/1m35.0s
+
+running (0m33.9s), 417/417 VUs, 193 complete and 0 interrupted iterations
+users   [  35% ] 417/417 VUs  0m33.2s/1m35.0s
+
+running (0m34.9s), 417/417 VUs, 194 complete and 0 interrupted iterations
+users   [  36% ] 417/417 VUs  0m34.2s/1m35.0s
+
+running (0m35.9s), 417/417 VUs, 195 complete and 0 interrupted iterations
+users   [  37% ] 417/417 VUs  0m35.2s/1m35.0s
+
+running (0m36.9s), 417/417 VUs, 197 complete and 0 interrupted iterations
+users   [  38% ] 417/417 VUs  0m36.2s/1m35.0s
+
+running (0m37.9s), 417/417 VUs, 199 complete and 0 interrupted iterations
+users   [  39% ] 417/417 VUs  0m37.2s/1m35.0s
+
+running (0m38.9s), 417/417 VUs, 200 complete and 0 interrupted iterations
+users   [  40% ] 417/417 VUs  0m38.2s/1m35.0s
+
+running (0m39.9s), 417/417 VUs, 202 complete and 0 interrupted iterations
+users   [  41% ] 417/417 VUs  0m39.2s/1m35.0s
+
+running (0m40.9s), 417/417 VUs, 204 complete and 0 interrupted iterations
+users   [  42% ] 417/417 VUs  0m40.2s/1m35.0s
+
+running (0m41.9s), 417/417 VUs, 205 complete and 0 interrupted iterations
+users   [  43% ] 417/417 VUs  0m41.2s/1m35.0s
+
+running (0m42.9s), 417/417 VUs, 207 complete and 0 interrupted iterations
+users   [  44% ] 417/417 VUs  0m42.2s/1m35.0s
+
+running (0m43.9s), 417/417 VUs, 210 complete and 0 interrupted iterations
+users   [  45% ] 417/417 VUs  0m43.2s/1m35.0s
+
+running (0m44.9s), 417/417 VUs, 213 complete and 0 interrupted iterations
+users   [  46% ] 417/417 VUs  0m44.2s/1m35.0s
+
+running (0m45.9s), 417/417 VUs, 217 complete and 0 interrupted iterations
+users   [  48% ] 417/417 VUs  0m45.2s/1m35.0s
+
+running (0m46.9s), 417/417 VUs, 226 complete and 0 interrupted iterations
+users   [  49% ] 417/417 VUs  0m46.2s/1m35.0s
+
+running (0m47.9s), 417/417 VUs, 239 complete and 0 interrupted iterations
+users   [  50% ] 417/417 VUs  0m47.2s/1m35.0s
+
+running (0m48.9s), 417/417 VUs, 256 complete and 0 interrupted iterations
+users   [  51% ] 417/417 VUs  0m48.2s/1m35.0s
+
+running (0m49.9s), 417/417 VUs, 282 complete and 0 interrupted iterations
+users   [  52% ] 417/417 VUs  0m49.2s/1m35.0s
+
+running (0m50.9s), 417/417 VUs, 322 complete and 0 interrupted iterations
+users   [  53% ] 417/417 VUs  0m50.2s/1m35.0s
+
+running (0m51.9s), 417/417 VUs, 361 complete and 0 interrupted iterations
+users   [  54% ] 417/417 VUs  0m51.2s/1m35.0s
+
+running (0m52.9s), 417/417 VUs, 398 complete and 0 interrupted iterations
+users   [  55% ] 417/417 VUs  0m52.2s/1m35.0s
+
+running (0m53.9s), 417/417 VUs, 441 complete and 0 interrupted iterations
+users   [  56% ] 417/417 VUs  0m53.2s/1m35.0s
+
+running (0m54.9s), 417/417 VUs, 480 complete and 0 interrupted iterations
+users   [  57% ] 417/417 VUs  0m54.2s/1m35.0s
+
+running (0m55.9s), 417/417 VUs, 524 complete and 0 interrupted iterations
+users   [  58% ] 417/417 VUs  0m55.2s/1m35.0s
+
+running (0m56.9s), 417/417 VUs, 557 complete and 0 interrupted iterations
+users   [  59% ] 417/417 VUs  0m56.2s/1m35.0s
+
+running (0m57.9s), 417/417 VUs, 603 complete and 0 interrupted iterations
+users   [  60% ] 417/417 VUs  0m57.2s/1m35.0s
+
+running (0m58.9s), 417/417 VUs, 638 complete and 0 interrupted iterations
+users   [  61% ] 417/417 VUs  0m58.2s/1m35.0s
+
+running (0m59.9s), 417/417 VUs, 680 complete and 0 interrupted iterations
+users   [  62% ] 417/417 VUs  0m59.2s/1m35.0s
+
+running (1m00.9s), 417/417 VUs, 721 complete and 0 interrupted iterations
+users   [  63% ] 417/417 VUs  1m00.2s/1m35.0s
+
+running (1m01.9s), 417/417 VUs, 759 complete and 0 interrupted iterations
+users   [  64% ] 417/417 VUs  1m01.2s/1m35.0s
+
+running (1m02.9s), 417/417 VUs, 800 complete and 0 interrupted iterations
+users   [  65% ] 417/417 VUs  1m02.2s/1m35.0s
+
+running (1m03.9s), 417/417 VUs, 832 complete and 0 interrupted iterations
+users   [  66% ] 417/417 VUs  1m03.2s/1m35.0s
+
+running (1m04.9s), 417/417 VUs, 877 complete and 0 interrupted iterations
+users   [  68% ] 417/417 VUs  1m04.2s/1m35.0s
+
+running (1m05.9s), 417/417 VUs, 914 complete and 0 interrupted iterations
+users   [  69% ] 417/417 VUs  1m05.2s/1m35.0s
+
+running (1m06.9s), 417/417 VUs, 954 complete and 0 interrupted iterations
+users   [  70% ] 417/417 VUs  1m06.2s/1m35.0s
+
+running (1m07.9s), 417/417 VUs, 992 complete and 0 interrupted iterations
+users   [  71% ] 417/417 VUs  1m07.2s/1m35.0s
+
+running (1m08.9s), 417/417 VUs, 1028 complete and 0 interrupted iterations
+users   [  72% ] 417/417 VUs  1m08.2s/1m35.0s
+
+running (1m09.9s), 417/417 VUs, 1068 complete and 0 interrupted iterations
+users   [  73% ] 417/417 VUs  1m09.2s/1m35.0s
+
+running (1m10.9s), 417/417 VUs, 1098 complete and 0 interrupted iterations
+users   [  74% ] 417/417 VUs  1m10.2s/1m35.0s
+time="2026-12-12T17:48:07+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=314249&sort=total_asc\": request timeout"
+time="2026-12-12T17:48:08+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?near_lat=43.23&near_lng=76.93&radius_km=5&rooms=3&sort=distance&page=1\": request timeout"
+
+running (1m11.9s), 417/417 VUs, 1113 complete and 0 interrupted iterations
+users   [  75% ] 417/417 VUs  1m11.2s/1m35.0s
+time="2026-12-12T17:48:08+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/692\": request timeout"
+time="2026-12-12T17:48:08+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/687/slots\": request timeout"
+time="2026-12-12T17:48:08+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=330414&sort=total_asc\": request timeout"
+time="2026-12-12T17:48:08+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=219977&sort=total_asc\": request timeout"
+time="2026-12-12T17:48:08+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/690\": request timeout"
+time="2026-12-12T17:48:08+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=345927&sort=total_asc\": request timeout"
+time="2026-12-12T17:48:08+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/667\": request timeout"
+time="2026-12-12T17:48:08+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/671\": request timeout"
+time="2026-12-12T17:48:08+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/675/slots\": request timeout"
+time="2026-12-12T17:48:08+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=219623&sort=total_asc\": request timeout"
+time="2026-12-12T17:48:08+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&district=Bostandyk&complete_only=true\": request timeout"
+time="2026-12-12T17:48:08+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=343648&sort=total_asc\": request timeout"
+time="2026-12-12T17:48:08+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/668/slots\": request timeout"
+time="2026-12-12T17:48:08+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/683/slots\": request timeout"
+time="2026-12-12T17:48:08+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/668\": request timeout"
+time="2026-12-12T17:48:08+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&district=Auezov&complete_only=true\": request timeout"
+time="2026-12-12T17:48:08+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=246602&sort=total_asc\": request timeout"
+time="2026-12-12T17:48:09+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=316746&sort=total_asc\": request timeout"
+time="2026-12-12T17:48:09+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&district=Almaly&complete_only=true\": request timeout"
+time="2026-12-12T17:48:09+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/677\": request timeout"
+
+running (1m12.9s), 417/417 VUs, 1117 complete and 0 interrupted iterations
+users   [  76% ] 417/417 VUs  1m12.2s/1m35.0s
+time="2026-12-12T17:48:09+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/688\": request timeout"
+time="2026-12-12T17:48:09+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&district=Auezov&complete_only=true\": request timeout"
+time="2026-12-12T17:48:09+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=277329&sort=total_asc\": request timeout"
+time="2026-12-12T17:48:09+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/672\": request timeout"
+time="2026-12-12T17:48:09+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=341228&sort=total_asc\": request timeout"
+time="2026-12-12T17:48:09+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=264711&sort=total_asc\": request timeout"
+time="2026-12-12T17:48:09+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=349012&sort=total_asc\": request timeout"
+time="2026-12-12T17:48:09+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/690/slots\": request timeout"
+time="2026-12-12T17:48:09+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=279707&sort=total_asc\": request timeout"
+time="2026-12-12T17:48:09+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=201683&sort=total_asc\": request timeout"
+time="2026-12-12T17:48:09+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=322200&sort=total_asc\": request timeout"
+time="2026-12-12T17:48:09+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=224323&sort=total_asc\": request timeout"
+time="2026-12-12T17:48:09+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/667\": request timeout"
+time="2026-12-12T17:48:09+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=338896&sort=total_asc\": request timeout"
+
+running (1m13.9s), 417/417 VUs, 1128 complete and 0 interrupted iterations
+users   [  77% ] 417/417 VUs  1m13.2s/1m35.0s
+time="2026-12-12T17:48:10+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/672\": request timeout"
+time="2026-12-12T17:48:10+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/694/slots\": request timeout"
+time="2026-12-12T17:48:10+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/691/slots\": request timeout"
+time="2026-12-12T17:48:10+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=244767&sort=total_asc\": request timeout"
+time="2026-12-12T17:48:10+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=284714&sort=total_asc\": request timeout"
+time="2026-12-12T17:48:10+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=292876&sort=total_asc\": request timeout"
+time="2026-12-12T17:48:10+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/688/slots\": request timeout"
+time="2026-12-12T17:48:10+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=264480&sort=total_asc\": request timeout"
+time="2026-12-12T17:48:10+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/679/slots\": request timeout"
+time="2026-12-12T17:48:10+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/684\": request timeout"
+time="2026-12-12T17:48:10+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/670\": request timeout"
+time="2026-12-12T17:48:10+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/673/slots\": request timeout"
+time="2026-12-12T17:48:10+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=201565&sort=total_asc\": request timeout"
+time="2026-12-12T17:48:10+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?near_lat=43.23&near_lng=76.93&radius_km=7&rooms=3&sort=distance&page=2\": request timeout"
+time="2026-12-12T17:48:10+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/681\": request timeout"
+time="2026-12-12T17:48:10+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/684/slots\": request timeout"
+time="2026-12-12T17:48:10+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&district=Auezov&complete_only=true\": request timeout"
+time="2026-12-12T17:48:10+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?near_lat=43.23&near_lng=76.93&radius_km=6&rooms=1&sort=distance&page=2\": request timeout"
+time="2026-12-12T17:48:10+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/696\": request timeout"
+time="2026-12-12T17:48:10+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/692\": request timeout"
+time="2026-12-12T17:48:10+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=235631&sort=total_asc\": request timeout"
+time="2026-12-12T17:48:10+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=344618&sort=total_asc\": request timeout"
+time="2026-12-12T17:48:10+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/690\": request timeout"
+time="2026-12-12T17:48:10+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/672/slots\": request timeout"
+time="2026-12-12T17:48:10+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=297755&sort=total_asc\": request timeout"
+time="2026-12-12T17:48:10+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=201079&sort=total_asc\": request timeout"
+time="2026-12-12T17:48:10+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/687\": request timeout"
+time="2026-12-12T17:48:10+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/668\": request timeout"
+time="2026-12-12T17:48:10+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&district=Bostandyk&complete_only=true\": request timeout"
+time="2026-12-12T17:48:10+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/692/slots\": request timeout"
+time="2026-12-12T17:48:10+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=266135&sort=total_asc\": request timeout"
+
+running (1m14.9s), 417/417 VUs, 1137 complete and 0 interrupted iterations
+users   [  78% ] 417/417 VUs  1m14.2s/1m35.0s
+time="2026-12-12T17:48:11+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/673/slots\": request timeout"
+time="2026-12-12T17:48:11+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=317555&sort=total_asc\": request timeout"
+time="2026-12-12T17:48:11+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?near_lat=43.23&near_lng=76.93&radius_km=6&rooms=2&sort=distance&page=2\": request timeout"
+time="2026-12-12T17:48:11+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/673\": request timeout"
+time="2026-12-12T17:48:11+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/672\": request timeout"
+time="2026-12-12T17:48:11+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/667\": request timeout"
+time="2026-12-12T17:48:11+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=267249&sort=total_asc\": request timeout"
+time="2026-12-12T17:48:11+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=233405&sort=total_asc\": request timeout"
+time="2026-12-12T17:48:11+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/675\": request timeout"
+time="2026-12-12T17:48:11+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=301732&sort=total_asc\": request timeout"
+time="2026-12-12T17:48:11+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=237751&sort=total_asc\": request timeout"
+time="2026-12-12T17:48:11+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=308714&sort=total_asc\": request timeout"
+time="2026-12-12T17:48:11+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/686\": request timeout"
+time="2026-12-12T17:48:11+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/673\": request timeout"
+time="2026-12-12T17:48:11+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?near_lat=43.23&near_lng=76.93&radius_km=4&rooms=1&sort=distance&page=2\": request timeout"
+time="2026-12-12T17:48:11+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/670/slots\": request timeout"
+time="2026-12-12T17:48:11+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=257997&sort=total_asc\": request timeout"
+time="2026-12-12T17:48:11+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=259950&sort=total_asc\": request timeout"
+time="2026-12-12T17:48:11+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/670/slots\": request timeout"
+time="2026-12-12T17:48:11+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/686/slots\": request timeout"
+time="2026-12-12T17:48:11+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=260603&sort=total_asc\": request timeout"
+time="2026-12-12T17:48:11+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=264404&sort=total_asc\": request timeout"
+time="2026-12-12T17:48:11+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=277960&sort=total_asc\": request timeout"
+time="2026-12-12T17:48:11+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/677\": request timeout"
+time="2026-12-12T17:48:11+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/689\": request timeout"
+time="2026-12-12T17:48:11+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/672\": request timeout"
+time="2026-12-12T17:48:11+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=253137&sort=total_asc\": request timeout"
+time="2026-12-12T17:48:11+05:00" level=warning msg="Request Failed" error="Post \"https://127.0.0.1/api/v1/auth/login\": request timeout"
+time="2026-12-12T17:48:11+05:00" level=error msg="GoError: the body is null so we can't transform it to JSON - this likely was because of a request error getting the response\n\tat reflect.methodValueCall (native)\n\tat account (file:///D:/Uni/%D0%90%D0%BA%D0%B0%D0%B8%20%D0%A1%D0%B0%D0%B8%D0%B4%D0%BE/.claude/worktrees/agent-a52581349084be2d1/load-testing/k6/protocol.js:50:16(64))\n\tat mutate (file:///D:/Uni/%D0%90%D0%BA%D0%B0%D0%B8%20%D0%A1%D0%B0%D0%B8%D0%B4%D0%BE/.claude/worktrees/agent-a52581349084be2d1/load-testing/k6/protocol.js:92:64(112))\n\tat default (file:///D:/Uni/%D0%90%D0%BA%D0%B0%D0%B8%20%D0%A1%D0%B0%D0%B8%D0%B4%D0%BE/.claude/worktrees/agent-a52581349084be2d1/load-testing/k6/protocol.js:110:43(30))\n" executor=ramping-vus hint="script exception" scenario=users source=stacktrace
+time="2026-12-12T17:48:11+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/670\": request timeout"
+time="2026-12-12T17:48:11+05:00" level=warning msg="Request Failed" error="Post \"https://127.0.0.1/api/v1/auth/login\": request timeout"
+time="2026-12-12T17:48:11+05:00" level=error msg="GoError: the body is null so we can't transform it to JSON - this likely was because of a request error getting the response\n\tat reflect.methodValueCall (native)\n\tat account (file:///D:/Uni/%D0%90%D0%BA%D0%B0%D0%B8%20%D0%A1%D0%B0%D0%B8%D0%B4%D0%BE/.claude/worktrees/agent-a52581349084be2d1/load-testing/k6/protocol.js:50:16(64))\n\tat mutate (file:///D:/Uni/%D0%90%D0%BA%D0%B0%D0%B8%20%D0%A1%D0%B0%D0%B8%D0%B4%D0%BE/.claude/worktrees/agent-a52581349084be2d1/load-testing/k6/protocol.js:92:64(112))\n\tat default (file:///D:/Uni/%D0%90%D0%BA%D0%B0%D0%B8%20%D0%A1%D0%B0%D0%B8%D0%B4%D0%BE/.claude/worktrees/agent-a52581349084be2d1/load-testing/k6/protocol.js:110:43(30))\n" executor=ramping-vus hint="script exception" scenario=users source=stacktrace
+time="2026-12-12T17:48:11+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=215011&sort=total_asc\": request timeout"
+time="2026-12-12T17:48:11+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=241176&sort=total_asc\": request timeout"
+
+running (1m15.9s), 417/417 VUs, 1160 complete and 0 interrupted iterations
+users   [  79% ] 417/417 VUs  1m15.2s/1m35.0s
+
+running (1m16.9s), 417/417 VUs, 1183 complete and 0 interrupted iterations
+users   [  80% ] 417/417 VUs  1m16.2s/1m35.0s
+
+running (1m17.9s), 417/417 VUs, 1208 complete and 0 interrupted iterations
+users   [  81% ] 417/417 VUs  1m17.2s/1m35.0s
+
+running (1m18.9s), 417/417 VUs, 1234 complete and 0 interrupted iterations
+users   [  82% ] 417/417 VUs  1m18.2s/1m35.0s
+
+running (1m19.9s), 417/417 VUs, 1252 complete and 0 interrupted iterations
+users   [  83% ] 417/417 VUs  1m19.2s/1m35.0s
+
+running (1m20.9s), 417/417 VUs, 1268 complete and 0 interrupted iterations
+users   [  84% ] 417/417 VUs  1m20.2s/1m35.0s
+
+running (1m21.9s), 417/417 VUs, 1278 complete and 0 interrupted iterations
+users   [  85% ] 417/417 VUs  1m21.2s/1m35.0s
+
+running (1m22.9s), 415/417 VUs, 1311 complete and 0 interrupted iterations
+users   [  86% ] 415/417 VUs  1m22.2s/1m35.0s
+
+running (1m23.9s), 410/417 VUs, 1339 complete and 0 interrupted iterations
+users   [  88% ] 410/417 VUs  1m23.2s/1m35.0s
+
+running (1m24.9s), 404/417 VUs, 1375 complete and 0 interrupted iterations
+users   [  89% ] 404/417 VUs  1m24.2s/1m35.0s
+
+running (1m25.9s), 402/417 VUs, 1397 complete and 0 interrupted iterations
+users   [  90% ] 402/417 VUs  1m25.2s/1m35.0s
+
+running (1m26.9s), 395/417 VUs, 1426 complete and 0 interrupted iterations
+users   [  91% ] 395/417 VUs  1m26.2s/1m35.0s
+
+running (1m27.9s), 385/417 VUs, 1444 complete and 0 interrupted iterations
+users   [  92% ] 385/417 VUs  1m27.2s/1m35.0s
+
+running (1m28.9s), 380/417 VUs, 1462 complete and 0 interrupted iterations
+users   [  93% ] 380/417 VUs  1m28.2s/1m35.0s
+
+running (1m29.9s), 373/417 VUs, 1476 complete and 0 interrupted iterations
+users   [  94% ] 373/417 VUs  1m29.2s/1m35.0s
+
+running (1m30.9s), 369/417 VUs, 1490 complete and 2 interrupted iterations
+users   [  95% ] 369/417 VUs  1m30.2s/1m35.0s
+
+running (1m31.9s), 340/417 VUs, 1501 complete and 26 interrupted iterations
+users   [  96% ] 340/417 VUs  1m31.2s/1m35.0s
+
+running (1m32.9s), 317/417 VUs, 1511 complete and 47 interrupted iterations
+users   [  97% ] 317/417 VUs  1m32.2s/1m35.0s
+
+running (1m33.9s), 286/417 VUs, 1520 complete and 71 interrupted iterations
+users   [  98% ] 286/417 VUs  1m33.2s/1m35.0s
+
+running (1m34.9s), 257/417 VUs, 1527 complete and 94 interrupted iterations
+users   [  99% ] 257/417 VUs  1m34.2s/1m35.0s
+
+running (1m35.9s), 234/417 VUs, 1533 complete and 112 interrupted iterations
+users ↓ [ 100% ] 237/417 VUs  1m35s
+
+running (1m36.9s), 210/417 VUs, 1536 complete and 133 interrupted iterations
+users ↓ [ 100% ] 237/417 VUs  1m35s
+
+running (1m37.9s), 181/417 VUs, 1540 complete and 158 interrupted iterations
+users ↓ [ 100% ] 237/417 VUs  1m35s
+
+running (1m38.9s), 158/417 VUs, 1541 complete and 180 interrupted iterations
+users ↓ [ 100% ] 237/417 VUs  1m35s
+
+running (1m39.9s), 133/417 VUs, 1541 complete and 205 interrupted iterations
+users ↓ [ 100% ] 237/417 VUs  1m35s
+
+running (1m40.9s), 108/417 VUs, 1544 complete and 227 interrupted iterations
+users ↓ [ 100% ] 237/417 VUs  1m35s
+
+running (1m41.9s), 085/417 VUs, 1544 complete and 250 interrupted iterations
+users ↓ [ 100% ] 237/417 VUs  1m35s
+
+running (1m42.9s), 060/417 VUs, 1545 complete and 274 interrupted iterations
+users ↓ [ 100% ] 237/417 VUs  1m35s
+
+running (1m43.9s), 035/417 VUs, 1551 complete and 293 interrupted iterations
+users ↓ [ 100% ] 237/417 VUs  1m35s
+
+running (1m44.9s), 019/417 VUs, 1551 complete and 309 interrupted iterations
+users ↓ [ 100% ] 237/417 VUs  1m35s
+
+
+  █ THRESHOLDS 
+
+    http_req_duration{name:search}
+    ✗ 'p(95)<500' p(95)=59.32s
+
+    http_req_failed
+    ✗ 'rate<0.01' rate=63.76%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 2453   23.198085/s
+    checks_succeeded...: 33.75% 828 out of 2453
+    checks_failed......: 66.24% 1625 out of 2453
+
+    ✗ geo 200
+      ↳  30% — ✓ 53 / ✗ 118
+    ✗ search 200
+      ↳  34% — ✓ 343 / ✗ 665
+    ✗ filter 200
+      ↳  28% — ✓ 45 / ✗ 111
+    ✗ detail 200
+      ↳  33% — ✓ 304 / ✗ 606
+    ✗ book 201/409
+      ↳  52% — ✓ 65 / ✗ 60
+    ✗ patch 200
+      ↳  21% — ✓ 18 / ✗ 65
+
+    CUSTOM
+    search_latency.................: avg=8.43s  p(50)=2.01ms   p(95)=59.34s p(99)=59.99s max=1m0s  
+
+    HTTP
+    http_req_duration..............: avg=5.62s  p(50)=1.98ms   p(95)=57.45s p(99)=1m0s   max=1m0s  
+      { expected_response:true }...: avg=2.33s  p(50)=994.34ms p(95)=7.19s  p(99)=33.2s  max=36.43s
+      { name:search }..............: avg=8.02s  p(50)=1.87ms   p(95)=59.32s p(99)=59.99s max=1m0s  
+    http_req_failed................: 63.76% 2726 out of 4275
+    http_reqs......................: 4275   40.428786/s
+
+    EXECUTION
+    iteration_duration.............: avg=12.04s p(50)=3.72s    p(95)=1m5s   p(99)=1m9s   max=1m11s 
+    iterations.....................: 1551   14.667847/s
+    vus............................: 19     min=3            max=417
+    vus_max........................: 417    min=417          max=417
+
+    NETWORK
+    data_received..................: 8.6 MB 82 kB/s
+    data_sent......................: 1.2 MB 12 kB/s
+
+
+
+
+running (1m45.7s), 000/417 VUs, 1551 complete and 328 interrupted iterations
+users ✓ [ 100% ] 001/417 VUs  1m35s
+time="2026-12-12T17:48:42+05:00" level=error msg="thresholds on metrics 'http_req_duration{name:search}, http_req_failed' have been crossed"

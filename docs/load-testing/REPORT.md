@@ -4,7 +4,7 @@ Issue #24. Measured on 2026-12-12. All raw k6 output, summaries and pod samples 
 
 ## Result in one paragraph
 
-On a local kind cluster the API handles the 1K, 5K and 10K tiers with no failed requests after three fixes found by these tests. The 25K tier is the first to miss the limits (1.08% errors, p95 2.18 s). At 50K and above the system fails: the API runs out of PostgreSQL connections. No tier has been run against a public or managed deployment.
+On a local kind cluster the API handles the 1K, 5K and 10K tiers with no failed requests after three fixes found by these tests. The 25K tier is the first to miss the limits (1.08% errors, p95 2.18 s). At 50K and above the system fails: the API runs out of PostgreSQL connections. PgBouncer, added later the same day, removes that error but [50K still fails](#pgbouncer-50k-before-and-after-48), now inside the API. No tier has been run against a public or managed deployment.
 
 ## Environment (read before quoting a number)
 
@@ -71,9 +71,54 @@ Raising the memory limit from 384 to 512 MiB (run `10K-limit512`) did **not** fi
 
 ![Grafana RED and USE panels over the load window](results/cluster-2026-12-12/grafana-load-window.png)
 
-## Next bottleneck: database connections (open, #48)
+## Next bottleneck: database connections (#48)
 
-At 50K and above the API returns 500. PostgreSQL logged `too many clients already` (6,272 lines) and the API logged `OperationalError`. Each uvicorn worker may open 30 connections (`pool_size=10`, `max_overflow=20`). In dev that is 3 pods × 2 workers × 30 = 180 against `max_connections = 100`; production allows 6 pods, so up to 360. API pods also restarted during these tiers (up to 3 times each; Kubernetes recorded failed liveness probes), so connection exhaustion is the first cause found, not necessarily the only one. Planned fix: PgBouncer, then rerun 50K.
+At 50K and above the API returns 500. PostgreSQL logged `too many clients already` (6,272 lines) and the API logged `OperationalError`. Each uvicorn worker may open 30 connections (`pool_size=10`, `max_overflow=20`). In dev that is 3 pods × 2 workers × 30 = 180 against `max_connections = 100`; production allows 6 pods, so up to 360. API pods also restarted during these tiers (up to 3 times each; Kubernetes recorded failed liveness probes), so connection exhaustion is the first cause found, not necessarily the only one. The fix tried next was PgBouncer.
+
+## PgBouncer: 50K before and after (#48)
+
+PgBouncer (transaction pooling, 2 replicas, `default_pool_size=25`, `reserve_pool_size=5`, `max_db_connections=30` each) was put between the API and PostgreSQL. The only difference between "direct" and "pooled" is the API's database URL; image, limits, HPA and k6 script are the same. Runs were made with `scripts/ops/load-cluster.sh` on the environment above, 12:43 to 13:15 UTC. Raw output: [`results/pgbouncer-2026-12-12/`](results/pgbouncer-2026-12-12/).
+
+**Verdict: 50K still fails, and in both repeats it failed harder with PgBouncer. The connection errors are gone; a second defect in the API is now the first limit.**
+
+| 50K run | Path | Requests | RPS | p50 ms | p95 ms | p99 ms | Errors | `too many clients` lines | API `OperationalError` lines |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | direct | 5,408 | 51.1 | 2,538 | 30,001 | 35,285 | 42.38% | 479 | 407 |
+| 1 | pooled | 4,275 | 40.4 | 1 | 57,456 | 60,000 | 63.77% | 0 | 0 |
+| 2 | direct | 6,086 | 57.3 | 2,214 | 17,883 | 33,196 | 50.36% | 813 | 661 |
+| 2 | pooled | 5,662 | 53.3 | 3 | 33,407 | 56,058 | 74.83% | 0 | 0 |
+
+The direct baselines are worse than the 50K row in the table of seven tiers (29.20%). Those were single runs in an earlier session with a smaller database, so compare only rows measured back to back.
+
+Lower tiers, direct and pooled back to back in one session:
+
+| Tier | Path | Requests | RPS | p50 ms | p95 ms | p99 ms | Errors | `too many clients` lines |
+|---|---|---|---|---|---|---|---|---|
+| 10K | direct | 5,440 | 55.4 | 34 | 393 | 1,263 | 0.96% | 69 |
+| 10K | pooled | 5,326 | 54.0 | 51 | 430 | 1,125 | 0.06% | 0 |
+| 25K | direct | 7,765 | 77.9 | 659 | 3,247 | 7,405 | 36.14% | 2,708 |
+| 25K | pooled | 6,512 | 65.0 | 1,079 | 4,400 | 6,382 | 0.05% | 0 |
+
+At 25K PgBouncer turns a 36% error rate into 0.05%, at the price of higher latency; 25K still misses the 2 s p95 limit. An earlier pooled pair of runs gave p95 1,183 ms at 10K and 5,303 ms at 25K (`after-pgbouncer-lower`), so repeat-to-repeat spread on this laptop is large.
+
+### Why 50K still fails
+
+Ingress status codes for the 115 s window of each run ([`ingress-status-codes.txt`](results/pgbouncer-2026-12-12/ingress-status-codes.txt)):
+
+| Run | 200 and 201 | 500 | 502 to 504 |
+|---|---|---|---|
+| 1 direct | 1,255 | 341 | 449 |
+| 1 pooled | 1,549 | 7 | 2,617 |
+| 2 direct | 3,022 | 785 | 2,172 |
+| 2 pooled | 1,425 | 6 | 4,225 |
+
+- Direct: many requests reach the API and get 500 because PostgreSQL refuses the connection.
+- Pooled: requests wait instead. The API logs `TimeoutError` from its own pool (30 connections per worker, 30 s timeout), pods fail their liveness probe on `/healthz` and are restarted, and ingress answers 503 with no ready pod. Those instant 503s are why p50 is 1 to 3 ms.
+- While this happens PostgreSQL shows many sessions `idle in transaction`, and at 25K PgBouncer shows clients waiting (`cl_waiting` 32 to 40) with all 25 server connections taken.
+
+**Inferred cause, not yet proven:** synchronous endpoints keep a database transaction open while waiting for other work, request threads (about 40 per worker) queue for the app's 30 pooled connections, and `/healthz` is a synchronous function that needs a thread from the same queue. Follow-ups in the backend: make `/healthz` async, do not hold a session while hashing passwords, limit request concurrency to the pool size, then rerun 50K.
+
+The pooled configuration is kept in both overlays: it removes a hard failure at 10K and 25K. It was applied and measured in `turaq-dev` only; `turaq-prod` was not redeployed.
 
 ## Not measured
 

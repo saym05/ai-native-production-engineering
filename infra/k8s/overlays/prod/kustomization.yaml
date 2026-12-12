@@ -8,6 +8,8 @@ resources:
   - ../../base
 components:
   - ../../components/local-postgres   # LOCAL ONLY: replaced by managed PostgreSQL in the cloud
+  - ../../components/pgbouncer
+  - ../../components/backup
 labels:
   - pairs:
       app.kubernetes.io/instance: turaq-prod
