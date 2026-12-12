@@ -445,8 +445,7 @@ button:disabled {
   text-align: end;
   /* amounts hold together by their non-breaking spaces; phrases must be able to wrap */
 }
-.breakdown dt,
-.breakdown dd {
+.breakdown dt {
   min-width: 0;
 }
 .breakdown .move-in {

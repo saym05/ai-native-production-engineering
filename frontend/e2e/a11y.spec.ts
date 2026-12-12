@@ -154,6 +154,20 @@ function sticking(page: Page): Promise<string[]> {
   });
 }
 
+/** Money amounts that ended up on more than one line, for example "630 00" / "0 KZT". */
+function brokenAmounts(page: Page): Promise<string[]> {
+  return page.evaluate(() =>
+    [...document.querySelectorAll(".breakdown dd")]
+      .filter((el) => el.textContent.includes("KZT"))
+      .filter((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return range.getClientRects().length > 1;
+      })
+      .map((el) => el.textContent),
+  );
+}
+
 test("a narrow 320px screen never scrolls sideways", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   for (const lang of LANGS) {
@@ -169,6 +183,7 @@ test("a narrow 320px screen never scrolls sideways", async ({ page }) => {
         );
         const cause = overflow > 0 ? (await sticking(page)).join("; ") : "";
         expect.soft(overflow, `${path} (${lang}) ${font} ${cause}`).toBe(0);
+        expect.soft(await brokenAmounts(page), `${path} (${lang}) ${font}`).toEqual([]);
       }
     }
   }
