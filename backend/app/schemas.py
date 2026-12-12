@@ -11,7 +11,8 @@ from pydantic import (
     model_validator,
 )
 
-from app.models import BookingStatus, ListingStatus, Role
+from app.lifecycle import Action
+from app.models import BookingStatus, ListingStatus, Role, Side
 
 KZT = Annotated[int, Field(ge=0, le=100_000_000, description="Amount in Kazakhstani tenge")]
 
@@ -159,6 +160,11 @@ class BookingOut(BaseModel):
     starts_at: datetime
     status: BookingStatus
     created_at: datetime
+    completed_at: datetime | None
+    side: Side = Field(description="The caller's side of this booking")
+    allowed_actions: list[Action] = Field(
+        description="Transitions the caller may make now, from the server's transition table"
+    )
 
 
 class AlertOut(BaseModel):

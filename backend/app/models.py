@@ -41,6 +41,15 @@ class ListingStatus(enum.StrEnum):
 class BookingStatus(enum.StrEnum):
     confirmed = "confirmed"
     cancelled = "cancelled"
+    completed = "completed"
+    no_show = "no_show"
+
+
+class Side(enum.StrEnum):
+    """The two parties of a booking."""
+
+    renter = "renter"
+    lister = "lister"
 
 
 class User(Base):
@@ -137,6 +146,7 @@ class Booking(Base):
         Enum(BookingStatus, name="booking_status"), default=BookingStatus.confirmed
     )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     slot: Mapped[ViewingSlot] = relationship()
 
 

@@ -1,10 +1,13 @@
 from datetime import UTC, datetime
+from typing import Any
 
 from fastapi import APIRouter, HTTPException, status
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import contains_eager
 
-from app.models import Booking, BookingStatus, Listing, ListingStatus, User, ViewingSlot
+from app import lifecycle
+from app.models import Booking, BookingStatus, Listing, ListingStatus, Side, User, ViewingSlot
 from app.schemas import BookingOut, Problem
 from app.security import DB, CurrentUser, Renter
 
@@ -12,7 +15,14 @@ router = APIRouter(prefix="/api/v1", tags=["bookings"])
 MAX_UPCOMING_PER_LISTING = 2  # one renter must not be able to take the whole calendar
 
 
-def out(b: Booking) -> BookingOut:
+TRANSITION_ERRORS: dict[int | str, dict[str, Any]] = {
+    403: {"model": Problem},
+    404: {"model": Problem},
+    409: {"model": Problem},
+}
+
+
+def out(b: Booking, side: Side) -> BookingOut:
     return BookingOut(
         id=b.id,
         slot_id=b.slot_id,
@@ -20,7 +30,29 @@ def out(b: Booking) -> BookingOut:
         starts_at=b.slot.starts_at,
         status=b.status,
         created_at=b.created_at,
+        completed_at=b.completed_at,
+        side=side,
+        allowed_actions=lifecycle.allowed_actions(
+            b.status, side, b.slot.starts_at, datetime.now(UTC)
+        ),
     )
+
+
+def load_party(
+    db: DB, booking_id: int, user: User, *, lock: bool = False
+) -> tuple[Booking, Side, Listing]:
+    """The booking and the caller's side of it; 404 for anyone else so bookings are not revealed.
+
+    With `lock`, the booking row stays locked until commit, so two transitions cannot both pass.
+    """
+    q = select(Booking).where(Booking.id == booking_id)
+    if lock:
+        q = q.with_for_update().execution_options(populate_existing=True)
+    b = db.scalar(q)
+    listing = None if b is None else db.get(Listing, b.slot.listing_id)
+    if b is None or listing is None or user.id not in (b.renter_id, listing.owner_id):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Booking not found")
+    return b, Side.renter if user.id == b.renter_id else Side.lister, listing
 
 
 @router.post(
@@ -62,33 +94,74 @@ def book(slot_id: int, user: Renter, db: DB) -> BookingOut:
     except IntegrityError:
         db.rollback()
         raise HTTPException(status.HTTP_409_CONFLICT, "Slot already booked") from None
-    return out(booking)
+    return out(booking, Side.renter)
 
 
 @router.get("/me/bookings", response_model=list[BookingOut], operation_id="listMyBookings")
 def mine(user: CurrentUser, db: DB) -> list[BookingOut]:
+    """Viewings the caller booked, and viewings booked on the caller's listings."""
     rows = db.scalars(
-        select(Booking).where(Booking.renter_id == user.id).order_by(Booking.created_at.desc())
+        select(Booking)
+        .join(Booking.slot)
+        .join(Listing, Listing.id == ViewingSlot.listing_id)
+        .where(or_(Booking.renter_id == user.id, Listing.owner_id == user.id))
+        .options(contains_eager(Booking.slot))
+        .order_by(Booking.created_at.desc())
     ).all()
-    return [out(b) for b in rows]
+    return [out(b, Side.renter if b.renter_id == user.id else Side.lister) for b in rows]
 
 
-def _owner_id(db: DB, b: Booking) -> int | None:
-    listing = db.get(Listing, b.slot.listing_id)
-    return None if listing is None else listing.owner_id
+@router.get(
+    "/bookings/{booking_id}",
+    response_model=BookingOut,
+    responses={404: {"model": Problem}},
+    operation_id="getBooking",
+)
+def get_one(booking_id: int, user: CurrentUser, db: DB) -> BookingOut:
+    b, side, _ = load_party(db, booking_id, user)
+    return out(b, side)
+
+
+def _move(db: DB, booking_id: int, user: User, action: lifecycle.Action) -> BookingOut:
+    b, side, _ = load_party(db, booking_id, user, lock=True)
+    now = datetime.now(UTC)
+    try:
+        b.status = lifecycle.transition(b.status, action, side, b.slot.starts_at, now)
+    except lifecycle.WrongParty as exc:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, str(exc)) from None
+    except lifecycle.IllegalTransition as exc:
+        raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from None
+    if b.status == BookingStatus.completed:
+        b.completed_at = now
+    db.commit()
+    return out(b, side)
 
 
 @router.post(
     "/bookings/{booking_id}/cancel",
     response_model=BookingOut,
-    responses={404: {"model": Problem}},
+    responses=TRANSITION_ERRORS,
     operation_id="cancelBooking",
 )
 def cancel(booking_id: int, user: CurrentUser, db: DB) -> BookingOut:
-    b = db.get(Booking, booking_id)
-    # The renter or the listing's owner; 404 for anyone else so bookings are not revealed.
-    if b is None or user.id not in (b.renter_id, _owner_id(db, b)):
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "Booking not found")
-    b.status = BookingStatus.cancelled
-    db.commit()
-    return out(b)
+    return _move(db, booking_id, user, lifecycle.Action.cancel)
+
+
+@router.post(
+    "/bookings/{booking_id}/complete",
+    response_model=BookingOut,
+    responses=TRANSITION_ERRORS,
+    operation_id="completeBooking",
+)
+def complete(booking_id: int, user: CurrentUser, db: DB) -> BookingOut:
+    return _move(db, booking_id, user, lifecycle.Action.complete)
+
+
+@router.post(
+    "/bookings/{booking_id}/no-show",
+    response_model=BookingOut,
+    responses=TRANSITION_ERRORS,
+    operation_id="markNoShow",
+)
+def no_show(booking_id: int, user: CurrentUser, db: DB) -> BookingOut:
+    return _move(db, booking_id, user, lifecycle.Action.no_show)
