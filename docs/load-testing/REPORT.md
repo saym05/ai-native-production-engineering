@@ -4,7 +4,7 @@ Issue #24. Measured on 2026-12-12. All raw k6 output, summaries and pod samples 
 
 ## Result in one paragraph
 
-On a local kind cluster the API handles the 1K, 5K and 10K tiers with no failed requests after three fixes found by these tests. The 25K tier is the first to miss the limits (1.08% errors, p95 2.18 s). At 50K and above the system fails: the API runs out of PostgreSQL connections. PgBouncer, added later the same day, removes that error but [50K still fails](#pgbouncer-50k-before-and-after-48), now inside the API. No tier has been run against a public or managed deployment.
+On a local kind cluster the API handles the 1K, 5K and 10K tiers with no failed requests after three fixes found by these tests. The 25K tier is the first to miss the limits (1.08% errors, p95 2.18 s). At 50K and above the system fails: the API runs out of PostgreSQL connections. PgBouncer, added later the same day, removes that error but [50K still failed](#pgbouncer-50k-before-and-after-48) inside the API. [Limiting requests in flight](#admission-limit-before-and-after-48) stopped that collapse: errors at 50K fell to under 0.4%, though p95 is still over the limit. No tier has been run against a public or managed deployment.
 
 ## Environment (read before quoting a number)
 
@@ -119,6 +119,30 @@ Ingress status codes for the 115 s window of each run ([`ingress-status-codes.tx
 **Inferred cause, not yet proven:** synchronous endpoints keep a database transaction open while waiting for other work, request threads (about 40 per worker) queue for the app's 30 pooled connections, and `/healthz` is a synchronous function that needs a thread from the same queue. Follow-ups in the backend: make `/healthz` async, do not hold a session while hashing passwords, limit request concurrency to the pool size, then rerun 50K.
 
 The pooled configuration is kept in both overlays: it removes a hard failure at 10K and 25K. It was applied and measured in `turaq-dev` only; `turaq-prod` was not redeployed.
+
+## Admission limit: before and after (#48)
+
+The cause inferred above was reproduced in a test (`backend/tests/test_concurrency.py`): a synchronous dependency keeps a pooled connection while its endpoint waits for a worker thread, and with 40 threads against 30 connections every thread can end up waiting for the pool. On the unchanged code all 24 test requests returned 500 after the pool timeout.
+
+The fix admits at most 24 requests at once per process (below the pool of 30) and answers 503 after 10 s of waiting, makes `/healthz` async, and returns the connection before password hashing and external calls.
+
+Order: before, after, before, after, each 25K then 50K, one session on the same laptop with PgBouncer in both cases. Another agent session was auditing code during part of the runs, so read small differences as noise. Raw output: [`results/admission-2026-12-12/`](results/admission-2026-12-12/).
+
+| Tier | Run | Requests | RPS | p50 ms | p95 ms | p99 ms | Errors | API pod restarts |
+|---|---|---|---|---|---|---|---|---|
+| 25K | before 1 | 7,861 | 79.0 | 366 | 3,878 | 6,063 | 0.05% | 0 |
+| 25K | after 1 | 7,328 | 73.3 | 1,027 | 3,327 | 4,431 | 0.03% | 0 |
+| 25K | before 2 | 7,306 | 73.7 | 542 | 4,316 | 6,093 | 3.27% | 0 |
+| 25K | after 2 | 8,065 | 80.9 | 218 | 2,865 | 3,448 | 0.02% | 0 |
+| 50K | before 1 | 6,822 | 64.5 | 16 | 30,004 | 60,005 | 77.38% | 3 |
+| 50K | after 1 | 7,496 | 72.3 | 3,045 | 8,995 | 11,068 | 0.31% | 0 |
+| 50K | before 2 | 5,966 | 56.5 | 6 | 33,253 | 57,758 | 60.98% | 2 |
+| 50K | after 2 | 8,514 | 84.6 | 2,067 | 8,153 | 9,014 | 0.14% | 0 |
+
+- 50K no longer collapses, but it does **not** pass: p95 is 8 to 9 s against a 2 s limit. 25K does not pass either (p95 2.9 to 3.3 s).
+- The low p50 of the "before" 50K runs is the instant 503 from ingress when no pod was ready.
+- Refusals by the new limit count as errors. In "after 1" the API logs held 20 lines with status 503; in "after 2", none.
+- Throughput stays near 80 requests per second in every healthy run. What sets that ceiling has not been isolated: the API pods, PgBouncer (clients waited for a server connection in all runs) and the load generator share 8 CPUs.
 
 ## Not measured
 

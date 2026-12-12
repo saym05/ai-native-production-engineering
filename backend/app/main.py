@@ -8,6 +8,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
+from app.admission import AdmissionMiddleware
 from app.config import get_settings
 from app.db import get_engine
 from app.routers import auth, bookings, events, listings, telegram
@@ -23,6 +24,7 @@ app = FastAPI(
     summary="Long-term rentals in Kazakhstan with the full monthly cost in KZT",
     servers=[{"url": "/", "description": "Same origin"}],
 )
+app.add_middleware(AdmissionMiddleware)  # added first, so it runs closest to the routes
 app.add_middleware(GZipMiddleware, minimum_size=1024)
 app.add_middleware(
     CORSMiddleware,
@@ -63,7 +65,8 @@ for r in (auth.router, listings.router, bookings.router, events.router, telegram
 
 
 @app.get("/healthz", response_model=Health, tags=["ops"], operation_id="liveness")
-def healthz() -> Health:
+async def healthz() -> Health:
+    # async: answers on the event loop, even when every worker thread is busy
     return Health(status="ok")
 
 

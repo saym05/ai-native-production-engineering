@@ -1,0 +1,125 @@
+## 2026-12-12T14:38:10Z
+api-5d9b87b975-9lfrs         6m    201Mi   
+api-5d9b87b975-rgp66         6m    178Mi   
+pgbouncer-7bcd65bf58-fc7l4   1m    2Mi     
+pgbouncer-7bcd65bf58-lnm6x   1m    1Mi     
+postgres-0                   12m   157Mi   
+web-6b59ddf7f7-gg8kj         1m    7Mi     
+web-6b59ddf7f7-ms7vv         1m    7Mi     
+api   Deployment/api   cpu: 3%/70%   2     3     2     22h
+-- pg_stat_activity (database turaq, by state)
+active|1
+idle|50
+-- pgbouncer 10.244.0.91 SHOW POOLS (database|cl_active|cl_waiting|sv_active|sv_idle|maxwait_s)
+turaq|1|0|0|1|0
+-- pgbouncer 10.244.0.92 SHOW POOLS (database|cl_active|cl_waiting|sv_active|sv_idle|maxwait_s)
+turaq|3|0|0|1|0
+-- host
+turaq-control-plane cpu=157.80% mem=4.764GiB / 7.662GiB
+turaq-pg cpu=0.00% mem=61.39MiB / 7.662GiB
+host_cpu_percent=87
+## 2026-12-12T14:38:27Z
+api-5d9b87b975-9lfrs         63m    242Mi   
+api-5d9b87b975-rgp66         685m   316Mi   
+pgbouncer-7bcd65bf58-fc7l4   46m    2Mi     
+pgbouncer-7bcd65bf58-lnm6x   61m    2Mi     
+postgres-0                   184m   160Mi   
+web-6b59ddf7f7-gg8kj         1m     7Mi     
+web-6b59ddf7f7-ms7vv         1m     7Mi     
+api   Deployment/api   cpu: 3%/70%   2     3     2     22h
+-- pg_stat_activity (database turaq, by state)
+active|1
+idle in transaction|50
+-- pgbouncer 10.244.0.91 SHOW POOLS (database|cl_active|cl_waiting|sv_active|sv_idle|maxwait_s)
+turaq|34|23|25|0|1
+-- pgbouncer 10.244.0.92 SHOW POOLS (database|cl_active|cl_waiting|sv_active|sv_idle|maxwait_s)
+turaq|30|25|25|0|0
+-- host
+turaq-control-plane cpu=408.40% mem=5.115GiB / 7.662GiB
+turaq-pg cpu=0.01% mem=61.39MiB / 7.662GiB
+host_cpu_percent=68
+## 2026-12-12T14:38:47Z
+api-5d9b87b975-9lfrs         906m   334Mi   
+api-5d9b87b975-rgp66         938m   323Mi   
+api-5d9b87b975-t66zw         908m   175Mi   
+pgbouncer-7bcd65bf58-fc7l4   65m    2Mi     
+pgbouncer-7bcd65bf58-lnm6x   71m    2Mi     
+postgres-0                   258m   160Mi   
+web-6b59ddf7f7-gg8kj         1m     7Mi     
+web-6b59ddf7f7-ms7vv         1m     7Mi     
+api   Deployment/api   cpu: <unknown>/70%   2     3     3     22h
+-- pg_stat_activity (database turaq, by state)
+active|1
+idle in transaction|50
+-- pgbouncer 10.244.0.91 SHOW POOLS (database|cl_active|cl_waiting|sv_active|sv_idle|maxwait_s)
+turaq|36|6|25|0|0
+-- pgbouncer 10.244.0.92 SHOW POOLS (database|cl_active|cl_waiting|sv_active|sv_idle|maxwait_s)
+turaq|36|13|25|0|0
+-- host
+turaq-control-plane cpu=520.11% mem=5.317GiB / 7.662GiB
+turaq-pg cpu=0.00% mem=60.55MiB / 7.662GiB
+host_cpu_percent=86
+## 2026-12-12T14:39:04Z
+api-5d9b87b975-9lfrs         855m   364Mi   
+api-5d9b87b975-rgp66         848m   314Mi   
+api-5d9b87b975-t66zw         847m   175Mi   
+pgbouncer-7bcd65bf58-fc7l4   111m   3Mi     
+pgbouncer-7bcd65bf58-lnm6x   112m   2Mi     
+postgres-0                   249m   160Mi   
+web-6b59ddf7f7-gg8kj         1m     7Mi     
+web-6b59ddf7f7-ms7vv         1m     7Mi     
+api   Deployment/api   cpu: <unknown>/70%   2     3     3     22h
+-- pg_stat_activity (database turaq, by state)
+active|1
+idle in transaction|50
+-- pgbouncer 10.244.0.91 SHOW POOLS (database|cl_active|cl_waiting|sv_active|sv_idle|maxwait_s)
+turaq|34|18|25|0|0
+-- pgbouncer 10.244.0.92 SHOW POOLS (database|cl_active|cl_waiting|sv_active|sv_idle|maxwait_s)
+turaq|39|21|25|0|0
+-- host
+turaq-control-plane cpu=418.77% mem=5.16GiB / 7.662GiB
+turaq-pg cpu=0.00% mem=59.82MiB / 7.662GiB
+host_cpu_percent=77
+## 2026-12-12T14:39:22Z
+api-5d9b87b975-9lfrs         864m   323Mi   
+api-5d9b87b975-rgp66         817m   323Mi   
+api-5d9b87b975-t66zw         724m   284Mi   
+pgbouncer-7bcd65bf58-fc7l4   95m    3Mi     
+pgbouncer-7bcd65bf58-lnm6x   98m    3Mi     
+postgres-0                   249m   160Mi   
+web-6b59ddf7f7-gg8kj         1m     7Mi     
+web-6b59ddf7f7-ms7vv         1m     7Mi     
+api   Deployment/api   cpu: 432%/70%   2     3     3     22h
+-- pg_stat_activity (database turaq, by state)
+active|1
+idle|9
+idle in transaction|41
+-- pgbouncer 10.244.0.91 SHOW POOLS (database|cl_active|cl_waiting|sv_active|sv_idle|maxwait_s)
+turaq|36|1|25|0|0
+-- pgbouncer 10.244.0.92 SHOW POOLS (database|cl_active|cl_waiting|sv_active|sv_idle|maxwait_s)
+turaq|28|32|25|0|0
+-- host
+turaq-control-plane cpu=478.27% mem=4.765GiB / 7.662GiB
+turaq-pg cpu=0.00% mem=59.91MiB / 7.662GiB
+host_cpu_percent=79
+## 2026-12-12T14:39:40Z
+api-5d9b87b975-9lfrs         920m   264Mi   
+api-5d9b87b975-rgp66         817m   323Mi   
+api-5d9b87b975-t66zw         998m   289Mi   
+pgbouncer-7bcd65bf58-fc7l4   78m    2Mi     
+pgbouncer-7bcd65bf58-lnm6x   98m    3Mi     
+postgres-0                   428m   161Mi   
+web-6b59ddf7f7-gg8kj         1m     7Mi     
+web-6b59ddf7f7-ms7vv         1m     7Mi     
+api   Deployment/api   cpu: 479%/70%   2     3     3     22h
+-- pg_stat_activity (database turaq, by state)
+active|1
+idle|50
+-- pgbouncer 10.244.0.91 SHOW POOLS (database|cl_active|cl_waiting|sv_active|sv_idle|maxwait_s)
+turaq|24|0|0|25|0
+-- pgbouncer 10.244.0.92 SHOW POOLS (database|cl_active|cl_waiting|sv_active|sv_idle|maxwait_s)
+turaq|36|0|1|24|0
+-- host
+turaq-control-plane cpu=62.02% mem=4.676GiB / 7.662GiB
+turaq-pg cpu=0.00% mem=59.91MiB / 7.662GiB
+host_cpu_percent=11
