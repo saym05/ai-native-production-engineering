@@ -221,6 +221,9 @@ class Notification(Base):
     """Outbox row for each alert; delivery happens out of the request path."""
 
     __tablename__ = "notifications"
+    __table_args__ = (
+        Index("ix_notifications_pending", "id", postgresql_where=text("sent_at IS NULL")),
+    )
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     kind: Mapped[str] = mapped_column(String(40))
@@ -228,6 +231,8 @@ class Notification(Base):
     idempotency_key: Mapped[str] = mapped_column(String(80), unique=True)
     sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     attempts: Mapped[int] = mapped_column(Integer, default=0)
+    # Null means due now (or never again once attempts reached the limit).
+    next_attempt_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 

@@ -88,7 +88,8 @@ def setup_logging() -> None:
     logging.getLogger("httpx").setLevel(logging.WARNING)
 
 
-def setup_otel(app: FastAPI) -> None:
+def setup_otel(app: FastAPI | None) -> None:
+    """`app` is None in the worker process, which serves no requests."""
     s = get_settings()
     if not s.otel_enabled:
         return
@@ -130,6 +131,7 @@ def setup_otel(app: FastAPI) -> None:
         OTLPMetricExporter(f"{s.otel_endpoint}/v1/metrics"), export_interval_millis=10_000
     )
     metrics.set_meter_provider(MeterProvider(resource=res, metric_readers=[reader]))
-    FastAPIInstrumentor.instrument_app(app, excluded_urls="healthz,readyz")
+    if app is not None:
+        FastAPIInstrumentor.instrument_app(app, excluded_urls="healthz,readyz")
     SQLAlchemyInstrumentor().instrument(engine=get_engine())
     instrument_httpx()

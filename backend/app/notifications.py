@@ -1,21 +1,22 @@
 """Outbox: rows are written in the request transaction; `deliver_pending` sends them.
 
-Delivery runs in a background task (and can run as a separate worker), so a slow or
-failing Telegram never blocks an API request.
+Delivery runs only in the worker process (app/worker.py), so a slow or failing Telegram never
+touches an API request. Delivery is at least once.
 """
 
 import logging
-from datetime import UTC, datetime
+from collections.abc import Callable
+from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.integrations import telegram
-from app.integrations.resilience import ExternalUnavailable
 from app.models import Listing, Notification, PriceAlert, User
 
 log = logging.getLogger("turaq.notifications")
 MAX_ATTEMPTS = 5
+RETRY_BASE = timedelta(seconds=30)
 
 
 def enqueue_price_drop(db: Session, listing: Listing, old_total: int, change_id: int) -> int:
@@ -35,31 +36,64 @@ def enqueue_price_drop(db: Session, listing: Listing, old_total: int, change_id:
     return len(alerts)
 
 
-def deliver_pending(db: Session, limit: int = 100) -> dict[str, int]:
-    stats = {"sent": 0, "failed": 0}
-    # Rows for users without a linked chat stay pending and must not fill the batch. Locked rows
-    # belong to a delivery that is running now; skipping them avoids sending twice.
-    rows = db.execute(
+def retry_delay(attempts: int) -> timedelta:
+    """30 s after the first failure, doubling each time."""
+    return RETRY_BASE * (1 << (attempts - 1))
+
+
+def _claim_next(db: Session, now: datetime) -> tuple[Notification, int] | None:
+    # Rows for users without a linked chat stay pending and must not block the queue. A locked
+    # row belongs to another worker; skipping it avoids sending twice.
+    found = db.execute(
         select(Notification, User.telegram_chat_id)
         .join(User, User.id == Notification.user_id)
         .where(
             Notification.sent_at.is_(None),
             Notification.attempts < MAX_ATTEMPTS,
+            or_(Notification.next_attempt_at.is_(None), Notification.next_attempt_at <= now),
             User.telegram_chat_id.is_not(None),
         )
         .order_by(Notification.id)
-        .limit(limit)
+        .limit(1)
         .with_for_update(skip_locked=True, of=Notification)
-    ).all()
-    for n, chat_id in rows:
-        assert chat_id is not None
-        n.attempts += 1
-        try:
-            telegram.send_message(chat_id, n.payload)
-            n.sent_at = datetime.now(UTC)
-            stats["sent"] += 1
-        except ExternalUnavailable as exc:
-            log.warning("notification %s not delivered: %s", n.id, exc)
-            stats["failed"] += 1
+    ).first()
+    return None if found is None else (found[0], found[1])
+
+
+def _attempt(n: Notification, chat_id: int, now: datetime) -> bool:
+    n.attempts += 1
+    try:
+        telegram.send_message(chat_id, n.payload)
+    except Exception as exc:  # any failure uses up an attempt, or one bad row would block all
+        # Only the type: an error message could quote the request.
+        log.warning("notification %s not delivered: %s", n.id, type(exc).__name__)
+        if n.attempts >= MAX_ATTEMPTS:
+            n.next_attempt_at = None
+            log.error("notification %s given up after %d attempts", n.id, n.attempts)
+        else:
+            n.next_attempt_at = now + retry_delay(n.attempts)
+        return False
+    n.sent_at, n.next_attempt_at = datetime.now(UTC), None
+    return True
+
+
+def deliver_pending(
+    db: Session,
+    limit: int = 100,
+    *,
+    now: datetime | None = None,
+    on_progress: Callable[[], None] = lambda: None,
+    should_stop: Callable[[], bool] = lambda: False,
+) -> dict[str, int]:
+    """Send what is due, one row per transaction: a crash can repeat at most one message."""
+    stats = {"sent": 0, "failed": 0}
+    for _ in range(limit):
+        at = now or datetime.now(UTC)
+        claimed = None if should_stop() else _claim_next(db, at)
+        if claimed is None:
+            break
+        stats["sent" if _attempt(*claimed, at) else "failed"] += 1
+        db.commit()
+        on_progress()
     db.commit()
     return stats
