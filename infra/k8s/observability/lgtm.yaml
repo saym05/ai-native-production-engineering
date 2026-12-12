@@ -42,6 +42,7 @@ spec:
             - {name: otlp-http, containerPort: 4318}
             - {name: prometheus, containerPort: 9090}
             - {name: tempo, containerPort: 3200}
+            - {name: loki, containerPort: 3100}
           resources:
             requests:
               cpu: 200m
@@ -63,9 +64,20 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /data
+            - name: prometheus-config
+              mountPath: /otel-lgtm/prometheus.yaml
+              subPath: prometheus.yaml
+              readOnly: true
+            - name: prometheus-rules
+              mountPath: /otel-lgtm/rules
+              readOnly: true
       volumes:
         - name: data
           emptyDir: {}
+        - name: prometheus-config
+          configMap: {name: prometheus-config}
+        - name: prometheus-rules
+          configMap: {name: prometheus-rules}
 ---
 apiVersion: v1
 kind: Service
@@ -81,3 +93,4 @@ spec:
     - {name: otlp-http, port: 4318, targetPort: otlp-http}
     - {name: prometheus, port: 9090, targetPort: prometheus}
     - {name: tempo, port: 3200, targetPort: tempo}
+    - {name: loki, port: 3100, targetPort: loki}

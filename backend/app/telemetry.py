@@ -1,5 +1,6 @@
-"""OpenTelemetry traces + metrics and JSON logs carrying trace_id. No PII in log fields."""
+"""OpenTelemetry traces, metrics and logs, plus JSON logs on stdout. No PII in log fields."""
 
+import copy
 import json
 import logging
 import os
@@ -32,6 +33,30 @@ class JsonFormatter(logging.Formatter):
         return json.dumps(entry)
 
 
+class ExportHandler(logging.Handler):
+    """Hands a copy of each record to the log exporter with the exception text removed.
+
+    The OTLP handler would otherwise send exception messages and stack traces, which can hold
+    values from a request (a database error quotes the row). Only the exception type leaves the
+    process, as in the JSON on stdout.
+    """
+
+    def __init__(self, target: logging.Handler) -> None:
+        super().__init__(target.level)
+        self.target = target
+
+    def emit(self, record: logging.LogRecord) -> None:
+        # The exporter logs its own failures; forwarding them would loop.
+        if record.name.startswith("opentelemetry"):
+            return
+        safe = copy.copy(record)
+        safe.msg, safe.args = record.getMessage(), None
+        if record.exc_info and record.exc_info[0]:
+            safe.exc_type = record.exc_info[0].__name__
+        safe.exc_info = safe.exc_text = safe.stack_info = None
+        self.target.handle(safe)
+
+
 def setup_logging() -> None:
     handler = logging.StreamHandler(sys.stdout)
     handler.setFormatter(JsonFormatter())
@@ -44,11 +69,15 @@ def setup_otel(app: FastAPI) -> None:
     s = get_settings()
     if not s.otel_enabled:
         return
+    from opentelemetry._logs import set_logger_provider
+    from opentelemetry.exporter.otlp.proto.http._log_exporter import OTLPLogExporter
     from opentelemetry.exporter.otlp.proto.http.metric_exporter import OTLPMetricExporter
     from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
     from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
     from opentelemetry.instrumentation.httpx import HTTPXClientInstrumentor
     from opentelemetry.instrumentation.sqlalchemy import SQLAlchemyInstrumentor
+    from opentelemetry.sdk._logs import LoggerProvider, LoggingHandler
+    from opentelemetry.sdk._logs.export import BatchLogRecordProcessor
     from opentelemetry.sdk.metrics import MeterProvider
     from opentelemetry.sdk.metrics.export import PeriodicExportingMetricReader
     from opentelemetry.sdk.resources import Resource
@@ -69,6 +98,12 @@ def setup_otel(app: FastAPI) -> None:
     tp = TracerProvider(resource=res)
     tp.add_span_processor(BatchSpanProcessor(OTLPSpanExporter(f"{s.otel_endpoint}/v1/traces")))
     trace.set_tracer_provider(tp)
+    lp = LoggerProvider(resource=res)
+    lp.add_log_record_processor(
+        BatchLogRecordProcessor(OTLPLogExporter(f"{s.otel_endpoint}/v1/logs"))
+    )
+    set_logger_provider(lp)
+    logging.getLogger().addHandler(ExportHandler(LoggingHandler(logger_provider=lp)))
     reader = PeriodicExportingMetricReader(
         OTLPMetricExporter(f"{s.otel_endpoint}/v1/metrics"), export_interval_millis=10_000
     )

@@ -1,0 +1,40 @@
+# synthetic alert posted to the on-call helper after stopping PostgreSQL in turaq-dev and calling one API pod directly | 2026-12-12T13:39:32Z
+# This packet predates the change that points database errors to runbook 2 (covered by a unit test).
+# TuraqApiHigh5xxRatio (dev)
+
+- alert: SYNTHETIC test alert, not from Prometheus
+- alert started: 2026-12-12T13:39:32Z
+- suspected cause: API cannot use the database (OperationalError)
+- runbook: docs/infra/RUNBOOKS.md, section 1. API returns 5xx
+- proposed step (a human runs it): If a rollout happened just before the errors started: kubectl -n turaq-dev rollout undo deploy/api
+
+## Metrics (Prometheus)
+- requests per second: 0.01
+- 5xx per second: 0.00
+- p95 ms: 10000.00
+
+## Workloads and recent rollouts (Kubernetes)
+- deployment api: 2/2 ready
+- deployment pgbouncer: 2/2 ready
+- deployment web: 2/2 ready
+- rollout api-78f556bc86 revision 22, 2026-12-12T13:28:47Z
+- rollout api-59ccb66c79 revision 21, 2026-12-12T13:28:24Z
+- rollout pgbouncer-7bcd65bf58 revision 3, 2026-12-12T13:28:24Z
+
+## Error logs, last 15 min (Loki)
+- 4 x OperationalError
+- trace ids: 30e80064e04930f0190d0dc98adb9655, 1a63b4a17ac320baf4f680a2b9eee8aa, 3764fb958d361c6fb615b4ca6ba8db29, 05d390264699139cef9e7d82c98363fb
+
+## Error traces, last 15 min (Tempo)
+- 5d390264699139cef9e7d82c98363fb GET /api/v1/listings 34 ms
+- 3764fb958d361c6fb615b4ca6ba8db29 GET /api/v1/listings 18 ms
+- 1a63b4a17ac320baf4f680a2b9eee8aa GET /api/v1/listings 19 ms
+- 2e428927922040021b6cd13d1ad87bae SELECT turaq ? ms
+- 30e80064e04930f0190d0dc98adb9655 GET /api/v1/listings 30155 ms
+
+## Delivery
+- phone message sent: True at 2026-12-12T13:40:42+00:00
+
+## Model assessment
+not run: no API key configured
+

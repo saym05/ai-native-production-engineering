@@ -1,0 +1,26 @@
+# chaos drill: delete postgres-0 in turaq-dev under traffic | 2026-12-12T13:17:28Z
+# traffic: one GET https://dev.turaq.local/api/v1/listings about every 500 ms for 60 s
+listings before: 930
+api-5bc968b46f-5gw5p restarts=0
+api-5bc968b46f-8wjpv restarts=0
+api-5bc968b46f-wxqx4 restarts=0
+pgbouncer-7fdc75876b-bhjj7 restarts=0
+pgbouncer-7fdc75876b-vjkjf restarts=0
+13:17:40.197 kubectl delete pod postgres-0
+pod "postgres-0" deleted from turaq-dev namespace
+pod/postgres-0 condition met
+13:17:45.008 postgres-0 Ready again
+## responses by status code
+      1 000
+     22 200
+      6 500
+     22 503
+## first and last failed request
+13:17:46.209 000
+13:18:17.003 500
+## after
+listings after: 930
+api-5bc968b46f-5gw5p restarts=0
+api-5bc968b46f-wxqx4 restarts=0
+pgbouncer-7fdc75876b-bhjj7 restarts=0
+pgbouncer-7fdc75876b-vjkjf restarts=0
