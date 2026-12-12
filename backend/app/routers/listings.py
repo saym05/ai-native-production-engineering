@@ -185,6 +185,7 @@ def create(body: ListingIn, user: Lister, db: DB) -> ListingOut:
     data["commission_pct"] = Decimal(str(body.commission_pct))
     item = Listing(owner_id=user.id, **data)
     if item.lat is None or item.lng is None:
+        db.commit()  # do not hold a connection during an external call
         try:
             point = geo.geocode(body.address, body.city)
             if point:
@@ -255,6 +256,7 @@ def nearby(listing_id: int, db: DB) -> NearbyOut:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Listing not found")
     if item.lat is None or item.lng is None:
         return NearbyOut(listing_id=item.id, available=False, places=[])
+    db.commit()  # do not hold a connection during an external call
     try:
         places = geo.nearby(round(item.lat, 4), round(item.lng, 4))
     except ExternalUnavailable as exc:

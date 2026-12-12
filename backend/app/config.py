@@ -25,6 +25,12 @@ class Settings(BaseSettings):
     external_apis_enabled: bool = True
     # Funnel events accepted per minute and per process (the endpoint is anonymous)
     funnel_events_per_minute: int = 600
+    # Database pool per process, and how many requests may use it at once. The difference is
+    # spare for background notification delivery and the readiness probe.
+    db_pool_size: int = 10
+    db_max_overflow: int = 20
+    max_in_flight: int = 24
+    admission_wait_seconds: float = 10.0
     # Telemetry
     otel_enabled: bool = False
     otel_endpoint: str = "http://localhost:4318"
