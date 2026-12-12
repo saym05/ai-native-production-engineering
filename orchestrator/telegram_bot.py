@@ -115,7 +115,7 @@ def spent_today(runs_dir: Path = RUNS_DIR) -> float:
     """Cost of today's runs (UTC), read from the persisted run states so a restart keeps it."""
     today = datetime.now(UTC).date().isoformat()
     total = 0.0
-    for state_file in runs_dir.glob("*/state.json"):
+    for state_file in runs_dir.glob("*.json"):
         data = json.loads(state_file.read_text(encoding="utf-8"))
         if str(data.get("created_at", "")).startswith(today):
             total += float(data.get("totals", {}).get("cost_usd", 0.0))
