@@ -12,7 +12,7 @@ from sqlalchemy.exc import DataError
 from app.admission import AdmissionMiddleware
 from app.config import get_settings
 from app.db import get_engine
-from app.routers import auth, bookings, events, listings, reviews, telegram
+from app.routers import auth, bookings, deposits, events, listings, reviews, telegram
 from app.schemas import Health
 from app.telemetry import setup_logging, setup_otel
 
@@ -42,7 +42,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=get_settings().cors_origins.split(","),
     allow_methods=["GET", "POST", "PATCH"],
-    allow_headers=["Authorization", "Content-Type"],
+    allow_headers=["Authorization", "Content-Type", "Idempotency-Key"],
 )
 
 
@@ -59,6 +59,8 @@ async def access_log(
         response = JSONResponse({"detail": "Internal server error"}, status_code=500)
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "DENY")
+    if "/deposit" in request.url.path:  # every answer, errors included, says it is a sandbox
+        response.headers["X-Turaq-Sandbox"] = "no-money-moves"
     route = request.scope.get("route")
     if request.url.path not in ("/healthz", "/readyz"):
         log.info(
@@ -77,6 +79,7 @@ for r in (
     listings.router,
     bookings.router,
     reviews.router,
+    deposits.router,
     events.router,
     telegram.router,
 ):

@@ -11,8 +11,9 @@ from pydantic import (
     model_validator,
 )
 
+from app.escrow import Action as DepositAction
 from app.lifecycle import Action
-from app.models import BookingStatus, ListingStatus, Role, Side
+from app.models import BookingStatus, DepositState, ListingStatus, Role, Side
 
 KZT = Annotated[int, Field(ge=0, le=100_000_000, description="Amount in Kazakhstani tenge")]
 
@@ -191,6 +192,32 @@ class ReviewsOut(BaseModel):
     )
     can_review: bool
     window_ends_at: datetime | None
+
+
+class DepositActionIn(BaseModel):
+    action: DepositAction
+
+
+class DepositEventOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    action: str
+    from_state: DepositState | None
+    to_state: DepositState
+    actor_side: Side
+    created_at: datetime
+
+
+class DepositOut(BaseModel):
+    """A SANDBOX record. No money moves and no payment provider is connected."""
+
+    sandbox: Literal[True]
+    notice: str
+    booking_id: int
+    amount_kzt: int = Field(description="The listing's deposit when the record was created")
+    state: DepositState
+    resolution: DepositState | None = Field(description="How a resolved dispute ended")
+    allowed_actions: list[DepositAction]
+    events: list[DepositEventOut]
 
 
 class AlertOut(BaseModel):
