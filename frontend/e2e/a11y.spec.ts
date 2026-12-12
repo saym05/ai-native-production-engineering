@@ -143,6 +143,17 @@ test("the chosen language survives a reload", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Найти" })).toBeVisible();
 });
 
+/** Elements that stick out of the viewport, so a failure names its cause. */
+function sticking(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const width = document.documentElement.clientWidth;
+    return [...document.querySelectorAll("body *")]
+      .filter((el) => el.getBoundingClientRect().right > width + 0.5)
+      .slice(0, 8)
+      .map((el) => `${el.tagName}.${el.className} "${el.textContent.trim().slice(0, 30)}"`);
+  });
+}
+
 test("a narrow 320px screen never scrolls sideways", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   for (const lang of LANGS) {
@@ -150,10 +161,15 @@ test("a narrow 320px screen never scrolls sideways", async ({ page }) => {
     for (const path of ["/", `/listings/${data.listingId}`, "/bookings", "/alerts", "/register"]) {
       await page.goto(path);
       await settled(page);
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      );
-      expect.soft(overflow, `${path} (${lang})`).toBe(0);
+      // System fonts differ per platform, so also check with a wide one.
+      for (const font of ["", "Verdana, 'DejaVu Sans', sans-serif"]) {
+        if (font) await page.addStyleTag({ content: `* { font-family: ${font} !important; }` });
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        const cause = overflow > 0 ? (await sticking(page)).join("; ") : "";
+        expect.soft(overflow, `${path} (${lang}) ${font} ${cause}`).toBe(0);
+      }
     }
   }
 });
