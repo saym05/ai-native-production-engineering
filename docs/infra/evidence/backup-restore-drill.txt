@@ -1,0 +1,38 @@
+# backup and restore drill | namespace turaq-dev | 2026-12-12T13:16:55Z
+
+## source row counts before the backup
+alembic_version 1
+bookings 7996
+listings 930
+notifications 2321
+price_alerts 1766
+price_changes 1131
+users 3433
+viewing_slots 9827
+
+## backup (job drill-backup-131654 from cronjob/postgres-backup)
+job.batch/drill-backup-131654 created
+job.batch/drill-backup-131654 condition met
+backup /backup/turaq-20261212T131700Z.dump 688954 bytes
+backup job wall time: 9.5 s
+
+## restore into a throwaway pod
+pod/restore-drill created
+pod/restore-drill condition met
+scratch server ready after 6.2 s
+pg_restore wall time: 1.2 s
+
+## table | source | restored
+alembic_version | 1 | 1
+bookings | 7996 | 7996
+listings | 930 | 930
+notifications | 2321 | 2321
+price_alerts | 1766 | 1766
+price_changes | 1131 | 1131
+users | 3433 | 3433
+viewing_slots | 9827 | 9827
+
+alembic revision source:   0001
+alembic revision restored: 0001
+total drill time (backup, restore, verification): 20.2 s
+RESULT: PASS, 8 tables match

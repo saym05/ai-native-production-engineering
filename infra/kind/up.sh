@@ -43,6 +43,8 @@ ${K} -n local-path-storage rollout restart deploy/local-path-provisioner
 
 # ---------- 2. images ----------
 if [[ -z "${SKIP_BUILD:-}" ]]; then
+  log "building turaq-pgbouncer:local"
+  docker build -t turaq-pgbouncer:local "${ROOT}/infra/pgbouncer"
   log "building turaq-api:local"
   docker build -t turaq-api:local --target runtime "${ROOT}/backend"
   if [[ -f "${ROOT}/frontend/package.json" ]]; then
@@ -62,7 +64,9 @@ USER 101
 EOF
   fi
 fi
-for img in "${PG_IMAGE}" "${LGTM_IMAGE}"; do
+ALERTMANAGER_IMAGE="prom/alertmanager:v0.28.1"
+ONCALL_IMAGE="python:3.12-slim"
+for img in "${PG_IMAGE}" "${LGTM_IMAGE}" "${ALERTMANAGER_IMAGE}" "${ONCALL_IMAGE}"; do
   docker image inspect "${img}" >/dev/null 2>&1 || docker pull "${img}"
 done
 log "loading images into kind"
@@ -70,7 +74,8 @@ log "loading images into kind"
 # containerd image store (multi-platform index + attestations). Export a single platform and
 # import it into the node's containerd directly.
 node="${CLUSTER}-control-plane"
-for img in turaq-api:local turaq-web:local "${PG_IMAGE}" "${LGTM_IMAGE}"; do
+for img in turaq-api:local turaq-web:local turaq-pgbouncer:local "${PG_IMAGE}" "${LGTM_IMAGE}" \
+  "${ALERTMANAGER_IMAGE}" "${ONCALL_IMAGE}"; do
   echo "loading ${img}"
   docker save --platform linux/amd64 "${img}" \
     | docker exec -i "${node}" ctr --namespace=k8s.io images import --digests --snapshotter=overlayfs - >/dev/null
@@ -86,6 +91,10 @@ helm --kube-context "${CTX}" upgrade --install metrics-server metrics-server \
 
 # ---------- 4. observability backend ----------
 log "deploying grafana/otel-lgtm to namespace observability (local only)"
+# The on-call helper has read-only Roles in the app namespaces, so they must exist first.
+for env in "${ENVS[@]}"; do
+  ${K} apply -f "${ROOT}/infra/k8s/overlays/${env}/namespace.yaml"
+done
 ${K} apply -k "${ROOT}/infra/k8s/observability"
 
 # ---------- 5. ingress-nginx ----------
@@ -142,6 +151,7 @@ for env in "${ENVS[@]}"; do
   ns="turaq-${env}"
   log "waiting for ${ns}"
   ${K} -n "${ns}" rollout status statefulset/postgres --timeout=5m
+  ${K} -n "${ns}" rollout status deployment/pgbouncer --timeout=5m
   ${K} -n "${ns}" wait --for=condition=complete job/api-migrate --timeout=5m
   ${K} -n "${ns}" rollout status deployment/api --timeout=5m
   ${K} -n "${ns}" rollout status deployment/web --timeout=5m

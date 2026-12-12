@@ -1,0 +1,126 @@
+## 2026-12-12T13:07:19Z
+api-86f56cf5d6-dvckm         8m    246Mi   
+api-86f56cf5d6-nzjxp         7m    194Mi   
+api-86f56cf5d6-zl6k7         7m    229Mi   
+pgbouncer-7fdc75876b-bhjj7   1m    1Mi     
+pgbouncer-7fdc75876b-vjkjf   1m    1Mi     
+postgres-0                   14m   277Mi   
+web-7c8ff85d9f-9kvgb         1m    7Mi     
+web-7c8ff85d9f-prsrn         1m    8Mi     
+api   Deployment/api   cpu: 3%/70%   2     3     3     20h
+-- pg_stat_activity (database turaq, by state)
+psql: error: connection to server on socket "/var/run/postgresql/.s.PGSQL.5432" failed: FATAL:  sorry, too many clients already
+command terminated with exit code 2
+-- pgbouncer 10.244.0.45 SHOW POOLS (database|cl_active|cl_waiting|sv_active|sv_idle|maxwait_s)
+turaq|0|0|0|0|0
+-- pgbouncer 10.244.0.44 SHOW POOLS (database|cl_active|cl_waiting|sv_active|sv_idle|maxwait_s)
+turaq|0|0|0|0|0
+-- host
+turaq-control-plane cpu=119.49% mem=4.585GiB / 7.662GiB
+turaq-pg cpu=0.01% mem=70.84MiB / 7.662GiB
+host_cpu_percent=56
+## 2026-12-12T13:07:37Z
+api-86f56cf5d6-dvckm         58m    264Mi   
+api-86f56cf5d6-nzjxp         126m   248Mi   
+api-86f56cf5d6-zl6k7         7m     229Mi   
+pgbouncer-7fdc75876b-bhjj7   1m     1Mi     
+pgbouncer-7fdc75876b-vjkjf   1m     1Mi     
+postgres-0                   17m    277Mi   
+web-7c8ff85d9f-9kvgb         1m     7Mi     
+web-7c8ff85d9f-prsrn         1m     7Mi     
+api   Deployment/api   cpu: 3%/70%   2     3     3     20h
+-- pg_stat_activity (database turaq, by state)
+psql: error: connection to server on socket "/var/run/postgresql/.s.PGSQL.5432" failed: FATAL:  sorry, too many clients already
+command terminated with exit code 2
+-- pgbouncer 10.244.0.45 SHOW POOLS (database|cl_active|cl_waiting|sv_active|sv_idle|maxwait_s)
+turaq|0|0|0|0|0
+-- pgbouncer 10.244.0.44 SHOW POOLS (database|cl_active|cl_waiting|sv_active|sv_idle|maxwait_s)
+turaq|0|0|0|0|0
+-- host
+turaq-control-plane cpu=447.56% mem=4.749GiB / 7.662GiB
+turaq-pg cpu=0.02% mem=70.56MiB / 7.662GiB
+host_cpu_percent=64
+## 2026-12-12T13:07:56Z
+api-86f56cf5d6-dvckm         740m   297Mi   
+api-86f56cf5d6-nzjxp         765m   270Mi   
+api-86f56cf5d6-zl6k7         627m   274Mi   
+pgbouncer-7fdc75876b-bhjj7   2m     1Mi     
+pgbouncer-7fdc75876b-vjkjf   2m     1Mi     
+postgres-0                   223m   280Mi   
+web-7c8ff85d9f-9kvgb         1m     7Mi     
+web-7c8ff85d9f-prsrn         1m     7Mi     
+api   Deployment/api   cpu: 376%/70%   2     3     3     20h
+-- pg_stat_activity (database turaq, by state)
+psql: error: connection to server on socket "/var/run/postgresql/.s.PGSQL.5432" failed: FATAL:  sorry, too many clients already
+command terminated with exit code 2
+-- pgbouncer 10.244.0.45 SHOW POOLS (database|cl_active|cl_waiting|sv_active|sv_idle|maxwait_s)
+turaq|0|0|0|0|0
+-- pgbouncer 10.244.0.44 SHOW POOLS (database|cl_active|cl_waiting|sv_active|sv_idle|maxwait_s)
+turaq|0|0|0|0|0
+-- host
+turaq-control-plane cpu=593.52% mem=4.663GiB / 7.662GiB
+turaq-pg cpu=0.00% mem=70.46MiB / 7.662GiB
+host_cpu_percent=93
+## 2026-12-12T13:08:16Z
+api-86f56cf5d6-dvckm         999m   286Mi   
+api-86f56cf5d6-nzjxp         985m   292Mi   
+api-86f56cf5d6-zl6k7         898m   283Mi   
+pgbouncer-7fdc75876b-bhjj7   2m     1Mi     
+pgbouncer-7fdc75876b-vjkjf   3m     1Mi     
+postgres-0                   612m   285Mi   
+web-7c8ff85d9f-9kvgb         1m     7Mi     
+web-7c8ff85d9f-prsrn         1m     7Mi     
+api   Deployment/api   cpu: <unknown>/70%   2     3     3     20h
+-- pg_stat_activity (database turaq, by state)
+psql: error: connection to server on socket "/var/run/postgresql/.s.PGSQL.5432" failed: FATAL:  sorry, too many clients already
+command terminated with exit code 2
+-- pgbouncer 10.244.0.45 SHOW POOLS (database|cl_active|cl_waiting|sv_active|sv_idle|maxwait_s)
+turaq|0|0|0|0|0
+-- pgbouncer 10.244.0.44 SHOW POOLS (database|cl_active|cl_waiting|sv_active|sv_idle|maxwait_s)
+turaq|0|0|0|0|0
+-- host
+turaq-control-plane cpu=519.89% mem=4.695GiB / 7.662GiB
+turaq-pg cpu=0.00% mem=70.46MiB / 7.662GiB
+host_cpu_percent=79
+## 2026-12-12T13:08:36Z
+api-86f56cf5d6-dvckm         791m    303Mi   
+api-86f56cf5d6-nzjxp         658m    272Mi   
+api-86f56cf5d6-zl6k7         1000m   298Mi   
+pgbouncer-7fdc75876b-bhjj7   2m      1Mi     
+pgbouncer-7fdc75876b-vjkjf   2m      2Mi     
+postgres-0                   508m    282Mi   
+web-7c8ff85d9f-9kvgb         1m      7Mi     
+web-7c8ff85d9f-prsrn         1m      7Mi     
+api   Deployment/api   cpu: <unknown>/70%   2     3     3     20h
+-- pg_stat_activity (database turaq, by state)
+psql: error: connection to server on socket "/var/run/postgresql/.s.PGSQL.5432" failed: FATAL:  sorry, too many clients already
+command terminated with exit code 2
+-- pgbouncer 10.244.0.45 SHOW POOLS (database|cl_active|cl_waiting|sv_active|sv_idle|maxwait_s)
+turaq|0|0|0|0|0
+-- pgbouncer 10.244.0.44 SHOW POOLS (database|cl_active|cl_waiting|sv_active|sv_idle|maxwait_s)
+turaq|0|0|0|0|0
+-- host
+turaq-control-plane cpu=405.22% mem=4.702GiB / 7.662GiB
+turaq-pg cpu=0.00% mem=70.42MiB / 7.662GiB
+host_cpu_percent=80
+## 2026-12-12T13:08:55Z
+api-86f56cf5d6-dvckm         877m   290Mi   
+api-86f56cf5d6-nzjxp         546m   270Mi   
+api-86f56cf5d6-zl6k7         856m   300Mi   
+pgbouncer-7fdc75876b-bhjj7   1m     1Mi     
+pgbouncer-7fdc75876b-vjkjf   1m     1Mi     
+postgres-0                   564m   283Mi   
+web-7c8ff85d9f-9kvgb         1m     7Mi     
+web-7c8ff85d9f-prsrn         1m     7Mi     
+api   Deployment/api   cpu: 433%/70%   2     3     3     20h
+-- pg_stat_activity (database turaq, by state)
+psql: error: connection to server on socket "/var/run/postgresql/.s.PGSQL.5432" failed: FATAL:  sorry, too many clients already
+command terminated with exit code 2
+-- pgbouncer 10.244.0.45 SHOW POOLS (database|cl_active|cl_waiting|sv_active|sv_idle|maxwait_s)
+turaq|0|0|0|0|0
+-- pgbouncer 10.244.0.44 SHOW POOLS (database|cl_active|cl_waiting|sv_active|sv_idle|maxwait_s)
+turaq|0|0|0|0|0
+-- host
+turaq-control-plane cpu=36.87% mem=4.611GiB / 7.662GiB
+turaq-pg cpu=0.00% mem=70.41MiB / 7.662GiB
+host_cpu_percent=79

@@ -7,6 +7,8 @@ resources:
   - ../../base
 components:
   - ../../components/local-postgres   # LOCAL ONLY
+  - ../../components/pgbouncer
+  - ../../components/backup
 labels:
   - pairs:
       app.kubernetes.io/instance: turaq-dev

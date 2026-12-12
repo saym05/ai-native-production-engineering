@@ -1,0 +1,132 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pgbouncer
+  labels:
+    app.kubernetes.io/name: turaq-pgbouncer
+spec:
+  # Two replicas so that losing one pod does not take the database path down.
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: turaq-pgbouncer
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: turaq-pgbouncer
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 70
+        runAsGroup: 70
+        fsGroup: 70
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: pgbouncer
+          image: turaq-pgbouncer:local
+          imagePullPolicy: IfNotPresent
+          # The password file is built in memory from the Secret, then pgbouncer replaces the shell.
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              umask 077
+              printf '"turaq" "%s"\n' "$POSTGRES_PASSWORD" > /run/pgbouncer/userlist.txt
+              unset POSTGRES_PASSWORD
+              exec pgbouncer /etc/pgbouncer/pgbouncer.ini
+          ports:
+            - name: pgbouncer
+              containerPort: 6432
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: turaq-secrets
+                  key: postgres-password
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              cpu: 500m
+              memory: 128Mi
+          startupProbe:
+            tcpSocket: {port: pgbouncer}
+            periodSeconds: 2
+            failureThreshold: 30
+          livenessProbe:
+            tcpSocket: {port: pgbouncer}
+            periodSeconds: 10
+          readinessProbe:
+            tcpSocket: {port: pgbouncer}
+            periodSeconds: 5
+          lifecycle:
+            # Keep serving until the Service endpoint is gone, then let connections drain.
+            preStop:
+              exec:
+                command: ["sleep", "5"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: config
+              mountPath: /etc/pgbouncer
+              readOnly: true
+            - name: run
+              mountPath: /run/pgbouncer
+      volumes:
+        - name: config
+          configMap:
+            name: pgbouncer-config
+        - name: run
+          emptyDir:
+            medium: Memory
+            sizeLimit: 1Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pgbouncer
+  labels:
+    app.kubernetes.io/name: turaq-pgbouncer
+spec:
+  selector:
+    app.kubernetes.io/name: turaq-pgbouncer
+  ports:
+    - name: pgbouncer
+      port: 6432
+      targetPort: pgbouncer
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: pgbouncer
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: turaq-pgbouncer
+---
+# A virtual IP for PgBouncer's server side. The `postgres` Service is headless, so while the pod is
+# being replaced its name does not resolve and PgBouncer keeps the cached DNS failure long after
+# PostgreSQL is back (chaos drill, docs/infra/chaos-drill.md). This name always resolves.
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-backend
+  labels:
+    app.kubernetes.io/name: turaq-postgres
+spec:
+  selector:
+    app.kubernetes.io/name: turaq-postgres
+  ports:
+    - {name: postgres, port: 5432, targetPort: postgres}

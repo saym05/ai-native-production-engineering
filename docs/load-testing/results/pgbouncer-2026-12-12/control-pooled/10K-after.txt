@@ -1,0 +1,13 @@
+window_start=2026-12-12T13:11:23Z
+postgres_too_many_clients_lines=0
+api_log_OperationalError_lines=0
+api_log_prepared_statement_errors=0
+api-5bc968b46f-5gw5p         1/1   Running     0              2m50s
+api-5bc968b46f-8wjpv         1/1   Running     0              71s
+api-5bc968b46f-wxqx4         1/1   Running     0              3m9s
+api-migrate-l8ckh            0/1   Completed   0              3m10s
+pgbouncer-7fdc75876b-bhjj7   1/1   Running     0              26m
+pgbouncer-7fdc75876b-vjkjf   1/1   Running     0              26m
+postgres-0                   1/1   Running     2 (104m ago)   20h
+web-7c8ff85d9f-9kvgb         1/1   Running     0              49m
+web-7c8ff85d9f-prsrn         1/1   Running     0              49m
