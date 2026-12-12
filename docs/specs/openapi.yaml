@@ -618,6 +618,34 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/events:
+    post:
+      tags:
+      - analytics
+      summary: Record Event
+      description: Anonymous funnel counter. No cookie, token or identifier is read or stored.
+      operationId: recordFunnelEvent
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FunnelEventIn'
+        required: true
+      responses:
+        '204':
+          description: Successful Response
+        '429':
+          description: Too Many Requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /api/v1/telegram/webhook:
     post:
       tags:
@@ -780,6 +808,61 @@ components:
       - commission_pct
       - move_in_kzt
       title: CostBreakdown
+    FunnelEventIn:
+      properties:
+        event:
+          type: string
+          enum:
+          - first_visit
+          - visit
+          - search
+          - detail
+          - share
+          - signup
+          - booking
+          - alert
+          - return_d7
+          title: Event
+        utm_source:
+          type: string
+          enum:
+          - direct
+          - share
+          - telegram
+          - other
+          title: Utm Source
+          default: direct
+        utm_medium:
+          type: string
+          enum:
+          - none
+          - copy
+          - native
+          - telegram
+          - other
+          title: Utm Medium
+          default: none
+        utm_campaign:
+          type: string
+          enum:
+          - none
+          - listing_cost
+          - other
+          title: Utm Campaign
+          default: none
+        cohort:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Cohort
+          description: First-visit day, only for return_d7
+      additionalProperties: false
+      type: object
+      required:
+      - event
+      title: FunnelEventIn
+      description: Closed lists only, so free text (and with it personal data) cannot be stored.
     HTTPValidationError:
       properties:
         detail:

@@ -1,7 +1,7 @@
 from datetime import date, datetime
-from typing import Annotated
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
 
 from app.models import BookingStatus, ListingStatus, Role
 
@@ -71,6 +71,23 @@ class ListingPatch(BaseModel):
     deposit_kzt: KZT | None = None
     commission_pct: float | None = Field(default=None, ge=0, le=100)
     status: ListingStatus | None = None
+
+    @field_validator(
+        "title",
+        "description",
+        "rent_kzt",
+        "utilities_included",
+        "deposit_kzt",
+        "commission_pct",
+        "status",
+        mode="before",
+    )
+    @classmethod
+    def _not_null(cls, value: object) -> object:
+        """Omit a field to keep it; only utilities_kzt may be set to null (unknown)."""
+        if value is None:
+            raise ValueError("cannot be null")
+        return value
 
 
 class CostBreakdown(BaseModel):
@@ -153,6 +170,33 @@ class NearbyOut(BaseModel):
     listing_id: int
     available: bool = Field(description="False when the places provider is unavailable")
     places: list[PlaceNearby]
+
+
+class FunnelEventIn(BaseModel):
+    """Closed lists only, so free text (and with it personal data) cannot be stored."""
+
+    model_config = ConfigDict(extra="forbid")
+    event: Literal[
+        "first_visit",
+        "visit",
+        "search",
+        "detail",
+        "share",
+        "signup",
+        "booking",
+        "alert",
+        "return_d7",
+    ]
+    utm_source: Literal["direct", "share", "telegram", "other"] = "direct"
+    utm_medium: Literal["none", "copy", "native", "telegram", "other"] = "none"
+    utm_campaign: Literal["none", "listing_cost", "other"] = "none"
+    cohort: date | None = Field(default=None, description="First-visit day, only for return_d7")
+
+    @model_validator(mode="after")
+    def _cohort_only_for_return(self) -> "FunnelEventIn":
+        if (self.event == "return_d7") != (self.cohort is not None):
+            raise ValueError("cohort is required for return_d7 and not allowed otherwise")
+        return self
 
 
 class Health(BaseModel):

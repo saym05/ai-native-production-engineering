@@ -1,16 +1,17 @@
 import { useEffect, useState } from "react";
 import type { SubmitEvent } from "react";
 import { useSearchParams } from "react-router-dom";
-import { api, errorMessage, type Listing, type SearchQuery } from "../api/client";
+import { api, type Listing, type SearchQuery } from "../api/client";
 import { ListingCard } from "../components/ListingCard";
+import { EmptyState, ErrorState, Skeleton, usePageTitle } from "../components/states";
+import { track } from "../funnel";
+import { apiError } from "../i18n/errors";
+import { plural, useI18n } from "../i18n/i18n";
 
-const SORTS = [
-  { value: "total_asc", label: "Monthly total, lowest first" },
-  { value: "total_desc", label: "Monthly total, highest first" },
-  { value: "newest", label: "Newest first" },
-] as const;
+const SORTS = ["total_asc", "total_desc", "newest"] as const;
+type Sort = (typeof SORTS)[number];
 
-type Sort = (typeof SORTS)[number]["value"];
+const PAGE_SIZE = 20;
 
 function toQuery(params: URLSearchParams): SearchQuery {
   const q: SearchQuery = {};
@@ -19,24 +20,29 @@ function toQuery(params: URLSearchParams): SearchQuery {
   const maxTotal = params.get("max_total");
   const rooms = params.get("rooms");
   const sort = params.get("sort");
+  const page = Number(params.get("page") ?? "1");
   if (city) q.city = city;
   if (district) q.district = district;
   if (maxTotal) q.max_total = Number(maxTotal);
   if (rooms) q.rooms = Number(rooms);
   if (params.get("complete_only") === "true") q.complete_only = true;
-  if (SORTS.some((s) => s.value === sort)) q.sort = sort as Sort;
+  if (SORTS.includes(sort as Sort)) q.sort = sort as Sort;
+  if (Number.isInteger(page) && page > 1) q.page = page;
   return q;
 }
 
 type Result =
   | { state: "loading" }
-  | { state: "error"; message: string }
-  | { state: "ok"; items: Listing[]; total: number };
+  | { state: "error"; error: unknown; offline: boolean }
+  | { state: "ok"; items: Listing[]; total: number; page: number };
 
 export function SearchPage() {
   const [params, setParams] = useSearchParams();
+  const { lang, t } = useI18n();
   const [result, setResult] = useState<Result>({ state: "loading" });
+  const [attempt, setAttempt] = useState(0);
   const query = params.toString();
+  usePageTitle(t("app.title"));
 
   useEffect(() => {
     let active = true;
@@ -44,16 +50,16 @@ export function SearchPage() {
       .GET("/api/v1/listings", { params: { query: toQuery(new URLSearchParams(query)) } })
       .then(({ data, error }) => {
         if (!active) return;
-        if (data === undefined) setResult({ state: "error", message: errorMessage(error) });
-        else setResult({ state: "ok", items: data.items, total: data.total });
+        if (data === undefined) setResult({ state: "error", error, offline: false });
+        else setResult({ state: "ok", items: data.items, total: data.total, page: data.page });
       })
       .catch(() => {
-        if (active) setResult({ state: "error", message: "Cannot reach the server" });
+        if (active) setResult({ state: "error", error: null, offline: true });
       });
     return () => {
       active = false;
     };
-  }, [query]);
+  }, [query, attempt]);
 
   function onSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -64,31 +70,37 @@ export function SearchPage() {
       if (typeof value === "string" && value.trim() !== "") next.set(key, value.trim());
     }
     if (form.get("complete_only") === "on") next.set("complete_only", "true");
+    track("search");
     setParams(next);
   }
 
+  function goTo(page: number) {
+    const next = new URLSearchParams(params);
+    next.set("page", String(page));
+    setParams(next);
+  }
+
+  const pages = result.state === "ok" ? Math.ceil(result.total / PAGE_SIZE) : 0;
+
   return (
     <>
-      <h1>Find a long-term rental</h1>
-      <p className="lead">
-        Every price below is the full monthly cost in KZT: rent plus utilities. Listings where the
-        utilities amount is unknown are flagged.
-      </p>
-      <form className="filters" onSubmit={onSubmit} aria-label="Search filters" key={query}>
+      <h1>{t("search.title")}</h1>
+      <p className="lead">{t("search.lead")}</p>
+      <form className="filters" onSubmit={onSubmit} aria-label={t("search.filters")} key={query}>
         <label>
-          City
+          {t("search.city")}
           <select name="city" defaultValue={params.get("city") ?? ""}>
-            <option value="">Any city</option>
-            <option value="Almaty">Almaty</option>
-            <option value="Astana">Astana</option>
+            <option value="">{t("search.anyCity")}</option>
+            <option value="Almaty">{t("city.Almaty")}</option>
+            <option value="Astana">{t("city.Astana")}</option>
           </select>
         </label>
         <label>
-          District
+          {t("search.district")}
           <input name="district" defaultValue={params.get("district") ?? ""} />
         </label>
         <label>
-          Max monthly total, KZT
+          {t("search.maxTotal")}
           <input
             name="max_total"
             type="number"
@@ -99,10 +111,10 @@ export function SearchPage() {
           />
         </label>
         <label>
-          Rooms
+          {t("search.rooms")}
           <select name="rooms" defaultValue={params.get("rooms") ?? ""}>
-            <option value="">Any</option>
-            <option value="0">Studio</option>
+            <option value="">{t("search.anyRooms")}</option>
+            <option value="0">{t("rooms.studio")}</option>
             <option value="1">1</option>
             <option value="2">2</option>
             <option value="3">3</option>
@@ -110,11 +122,11 @@ export function SearchPage() {
           </select>
         </label>
         <label>
-          Sort by
+          {t("search.sort")}
           <select name="sort" defaultValue={params.get("sort") ?? "total_asc"}>
-            {SORTS.map((s) => (
-              <option key={s.value} value={s.value}>
-                {s.label}
+            {SORTS.map((value) => (
+              <option key={value} value={value}>
+                {t(`search.sort.${value}`)}
               </option>
             ))}
           </select>
@@ -125,28 +137,69 @@ export function SearchPage() {
             name="complete_only"
             defaultChecked={params.get("complete_only") === "true"}
           />
-          Only listings with a known monthly total
+          {t("search.completeOnly")}
         </label>
-        <button type="submit">Search</button>
+        <button type="submit">{t("search.submit")}</button>
       </form>
 
       <section aria-live="polite" aria-busy={result.state === "loading"}>
-        {result.state === "loading" ? <p className="muted">Loading listings...</p> : null}
+        {result.state === "loading" ? <Skeleton label={t("search.loading")} cards={3} /> : null}
         {result.state === "error" ? (
-          <p className="error" role="alert">
-            {result.message}
-          </p>
+          <ErrorState
+            message={result.offline ? t("error.server") : apiError(t, result.error)}
+            onRetry={() => {
+              setResult({ state: "loading" });
+              setAttempt((n) => n + 1);
+            }}
+          />
         ) : null}
         {result.state === "ok" ? (
           <>
-            <p className="muted">
-              {result.total} {result.total === 1 ? "listing" : "listings"} found
-            </p>
+            <p className="count">{plural(lang, "found", result.total)}</p>
+            {result.items.length === 0 ? (
+              <EmptyState title={t("search.empty.title")}>
+                <p>{t("search.empty.body")}</p>
+                <button
+                  type="button"
+                  className="secondary"
+                  onClick={() => {
+                    setParams(new URLSearchParams());
+                  }}
+                >
+                  {t("search.clear")}
+                </button>
+              </EmptyState>
+            ) : null}
             <div className="results">
               {result.items.map((l) => (
                 <ListingCard key={l.id} listing={l} />
               ))}
             </div>
+            {pages > 1 ? (
+              <nav className="pager" aria-label={t("search.pages")}>
+                <button
+                  type="button"
+                  className="secondary"
+                  disabled={result.page <= 1}
+                  onClick={() => {
+                    goTo(result.page - 1);
+                  }}
+                >
+                  {t("search.prev")}
+                </button>
+                <span>{t("search.page", { page: result.page, pages })}</span>
+                <button
+                  type="button"
+                  className="secondary"
+                  disabled={result.page >= pages}
+                  onClick={() => {
+                    goTo(result.page + 1);
+                  }}
+                >
+                  {t("search.next")}
+                </button>
+              </nav>
+            ) : null}
           </>
         ) : null}
       </section>

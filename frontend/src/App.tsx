@@ -1,21 +1,29 @@
+import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
-import { Link, NavLink, Navigate, Route, Routes } from "react-router-dom";
+import { Link, NavLink, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import type { Role } from "./api/client";
 import { useAuth } from "./auth";
+import { LanguageSwitcher } from "./components/LanguageSwitcher";
+import { usePageTitle } from "./components/states";
+import { useI18n } from "./i18n/i18n";
+import { AlertsPage } from "./pages/AlertsPage";
 import { LoginPage, RegisterPage } from "./pages/AuthPages";
 import { BookingsPage } from "./pages/BookingsPage";
 import { ListingPage } from "./pages/ListingPage";
 import { ManageListingPage, NewListingPage } from "./pages/ListerPages";
 import { SearchPage } from "./pages/SearchPage";
 
+const env = import.meta.env as Record<string, string | undefined>;
+
 function RequireRole({ role, children }: { role?: Role; children: ReactNode }) {
   const { user, loading } = useAuth();
-  if (loading) return <p className="muted">Loading...</p>;
+  const { t } = useI18n();
+  if (loading) return <p className="muted">{t("common.loading")}</p>;
   if (user === null) return <Navigate to="/login" replace />;
   if (role !== undefined && user.role !== role) {
     return (
-      <p className="error" role="alert">
-        This page is for {role} accounts.
+      <p className="notice notice-error" role="alert">
+        {t(role === "lister" ? "role.required.lister" : "role.required.renter")}
       </p>
     );
   }
@@ -24,32 +32,37 @@ function RequireRole({ role, children }: { role?: Role; children: ReactNode }) {
 
 function Header() {
   const { user, logout } = useAuth();
+  const { t } = useI18n();
   return (
     <header className="site-header">
       <div className="container header-inner">
         <Link to="/" className="brand">
           Turaq
         </Link>
-        <nav aria-label="Main">
+        <LanguageSwitcher />
+        <nav aria-label={t("nav.main")}>
           <NavLink to="/" end>
-            Search
+            {t("nav.search")}
           </NavLink>
-          {user?.role === "lister" ? <NavLink to="/lister/new">New listing</NavLink> : null}
-          {user ? <NavLink to="/bookings">My bookings</NavLink> : null}
+          {user?.role === "lister" ? (
+            <NavLink to="/lister/new">{t("nav.newListing")}</NavLink>
+          ) : null}
+          {user ? <NavLink to="/bookings">{t("nav.bookings")}</NavLink> : null}
+          {user ? <NavLink to="/alerts">{t("nav.alerts")}</NavLink> : null}
           {user ? (
-            <>
-              <span className="muted user-name">
-                {user.display_name} ({user.role})
+            <span className="account">
+              <span className="user-name">
+                {user.display_name} ({t(user.role === "lister" ? "role.lister" : "role.renter")})
               </span>
               <button type="button" className="link-button" onClick={logout}>
-                Log out
+                {t("nav.logout")}
               </button>
-            </>
+            </span>
           ) : (
-            <>
-              <NavLink to="/login">Log in</NavLink>
-              <NavLink to="/register">Register</NavLink>
-            </>
+            <span className="account">
+              <NavLink to="/login">{t("nav.login")}</NavLink>
+              <NavLink to="/register">{t("nav.register")}</NavLink>
+            </span>
           )}
         </nav>
       </div>
@@ -57,14 +70,48 @@ function Header() {
   );
 }
 
+function NotFound() {
+  const { t } = useI18n();
+  usePageTitle(t("common.notFound"));
+  return (
+    <>
+      <h1>{t("common.notFound")}</h1>
+      <p>
+        <Link to="/">{t("common.back")}</Link>
+      </p>
+    </>
+  );
+}
+
+/** After a client-side navigation, move focus to the new content (not on first load). */
+function useFocusOnNavigation() {
+  const { pathname } = useLocation();
+  const main = useRef<HTMLElement>(null);
+  const previous = useRef(pathname);
+  useEffect(() => {
+    if (previous.current === pathname) return;
+    previous.current = pathname;
+    main.current?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return main;
+}
+
 export function App() {
+  const { t } = useI18n();
+  const main = useFocusOnNavigation();
   return (
     <>
       <a href="#main" className="skip-link">
-        Skip to content
+        {t("app.skip")}
       </a>
+      {env.VITE_DEMO_DATA === "1" ? (
+        <aside className="demo-banner" aria-label="Demo">
+          {t("app.demo")}
+        </aside>
+      ) : null}
       <Header />
-      <main id="main" className="container">
+      <main id="main" className="container" tabIndex={-1} ref={main}>
         <Routes>
           <Route path="/" element={<SearchPage />} />
           <Route path="/listings/:id" element={<ListingPage />} />
@@ -75,6 +122,14 @@ export function App() {
             element={
               <RequireRole>
                 <BookingsPage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/alerts"
+            element={
+              <RequireRole>
+                <AlertsPage />
               </RequireRole>
             }
           />
@@ -94,12 +149,10 @@ export function App() {
               </RequireRole>
             }
           />
-          <Route path="*" element={<h1>Page not found</h1>} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
-      <footer className="container site-footer muted">
-        Prices are in Kazakhstani tenge (KZT). Monthly total = rent + utilities.
-      </footer>
+      <footer className="container site-footer">{t("app.footer")}</footer>
     </>
   );
 }

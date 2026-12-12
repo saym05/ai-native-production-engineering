@@ -1,0 +1,589 @@
+{
+  "tags": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa",
+    "wcag22aa"
+  ],
+  "scans": 72,
+  "blocking": [],
+  "results": [
+    {
+      "page": "search-results",
+      "viewport": "desktop",
+      "lang": "ru",
+      "rulesPassed": 26,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "search-empty",
+      "viewport": "desktop",
+      "lang": "ru",
+      "rulesPassed": 23,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "search-error",
+      "viewport": "desktop",
+      "lang": "ru",
+      "rulesPassed": 23,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "detail-anonymous",
+      "viewport": "desktop",
+      "lang": "ru",
+      "rulesPassed": 26,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "detail-renter",
+      "viewport": "desktop",
+      "lang": "ru",
+      "rulesPassed": 26,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "detail-missing",
+      "viewport": "desktop",
+      "lang": "ru",
+      "rulesPassed": 20,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "login",
+      "viewport": "desktop",
+      "lang": "ru",
+      "rulesPassed": 23,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "register",
+      "viewport": "desktop",
+      "lang": "ru",
+      "rulesPassed": 24,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "bookings",
+      "viewport": "desktop",
+      "lang": "ru",
+      "rulesPassed": 24,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "alerts",
+      "viewport": "desktop",
+      "lang": "ru",
+      "rulesPassed": 23,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "lister-new",
+      "viewport": "desktop",
+      "lang": "ru",
+      "rulesPassed": 23,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "lister-manage",
+      "viewport": "desktop",
+      "lang": "ru",
+      "rulesPassed": 27,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "search-results",
+      "viewport": "desktop",
+      "lang": "kk",
+      "rulesPassed": 26,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "search-empty",
+      "viewport": "desktop",
+      "lang": "kk",
+      "rulesPassed": 23,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "search-error",
+      "viewport": "desktop",
+      "lang": "kk",
+      "rulesPassed": 23,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "detail-anonymous",
+      "viewport": "desktop",
+      "lang": "kk",
+      "rulesPassed": 26,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "detail-renter",
+      "viewport": "desktop",
+      "lang": "kk",
+      "rulesPassed": 26,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "detail-missing",
+      "viewport": "desktop",
+      "lang": "kk",
+      "rulesPassed": 20,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "login",
+      "viewport": "desktop",
+      "lang": "kk",
+      "rulesPassed": 24,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "register",
+      "viewport": "desktop",
+      "lang": "kk",
+      "rulesPassed": 24,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "bookings",
+      "viewport": "desktop",
+      "lang": "kk",
+      "rulesPassed": 24,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "alerts",
+      "viewport": "desktop",
+      "lang": "kk",
+      "rulesPassed": 23,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "lister-new",
+      "viewport": "desktop",
+      "lang": "kk",
+      "rulesPassed": 23,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "lister-manage",
+      "viewport": "desktop",
+      "lang": "kk",
+      "rulesPassed": 27,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "search-results",
+      "viewport": "desktop",
+      "lang": "en",
+      "rulesPassed": 26,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "search-empty",
+      "viewport": "desktop",
+      "lang": "en",
+      "rulesPassed": 23,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "search-error",
+      "viewport": "desktop",
+      "lang": "en",
+      "rulesPassed": 23,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "detail-anonymous",
+      "viewport": "desktop",
+      "lang": "en",
+      "rulesPassed": 26,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "detail-renter",
+      "viewport": "desktop",
+      "lang": "en",
+      "rulesPassed": 26,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "detail-missing",
+      "viewport": "desktop",
+      "lang": "en",
+      "rulesPassed": 20,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "login",
+      "viewport": "desktop",
+      "lang": "en",
+      "rulesPassed": 24,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "register",
+      "viewport": "desktop",
+      "lang": "en",
+      "rulesPassed": 24,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "bookings",
+      "viewport": "desktop",
+      "lang": "en",
+      "rulesPassed": 24,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "alerts",
+      "viewport": "desktop",
+      "lang": "en",
+      "rulesPassed": 23,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "lister-new",
+      "viewport": "desktop",
+      "lang": "en",
+      "rulesPassed": 23,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "lister-manage",
+      "viewport": "desktop",
+      "lang": "en",
+      "rulesPassed": 27,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "search-results",
+      "viewport": "mobile",
+      "lang": "ru",
+      "rulesPassed": 26,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "search-empty",
+      "viewport": "mobile",
+      "lang": "ru",
+      "rulesPassed": 23,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "search-error",
+      "viewport": "mobile",
+      "lang": "ru",
+      "rulesPassed": 23,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "detail-anonymous",
+      "viewport": "mobile",
+      "lang": "ru",
+      "rulesPassed": 26,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "detail-renter",
+      "viewport": "mobile",
+      "lang": "ru",
+      "rulesPassed": 26,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "detail-missing",
+      "viewport": "mobile",
+      "lang": "ru",
+      "rulesPassed": 20,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "login",
+      "viewport": "mobile",
+      "lang": "ru",
+      "rulesPassed": 23,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "register",
+      "viewport": "mobile",
+      "lang": "ru",
+      "rulesPassed": 24,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "bookings",
+      "viewport": "mobile",
+      "lang": "ru",
+      "rulesPassed": 24,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "alerts",
+      "viewport": "mobile",
+      "lang": "ru",
+      "rulesPassed": 23,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "lister-new",
+      "viewport": "mobile",
+      "lang": "ru",
+      "rulesPassed": 23,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "lister-manage",
+      "viewport": "mobile",
+      "lang": "ru",
+      "rulesPassed": 27,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "search-results",
+      "viewport": "mobile",
+      "lang": "kk",
+      "rulesPassed": 26,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "search-empty",
+      "viewport": "mobile",
+      "lang": "kk",
+      "rulesPassed": 23,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "search-error",
+      "viewport": "mobile",
+      "lang": "kk",
+      "rulesPassed": 23,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "detail-anonymous",
+      "viewport": "mobile",
+      "lang": "kk",
+      "rulesPassed": 26,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "detail-renter",
+      "viewport": "mobile",
+      "lang": "kk",
+      "rulesPassed": 26,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "detail-missing",
+      "viewport": "mobile",
+      "lang": "kk",
+      "rulesPassed": 20,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "login",
+      "viewport": "mobile",
+      "lang": "kk",
+      "rulesPassed": 24,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "register",
+      "viewport": "mobile",
+      "lang": "kk",
+      "rulesPassed": 24,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "bookings",
+      "viewport": "mobile",
+      "lang": "kk",
+      "rulesPassed": 24,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "alerts",
+      "viewport": "mobile",
+      "lang": "kk",
+      "rulesPassed": 23,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "lister-new",
+      "viewport": "mobile",
+      "lang": "kk",
+      "rulesPassed": 23,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "lister-manage",
+      "viewport": "mobile",
+      "lang": "kk",
+      "rulesPassed": 27,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "search-results",
+      "viewport": "mobile",
+      "lang": "en",
+      "rulesPassed": 26,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "search-empty",
+      "viewport": "mobile",
+      "lang": "en",
+      "rulesPassed": 23,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "search-error",
+      "viewport": "mobile",
+      "lang": "en",
+      "rulesPassed": 23,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "detail-anonymous",
+      "viewport": "mobile",
+      "lang": "en",
+      "rulesPassed": 26,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "detail-renter",
+      "viewport": "mobile",
+      "lang": "en",
+      "rulesPassed": 26,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "detail-missing",
+      "viewport": "mobile",
+      "lang": "en",
+      "rulesPassed": 20,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "login",
+      "viewport": "mobile",
+      "lang": "en",
+      "rulesPassed": 24,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "register",
+      "viewport": "mobile",
+      "lang": "en",
+      "rulesPassed": 24,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "bookings",
+      "viewport": "mobile",
+      "lang": "en",
+      "rulesPassed": 24,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "alerts",
+      "viewport": "mobile",
+      "lang": "en",
+      "rulesPassed": 23,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "lister-new",
+      "viewport": "mobile",
+      "lang": "en",
+      "rulesPassed": 23,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "lister-manage",
+      "viewport": "mobile",
+      "lang": "en",
+      "rulesPassed": 27,
+      "incomplete": [],
+      "violations": []
+    }
+  ]
+}

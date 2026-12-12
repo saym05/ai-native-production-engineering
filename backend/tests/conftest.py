@@ -17,7 +17,10 @@ from sqlalchemy import text
 from app.db import get_engine
 from app.main import app
 
-TABLES = "notifications, price_alerts, price_changes, bookings, viewing_slots, listings, users"
+TABLES = (
+    "funnel_counts, notifications, price_alerts, price_changes, "
+    "bookings, viewing_slots, listings, users"
+)
 
 
 @pytest.fixture(scope="session", autouse=True)

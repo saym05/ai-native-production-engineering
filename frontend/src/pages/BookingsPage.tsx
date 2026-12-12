@@ -1,80 +1,104 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { api, errorMessage, type Booking } from "../api/client";
+import { api, type Booking } from "../api/client";
+import { EmptyState, ErrorState, Skeleton, usePageTitle } from "../components/states";
 import { formatDateTime } from "../format";
+import { useI18n } from "../i18n/i18n";
 
-async function loadBookings(): Promise<Booking[] | string> {
-  const { data, error } = await api.GET("/api/v1/me/bookings");
-  return data ?? errorMessage(error, "Could not load bookings");
+async function loadBookings(): Promise<Booking[] | null> {
+  try {
+    const { data } = await api.GET("/api/v1/me/bookings");
+    return data ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export function BookingsPage() {
-  const [bookings, setBookings] = useState<Booking[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const { lang, t } = useI18n();
+  const [bookings, setBookings] = useState<Booking[] | null | "failed">(null);
+  const [cancelFailed, setCancelFailed] = useState(false);
+  usePageTitle(t("bookings.title"));
+
+  const reload = useCallback(
+    () =>
+      loadBookings().then((r) => {
+        setBookings(r ?? "failed");
+      }),
+    [],
+  );
 
   useEffect(() => {
-    void loadBookings().then((r) => {
-      if (typeof r === "string") setError(r);
-      else setBookings(r);
-    });
-  }, []);
+    void reload();
+  }, [reload]);
 
   async function cancel(bookingId: number) {
-    const { error: err } = await api.POST("/api/v1/bookings/{booking_id}/cancel", {
-      params: { path: { booking_id: bookingId } },
-    });
-    if (err !== undefined) setError(errorMessage(err, "Could not cancel"));
-    const r = await loadBookings();
-    if (typeof r === "string") setError(r);
-    else setBookings(r);
+    setCancelFailed(false);
+    try {
+      const { error } = await api.POST("/api/v1/bookings/{booking_id}/cancel", {
+        params: { path: { booking_id: bookingId } },
+      });
+      if (error !== undefined) setCancelFailed(true);
+    } catch {
+      setCancelFailed(true);
+    }
+    await reload();
   }
 
   return (
     <section>
-      <h1>My bookings</h1>
-      {error ? (
-        <p className="error" role="alert">
-          {error}
-        </p>
+      <h1>{t("bookings.title")}</h1>
+      {cancelFailed ? <ErrorState message={t("bookings.cancelFailed")} /> : null}
+      {bookings === null ? <Skeleton label={t("common.loading")} /> : null}
+      {bookings === "failed" ? (
+        <ErrorState message={t("bookings.loadFailed")} onRetry={() => void reload()} />
       ) : null}
-      {bookings === null && !error ? <p className="muted">Loading...</p> : null}
-      {bookings?.length === 0 ? (
-        <p className="muted">
-          No bookings yet. <Link to="/">Find a flat</Link> and book a viewing.
-        </p>
+      {Array.isArray(bookings) && bookings.length === 0 ? (
+        <EmptyState title={t("bookings.empty.title")}>
+          <p>
+            <Link to="/">{t("bookings.empty.link")}</Link>
+            {t("bookings.empty.rest")}
+          </p>
+        </EmptyState>
       ) : null}
-      {bookings && bookings.length > 0 ? (
-        <table className="table">
-          <caption className="visually-hidden">Your viewing bookings</caption>
-          <thead>
-            <tr>
-              <th scope="col">Viewing</th>
-              <th scope="col">Listing</th>
-              <th scope="col">Status</th>
-              <th scope="col">
-                <span className="visually-hidden">Actions</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {bookings.map((b) => (
-              <tr key={b.id}>
-                <td>{formatDateTime(b.starts_at)}</td>
-                <td>
-                  <Link to={`/listings/${b.listing_id}`}>Listing #{b.listing_id}</Link>
-                </td>
-                <td>{b.status === "confirmed" ? "Confirmed" : "Cancelled"}</td>
-                <td>
-                  {b.status === "confirmed" ? (
-                    <button type="button" className="secondary" onClick={() => void cancel(b.id)}>
-                      Cancel
-                    </button>
-                  ) : null}
-                </td>
+      {Array.isArray(bookings) && bookings.length > 0 ? (
+        <div className="panel">
+          <table className="table" role="table">
+            <caption className="visually-hidden">{t("bookings.caption")}</caption>
+            <thead role="rowgroup">
+              <tr role="row">
+                <th scope="col" role="columnheader">{t("bookings.viewing")}</th>
+                <th scope="col" role="columnheader">{t("bookings.listing")}</th>
+                <th scope="col" role="columnheader">{t("bookings.status")}</th>
+                <th scope="col" role="columnheader">
+                  <span className="visually-hidden">{t("bookings.actions")}</span>
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody role="rowgroup">
+              {bookings.map((b) => (
+                <tr key={b.id} role="row">
+                  <td role="cell">{formatDateTime(b.starts_at, lang)}</td>
+                  <td role="cell">
+                    <Link to={`/listings/${b.listing_id}`}>
+                      {t("bookings.listingRef", { id: b.listing_id })}
+                    </Link>
+                  </td>
+                  <td role="cell">
+                    {t(b.status === "confirmed" ? "bookings.confirmed" : "bookings.cancelled")}
+                  </td>
+                  <td role="cell">
+                    {b.status === "confirmed" ? (
+                      <button type="button" className="secondary" onClick={() => void cancel(b.id)}>
+                        {t("bookings.cancel")}
+                      </button>
+                    ) : null}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       ) : null}
     </section>
   );
