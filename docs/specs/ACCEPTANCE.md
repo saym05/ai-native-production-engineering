@@ -17,3 +17,7 @@ Each criterion is checked by the test named next to it (`backend/tests/`).
 | F5.1 | Nearby degrades to `available: false` when the provider is down | test_api::test_nearby_degrades_when_provider_disabled |
 | F6.1 | Only listers create listings; only the owner edits | test_api::test_renter_cannot_create_listing, test_only_owner_can_update |
 | F6.2 | Users cannot cancel another user's booking | test_api::test_cannot_cancel_someone_elses_booking |
+| F3.4 | A slot of an archived listing cannot be booked (409) | test_api::test_archived_listing_cannot_be_booked |
+| F4.3 | Removing the utilities amount is not announced as a price drop | test_api::test_removing_utilities_amount_is_not_a_price_drop |
+| F6.3 | An explicit null for a required field in an update is rejected (422) | test_api::test_patch_rejects_null_for_required_fields |
+| G1 | The funnel stores counters only and rejects unknown values | tests in backend/tests/test_funnel.py |

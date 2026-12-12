@@ -1,45 +1,202 @@
-# AI-Native Production Engineering — Final Team Project
+# Turaq
 
-Course capstone: take a product from market signal to a validated, AI-native, load-tested application on a `.kz` domain with Kubernetes, OpenTelemetry and phone-triggered feature delivery. The official brief is in [`presentation/source/final-project-requirements.md`](presentation/source/final-project-requirements.md).
+Long-term rentals in Almaty that show the full monthly cost in tenge before you call anyone.
 
-> **Status (2026-12-11):** repository initialized. Product name, team, application source and live URLs will be added as they are committed. Nothing in this README is a claim about features that are not yet in the repo.
+Course final project for AI-Native Production Engineering. The official brief is in [`presentation/source/final-project-requirements.md`](presentation/source/final-project-requirements.md).
 
-## Live URLs
+## Problem
 
-| Environment | URL | Status |
-|---|---|---|
-| Production frontend | _not yet deployed_ | — |
-| Production API | _not yet deployed_ | — |
-| DEV (phone-deployed) | _not yet deployed_ | — |
-| Observability | _not yet deployed_ | — |
+A rental listing usually shows rent only. Utilities, the deposit and the agent's commission come up later, on the phone or at the viewing, so two flats cannot be compared from their prices. Turaq is aimed first at students and newcomers to the city.
 
-## Repository layout
+This is a hypothesis. No customer interviews have been recorded yet (see [Project limitations](#project-limitations)).
 
-| Path | Contents (required by the brief) |
+## Core feature
+
+Every listing has a `monthly_total_kzt` computed from rent, utilities, deposit and commission, and search sorts and filters on that total. A listing with unknown utilities is flagged as incomplete instead of being presented as cheap. The maths is pure code in [`backend/app/costs.py`](backend/app/costs.py).
+
+Around it: listing creation for owners, search by city, budget, rooms and distance, viewing slots with booking (no double booking), price-change alerts over Telegram, and nearby places from OpenStreetMap. The interface is in Russian, Kazakh and English (the Russian and Kazakh text still needs [native-speaker review](docs/product/localisation.md)), and a listing can be shared with its full monthly cost.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  U[Browser] -->|TLS| I[ingress-nginx]
+  I -->|/| W[web: React build on nginx]
+  I -->|/api| A[api: FastAPI]
+  A --> B[PgBouncer]
+  B --> P[(PostgreSQL)]
+  A -->|timeout, retry, breaker| X[Nominatim, Overpass, Telegram]
+  A -->|OTLP| O[Collector, Prometheus, Tempo, Loki, Grafana]
+```
+
+The API contract [`docs/specs/openapi.yaml`](docs/specs/openapi.yaml) is generated from the code, and the frontend client types are generated from the contract. CI fails if either drifts. Decisions are in [`docs/adr/`](docs/adr/), the data model in [`docs/specs/DATA_MODEL.md`](docs/specs/DATA_MODEL.md).
+
+## Technology stack
+
+| Layer | Tools |
 |---|---|
-| `docs/product/` | gstack outputs, Mom Test script / log / synthesis, AI-era validation proof, unit economics, `CHANGELOG.md` |
-| `docs/specs/` | `PRD.md`, `ARCHITECTURE.md`, `DATA_MODEL.md`, `openapi.yaml` |
-| `docs/adr/` | Architecture Decision Records |
-| `docs/agents/` | `SKILLS_INVENTORY.md`, orchestrator graph, run traces, `$/feature` FinOps log |
-| `.agents/skills/` | 2–3 custom `SKILL.md` packages |
-| `docs/load-testing/` | user-simulation suite and `REPORT.md` for 1K–100K tiers |
-| `infra/`, `docs/infra/` | IaC, Kubernetes manifests, TLS/DNS proof, backup drill, postmortem, runbooks, FinOps |
-| `presentation/` | defense deck, three grading infographics, speaker notes, audit files |
+| API | Python 3.12, FastAPI, SQLAlchemy 2, Alembic, psycopg 3, Argon2id, JWT |
+| Database | PostgreSQL 17 |
+| Web | React 19, TypeScript, Vite |
+| Quality | pytest, mypy (strict), ruff, Vitest, Playwright, gitleaks, Trivy, k6 |
+| Operations | Docker, Kubernetes (kind), OpenTelemetry, Grafana |
+| Agents | Claude Code CLI driven by the orchestrator in [`orchestrator/`](orchestrator/) |
 
-## Workflow rules
+## Installation
 
-1. Every change starts from a labeled GitHub Issue (`product`, `spec`, `feature`, `bug`, `ai-agent`, `skills`, `e2e-test`, `integration-test`, `load-test`, `infra`, `security`, `phone-triggered`, `observability`, `docs`, `presentation`, `chore`).
-2. Work happens on a branch named `<type>/<issue>-<slug>`. No direct pushes to `main`.
-3. PRs reference the Issue: `Closes #N` when the PR finishes it, `Refs #N` otherwise.
-4. Deadline: commits after **17 December, 23:59** do not count.
+You need Docker Desktop, [uv](https://docs.astral.sh/uv/) and Node.js 22 or newer.
 
-## Secrets policy
+```powershell
+git clone https://github.com/saym05/ai-native-production-engineering.git
+```
 
-- No `.env` files, keys, tokens or cloud credentials in Git. Only `.env.example` with placeholders.
-- `.gitignore` blocks env, key, kubeconfig and Terraform state files.
-- Local guard: `git config core.hooksPath scripts/hooks` enables a pre-commit hook that rejects `.env` files and runs `gitleaks`.
-- CI guard: `.github/workflows/secret-scan.yml` runs `gitleaks` on full history for every PR.
+## Startup
 
-## Quickstart
+On Windows, from the repository root:
 
-To be added with the application source.
+```powershell
+.\start-turaq.ps1 -SeedDemo
+```
+
+It starts PostgreSQL in Docker, applies migrations, and runs the API and web app in the background. `-SeedDemo` adds 12 listings whose titles start with `DEMO`; they are made up. If PowerShell blocks the script, run it with `powershell -ExecutionPolicy Bypass -File .\start-turaq.ps1`, which changes nothing permanently.
+
+| What | Local URL |
+|---|---|
+| Web app | http://localhost:5173 |
+| API documentation | http://localhost:8000/docs |
+| Readiness | http://localhost:8000/readyz |
+
+To try both sides, register two accounts on the sign-up page: one as a lister, one as a renter. There are no preset passwords.
+
+```powershell
+.\check-turaq.ps1
+```
+
+```powershell
+.\stop-turaq.ps1
+```
+
+`check-turaq.ps1` changes nothing. `stop-turaq.ps1` stops the processes the start script launched and the `turaq-pg` container; the data is kept. Logs are in `.run/`.
+
+## Environment configuration
+
+The start script needs no `.env` file: it creates a random signing key in `.run/jwt.key`, which Git ignores. For Docker Compose, copy [`.env.example`](.env.example) to `.env`. The variables are prefixed `TURAQ_`. Never commit real values.
+
+External services (geocoding, nearby places, Telegram) are called only when configured; set `TURAQ_EXTERNAL_APIS_ENABLED=false` to keep the app offline.
+
+## Database setup
+
+The start script does this for you. By hand:
+
+```bash
+docker run -d --name turaq-pg -e POSTGRES_USER=turaq -e POSTGRES_PASSWORD=turaq-local -e POSTGRES_DB=turaq -p 55432:5432 postgres:17-alpine
+docker exec turaq-pg psql -U turaq -c "CREATE DATABASE turaq_test"
+cd backend && uv run alembic upgrade head && uv run alembic check
+```
+
+The password above is for a local throwaway container. Migrations are forward only.
+
+## Testing
+
+```powershell
+.\run-tests.ps1
+```
+
+It runs lint, type checks and tests for the backend, orchestrator and frontend, and prints a pass or fail table. Add `-E2E` for the browser tests while the app is running; the first time, run `npx playwright install chromium` in `frontend/`. The individual commands are in [`AGENTS.md`](AGENTS.md).
+
+The product funnel report reads the local database (run in `backend/`):
+
+```powershell
+uv run python -m scripts.funnel_report
+```
+
+Load test smoke run:
+
+```bash
+k6 run -e TIER=1K -e BASE_URL=http://localhost:8000 load-testing/k6/protocol.js
+```
+
+## Docker
+
+```bash
+docker compose up -d --build
+```
+
+Starts PostgreSQL, migrations, the API on port 8000 and Grafana on port 3000 (`admin`/`admin`, local only). The optional `web` profile serves the UI on port 8080, but its nginx does not proxy `/api`, so use the start script or Kubernetes to run the whole application.
+
+## Kubernetes
+
+Needs kind, kubectl, helm and openssl. In Git Bash:
+
+```bash
+infra/kind/up.sh
+```
+
+This creates a local cluster with `turaq-dev` and `turaq-prod` namespaces, ingress, autoscaling, PgBouncer, daily database backups and the observability stack with alerts. Secrets are generated at run time. Add `127.0.0.1 dev.turaq.local app.turaq.local api.turaq.local` to the hosts file; certificates are self-signed. Details and captured evidence: [`docs/infra/README.md`](docs/infra/README.md), runbooks: [`docs/infra/RUNBOOKS.md`](docs/infra/RUNBOOKS.md). Backups stay on the same node as the database, so they do not protect against losing the machine.
+
+## AI orchestrator
+
+A pipeline that turns a request into a GitHub Issue, a branch, tests and a pull request, with budgets and a human approval gate. A dry run that spends nothing:
+
+```bash
+uv run --project orchestrator python -m orchestrator run --title Demo --driver fake
+```
+
+Real runs need `claude auth login` and cost money. No real run has completed. See [`docs/agents/ORCHESTRATOR.md`](docs/agents/ORCHESTRATOR.md).
+
+## Telegram
+
+There are two separate bots, because Telegram does not allow polling on a bot with a webhook.
+
+1. Product notifications: set `TURAQ_TELEGRAM_BOT_TOKEN` and `TURAQ_TELEGRAM_WEBHOOK_SECRET`.
+2. Phone-triggered feature delivery: follow [`docs/agents/PHONE.md`](docs/agents/PHONE.md).
+
+Both are tested against fakes. Neither has run against Telegram, because no bot token exists yet.
+
+## Monitoring
+
+```bash
+kubectl --context kind-turaq -n observability port-forward svc/lgtm 13000:3000
+```
+
+Then open http://localhost:13000 (`admin`/`admin`, local only). The Turaq dashboard shows rate, errors, duration and database pool usage. Alerts go to a mock phone service until a bot token exists ([alerting](docs/infra/alerting.md)).
+
+## Deployment
+
+Nothing is deployed publicly. There is no domain and no paid cloud account, and none will be created without the team's approval. The Kubernetes manifests are under [`infra/k8s/`](infra/k8s/). Terraform for an AWS target is in [`infra/terraform/`](infra/terraform/); it passes `terraform validate` and has never been planned or applied. Cost estimates are in [`docs/infra/finops.md`](docs/infra/finops.md).
+
+## Project limitations
+
+- Runs locally only: no `.kz` domain, public TLS or managed cluster.
+- Load: on one laptop 1K, 5K and 10K tiers pass, 25K misses the latency limit and 50K and above fail. PgBouncer removed the database connection errors, but 50K then fails inside the API ([report](docs/load-testing/REPORT.md)).
+- Validation: 0 of 15 interviews, 0 pilot users, 0 letters of intent ([how to start](docs/product/USER-VALIDATION-START-HERE.md)).
+- The phone pipeline and orchestrator have not completed a real run.
+- Demo listings are made up.
+- No manual screen-reader test and no usability testing with people.
+- The funnel has no real traffic, so there are no conversion or retention figures.
+- Telegram bot messages are English only.
+
+## Evidence
+
+| Topic | Where |
+|---|---|
+| Product artifacts and their status | [`docs/product/README.md`](docs/product/README.md) |
+| Specs and acceptance criteria | [`docs/specs/`](docs/specs/) |
+| Browser end-to-end run | [`docs/evidence/`](docs/evidence/) |
+| Screenshots and accessibility results | [`docs/evidence/ui/`](docs/evidence/ui/) |
+| Growth loop and funnel | [`docs/product/GROWTH.md`](docs/product/GROWTH.md) |
+| Backup drill, chaos drill, postmortem | [`docs/infra/`](docs/infra/) |
+| Infrastructure output | [`docs/infra/evidence/`](docs/infra/evidence/) |
+| Load test | [`docs/load-testing/REPORT.md`](docs/load-testing/REPORT.md) |
+| Agent skills used | [`docs/agents/SKILLS_INVENTORY.md`](docs/agents/SKILLS_INVENTORY.md) |
+| Current state | [`docs/PROJECT-CHECKPOINT.md`](docs/PROJECT-CHECKPOINT.md) |
+
+## Presentation
+
+Deck, infographics and speaker notes are in [`presentation/`](presentation/). They are being updated to match the built application and still contain placeholders.
+
+## Contributing
+
+Every change starts from a labelled GitHub Issue, goes on a branch `<area>/<issue>-<slug>` and is merged through a pull request. Nothing is pushed to `main` directly. Commits after 17 December 2026, 23:59 do not count for grading.
+
+No `.env` files, keys or tokens belong in Git. `git config core.hooksPath scripts/hooks` enables a pre-commit secret scan.

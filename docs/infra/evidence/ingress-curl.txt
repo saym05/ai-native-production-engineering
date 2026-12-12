@@ -91,7 +91,7 @@ X-Frame-Options: DENY
 
 # body size cap on /api/v1/auth (16k): 64 KiB login body
 
-$ head -c 65536 /dev/zero | tr '\\0' a > C:/Users/Muslim/AppData/Local/Temp/tmp.ZTyorhpPUC; curl -sk --resolve dev.turaq.local:443:127.0.0.1 --resolve app.turaq.local:443:127.0.0.1 --resolve api.turaq.local:443:127.0.0.1 --resolve api.turaq.local:80:127.0.0.1 -o /dev/null -w 'status=%{http_code}\n' -X POST -H 'Content-Type: application/json' --data-binary @C:/Users/Muslim/AppData/Local/Temp/tmp.ZTyorhpPUC https://api.turaq.local/api/v1/auth/login
+$ head -c 65536 /dev/zero | tr '\\0' a > $TMPDIR/tmp.ZTyorhpPUC; curl -sk --resolve dev.turaq.local:443:127.0.0.1 --resolve app.turaq.local:443:127.0.0.1 --resolve api.turaq.local:443:127.0.0.1 --resolve api.turaq.local:80:127.0.0.1 -o /dev/null -w 'status=%{http_code}\n' -X POST -H 'Content-Type: application/json' --data-binary @$TMPDIR/tmp.ZTyorhpPUC https://api.turaq.local/api/v1/auth/login
 status=413
 
 # per-route rate limit on /api/v1/auth (2 rps, burst x3): 30 quick logins

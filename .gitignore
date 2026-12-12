@@ -66,3 +66,6 @@ desktop.ini
 frontend/e2e/artifacts/
 # --- load test raw output ---
 load-testing/results/
+
+# --- local run state (start-turaq.ps1) ---
+.run/
