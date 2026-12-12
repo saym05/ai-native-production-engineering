@@ -16,6 +16,9 @@ are in [Not done yet](#not-done-yet); they wait on the owner's budget approval.
 | `.github/workflows/containers.yml` | Build, smoke test, Trivy SARIF upload, fail on fixable CRITICAL |
 | `infra/k8s/base` | api Deployment/Service/HPA/PDB, migrate Job, web Deployment/Service/HPA/PDB, Ingresses |
 | `infra/k8s/components/local-postgres` | **Local only** PostgreSQL StatefulSet + PVC |
+| `infra/k8s/components/pgbouncer`, `infra/pgbouncer/` | PgBouncer (transaction pooling, 2 replicas) between the API and PostgreSQL |
+| `infra/k8s/components/backup` | daily `pg_dump` CronJob and its PVC |
+| `infra/terraform/` | cloud target and kind add-ons as Terraform, never applied ([iac.md](iac.md)) |
 | `infra/k8s/overlays/{dev,prod}` | Namespaces `turaq-dev` / `turaq-prod`, hosts, env config |
 | `infra/k8s/observability` | **Local only** `grafana/otel-lgtm` (OTel Collector, Prometheus, Tempo, Loki, Grafana) in namespace `observability` |
 | `infra/kind/` | `cluster.yaml`, ingress-nginx values, `up.sh`, evidence and chaos scripts |
@@ -83,6 +86,20 @@ infra/kind/trace-evidence.sh     # trace_id from API logs -> ingress log -> Temp
 infra/kind/alert-eval.sh         # alert expressions evaluated on the live Prometheus
 infra/kind/chaos-pod-kill.sh     # deletes one prod api pod under traffic and times recovery
 ```
+
+## Data layer, secrets and cost
+
+| Topic | Document |
+|---|---|
+| Connection pooling: 50K tier before and after | [../load-testing/REPORT.md](../load-testing/REPORT.md#pgbouncer-50k-before-and-after-48) |
+| Backups and the executed restore drill | [backup-restore-drill.md](backup-restore-drill.md) |
+| Chaos drill: database pod loss | [chaos-drill.md](chaos-drill.md) |
+| Secrets and rotation | [secrets.md](secrets.md) |
+| TLS | [tls.md](tls.md) |
+| Infrastructure as Code | [iac.md](iac.md) |
+| Cost estimate | [finops.md](finops.md) |
+
+No public deployment exists.
 
 ## What is verified
 
@@ -154,9 +171,9 @@ workers pushed identical series. `backend/app/telemetry.py` now adds `hostname-p
 
 Gaps in #20 that remain:
 
-- The alert rules are validated and evaluated by hand, but not loaded into a running
-  Prometheus/Alertmanager, and nothing is routed to a phone or the AI on-call responder yet.
-- API logs go to stdout as JSON with `trace_id`; they are not shipped to Loki yet.
+- Alert rules, Loki log shipping and the on-call helper were added afterwards under #25:
+  [alerting.md](alerting.md). The phone is a mock. The two `ApiDown` expressions changed then, so
+  `alert-expressions-live.txt` shows the earlier form of them.
 - The ingress-nginx span has no name in Tempo (shown as `(unnamed)`); the trace id still links it.
 - External API spans (Nominatim, Overpass, Telegram) are instrumented in code but the cluster runs
   with `TURAQ_EXTERNAL_APIS_ENABLED=false`, so no such span appears in the captured trace.
@@ -172,11 +189,11 @@ approval:
   runtime; no cert-manager / Let's Encrypt, no SSL Labs scan.
 - **Managed Kubernetes and registry** (EKS/ECR or an approved equivalent). Images are loaded into
   kind directly; nothing is pushed to a registry.
-- **Infrastructure as Code** (Terraform/OpenTofu with remote state and plan previews). Not started.
+- **Applying the Terraform**, remote state and `plan` previews. The code exists and is validated only.
 - **WAF / DDoS protection and billing alerts.**
-- **Managed PostgreSQL, PgBouncer, backups and a restore drill.** The in-cluster Postgres is
-  local only.
-- **Secrets manager** (External Secrets / Sealed Secrets / Vault) and GitHub Actions OIDC.
+- **Managed PostgreSQL** and off-machine backups. PgBouncer, the backup CronJob and the restore
+  drill run on kind only.
+- **Secrets manager** (External Secrets / Sealed Secrets / Vault) and GitHub Actions OIDC in use.
   Secrets are created by `up.sh` from random values and never committed.
 - **GitOps / automated rollback** (Argo CD or Flux).
 - **Gateway API migration.** The upstream `kubernetes/ingress-nginx` repository is archived

@@ -26,6 +26,9 @@ Status values:
 | [validation/pain-mining.md](validation/pain-mining.md) | 1.4 method 4 | Missing evidence | 0 of 100 complaints coded; automated collection from the App Store feeds was stopped (robots.txt, agent permission refusal). Offline coding script: `scripts/pain_mining/` |
 | [validation/loi-template.md](validation/loi-template.md) | 1.4 method 6 | Template | 0 of 3 LOIs signed |
 | [unit-economics.md](unit-economics.md) | 1.5 | Template | Inputs sourced or TODO |
+| [GROWTH.md](GROWTH.md) | 1.5 | Done | Share loop and first-party funnel built; no real traffic yet, so no funnel figure |
+| [localisation.md](localisation.md) | n/a | Missing evidence | RU and KK strings need native-speaker review |
+| [ui-skills-used.md](ui-skills-used.md) | 2.2 | Done | Design, accessibility and UX writing skills used for the UI (#47) |
 | [CHANGELOG.md](../../CHANGELOG.md) (repo root, public) | 1.5 | Template | 0 of 3 feedback-to-ship cycles |
 
 Rule for every file here: no invented interviews, quotes, users or metrics. Market claims carry a source URL and access date, or the label "Hypothesis, not validated".

@@ -23,6 +23,8 @@ class Settings(BaseSettings):
         "turaq-course-project/0.1 (+https://github.com/saym05/ai-native-production-engineering)"
     )
     external_apis_enabled: bool = True
+    # Funnel events accepted per minute and per process (the endpoint is anonymous)
+    funnel_events_per_minute: int = 600
     # Telemetry
     otel_enabled: bool = False
     otel_endpoint: str = "http://localhost:4318"

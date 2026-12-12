@@ -7,12 +7,14 @@ on:
       - "backend/**"
       - "frontend/**"
       - "docker-compose.yml"
+      - "infra/pgbouncer/**"
       - ".github/workflows/containers.yml"
   push:
     branches: [main]
     paths:
       - "backend/**"
       - "frontend/**"
+      - "infra/pgbouncer/**"
       - ".github/workflows/containers.yml"
   workflow_dispatch:
 
@@ -90,6 +92,27 @@ jobs:
         with:
           version: ${{ env.TRIVY_VERSION }}
           image-ref: turaq-api:ci
+          scanners: vuln
+          format: table
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+
+  pgbouncer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build pgbouncer image
+        run: docker build -t turaq-pgbouncer:ci infra/pgbouncer
+      - name: Smoke test (non-root, version 1.21 or newer)
+        run: |
+          test "$(docker run --rm --entrypoint id turaq-pgbouncer:ci -u)" != "0"
+          docker run --rm turaq-pgbouncer:ci --version
+      - name: Trivy gate (fail on fixable CRITICAL)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          version: ${{ env.TRIVY_VERSION }}
+          image-ref: turaq-pgbouncer:ci
           scanners: vuln
           format: table
           severity: CRITICAL

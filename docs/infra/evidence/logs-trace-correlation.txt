@@ -1,0 +1,12 @@
+# one request followed by trace_id | 2026-12-12T13:25:57Z | turaq-dev
+## rules loaded in Prometheus
+TuraqApiHigh5xxRatio state=inactive health=ok
+TuraqApiHighP95Latency state=inactive health=ok
+TuraqApiDownProd state=inactive health=ok
+TuraqApiDownDev state=inactive health=ok
+## stdout log line of the API
+{"ts": "2026-12-12T13:24:52+0000", "level": "INFO", "logger": "turaq.http", "msg": "request", "trace_id": "67b6d0340800a81a6e8fbc1c4106dfb9", "span_id": "a7718736e4c9192c", "route": "/api/v1/listings/{listing_id}", "status": 404, "duration_ms": 58.1}
+## Loki: {service_name="turaq-api", deployment_environment="dev"} | trace_id="67b6d0340800a81a6e8fbc1c4106dfb9"
+request {'trace_id': '67b6d0340800a81a6e8fbc1c4106dfb9', 'span_id': 'a7718736e4c9192c', 'severity_text': 'INFO', 'route': '/api/v1/listings/{listing_id}', 'status': '404', 'duration_ms': '58.1'}
+## Tempo: GET /api/traces/67b6d0340800a81a6e8fbc1c4106dfb9
+spans: ['GET /api/v1/listings/{listing_id}', 'GET /api/v1/listings/{listing_id} http send', 'GET /api/v1/listings/{listing_id} http send', 'GET /api/v1/listings/{listing_id} http send', 'connect', 'SELECT turaq']

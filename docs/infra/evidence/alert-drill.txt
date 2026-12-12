@@ -1,0 +1,51 @@
+# alert drill | turaq-dev | 2026-12-12T13:26:08Z
+## active alerts before (expected: none for dev)
+{"status":"success","data":{"alerts":[]}}
+## 2026-12-12T13:26:09Z scale deploy/api 2 -> 0
+deployment.apps/api scaled
+## phone message received after 110 s (polled every 5 s)
+MOCK PHONE 2026-12-12T13:27:56+00:00 chat=0
+[ticket] Turaq API (dev) is down: no metrics for 1 minute
+Suspected: deployment api is scaled to 0 replicas
+Runbook 5. Pod crash loop or failed rollout
+Proposed (not executed): Check why no API pod is serving: kubectl -n turaq-dev get deploy,pods
+## active alerts
+{"status":"success","data":{"alerts":[{"labels":{"alertname":"TuraqApiDownDev","deployment_environment":"dev","job":"turaq-api","service":"turaq-api","severity":"ticket"},"annotations":{"description":"No db_client_connections_usage samples from job turaq-api in dev. Check pods, the OTel collector and /readyz.","runbook_url":"https://github.com/saym05/ai-native-production-engineering/blob/main/docs/infra/RUNBOOKS.md","summary":"Turaq API (dev) is down: no metrics for 1 minute"},"state":"firing","activeAt":"2026-12-12T13:27:11.284061752Z","value":"1e+00"}]}}
+## evidence packet from the on-call helper
+# TuraqApiDownDev (dev)
+
+- alert: Turaq API (dev) is down: no metrics for 1 minute
+- alert started: 2026-12-12T13:27:41.284Z
+- suspected cause: deployment api is scaled to 0 replicas
+- runbook: docs/infra/RUNBOOKS.md, section 5. Pod crash loop or failed rollout
+- proposed step (a human runs it): Check why no API pod is serving: kubectl -n turaq-dev get deploy,pods
+
+## Metrics (Prometheus)
+- requests per second: 0.02
+- 5xx per second: 0.00
+- p95 ms: 27.50
+
+## Workloads and recent rollouts (Kubernetes)
+- deployment api: 0/0 ready
+- deployment pgbouncer: 2/2 ready
+- deployment web: 2/2 ready
+- rollout api-56d8bd9f97 revision 20, 2026-12-12T13:24:13Z
+- rollout pgbouncer-75f446c87d revision 2, 2026-12-12T13:19:08Z
+- rollout api-5bc968b46f revision 19, 2026-12-12T13:09:56Z
+
+## Error logs, last 15 min (Loki)
+- nothing found
+
+## Error traces, last 15 min (Tempo)
+- nothing found
+
+## Delivery
+- phone message sent: True at 2026-12-12T13:27:56+00:00
+
+## Model assessment
+not run: no API key configured
+
+Waiting for deployment "api" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "api" rollout to finish: 1 of 2 updated replicas are available...
+deployment "api" successfully rolled out
+## restored 2026-12-12T13:28:08Z, outage lasted 119 s

@@ -1,0 +1,70 @@
+name: infra
+
+# Static checks for Kubernetes manifests and Terraform. Nothing is applied anywhere.
+on:
+  pull_request:
+    paths:
+      - "infra/**"
+      - "scripts/ops/**"
+      - "backend/app/telemetry.py"
+      - ".github/workflows/infra.yml"
+  push:
+    branches: [main]
+    paths:
+      - "infra/**"
+      - "scripts/ops/**"
+      - "backend/app/telemetry.py"
+      - ".github/workflows/infra.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: infra-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  kustomize:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Render every overlay
+        run: |
+          for dir in infra/k8s/overlays/dev infra/k8s/overlays/prod infra/k8s/observability; do
+            echo "== $dir"; kubectl kustomize "$dir" > /dev/null
+          done
+      - name: Ops scripts parse
+        run: |
+          for f in infra/kind/*.sh scripts/ops/*.sh; do bash -n "$f"; done
+          python3 -c "import ast, pathlib; [ast.parse(p.read_text()) for p in pathlib.Path('scripts/ops').rglob('*.py')]"
+
+  ops-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: On-call helper (read-only guarantees)
+        run: python3 -m unittest discover -s scripts/ops/oncall -v
+      - uses: astral-sh/setup-uv@v6
+      - name: Log export (no exception text leaves the process)
+        run: |
+          uv sync --project backend --frozen
+          uv run --project backend python -m unittest discover -s scripts/ops/telemetry_tests -v
+
+  terraform:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      - run: terraform fmt -check -recursive infra/terraform
+      - name: Validate (no backend, no credentials)
+        run: |
+          for dir in infra/terraform/aws infra/terraform/local; do
+            terraform -chdir="$dir" init -backend=false -input=false -lockfile=readonly
+            terraform -chdir="$dir" validate
+          done

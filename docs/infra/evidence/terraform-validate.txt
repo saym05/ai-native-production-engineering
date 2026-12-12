@@ -1,0 +1,14 @@
+# terraform validate | 2026-12-12T13:33:16Z | hashicorp/terraform container, no credentials, nothing applied
+Terraform v1.17.3
+fmt -check: ok
+== aws
+- Installed hashicorp/aws v6.75.0 (signed by HashiCorp)
+Success! The configuration is valid.
+
+lock file: linux_amd64 and windows_amd64
+== local
+- Installed hashicorp/kubernetes v2.38.0 (signed by HashiCorp)
+- Installed hashicorp/helm v3.3.0 (signed by HashiCorp)
+Success! The configuration is valid.
+
+lock file: linux_amd64 and windows_amd64

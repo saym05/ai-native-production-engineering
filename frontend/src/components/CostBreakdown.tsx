@@ -1,59 +1,63 @@
 import type { Cost } from "../api/client";
 import { formatKzt } from "../format";
+import { useI18n, type Translate } from "../i18n/i18n";
 
 export function UtilitiesFlag({ cost }: { cost: Cost }) {
+  const { t } = useI18n();
   if (cost.monthly_total_complete) return null;
   return (
     <p className="flag" role="note">
-      <strong>Utilities unknown.</strong> The lister did not state the utilities amount, so the real
-      monthly cost will be higher than shown.
+      <strong>{t("cost.unknownTitle")}</strong> {t("cost.unknownBody")}
     </p>
   );
 }
 
-function utilitiesText(cost: Cost): string {
-  if (cost.utilities_included) return "Included in rent";
-  if (cost.utilities_kzt === null) return "Unknown";
+function utilitiesText(cost: Cost, t: Translate): string {
+  if (cost.utilities_included) return t("cost.included");
+  if (cost.utilities_kzt === null) return t("cost.unknown");
   return formatKzt(cost.utilities_kzt);
 }
 
 /** Monthly total first, then every component a renter actually pays. */
 export function CostBreakdown({ cost, headingLevel = 3 }: { cost: Cost; headingLevel?: 2 | 3 }) {
+  const { t } = useI18n();
   const commissionKzt = cost.move_in_kzt - cost.monthly_total_kzt - cost.deposit_kzt;
   const Heading = headingLevel === 2 ? "h2" : "h3";
   return (
-    <section className="cost" aria-label="Cost breakdown">
-      <Heading className="visually-hidden">Cost breakdown</Heading>
+    <div className="cost">
+      <Heading className="visually-hidden">{t("cost.region")}</Heading>
       <p className="total">
-        <span className="total-label">Monthly total</span>
+        <span className="total-label">{t("cost.total")}</span>
         <span className="total-value" data-testid="monthly-total">
           {formatKzt(cost.monthly_total_kzt)}
-          {cost.monthly_total_complete ? "" : " + utilities"}
+          {cost.monthly_total_complete ? null : (
+            <span className="total-suffix">{t("cost.plusUtilities")}</span>
+          )}
         </span>
       </p>
       <UtilitiesFlag cost={cost} />
       <dl className="breakdown">
         <div>
-          <dt>Rent</dt>
+          <dt>{t("cost.rent")}</dt>
           <dd>{formatKzt(cost.rent_kzt)}</dd>
         </div>
         <div>
-          <dt>Utilities</dt>
-          <dd>{utilitiesText(cost)}</dd>
+          <dt>{t("cost.utilities")}</dt>
+          <dd>{utilitiesText(cost, t)}</dd>
         </div>
         <div>
-          <dt>Deposit</dt>
+          <dt>{t("cost.deposit")}</dt>
           <dd>{formatKzt(cost.deposit_kzt)}</dd>
         </div>
         <div>
-          <dt>Commission ({cost.commission_pct}% of rent)</dt>
+          <dt>{t("cost.commission", { pct: cost.commission_pct })}</dt>
           <dd>{formatKzt(commissionKzt)}</dd>
         </div>
         <div className="move-in">
-          <dt>Move-in cost (first month, deposit, commission)</dt>
+          <dt>{t("cost.moveIn")}</dt>
           <dd data-testid="move-in">{formatKzt(cost.move_in_kzt)}</dd>
         </div>
       </dl>
-    </section>
+    </div>
   );
 }

@@ -1,0 +1,11 @@
+# Config generated from the files here, used by infra/k8s/observability.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: observability
+configMapGenerator:
+  - name: prometheus-config
+    files: [prometheus.yaml]
+  - name: prometheus-rules
+    files: [alerts.yaml]
+  - name: alertmanager-config
+    files: [alertmanager.yml]
