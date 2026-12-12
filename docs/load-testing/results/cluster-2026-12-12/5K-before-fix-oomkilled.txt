@@ -1,0 +1,63 @@
+2026-12-12T11:38:10Z
+NAME                   READY   STATUS      RESTARTS        AGE
+api-977bf89fb-2zmcw    1/1     Running     1 (74s ago)     87s
+api-977bf89fb-672mv    1/1     Running     5 (93s ago)     18h
+api-977bf89fb-fkzsm    1/1     Running     5 (84s ago)     18h
+api-migrate-xbg5w      0/1     Completed   0               18h
+postgres-0             1/1     Running     2 (9m28s ago)   19h
+web-5d78b6856d-6px7h   1/1     Running     2 (9m28s ago)   19h
+web-5d78b6856d-kj9ql   1/1     Running     2 (9m28s ago)   19h
+8m47s       Warning   Unhealthy                      pod/api-977bf89fb-fkzsm       Readiness probe failed: HTTP probe failed with statuscode: 503
+8m40s       Warning   Unhealthy                      pod/api-977bf89fb-fkzsm       Readiness probe failed: Get "http://10.244.0.11:8000/readyz": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+8m40s       Warning   Unhealthy                      pod/api-977bf89fb-672mv       Readiness probe failed: Get "http://10.244.0.8:8000/readyz": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+7m51s       Warning   Unhealthy                      pod/api-977bf89fb-zxvhs       Startup probe failed: Get "http://10.244.0.18:8000/healthz": dial tcp 10.244.0.18:8000: connect: connection refused
+3m57s       Normal    Killing                        pod/api-977bf89fb-zxvhs       Stopping container api
+2m16s       Warning   Unhealthy                      pod/api-977bf89fb-672mv       Startup probe failed: Get "http://10.244.0.8:8000/healthz": dial tcp 10.244.0.8:8000: connect: connection refused
+2m9s        Warning   Unhealthy                      pod/api-977bf89fb-672mv       Readiness probe failed: Get "http://10.244.0.8:8000/readyz": EOF
+2m8s        Warning   Unhealthy                      pod/api-977bf89fb-672mv       Liveness probe failed: Get "http://10.244.0.8:8000/healthz": dial tcp 10.244.0.8:8000: connect: connection refused
+118s        Warning   BackOff                        pod/api-977bf89fb-fkzsm       Back-off restarting failed container api in pod api-977bf89fb-fkzsm_turaq-dev(e7f75274-f1a7-4b6c-aa5f-c1b066dd6b9f)
+118s        Warning   BackOff                        pod/api-977bf89fb-672mv       Back-off restarting failed container api in pod api-977bf89fb-672mv_turaq-dev(9ee4af73-4769-4fe7-9af5-90a2f837e7cf)
+94s         Warning   Unhealthy                      pod/api-977bf89fb-fkzsm       Startup probe failed: Get "http://10.244.0.11:8000/healthz": dial tcp 10.244.0.11:8000: connect: connection refused
+68s         Warning   Unhealthy                      pod/api-977bf89fb-2zmcw       Startup probe failed: Get "http://10.244.0.19:8000/healthz": dial tcp 10.244.0.19:8000: connect: connection refused
+== pod/api-977bf89fb-2zmcw
+    Last State:     Terminated
+      Reason:       OOMKilled
+      Exit Code:    137
+      Started:      Sat, 12 Dec 2026 16:36:44 +0500
+      Finished:     Sat, 12 Dec 2026 16:36:56 +0500
+    Ready:          True
+--
+    Limits:
+      cpu:     1
+      memory:  384Mi
+    Requests:
+      cpu:      200m
+      memory:   192Mi
+== pod/api-977bf89fb-672mv
+    Last State:     Terminated
+      Reason:       OOMKilled
+      Exit Code:    137
+      Started:      Sat, 12 Dec 2026 16:36:23 +0500
+      Finished:     Sat, 12 Dec 2026 16:36:37 +0500
+    Ready:          True
+--
+    Limits:
+      cpu:     1
+      memory:  384Mi
+    Requests:
+      cpu:      200m
+      memory:   192Mi
+== pod/api-977bf89fb-fkzsm
+    Last State:     Terminated
+      Reason:       OOMKilled
+      Exit Code:    137
+      Started:      Sat, 12 Dec 2026 16:36:32 +0500
+      Finished:     Sat, 12 Dec 2026 16:36:46 +0500
+    Ready:          True
+--
+    Limits:
+      cpu:     1
+      memory:  384Mi
+    Requests:
+      cpu:      200m
+      memory:   192Mi

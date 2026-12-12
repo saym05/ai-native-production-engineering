@@ -1,0 +1,49 @@
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+     execution: local
+        script: protocol.js
+        output: -
+     scenarios: (100.00%) 1 scenario, 83 max VUs, 1m45s max duration (incl. graceful stop):
+              * users: Up to 83 looping VUs for 1m35s over 3 stages (gracefulRampDown: 10s, gracefulStop: 30s)
+time="2026-12-12T16:44:20+05:00" level=info msg="tier=10K users=10000 lambda=0.278/s W=300s L=83 running_vus=83" source=console
+  █ THRESHOLDS 
+    http_req_duration{name:search}
+    ✗ 'p(95)<500' p(95)=1.2s
+    http_req_failed
+    ✗ 'rate<0.01' rate=17.08%
+  █ TOTAL RESULTS 
+    checks_total.......: 3123   31.791399/s
+    checks_succeeded...: 83.86% 2619 out of 3123
+    checks_failed......: 16.13% 504 out of 3123
+    ✗ book 201/409
+      ↳  96% — ✓ 365 / ✗ 13
+    ✗ geo 200
+      ↳  82% — ✓ 154 / ✗ 33
+    ✗ filter 200
+      ↳  80% — ✓ 151 / ✗ 36
+    ✗ search 200
+      ↳  83% — ✓ 944 / ✗ 192
+    ✗ detail 200
+      ↳  81% — ✓ 928 / ✗ 208
+    ✗ patch 200
+      ↳  77% — ✓ 77 / ✗ 22
+    CUSTOM
+    search_latency.................: avg=209.93ms p(50)=15.42ms p(95)=1.29s    p(99)=3.45s max=4.59s 
+    HTTP
+    http_req_duration..............: avg=180.97ms p(50)=23.21ms p(95)=1.1s     p(99)=3.02s max=4.88s 
+      { expected_response:true }...: avg=159.58ms p(50)=30.65ms p(95)=959.69ms p(99)=2.01s max=3.9s  
+      { name:search }..............: avg=198.86ms p(50)=17.01ms p(95)=1.2s     p(99)=3.36s max=4.59s 
+    http_req_failed................: 17.08% 864 out of 5056
+    http_reqs......................: 5056   51.46888/s
+    EXECUTION
+    iteration_duration.............: avg=3.47s    p(50)=3.33s   p(95)=6.15s    p(99)=8.68s max=10.05s
+    iterations.....................: 1888   19.219392/s
+    vus............................: 2      min=0           max=83
+    vus_max........................: 83     min=83          max=83
+    NETWORK
+    data_received..................: 17 MB  177 kB/s
+    data_sent......................: 650 kB 6.6 kB/s
+time="2026-12-12T16:45:59+05:00" level=error msg="thresholds on metrics 'http_req_duration{name:search}, http_req_failed' have been crossed"

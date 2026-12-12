@@ -1,0 +1,40 @@
+11:31:35
+api-977bf89fb-672mv    16m   196Mi   
+api-977bf89fb-fkzsm    10m   191Mi   
+api-977bf89fb-zxvhs    20m   181Mi   
+postgres-0             26m   46Mi    
+web-5d78b6856d-6px7h   1m    7Mi     
+web-5d78b6856d-kj9ql   1m    7Mi     
+api   Deployment/api   cpu: 7%/70%   2     3     3     19h
+11:31:55
+api-977bf89fb-672mv    37m   196Mi   
+api-977bf89fb-fkzsm    10m   191Mi   
+api-977bf89fb-zxvhs    17m   246Mi   
+postgres-0             21m   46Mi    
+web-5d78b6856d-6px7h   1m    7Mi     
+web-5d78b6856d-kj9ql   1m    7Mi     
+api   Deployment/api   cpu: 10%/70%   2     3     3     19h
+11:32:16
+api-977bf89fb-672mv    70m    196Mi   
+api-977bf89fb-fkzsm    181m   191Mi   
+api-977bf89fb-zxvhs    79m    183Mi   
+postgres-0             34m    48Mi    
+web-5d78b6856d-6px7h   1m     7Mi     
+web-5d78b6856d-kj9ql   1m     7Mi     
+api   Deployment/api   cpu: 55%/70%   2     3     3     19h
+11:32:37
+api-977bf89fb-672mv    70m   197Mi   
+api-977bf89fb-fkzsm    28m   192Mi   
+api-977bf89fb-zxvhs    43m   181Mi   
+postgres-0             26m   48Mi    
+web-5d78b6856d-6px7h   1m    7Mi     
+web-5d78b6856d-kj9ql   1m    7Mi     
+api   Deployment/api   cpu: 23%/70%   2     3     3     19h
+11:32:57
+api-977bf89fb-672mv    27m   196Mi   
+api-977bf89fb-fkzsm    39m   191Mi   
+api-977bf89fb-zxvhs    30m   183Mi   
+postgres-0             20m   48Mi    
+web-5d78b6856d-6px7h   1m    7Mi     
+web-5d78b6856d-kj9ql   1m    7Mi     
+api   Deployment/api   cpu: 16%/70%   2     3     3     19h

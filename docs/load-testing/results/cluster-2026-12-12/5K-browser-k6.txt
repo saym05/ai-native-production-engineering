@@ -1,0 +1,40 @@
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+     execution: local
+        script: browser.js
+        output: -
+     scenarios: (100.00%) 1 scenario, 2 max VUs, 1m45s max duration (incl. graceful stop):
+              * ui: 2 looping VUs for 1m15s (gracefulStop: 30s)
+  █ THRESHOLDS 
+    browser_web_vital_lcp
+    ✓ 'p(75)<2500' p(75)=708ms
+    checks
+    ✓ 'rate>0.95' rate=100.00%
+  █ TOTAL RESULTS 
+    checks_total.......: 58      0.74055/s
+    checks_succeeded...: 100.00% 58 out of 58
+    checks_failed......: 0.00%   0 out of 58
+    ✓ listing detail rendered
+    ✓ opened a listing from search
+    EXECUTION
+    iteration_duration..........: avg=3.13s    min=2.4s   med=3.11s    max=3.78s    p(90)=3.63s    p(95)=3.72s   
+    iterations..................: 29     0.370275/s
+    vus.........................: 1      min=1        max=2
+    vus_max.....................: 2      min=2        max=2
+    NETWORK
+    data_received...............: 0 B    0 B/s
+    data_sent...................: 0 B    0 B/s
+    BROWSER
+    browser_data_received.......: 2.9 MB 37 kB/s
+    browser_data_sent...........: 129 kB 1.7 kB/s
+    browser_http_req_duration...: avg=82.02ms  min=5.62ms med=56.04ms  max=612ms    p(90)=177.66ms p(95)=244.28ms
+    browser_http_req_failed.....: 0.00%  0 out of 257
+    WEB_VITALS
+    browser_web_vital_cls.......: avg=0.076374 min=0      med=0.082031 max=0.082031 p(90)=0.082031 p(95)=0.082031
+    browser_web_vital_fcp.......: avg=622.62ms min=396ms  med=580ms    max=1.03s    p(90)=843.2ms  p(95)=887.2ms 
+    browser_web_vital_inp.......: avg=46.46ms  min=16ms   med=48ms     max=80ms     p(90)=56ms     p(95)=67.19ms 
+    browser_web_vital_lcp.......: avg=622.62ms min=396ms  med=580ms    max=1.03s    p(90)=843.2ms  p(95)=887.2ms 
+    browser_web_vital_ttfb......: avg=65.35ms  min=18.9ms med=58.1ms   max=137.6ms  p(90)=116ms    p(95)=123.63ms

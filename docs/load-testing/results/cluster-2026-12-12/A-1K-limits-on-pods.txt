@@ -1,0 +1,33 @@
+11:29:41
+error: Metrics API not available
+api   Deployment/api   cpu: <unknown>/70%   2     3     2     18h
+11:30:03
+api-977bf89fb-672mv    92m    195Mi   
+api-977bf89fb-fkzsm    124m   254Mi   
+postgres-0             69m    28Mi    
+web-5d78b6856d-6px7h   1m     7Mi     
+web-5d78b6856d-kj9ql   1m     7Mi     
+api   Deployment/api   cpu: 54%/70%   2     3     2     18h
+11:30:24
+api-977bf89fb-672mv    192m   196Mi   
+api-977bf89fb-fkzsm    250m   191Mi   
+postgres-0             41m    38Mi    
+web-5d78b6856d-6px7h   1m     7Mi     
+web-5d78b6856d-kj9ql   1m     7Mi     
+api   Deployment/api   cpu: 110%/70%   2     3     2     18h
+11:30:45
+api-977bf89fb-672mv    50m    196Mi   
+api-977bf89fb-fkzsm    28m    192Mi   
+api-977bf89fb-zxvhs    629m   181Mi   
+postgres-0             41m    46Mi    
+web-5d78b6856d-6px7h   1m     7Mi     
+web-5d78b6856d-kj9ql   1m     7Mi     
+api   Deployment/api   cpu: 19%/70%   2     3     3     18h
+11:31:05
+api-977bf89fb-672mv    29m   197Mi   
+api-977bf89fb-fkzsm    29m   192Mi   
+api-977bf89fb-zxvhs    29m   182Mi   
+postgres-0             28m   46Mi    
+web-5d78b6856d-6px7h   1m    7Mi     
+web-5d78b6856d-kj9ql   1m    7Mi     
+api   Deployment/api   cpu: 14%/70%   2     3     3     19h
