@@ -36,20 +36,26 @@ def enqueue_price_drop(db: Session, listing: Listing, old_total: int, change_id:
 
 
 def deliver_pending(db: Session, limit: int = 100) -> dict[str, int]:
-    stats = {"sent": 0, "skipped": 0, "failed": 0}
-    rows = db.scalars(
-        select(Notification)
-        .where(Notification.sent_at.is_(None), Notification.attempts < MAX_ATTEMPTS)
+    stats = {"sent": 0, "failed": 0}
+    # Rows for users without a linked chat stay pending and must not fill the batch. Locked rows
+    # belong to a delivery that is running now; skipping them avoids sending twice.
+    rows = db.execute(
+        select(Notification, User.telegram_chat_id)
+        .join(User, User.id == Notification.user_id)
+        .where(
+            Notification.sent_at.is_(None),
+            Notification.attempts < MAX_ATTEMPTS,
+            User.telegram_chat_id.is_not(None),
+        )
+        .order_by(Notification.id)
         .limit(limit)
+        .with_for_update(skip_locked=True, of=Notification)
     ).all()
-    for n in rows:
-        user = db.get(User, n.user_id)
-        if user is None or user.telegram_chat_id is None:
-            stats["skipped"] += 1
-            continue
+    for n, chat_id in rows:
+        assert chat_id is not None
         n.attempts += 1
         try:
-            telegram.send_message(user.telegram_chat_id, n.payload)
+            telegram.send_message(chat_id, n.payload)
             n.sent_at = datetime.now(UTC)
             stats["sent"] += 1
         except ExternalUnavailable as exc:
