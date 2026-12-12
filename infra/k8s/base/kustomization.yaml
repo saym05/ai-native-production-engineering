@@ -8,6 +8,7 @@ labels:
     includeSelectors: false
 resources:
   - api.yaml
+  - worker.yaml
   - migrate-job.yaml
   - web.yaml
   - ingress.yaml
