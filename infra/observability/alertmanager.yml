@@ -1,0 +1,12 @@
+# Every alert goes to the on-call helper, which messages the phone.
+route:
+  receiver: oncall
+  group_by: [alertname, deployment_environment]
+  group_wait: 5s
+  group_interval: 1m
+  repeat_interval: 4h
+receivers:
+  - name: oncall
+    webhook_configs:
+      - url: http://oncall.observability.svc.cluster.local:8080/alert
+        send_resolved: true

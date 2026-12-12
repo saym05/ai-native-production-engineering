@@ -1,0 +1,8 @@
+# PgBouncer log during the first drill (one replica, repetitive lines removed)
+2026-12-12 13:17:42.430 UTC [1] WARNING DNS lookup failed: postgres: result=0
+2026-12-12 13:17:44.793 UTC [1] WARNING C-0x7486c108e8a0: turaq/turaq@10.244.0.66:49442 pooler error: server login has been failing, cached error: server DNS lookup failed (server_login_retry)
+2026-12-12 13:17:44.844 UTC [1] WARNING C-0x7486c108e8a0: turaq/turaq@10.244.0.66:58514 pooler error: server login has been failing, cached error: server DNS lookup failed (server_login_retry)
+2026-12-12 13:17:45.672 UTC [1] WARNING C-0x7486c108e8a0: turaq/turaq@10.244.0.68:53082 pooler error: server login has been failing, cached error: server DNS lookup failed (server_login_retry)
+2026-12-12 13:17:45.699 UTC [1] WARNING C-0x7486c108e8a0: turaq/turaq@10.244.0.68:53084 pooler error: server login has been failing, cached error: server DNS lookup failed (server_login_retry)
+2026-12-12 13:17:47.067 UTC [1] WARNING C-0x7486c108e8a0: turaq/turaq@10.244.0.66:58524 pooler error: server login has been failing, cached error: server DNS lookup failed (server_login_retry)
+2026-12-12 13:18:16.749 UTC [1] WARNING C-0x7486c108f660: turaq/turaq@10.244.0.66:57862 pooler error: server login has been failing, cached error: server DNS lookup failed (server_login_retry)

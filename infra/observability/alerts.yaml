@@ -21,7 +21,7 @@ groups:
         annotations:
           summary: "Turaq API 5xx ratio above 5% in {{ $labels.deployment_environment }}"
           description: "{{ $value | humanizePercentage }} of requests returned 5xx over the last 2 minutes."
-          runbook_url: "https://github.com/saym05/ai-native-production-engineering/blob/main/docs/infra/README.md"
+          runbook_url: "https://github.com/saym05/ai-native-production-engineering/blob/main/docs/infra/RUNBOOKS.md"
 
       - alert: TuraqApiHighP95Latency
         expr: |
@@ -36,40 +36,42 @@ groups:
         annotations:
           summary: "Turaq API p95 latency above 500 ms in {{ $labels.deployment_environment }}"
           description: "p95 is {{ $value | humanize }} ms over the last 5 minutes."
-          runbook_url: "https://github.com/saym05/ai-native-production-engineering/blob/main/docs/infra/README.md"
+          runbook_url: "https://github.com/saym05/ai-native-production-engineering/blob/main/docs/infra/RUNBOOKS.md"
 
       - alert: TuraqApiDownProd
-        # No request metric from the prod API for 2 minutes: every pod is gone or cannot export.
+        # No metric from the prod API: every pod is gone or cannot export.
         # One rule per environment, because dev and prod share this Prometheus and an
         # unscoped absent_over_time would let dev traffic hide a dead prod.
-        # Caveat: an idle API also stops producing new samples, so this needs steady traffic
-        # (real users or a synthetic probe through the ingress) to be meaningful.
+        # The connection pool gauge is used because it exists while the API is idle (the
+        # readiness probe uses the pool); request metrics stay absent until a first request,
+        # which made the earlier rule fire on an idle API.
         expr: |
-          absent_over_time(http_server_duration_milliseconds_count{job="turaq-api", deployment_environment="prod"}[2m])
-        for: 1m
+          absent_over_time(db_client_connections_usage{job="turaq-api", deployment_environment="prod"}[1m])
+        for: 30s
         labels:
           severity: page
           service: turaq-api
           deployment_environment: prod
         annotations:
-          summary: "Turaq API (prod) is down: no request metrics for 2 minutes"
-          description: "No http_server_duration_milliseconds samples from job turaq-api in prod. Check pods, the OTel collector and /readyz."
-          runbook_url: "https://github.com/saym05/ai-native-production-engineering/blob/main/docs/infra/README.md"
+          summary: "Turaq API (prod) is down: no metrics for 1 minute"
+          description: "No db_client_connections_usage samples from job turaq-api in prod. Check pods, the OTel collector and /readyz."
+          runbook_url: "https://github.com/saym05/ai-native-production-engineering/blob/main/docs/infra/RUNBOOKS.md"
 
       - alert: TuraqApiDownDev
-        # No request metric from the dev API for 2 minutes: every pod is gone or cannot export.
+        # No metric from the dev API: every pod is gone or cannot export.
         # One rule per environment, because dev and prod share this Prometheus and an
         # unscoped absent_over_time would let dev traffic hide a dead prod.
-        # Caveat: an idle API also stops producing new samples, so this needs steady traffic
-        # (real users or a synthetic probe through the ingress) to be meaningful.
+        # The connection pool gauge is used because it exists while the API is idle (the
+        # readiness probe uses the pool); request metrics stay absent until a first request,
+        # which made the earlier rule fire on an idle API.
         expr: |
-          absent_over_time(http_server_duration_milliseconds_count{job="turaq-api", deployment_environment="dev"}[2m])
-        for: 1m
+          absent_over_time(db_client_connections_usage{job="turaq-api", deployment_environment="dev"}[1m])
+        for: 30s
         labels:
           severity: ticket
           service: turaq-api
           deployment_environment: dev
         annotations:
-          summary: "Turaq API (dev) is down: no request metrics for 2 minutes"
-          description: "No http_server_duration_milliseconds samples from job turaq-api in dev. Check pods, the OTel collector and /readyz."
-          runbook_url: "https://github.com/saym05/ai-native-production-engineering/blob/main/docs/infra/README.md"
+          summary: "Turaq API (dev) is down: no metrics for 1 minute"
+          description: "No db_client_connections_usage samples from job turaq-api in dev. Check pods, the OTel collector and /readyz."
+          runbook_url: "https://github.com/saym05/ai-native-production-engineering/blob/main/docs/infra/RUNBOOKS.md"

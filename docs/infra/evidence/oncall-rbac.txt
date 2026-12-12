@@ -1,0 +1,11 @@
+# kubectl auth can-i for the on-call ServiceAccount | 2026-12-12T13:25:53Z
+can-i get pods -n turaq-dev: yes
+can-i list deployments.apps -n turaq-prod: yes
+can-i delete pods -n turaq-dev: no
+can-i patch deployments.apps -n turaq-prod: no
+can-i create pods -n turaq-dev: no
+can-i create pods/exec -n turaq-dev: no
+can-i get secrets -n turaq-prod: no
+can-i list secrets -n turaq-dev: no
+can-i get pods -n observability: no
+can-i get nodes: no
