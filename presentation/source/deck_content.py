@@ -1,28 +1,50 @@
 """Single source of truth for the defense deck.
 
 Every visible string and number for index.html and final_presentation.pptx lives here.
+Numbers must have a row in evidence.py (rendered to audit/evidence-register.md); the
+"ev" list on each slide names the rows it uses.
 
-Evidence status values (shown as chips on every slide):
-  measured   - observed result with a repo artifact behind it
-  calculated - derived from measured inputs, formula shown
-  planned    - designed or scheduled, not yet running
-  missing    - no evidence in the repository yet
-  required   - a target taken from final-project-requirements.md (not a result)
+Status chips:
+  measured    observed result with a repository artifact behind it
+  calculated  derived from stated inputs
+  estimate    computed from published list prices, nothing bought
+  hypothesis  not tested with customers
+  missing     required by the course, no evidence
+  notbuilt    required or planned, not built
+  demo        made-up data created for demonstration
+  required    target taken from final-project-requirements.md
 
-Rule: a value may only be changed from "missing" after the matching row in
-audit/evidence-register.md points at a real file, Issue, PR, log or screenshot.
+After editing run, from the repository root:
+  python presentation/source/build.py
+  python presentation/source/build_pptx.py
+  (cd presentation/source && npm run pdf)
 """
 
 COURSE = "AI-Native Production Engineering"
-DECK_TITLE = "Final Defense"
-PRODUCT_NAME = None          # fill from repo README; None renders as "Product name pending"
-VALUE_PROP = None            # one sentence, from docs/specs/PRD.md
-TEAM = [                     # fill names only from verified team list
+DECK_TITLE = "Final defense"
+PRODUCT_NAME = "Turaq"
+VALUE_PROP = "Long-term rentals in Almaty with the full monthly cost in tenge, before you call anyone."
+TRACK = "Track B, row 12 (Airbnb), narrowed to long-term rentals"
+
+# FILL IN: team member names. Put a string in "name" and rebuild. Leave None if unknown.
+TEAM = [
     {"role": "Product & Growth", "name": None},
     {"role": "AI & Agent Systems", "name": None},
     {"role": "Full-Stack & API", "name": None},
     {"role": "Platform, SRE & Load", "name": None},
 ]
+NAME_BLANK = "name: fill in"
+
+STATUS_LABEL = {
+    "measured": "Measured",
+    "calculated": "Calculated",
+    "estimate": "Estimate",
+    "hypothesis": "Hypothesis",
+    "missing": "Missing",
+    "notbuilt": "Not built",
+    "demo": "Demo data",
+    "required": "Course target",
+}
 
 SECTIONS = {
     "product": "Product",
@@ -34,117 +56,166 @@ SECTIONS = {
 SLIDES = [
     {
         "id": "s1", "section": "product", "seconds": 10, "layout": "title",
-        "title": None,  # uses PRODUCT_NAME
-        "lead": None,   # uses VALUE_PROP
-        "visual_slot": "Real product screenshot (main screen)",
-        "notes": "Name the product and the one problem it solves. Introduce the four speakers by role. No background story here.",
+        "title": None,
+        "shot": "assets/screens/demo-card-flagged.png",
+        "shot_caption": "One listing card from the real app",
+        "ev": ["P1", "D1"],
+        "notes": "This is Turaq: long-term rentals in Almaty where you see the full monthly cost in tenge before you call anyone. We go through the product, how it was built, one feature, and the infrastructure.",
+        "notes_ru": "Это Turaq: долгосрочная аренда в Алматы, где полная стоимость в месяц в тенге видна до звонка. Расскажем про продукт, про то, как он сделан, покажем одну функцию и инфраструктуру.",
     },
     {
-        "id": "s2", "section": "product", "seconds": 38, "layout": "problem",
-        "title": "Who has the problem, and why a prompt is not enough",
-        "lead": "This slide states the origin of the idea, the target customer and the gap we chose to attack.",
-        "checklist": [
-            ("Origin of the idea", "missing"),
-            ("Target customer (ICP)", "missing"),
-            ("Specific problem, in the customer's words", "missing"),
-            ("Track and reference product", "missing"),
-            ("Gap vs 3 benchmarked competitors", "missing"),
-            ("Anti-wrapper proof: why ChatGPT in 30 s cannot do it", "missing"),
+        "id": "s2", "section": "product", "seconds": 40, "layout": "problem",
+        "title": "The listed rent is not what a renter pays",
+        "lead": "Our hypothesis: students and newcomers cannot compare flats, because utilities, deposit and commission come up later.",
+        "lead_status": "hypothesis",
+        "formula": [
+            ("Monthly total", "rent + utilities", "Unknown utilities are flagged, never counted as zero cost."),
+            ("Move-in cost", "monthly total + deposit + commission", "The cash needed on the first day."),
         ],
-        "tracks": [
-            ("Track A (preferred)", "A verified-revenue product from TrustMRR, rebuilt as a vertical, Kazakhstan/CIS, or AI-native competitor."),
-            ("Track B", "One of 20 listed 1M+ user categories, built as a deep vertical slice that tackles its core domain complexity."),
+        "competitors_head": ("Alternative", "What we saw on 2026-12-11"),
+        "competitors": [
+            ("OLX.kz", "Long-term rental search shows title, price, place, date. No filter for commission, utilities or deposit."),
+            ("krisha.kz", "Unknown: listing pages refused our automated request (HTTP 468)."),
+            ("Airbnb monthly", "Short furnished stays, paid online. Not a 12-month lease."),
         ],
-        "notes": "One sentence each: where the idea came from, who the customer is, what they do today, and what the incumbent misses. End on the anti-wrapper argument.",
+        "prompt_title": "Why a chat prompt is not enough",
+        "prompt_text": "A prompt has no listing inventory, cannot lock a viewing slot shared by two renters, and cannot send a price alert next week.",
+        "origin": "Origin: the monthly-cost idea came from an earlier rental-comparison assignment. No code was reused (ADR-0001).",
+        "ev": ["P2", "P3", "P4", "P5"],
+        "notes": "A listing usually shows rent. Utilities, deposit and commission come up on the phone or at the viewing. We think this hurts students and newcomers most, but that is a hypothesis: we have not interviewed anyone. On OLX we saw no filter for those costs. krisha.kz refused our automated request, so we claim nothing about it. A chat prompt cannot replace this, because it holds no inventory and cannot lock a viewing slot.",
+        "notes_ru": "В объявлении обычно видна только арендная плата. Коммуналка, депозит и комиссия всплывают по телефону или на просмотре. Мы считаем, что это сильнее всего бьёт по студентам и приезжим, но это гипотеза: интервью мы не проводили. На OLX мы не увидели фильтра по этим расходам. krisha.kz не отдала страницы автоматическому запросу, поэтому про неё ничего не утверждаем. Промпт в чат-бот это не заменит: у него нет базы объявлений и он не может забронировать слот.",
     },
     {
-        "id": "s3", "section": "product", "seconds": 58, "layout": "scoreboard",
-        "title": "Validation: what we required against what we achieved",
-        "lead": "Left column is the course requirement. Right column fills only from committed evidence.",
+        "id": "s3", "section": "product", "seconds": 55, "layout": "scoreboard",
+        "title": "Validation: documents are ready, interviews are not done",
+        "lead": "We have no interview, user or revenue result to report.",
+        "head": ("Course requirement", "Target", "Achieved", "Status"),
         "rows": [
-            ("Mom Test interviews with real ICP users", ">= 15", None, "docs/product/cusdev-log.md"),
-            ("gstack reviews run before coding", "4", None, "docs/product/*-review.md"),
-            ("AI-era demand / WTP methods", ">= 3", None, "docs/product/"),
-            ("Real external users (or pilot teams)", ">= 20 (5)", None, "analytics export"),
-            ("Feedback-to-ship cycles under 24 h", ">= 3", None, "CHANGELOG.md + PRs"),
-            ("Unit economics at 1K / 10K / 100K", "3 tiers", None, "docs/product/unit-economics.md"),
+            ("gstack reviews before coding", "4", "4, run by an AI agent", "measured"),
+            ("Kill criteria set before any interview", "yes", "5 hypotheses with thresholds", "measured"),
+            ("Mom Test interviews with target users", "15", "0", "missing"),
+            ("AI-era demand or payment proofs", "3", "1: anti-wrapper argument", "missing"),
+            ("Letters of intent or paid deposits", "3", "0", "missing"),
+            ("Real external users", "20", "0", "missing"),
+            ("Feedback-to-ship cycles under 24 h", "3", "0", "missing"),
+            ("Unit economics at 1K, 10K, 100K", "3 tiers", "Model only, inputs open", "missing"),
         ],
-        "notes": "Read the achieved column only. If a number is below the requirement, say so and say why. Name one assumption the interviews killed and the spec change it caused.",
+        "side_title": "What the reviews changed",
+        "side": [
+            "Headline moved from price alerts to total monthly cost: OLX already sends price-drop notices.",
+            "Cut: payments and escrow, in-app chat, dynamic pricing, a second city.",
+            "Ready to run: interview script, pilot, fake-door and LOI templates.",
+        ],
+        "ev": ["P6", "P7", "P8", "P9", "P10"],
+        "notes": "Before writing code an agent ran the four gstack reviews. They moved our headline from price alerts to total monthly cost and cut payments, chat and dynamic pricing. We wrote kill criteria and an interview script. Then comes the gap: zero of fifteen interviews, zero users, zero letters of intent. Of the demand proofs we have one, a written argument against the chat prompt, and it does not show demand. Treat every market statement as a hypothesis.",
+        "notes_ru": "До написания кода агент прогнал четыре ревью gstack. После них главным стала полная стоимость в месяц вместо уведомлений о цене, а платежи, чат и динамическое ценообразование мы вырезали. Мы записали критерии остановки и сценарий интервью. Дальше пробел: ноль интервью из пятнадцати, ноль пользователей, ноль писем о намерениях. Из доказательств спроса есть одно, письменный аргумент против промпта, и спрос он не доказывает. Любое утверждение о рынке считайте гипотезой.",
     },
     {
-        "id": "s4", "section": "arch", "seconds": 38, "layout": "architecture",
+        "id": "s4", "section": "arch", "seconds": 40, "layout": "architecture",
         "title": "Application architecture",
-        "lead": "Only components that exist in the repository will be drawn here. Deployment is on slide 8.",
-        "visual_slot": "Architecture diagram (SVG) built from docs/specs/ARCHITECTURE.md",
-        "checklist": [
-            ("Frontend", "missing"), ("Backend / API", "missing"),
-            ("OpenAPI 3.1 contract, CI drift check", "missing"), ("Authentication", "missing"),
-            ("Database + migrations", "missing"), ("Cache", "missing"),
-            ("Queue / async worker", "missing"), ("3+ external APIs, resilient", "missing"),
-            ("AI services", "missing"),
+        "lead": "One OpenAPI contract sits between web and API. Every external call goes through one resilient client.",
+        "caption": "No cache or queue service (an outbox table delivers alerts). No AI feature inside the product. External APIs are tested with fixtures and fakes; no live run is recorded.",
+        "ev": ["A1", "A2", "A3", "A4", "A5"],
+        "notes": "The browser loads a React app in Russian, Kazakh or English and calls a FastAPI service through ingress. The types in the web client are generated from the OpenAPI 3.1 contract, and CI fails if either drifts. The API reaches PostgreSQL through PgBouncer. A unique index allows one confirmed booking per slot. Calls to OpenStreetMap and Telegram go through one client with timeouts, retries and a circuit breaker. We tested those against fakes, never live.",
+        "notes_ru": "Браузер загружает React-приложение на русском, казахском или английском и обращается к сервису на FastAPI через ingress. Типы клиента генерируются из контракта OpenAPI 3.1, и CI падает при расхождении. API ходит в PostgreSQL через PgBouncer. Уникальный индекс допускает одну подтверждённую бронь на слот. Вызовы OpenStreetMap и Telegram идут через один клиент с таймаутами, повторами и circuit breaker. Проверяли их только на заглушках.",
+    },
+    {
+        "id": "s5", "section": "arch", "seconds": 45, "layout": "process",
+        "title": "How every change was built",
+        "lead": "Claude Code sessions did the work: labelled Issue, branch, proof, pull request.",
+        "steps": [
+            ("1. Issue", "38 Issues, all labelled"),
+            ("2. Spec", "PRD, data model, acceptance, OpenAPI 3.1"),
+            ("3. Context", "AGENTS.md and 4 ADRs"),
+            ("4. Skills", "12 open-source and 3 custom"),
+            ("5. Proof", "A bug fix starts with a failing test"),
+            ("6. CI gates", "Lint, strict types, tests, E2E, drift, gitleaks, Semgrep, Trivy"),
+            ("7. Pull request", "30 merged, each names its Issue"),
         ],
-        "notes": "Follow one request from the browser to the database and back. Point at the OpenAPI contract as the boundary between frontend and backend.",
-    },
-    {
-        "id": "s5", "section": "arch", "seconds": 52, "layout": "pipeline",
-        "title": "How a change moves from request to production",
-        "lead": "The graph below is the reference graph from the course brief. The implemented graph replaces it once run logs are in the repo.",
-        "pillars": [
-            ("Specification", "PRD, ARCHITECTURE, DATA_MODEL, openapi.yaml in docs/specs/"),
-            ("Context", "AGENTS.md / CLAUDE.md, conventions, ADRs in docs/adr/"),
-            ("Loop", "Goal, implement, prove (lint, types, tests, E2E), guardrails, hard budget"),
-            ("Graph", "Explicit nodes, conditional edges, retries, persisted run state"),
+        "stats": [
+            ("54", "backend tests"),
+            ("57", "orchestrator tests"),
+            ("24 + 7", "web unit and browser tests"),
+            ("9 fixed", "audit findings, 1 High still open"),
         ],
-        "graph_status": "required",
-        "notes": "Walk the graph left to right once. Stop on the QA edge: say the retry budget and what happens when it runs out. Then show the cost of one real run.",
+        "skills_line": "Custom skills: turaq-cost-invariants, openapi-drift-auditor, otel-incident-triage.",
+        "caption": "Counts as of 2026-12-12. All 101 commits on main come from one GitHub account.",
+        "ev": ["B1", "B2", "B3", "B4", "B5", "B6"],
+        "notes": "Each change started as a labelled Issue. The specs and AGENTS.md tell the agent the boundaries and commands. A bug fix starts with a failing test. CI checks lint, types, tests, browser tests, contract drift, secrets and images before a pull request merges. An AI security audit fixed nine findings and left one High risk open. All commits come from one account, which we have to explain as a team.",
+        "notes_ru": "Каждое изменение начиналось с Issue с метками. Спецификации и AGENTS.md задают агенту границы и команды. Исправление бага начинается с падающего теста. Перед слиянием CI проверяет линт, типы, тесты, браузерные тесты, расхождение контракта, секреты и образы. ИИ-аудит безопасности исправил девять находок, один риск уровня High остался открытым. Все коммиты с одного аккаунта, и это команде придётся объяснить.",
     },
     {
-        "id": "s6", "section": "arch", "seconds": 38, "layout": "skills",
-        "title": "Skills, quality gates and phone-to-DEV delivery",
-        "lead": "A text or voice message from a phone must become a labeled Issue, a tested PR and a live DEV preview.",
-        "counts": [
-            ("Open-source GitHub skills in use", ">= 10", None),
-            ("Custom team skills", "2-3", None),
-            ("External APIs with resilience", ">= 3", None),
+        "id": "s6", "section": "arch", "seconds": 35, "layout": "orchestrator",
+        "title": "Orchestrator: coded and tested, not yet run for real",
+        "lead": "A deterministic state graph chooses the next step. No model decides control flow.",
+        "facts": [
+            ("Budgets", "3 USD per run, at most 2 QA retries, run state saved as JSON.", "measured"),
+            ("Only real run", "Stopped at intake: login expired. 0.00 USD, no branch, no PR.", "measured"),
+            ("Phone to DEV", "Telegram bot tested against fakes. No token, never run.", "missing"),
+            ("Deploy step", "Opens a pull request. It deploys nothing.", "notbuilt"),
+            ("Cost per feature", "No figure: no run completed.", "missing"),
+            ("Safety", "Not a sandbox. Open High risk.", "notbuilt"),
         ],
-        "phone_flow": ["Phone message", "Necessity check", "PM spec", "Dev branch", "QA + E2E", "DEV deploy + reply"],
-        "notes": "Show one real phone screenshot and the PR it produced. Give the run time, test count and token cost from the run log.",
+        "ev": ["B7", "B8", "B9", "B10"],
+        "notes": "The orchestrator is the graph the course asks for: intake, spec, engineering review, dev, QA, then a human gate. All edges are covered by tests with a fake model. The one real run stopped at intake because the login had expired, so it cost nothing and built nothing. The phone bot has never talked to Telegram. The repository was not built by this orchestrator, and we do not claim it was.",
+        "notes_ru": "Оркестратор повторяет граф из задания: intake, спецификация, инженерное ревью, разработка, QA и затем ручное подтверждение. Все переходы покрыты тестами с поддельной моделью. Единственный настоящий запуск остановился на intake из-за истёкшего входа: ничего не потратил и ничего не сделал. Телефонный бот ни разу не связывался с Telegram. Репозиторий построен не оркестратором, и мы этого не утверждаем.",
     },
     {
-        "id": "s7", "section": "demo", "seconds": 58, "layout": "demo",
-        "title": "Feature demo",
-        "lead": "One feature only, chosen from the interview synthesis. No login, no CRUD pages.",
-        "demo_rows": [
-            ("Feature", "Pending: pick from docs/product/cusdev-synthesis.md top pain"),
-            ("Start state", "Pending"),
-            ("Steps (max 4)", "Pending"),
-            ("Expected result", "Pending"),
-            ("Why it matters", "Pending: quote the validated pain"),
-            ("Backup", "Screenshots + short recording, captured from the real app"),
+        "id": "s7", "section": "demo", "seconds": 60, "layout": "demo",
+        "title": "Demo: compare flats by what they cost",
+        "lead": "District Almaly, monthly total up to 320 000 KZT, lowest first. No login.",
+        "lead_status": "demo",
+        "steps": [
+            ("Search by monthly total", "Rent 165 000 shows as 190 000"),
+            ("Unknown utilities", "225 000 is flagged, plus utilities"),
+            ("Move-in cash", "Rent 225 000 needs 562 500"),
         ],
-        "notes": "Say what the user is trying to do, do it, show the result, stop. If the live demo fails, switch to the backup recording without apologising for more than one sentence.",
+        "shot": "assets/screens/demo-search-cards.png",
+        "shot_caption": "Screenshot of the real app running locally with invented listings (captured 2026-12-12). It is also the fallback if the live demo fails.",
+        "ev": ["D1", "D2"],
+        "notes": "Demo, no login. I choose district Almaly, set the monthly total to at most 320 000 tenge and search. First card: rent is 165 000, but you pay 190 000 a month. Second card: the owner did not state utilities, so the price is marked as incomplete and not shown as cheap. Move-in cash for it is 562 500, two and a half times the rent. All listings are invented.",
+        "notes_ru": "Демо без входа в аккаунт. Выбираю район Almaly, ставлю максимум 320 000 тенге в месяц и ищу. Первая карточка: аренда 165 000, а платить 190 000 в месяц. Вторая: хозяин не указал коммуналку, поэтому цена помечена как неполная и не выглядит дешёвой. Для заезда нужно 562 500, это в два с половиной раза больше аренды. Все объявления выдуманные.",
     },
     {
-        "id": "s8", "section": "infra", "seconds": 42, "layout": "infra",
-        "title": "Production infrastructure",
-        "lead": "Required target from the course brief. Each box turns solid only when its proof is in docs/infra/.",
-        "notes": "Trace one request: domain, TLS, ingress, pod, database. Then the telemetry path to the dashboard and the phone alert.",
+        "id": "s8", "section": "infra", "seconds": 40, "layout": "infra",
+        "title": "Production-shaped on one laptop, not in the cloud",
+        "lead": "Solid boxes run in a local kind cluster. Dashed boxes do not exist yet.",
+        "proofs": [
+            ("70 / 70", "requests answered while an API pod was killed"),
+            ("2 / 51", "failed when the database pod was lost, after a fix"),
+            ("20.2 s", "backup, restore and check of 8 tables"),
+            ("110 s", "from outage to a message on a mock phone"),
+            ("~223 USD", "per month if the AWS target idled (estimate)"),
+        ],
+        "ev": ["I1", "I2", "I3", "I4", "I5", "I6"],
+        "notes": "This runs on one laptop. Ingress terminates TLS with a self-signed certificate, the API autoscales between two and six pods in prod, and PgBouncer sits in front of one PostgreSQL pod. We killed pods, restored a backup and fired an alert to a mock phone in 110 seconds. There is no domain, no public certificate, no cloud cluster, and the Terraform was never applied. The cloud cost is an estimate from list prices.",
+        "notes_ru": "Всё работает на одном ноутбуке. Ingress завершает TLS с самоподписанным сертификатом, API в prod масштабируется от двух до шести подов, перед одним подом PostgreSQL стоит PgBouncer. Мы убивали поды, восстанавливали бэкап и получили алерт на имитацию телефона за 110 секунд. Домена, публичного сертификата и облачного кластера нет, Terraform не применялся. Стоимость облака посчитана по прайс-листам.",
     },
     {
-        "id": "s9", "section": "infra", "seconds": 64, "layout": "load",
-        "title": "Load tests: 1K to 100K users",
-        "lead": "Target users are not concurrent sessions. Little's Law converts one to the other.",
+        "id": "s9", "section": "infra", "seconds": 60, "layout": "load",
+        "title": "Load test: errors under 1%, latency fails from 50K",
+        "lead": "Pass line: at most 5% errors and p95 at most 2 s. One laptop, one run per tier.",
         "tiers": ["1K", "5K", "10K", "25K", "50K", "75K", "100K"],
-        "metrics": [
-            "Concurrent VUs (browser + protocol)",
-            "Achieved RPS",
-            "API p95 latency",
-            "LCP under load",
-            "Error rate",
-            "Pod replicas (HPA)",
+        "table": [
+            ("Virtual users", ["8", "42", "83", "208", "417", "625", "833"]),
+            ("Requests / s", ["6.1", "28.9", "58.0", "107.9", "96.4", "89.4", "84.4"]),
+            ("p95, ms", ["55", "58", "65", "1 555", "5 119", "8 061", "11 103"]),
+            ("Errors", ["0.00%", "0.07%", "0.02%", "0.04%", "0.02%", "0.03%", "0.74%"]),
+            ("Verdict", ["pass", "pass", "pass", "pass*", "FAIL", "FAIL", "FAIL"]),
         ],
-        "bottleneck": {"name": None, "before": None, "after": None, "fix": None},
-        "notes": "Explain the conversion once: concurrent users = arrival rate x session time. Show where the system first degraded, the fix, and the before/after number. Close with the strongest verified result.",
+        "fixes_title": "Errors before and after four fixes, %",
+        "fixes": [
+            ("5K: password-hash memory", 79.54, 0.00),
+            ("10K: search and allocator memory", 13.71, 0.00),
+            ("25K: PgBouncer (p95 still failed)", 36.14, 0.05),
+            ("50K: admission limit (p95 still fails)", 77.38, 0.31),
+        ],
+        "shot": "assets/screens/grafana-p95.png",
+        "shot_caption": "Grafana p95 over the seven final runs (top bucket 10 s)",
+        "footnote": "*25K passed once in three runs. Browser users at 5K only: LCP p95 896 ms, INP p95 56 ms. Virtual users come from Little's Law: L = arrival rate x 300 s session.",
+        "ev": ["L1", "L2", "L3", "L4", "L5"],
+        "notes": "Seven tiers from one thousand to one hundred thousand users. Little's Law turns 100K users into 833 virtual users. In the final run every tier stayed under 1% errors. Latency fails: p95 is about 1.6 seconds at 25K, 5 at 50K and 11 at 100K. The 25K pass happened once in three runs. The tests found five defects, among them memory exhaustion and database connection exhaustion. At the top tiers the API pods sit at their CPU limit, which we have not yet tested as the cause.",
+        "notes_ru": "Семь уровней от тысячи до ста тысяч пользователей. По закону Литтла 100K пользователей это 833 виртуальных пользователя. В финальном прогоне на всех уровнях ошибок меньше 1%. Не проходит задержка: p95 около 1,6 секунды на 25K, 5 на 50K и 11 на 100K. 25K прошёл один раз из трёх. Тесты нашли пять дефектов, в том числе нехватку памяти и исчерпание соединений с базой. На верхних уровнях поды API упираются в лимит CPU, но то, что причина в этом, мы не проверяли.",
     },
 ]
 
