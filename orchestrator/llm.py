@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Protocol
 
-from orchestrator.config import ALLOWED_TOOLS
+from orchestrator.config import ALLOWED_TOOLS, child_env
 
 
 @dataclass
@@ -117,6 +117,7 @@ class ClaudeCliDriver:
                 self.argv(node, max_turns, max_budget_usd),
                 input=prompt,
                 cwd=cwd,
+                env=child_env(),
                 capture_output=True,
                 encoding="utf-8",
                 errors="replace",

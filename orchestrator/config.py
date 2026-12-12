@@ -52,8 +52,26 @@ class Budgets:
         )
 
 
-# Tools each LLM node may use in headless mode. Nothing can push, merge or call gh:
-# side effects on GitHub belong to the deterministic runner, not to the model.
+# Tools each LLM node may use in headless mode. No rule permits git push or gh: side effects on
+# GitHub belong to the deterministic runner, not to the model. `uv run` is listed per tool because
+# a bare `uv run:*` prefix would permit any program. This is not a sandbox: pytest, alembic and the
+# QA gate still execute code the model wrote, with the host user's rights.
+DEV_UV_COMMANDS = (
+    "ruff check",
+    "ruff format",
+    "mypy",
+    "pytest",
+    "alembic",
+    "python -m scripts.export_openapi",
+)
+# Bot credentials are for the bot process only, never for the model or the code it wrote.
+HOST_ONLY_ENV = ("TURAQ_ORCH_TELEGRAM_TOKEN", "TURAQ_ORCH_STT_API_KEY")
+
+
+def child_env() -> dict[str, str]:
+    return {k: v for k, v in os.environ.items() if k.upper() not in HOST_ONLY_ENV}
+
+
 ALLOWED_TOOLS: dict[str, list[str]] = {
     "intake": ["Read", "Glob", "Grep"],
     "pm": ["Read", "Glob", "Grep", "Edit", "Write"],
@@ -64,9 +82,9 @@ ALLOWED_TOOLS: dict[str, list[str]] = {
         "Grep",
         "Edit",
         "Write",
-        "Bash(uv run:*)",
+        *[f"Bash(uv run {cmd}:*)" for cmd in DEV_UV_COMMANDS],
+        *[f"Bash(cd backend && uv run {cmd}:*)" for cmd in DEV_UV_COMMANDS],
         "Bash(uv sync:*)",
-        "Bash(cd backend && uv run:*)",
         "Bash(git status:*)",
         "Bash(git diff:*)",
     ],

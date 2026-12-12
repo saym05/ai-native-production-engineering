@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -75,10 +76,10 @@ def test_claude_cli_does_not_receive_bot_secrets(
 
     def fake_run(argv: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
         env = kwargs.get("env")
-        seen.update(env if env is not None else dict(__import__("os").environ))
+        seen.update(env if env is not None else dict(os.environ))
         return subprocess.CompletedProcess(argv, 0, stdout='{"is_error": false}', stderr="")
 
-    monkeypatch.setattr(llm.subprocess, "run", fake_run)
+    monkeypatch.setattr(subprocess, "run", fake_run)
     llm.ClaudeCliDriver().call("intake", "hi", tmp_path, 1, 0.1)
     assert seen
     assert not set(HOST_SECRETS) & set(seen)
