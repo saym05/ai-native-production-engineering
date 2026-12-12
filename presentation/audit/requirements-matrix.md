@@ -32,7 +32,7 @@ Statuses are this project's own assessment, not a grade. Counts are numbers of r
 | R5 | Public GitHub repository | NOT IMPLEMENTED | - | - | #50 | - | - | Repository is private; the owner decides when to publish | - |
 | R6 | Submit repository URL as .txt on Moodle by 17 December 23:59 | BLOCKED BY EXTERNAL REQUIREMENT | - | - | - | - | audit/missing-materials.md | Manual step by the team | - |
 | R7 | No .env files or secrets in tree and history | PARTIALLY VERIFIED | .gitignore, .gitleaks.toml | secret-scan.yml | #49 | #67 2a88ae0 | docs/security/AUDIT.md | gitleaks clean; old commits contain local paths with a username | - |
-| R8 | Every change through a labelled Issue; PRs reference it | PARTIALLY VERIFIED | - | - | all | 30 merged PRs | AGENTS.md | 38 issues labelled and every merged PR names one; not every commit was audited | 5 |
+| R8 | Every change through a labelled Issue; PRs reference it | PARTIALLY VERIFIED | - | - | all | 35 merged PRs | AGENTS.md | 39 issues labelled and every merged PR names one; not every commit was audited | 5 |
 
 ## Part 1: Product (30%)
 
@@ -62,7 +62,7 @@ Statuses are this project's own assessment, not a grade. Counts are numbers of r
 | V4 | Bounded self-verifying loop with hard token or iteration budget | PARTIALLY VERIFIED | orchestrator/graph.py, config.py | orchestrator/tests | #21 | #40 cc64d1f | docs/agents/ORCHESTRATOR.md | Coded and unit tested; the repository was built in interactive sessions, not by this loop | 5, 6 |
 | V5 | At least 10 open-source GitHub skills with source and evidence of use | VERIFIED | - | - | #22, #49 | #28 454b8f2 | docs/agents/SKILLS_INVENTORY.md | Several uses are design and copy passes | 5 |
 | V6 | 2 to 3 custom skills in .agents/skills with workflow and helper scripts | VERIFIED | .agents/skills/ | scripts inside the skills | #22 | #40 cc64d1f | docs/agents/SKILLS_INVENTORY.md | - | 5 |
-| V7 | State-persisted graph orchestrator with the required nodes and edges | PARTIALLY VERIFIED | orchestrator/ | 57 tests | #21 | #40 cc64d1f | docs/agents/ORCHESTRATOR.md | No completed real run; no sandbox (High risk R1); deploy node only opens a PR | 6 |
+| V7 | State-persisted graph orchestrator with the required nodes and edges | PARTIALLY VERIFIED | orchestrator/ | 60 tests | #21 | #40 cc64d1f | docs/agents/ORCHESTRATOR.md | No completed real run; no sandbox (High risk R1); deploy node only opens a PR | 6 |
 | V8 | Run state and trace with stage timings, tokens and dollar cost | PARTIALLY VERIFIED | orchestrator/state.py | orchestrator/tests | #21 | #40 cc64d1f | docs/agents/runs/ | Only one real run, 0 tokens | 6 |
 | V9 | Evidence-rich PRs: spec diff, test report, screenshots, security scan | PARTIALLY VERIFIED | .github/workflows | - | all | - | - | CI results and descriptions on PRs; screenshots and traces not attached to every PR | 5 |
 | V10 | Phone text or voice to orchestrator to DEV deploy with preview URL and report | NOT IMPLEMENTED | orchestrator/telegram_bot.py | test_telegram_bot.py | #23 | 1afb386 | docs/agents/PHONE.md | Text bot coded; no voice, no token, no DEV domain, never run | 6 |

@@ -28,9 +28,9 @@ The browser loads a React app in Russian, Kazakh or English and calls a FastAPI 
 
 ## Slide 5. How every change was built
 
-2:25 to 3:10 (45 s), AI & Agent Systems. 70 words.
+2:25 to 3:10 (45 s), AI & Agent Systems. 71 words.
 
-Each change started as a labelled Issue. The specs and AGENTS.md tell the agent the boundaries and commands. A bug fix starts with a failing test. CI checks lint, types, tests, browser tests, contract drift, secrets and images before a pull request merges. An AI security audit fixed nine findings and left one High risk open. All commits come from one account, which we have to explain as a team.
+Each change started as a labelled Issue. The specs and AGENTS.md tell the agent the boundaries and commands. A bug fix starts with a failing test. CI checks lint, types, tests, browser tests, contract drift, secrets and images before a pull request merges. An AI security audit led to eighteen fixes and left one High risk open. All commits come from one account, which we have to explain as a team.
 
 ## Slide 6. Orchestrator: coded and tested, not yet run for real
 
@@ -52,6 +52,6 @@ This runs on one laptop. Ingress terminates TLS with a self-signed certificate, 
 
 ## Slide 9. Load test: errors under 1%, latency fails from 50K
 
-5:25 to 6:25 (60 s), Platform, SRE & Load. 87 words.
+5:25 to 6:25 (60 s), Platform, SRE & Load. 110 words.
 
-Seven tiers from one thousand to one hundred thousand users. Little's Law turns 100K users into 833 virtual users. In the final run every tier stayed under 1% errors. Latency fails: p95 is about 1.6 seconds at 25K, 5 at 50K and 11 at 100K. The 25K pass happened once in three runs. The tests found five defects, among them memory exhaustion and database connection exhaustion. At the top tiers the API pods sit at their CPU limit, which we have not yet tested as the cause.
+Seven tiers from one thousand to one hundred thousand users. Little's Law turns 100K users into 833 virtual users. In the final run every tier stayed under 1% errors. Latency fails: p95 is about 1.6 seconds at 25K, 5 at 50K and 11 at 100K. The 25K pass happened once in three runs. The tests found five defects, among them memory exhaustion and database connection exhaustion. At the top tiers the API pods sit at their CPU limit, which we have not yet tested as the cause. Sampling one trace in ten later raised throughput at 50K by about 10% and cut p95 by about 15%, still over the limit.

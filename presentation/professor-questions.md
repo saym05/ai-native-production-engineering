@@ -25,7 +25,7 @@ Q&A is 3 minutes and checks each person's own contribution. These answers descri
 
 17. **Did your orchestrator build this repository?** No. Interactive Claude Code sessions did, following Issue, branch, checks, pull request.
 18. **Has the orchestrator completed a real run?** No. The one real run stopped at intake because the headless login had expired: 0 USD, no branch, no pull request.
-19. **Then how do you know it works?** 57 tests drive every edge with a fake model. That proves the control flow, not the quality of what a real model would produce.
+19. **Then how do you know it works?** 60 tests drive every edge with a fake model. That proves the control flow, not the quality of what a real model would produce.
 20. **What stops a runaway loop?** 3 USD per run, a turn and cost cap per node, at most 2 QA retries, then escalation to a human.
 21. **Who decides the next step?** Code in `orchestrator/graph.py`. A model fills a node; it does not choose the edge.
 22. **Is the agent sandboxed?** No. It runs in its own git worktree, which is not a security boundary. It is the one open High risk in the audit.

@@ -21,12 +21,12 @@ Status words: Measured means a repository artifact records an observed result. H
 | A3 | At most one confirmed booking per viewing slot | Measured | `docs/adr/0004-booking-lock.md`<br>`backend/app/models.py` | Partial unique index. | 4 |
 | A4 | External calls use one client with timeout, retry and circuit breaker; tested with fakes, never live | Measured | `backend/app/integrations/resilience.py`<br>`backend/app/integrations/geo.py`<br>`backend/app/integrations/telegram.py` | - | 4 |
 | A5 | No Redis, cache or queue; price alerts go through an outbox table; no AI feature inside the product | Measured | `backend/app/notifications.py`<br>`docs/adr/0002-stack.md` | - | 4 |
-| B1 | 38 Issues, all labelled | Measured | `docs/PROJECT-CHECKPOINT.md` | GitHub API, counted 2026-12-12. | 5 |
+| B1 | 39 Issues, all labelled | Measured | `docs/PROJECT-CHECKPOINT.md` | GitHub API, counted 2026-12-12. | 5 |
 | B2 | PRD, architecture, data model, acceptance criteria, OpenAPI 3.1, AGENTS.md, 4 ADRs | Measured | `docs/specs/PRD.md`<br>`docs/specs/DATA_MODEL.md`<br>`AGENTS.md`<br>`docs/adr/0003-auth.md` | - | 5 |
 | B3 | 12 open-source and 3 custom skills with recorded use | Measured | `docs/agents/SKILLS_INVENTORY.md`<br>`.agents/skills/turaq-cost-invariants/SKILL.md` | Some uses are copy and design passes, see the inventory. | 5 |
-| B4 | 54 backend, 57 orchestrator, 24 web unit and 7 browser tests | Measured | `.github/workflows/ci.yml`<br>`.github/workflows/e2e.yml` | GitHub Actions runs 48988224130 and 48988224322 on commit 8040699. | 5 |
-| B5 | 30 merged pull requests, each naming an Issue; CI: lint, strict types, tests, E2E, drift, gitleaks, Semgrep, Trivy | Measured | `.github/workflows/ci.yml`<br>`.github/workflows/containers.yml`<br>`.github/workflows/secret-scan.yml` | GitHub API, counted 2026-12-12. | 5 |
-| B6 | Audit fixed 9 findings, 1 High risk open; all 101 commits on main come from one account | Measured | `docs/security/AUDIT.md` | git log on main at 41e009f. | 5 |
+| B4 | 66 backend, 60 orchestrator, 24 web unit and 7 browser tests | Measured | `.github/workflows/ci.yml`<br>`.github/workflows/e2e.yml` | Counted with run-tests.ps1 and CI on main at 3000746. | 5 |
+| B5 | 35 merged pull requests, each naming an Issue; CI: lint, strict types, tests, E2E, drift, gitleaks, Semgrep, Trivy | Measured | `.github/workflows/ci.yml`<br>`.github/workflows/containers.yml`<br>`.github/workflows/secret-scan.yml` | GitHub API, counted 2026-12-12. | 5 |
+| B6 | Audit led to 18 fixes, 1 High risk open; all 123 commits on main come from one account | Measured | `docs/security/AUDIT.md` | git log on main at 3000746. | 5 |
 | B7 | Deterministic graph; 3 USD per run, 2 QA retries, run state in JSON | Measured | `orchestrator/graph.py`<br>`orchestrator/config.py`<br>`docs/agents/ORCHESTRATOR.md` | Tested with a fake model. | 6 |
 | B8 | One real run, stopped at intake with an expired login, 0.00 USD | Measured | `docs/agents/runs/20261211T160848Z-show-price-history-on-a-listin.json` | Issue #35. | 6 |
 | B9 | Telegram bot tested against fakes; no token, never run | Missing | `orchestrator/telegram_bot.py`<br>`docs/agents/PHONE.md` | - | 6 |
