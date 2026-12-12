@@ -1,0 +1,359 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: protocol.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 208 max VUs, 1m45s max duration (incl. graceful stop):
+              * users: Up to 208 looping VUs for 1m35s over 3 stages (gracefulRampDown: 10s, gracefulStop: 30s)
+
+time="2026-12-13T00:11:38+05:00" level=info msg="tier=25K users=25000 lambda=0.694/s W=300s L=208 running_vus=208" source=console
+
+running (0m00.9s), 000/208 VUs, 0 complete and 0 interrupted iterations
+users   [   0% ] 000/208 VUs  0m00.1s/1m35.0s
+
+running (0m01.9s), 010/208 VUs, 0 complete and 0 interrupted iterations
+users   [   1% ] 010/208 VUs  0m01.1s/1m35.0s
+
+running (0m02.9s), 021/208 VUs, 0 complete and 0 interrupted iterations
+users   [   2% ] 021/208 VUs  0m02.1s/1m35.0s
+
+running (0m03.9s), 031/208 VUs, 4 complete and 0 interrupted iterations
+users   [   3% ] 031/208 VUs  0m03.1s/1m35.0s
+
+running (0m04.9s), 042/208 VUs, 13 complete and 0 interrupted iterations
+users   [   4% ] 042/208 VUs  0m04.1s/1m35.0s
+
+running (0m05.9s), 052/208 VUs, 20 complete and 0 interrupted iterations
+users   [   5% ] 052/208 VUs  0m05.1s/1m35.0s
+
+running (0m06.9s), 062/208 VUs, 34 complete and 0 interrupted iterations
+users   [   6% ] 062/208 VUs  0m06.1s/1m35.0s
+
+running (0m07.9s), 073/208 VUs, 53 complete and 0 interrupted iterations
+users   [   7% ] 073/208 VUs  0m07.1s/1m35.0s
+
+running (0m08.9s), 083/208 VUs, 71 complete and 0 interrupted iterations
+users   [   8% ] 083/208 VUs  0m08.1s/1m35.0s
+
+running (0m09.9s), 094/208 VUs, 88 complete and 0 interrupted iterations
+users   [  10% ] 094/208 VUs  0m09.1s/1m35.0s
+
+running (0m10.9s), 104/208 VUs, 113 complete and 0 interrupted iterations
+users   [  11% ] 104/208 VUs  0m10.1s/1m35.0s
+
+running (0m11.9s), 114/208 VUs, 142 complete and 0 interrupted iterations
+users   [  12% ] 114/208 VUs  0m11.1s/1m35.0s
+
+running (0m12.9s), 125/208 VUs, 176 complete and 0 interrupted iterations
+users   [  13% ] 125/208 VUs  0m12.1s/1m35.0s
+
+running (0m13.9s), 135/208 VUs, 211 complete and 0 interrupted iterations
+users   [  14% ] 135/208 VUs  0m13.1s/1m35.0s
+
+running (0m14.9s), 146/208 VUs, 242 complete and 0 interrupted iterations
+users   [  15% ] 146/208 VUs  0m14.1s/1m35.0s
+
+running (0m15.9s), 156/208 VUs, 261 complete and 0 interrupted iterations
+users   [  16% ] 156/208 VUs  0m15.1s/1m35.0s
+
+running (0m16.9s), 167/208 VUs, 274 complete and 0 interrupted iterations
+users   [  17% ] 167/208 VUs  0m16.1s/1m35.0s
+
+running (0m17.9s), 177/208 VUs, 296 complete and 0 interrupted iterations
+users   [  18% ] 177/208 VUs  0m17.1s/1m35.0s
+
+running (0m18.9s), 187/208 VUs, 323 complete and 0 interrupted iterations
+users   [  19% ] 187/208 VUs  0m18.1s/1m35.0s
+
+running (0m19.9s), 198/208 VUs, 352 complete and 0 interrupted iterations
+users   [  20% ] 198/208 VUs  0m19.1s/1m35.0s
+
+running (0m20.9s), 208/208 VUs, 378 complete and 0 interrupted iterations
+users   [  21% ] 208/208 VUs  0m20.1s/1m35.0s
+
+running (0m21.9s), 208/208 VUs, 400 complete and 0 interrupted iterations
+users   [  22% ] 208/208 VUs  0m21.1s/1m35.0s
+
+running (0m22.9s), 208/208 VUs, 422 complete and 0 interrupted iterations
+users   [  23% ] 208/208 VUs  0m22.1s/1m35.0s
+
+running (0m23.9s), 208/208 VUs, 445 complete and 0 interrupted iterations
+users   [  24% ] 208/208 VUs  0m23.1s/1m35.0s
+
+running (0m24.9s), 208/208 VUs, 462 complete and 0 interrupted iterations
+users   [  25% ] 208/208 VUs  0m24.1s/1m35.0s
+
+running (0m25.9s), 208/208 VUs, 485 complete and 0 interrupted iterations
+users   [  26% ] 208/208 VUs  0m25.1s/1m35.0s
+
+running (0m26.9s), 208/208 VUs, 510 complete and 0 interrupted iterations
+users   [  27% ] 208/208 VUs  0m26.1s/1m35.0s
+
+running (0m27.9s), 208/208 VUs, 545 complete and 0 interrupted iterations
+users   [  28% ] 208/208 VUs  0m27.1s/1m35.0s
+
+running (0m28.9s), 208/208 VUs, 587 complete and 0 interrupted iterations
+users   [  30% ] 208/208 VUs  0m28.1s/1m35.0s
+
+running (0m29.9s), 208/208 VUs, 622 complete and 0 interrupted iterations
+users   [  31% ] 208/208 VUs  0m29.1s/1m35.0s
+
+running (0m30.9s), 208/208 VUs, 666 complete and 0 interrupted iterations
+users   [  32% ] 208/208 VUs  0m30.1s/1m35.0s
+
+running (0m31.9s), 208/208 VUs, 714 complete and 0 interrupted iterations
+users   [  33% ] 208/208 VUs  0m31.1s/1m35.0s
+
+running (0m32.9s), 208/208 VUs, 763 complete and 0 interrupted iterations
+users   [  34% ] 208/208 VUs  0m32.1s/1m35.0s
+
+running (0m33.9s), 208/208 VUs, 801 complete and 0 interrupted iterations
+users   [  35% ] 208/208 VUs  0m33.1s/1m35.0s
+
+running (0m34.9s), 208/208 VUs, 823 complete and 0 interrupted iterations
+users   [  36% ] 208/208 VUs  0m34.1s/1m35.0s
+
+running (0m35.9s), 208/208 VUs, 864 complete and 0 interrupted iterations
+users   [  37% ] 208/208 VUs  0m35.1s/1m35.0s
+
+running (0m36.9s), 208/208 VUs, 895 complete and 0 interrupted iterations
+users   [  38% ] 208/208 VUs  0m36.1s/1m35.0s
+
+running (0m37.9s), 208/208 VUs, 932 complete and 0 interrupted iterations
+users   [  39% ] 208/208 VUs  0m37.1s/1m35.0s
+
+running (0m38.9s), 208/208 VUs, 972 complete and 0 interrupted iterations
+users   [  40% ] 208/208 VUs  0m38.1s/1m35.0s
+
+running (0m39.9s), 208/208 VUs, 998 complete and 0 interrupted iterations
+users   [  41% ] 208/208 VUs  0m39.1s/1m35.0s
+
+running (0m40.9s), 208/208 VUs, 1050 complete and 0 interrupted iterations
+users   [  42% ] 208/208 VUs  0m40.1s/1m35.0s
+
+running (0m41.9s), 208/208 VUs, 1098 complete and 0 interrupted iterations
+users   [  43% ] 208/208 VUs  0m41.1s/1m35.0s
+
+running (0m42.9s), 208/208 VUs, 1138 complete and 0 interrupted iterations
+users   [  44% ] 208/208 VUs  0m42.1s/1m35.0s
+
+running (0m43.9s), 208/208 VUs, 1177 complete and 0 interrupted iterations
+users   [  45% ] 208/208 VUs  0m43.1s/1m35.0s
+
+running (0m44.9s), 208/208 VUs, 1217 complete and 0 interrupted iterations
+users   [  46% ] 208/208 VUs  0m44.1s/1m35.0s
+
+running (0m45.9s), 208/208 VUs, 1252 complete and 0 interrupted iterations
+users   [  47% ] 208/208 VUs  0m45.1s/1m35.0s
+
+running (0m46.9s), 208/208 VUs, 1298 complete and 0 interrupted iterations
+users   [  48% ] 208/208 VUs  0m46.1s/1m35.0s
+
+running (0m47.9s), 208/208 VUs, 1357 complete and 0 interrupted iterations
+users   [  50% ] 208/208 VUs  0m47.1s/1m35.0s
+
+running (0m48.9s), 208/208 VUs, 1403 complete and 0 interrupted iterations
+users   [  51% ] 208/208 VUs  0m48.1s/1m35.0s
+
+running (0m49.9s), 208/208 VUs, 1460 complete and 0 interrupted iterations
+users   [  52% ] 208/208 VUs  0m49.1s/1m35.0s
+
+running (0m50.9s), 208/208 VUs, 1512 complete and 0 interrupted iterations
+users   [  53% ] 208/208 VUs  0m50.1s/1m35.0s
+
+running (0m51.9s), 208/208 VUs, 1566 complete and 0 interrupted iterations
+users   [  54% ] 208/208 VUs  0m51.1s/1m35.0s
+
+running (0m52.9s), 208/208 VUs, 1625 complete and 0 interrupted iterations
+users   [  55% ] 208/208 VUs  0m52.1s/1m35.0s
+
+running (0m53.9s), 208/208 VUs, 1678 complete and 0 interrupted iterations
+users   [  56% ] 208/208 VUs  0m53.1s/1m35.0s
+
+running (0m54.9s), 208/208 VUs, 1742 complete and 0 interrupted iterations
+users   [  57% ] 208/208 VUs  0m54.1s/1m35.0s
+
+running (0m55.9s), 208/208 VUs, 1791 complete and 0 interrupted iterations
+users   [  58% ] 208/208 VUs  0m55.1s/1m35.0s
+
+running (0m56.9s), 208/208 VUs, 1824 complete and 0 interrupted iterations
+users   [  59% ] 208/208 VUs  0m56.1s/1m35.0s
+
+running (0m57.9s), 208/208 VUs, 1842 complete and 0 interrupted iterations
+users   [  60% ] 208/208 VUs  0m57.1s/1m35.0s
+
+running (0m58.9s), 208/208 VUs, 1868 complete and 0 interrupted iterations
+users   [  61% ] 208/208 VUs  0m58.1s/1m35.0s
+
+running (0m59.9s), 208/208 VUs, 1892 complete and 0 interrupted iterations
+users   [  62% ] 208/208 VUs  0m59.1s/1m35.0s
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=217270&sort=total_asc\": read tcp 127.0.0.1:61831->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1826/slots\": read tcp 127.0.0.1:61866->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Post \"https://127.0.0.1/api/v1/slots/24610/bookings\": read tcp 127.0.0.1:61843->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=219978&sort=total_asc\": read tcp 127.0.0.1:61836->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Post \"https://127.0.0.1/api/v1/listings/1823/slots\": read tcp 127.0.0.1:61833->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Post \"https://127.0.0.1/api/v1/listings/1812/alerts\": read tcp 127.0.0.1:61863->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=259376&sort=total_asc\": read tcp 127.0.0.1:61867->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1834/slots\": read tcp 127.0.0.1:65410->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1835/slots\": read tcp 127.0.0.1:61875->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1820\": read tcp 127.0.0.1:61868->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1832/slots\": read tcp 127.0.0.1:61865->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Post \"https://127.0.0.1/api/v1/slots/24614/bookings\": read tcp 127.0.0.1:65408->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1818\": read tcp 127.0.0.1:61871->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1833/slots\": read tcp 127.0.0.1:61864->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Post \"https://127.0.0.1/api/v1/listings/1813/slots\": read tcp 127.0.0.1:65428->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&district=Bostandyk&complete_only=true\": read tcp 127.0.0.1:65432->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Post \"https://127.0.0.1/api/v1/slots/24599/bookings\": read tcp 127.0.0.1:65409->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1827/slots\": read tcp 127.0.0.1:61852->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1818\": read tcp 127.0.0.1:61869->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1815/slots\": read tcp 127.0.0.1:65415->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1835\": read tcp 127.0.0.1:65386->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1823/slots\": read tcp 127.0.0.1:61846->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1809/slots\": read tcp 127.0.0.1:65382->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1834/slots\": read tcp 127.0.0.1:65395->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1808\": read tcp 127.0.0.1:65385->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1816/slots\": read tcp 127.0.0.1:65392->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1831/slots\": read tcp 127.0.0.1:65370->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Post \"https://127.0.0.1/api/v1/slots/24616/bookings\": read tcp 127.0.0.1:65383->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1823\": read tcp 127.0.0.1:65373->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1814/slots\": read tcp 127.0.0.1:61842->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1835/slots\": read tcp 127.0.0.1:65375->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Patch \"https://127.0.0.1/api/v1/listings/1810\": read tcp 127.0.0.1:65387->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1809/slots\": read tcp 127.0.0.1:61840->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Post \"https://127.0.0.1/api/v1/slots/24618/bookings\": read tcp 127.0.0.1:65420->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1823\": read tcp 127.0.0.1:61876->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&district=Auezov&complete_only=true\": read tcp 127.0.0.1:65350->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1820\": read tcp 127.0.0.1:65368->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1834/slots\": read tcp 127.0.0.1:61856->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1822/slots\": read tcp 127.0.0.1:61872->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Post \"https://127.0.0.1/api/v1/listings/1834/slots\": read tcp 127.0.0.1:65363->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1824/slots\": read tcp 127.0.0.1:65422->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=211609&sort=total_asc\": read tcp 127.0.0.1:65379->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1813/slots\": read tcp 127.0.0.1:65372->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1807/slots\": read tcp 127.0.0.1:61837->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1816/slots\": read tcp 127.0.0.1:65355->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1822\": read tcp 127.0.0.1:65407->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1816/slots\": read tcp 127.0.0.1:65413->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1820/slots\": read tcp 127.0.0.1:65402->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Post \"https://127.0.0.1/api/v1/slots/24617/bookings\": read tcp 127.0.0.1:65335->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Post \"https://127.0.0.1/api/v1/listings/1807/alerts\": read tcp 127.0.0.1:65338->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=268576&sort=total_asc\": read tcp 127.0.0.1:65374->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1817\": read tcp 127.0.0.1:65341->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Post \"https://127.0.0.1/api/v1/listings/1834/alerts\": read tcp 127.0.0.1:61844->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Post \"https://127.0.0.1/api/v1/listings/1831/alerts\": read tcp 127.0.0.1:65411->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1823\": read tcp 127.0.0.1:65351->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=341039&sort=total_asc\": read tcp 127.0.0.1:65425->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1820/slots\": read tcp 127.0.0.1:65391->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1831\": read tcp 127.0.0.1:65334->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1814/slots\": read tcp 127.0.0.1:65366->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1819\": read tcp 127.0.0.1:65328->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=228350&sort=total_asc\": read tcp 127.0.0.1:65316->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Post \"https://127.0.0.1/api/v1/slots/24611/bookings\": read tcp 127.0.0.1:65340->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&district=Medeu&complete_only=true\": read tcp 127.0.0.1:65360->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=247239&sort=total_asc\": read tcp 127.0.0.1:61835->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1810/slots\": read tcp 127.0.0.1:65337->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1809/slots\": read tcp 127.0.0.1:65371->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Post \"https://127.0.0.1/api/v1/slots/24608/bookings\": read tcp 127.0.0.1:65322->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?near_lat=43.23&near_lng=76.93&radius_km=5&rooms=3&sort=distance&page=1\": read tcp 127.0.0.1:65288->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1813/slots\": read tcp 127.0.0.1:65291->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1809/slots\": read tcp 127.0.0.1:65295->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1834/slots\": read tcp 127.0.0.1:65313->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1822/slots\": read tcp 127.0.0.1:65318->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="read tcp 127.0.0.1:65294->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1824/slots\": read tcp 127.0.0.1:65289->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Patch \"https://127.0.0.1/api/v1/listings/1835\": read tcp 127.0.0.1:65317->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=328069&sort=total_asc\": read tcp 127.0.0.1:65302->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Post \"https://127.0.0.1/api/v1/listings/1808/slots\": read tcp 127.0.0.1:49552->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=339515&sort=total_asc\": read tcp 127.0.0.1:65297->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=257711&sort=total_asc\": read tcp 127.0.0.1:65293->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Post \"https://127.0.0.1/api/v1/listings/1824/slots\": read tcp 127.0.0.1:65292->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Patch \"https://127.0.0.1/api/v1/listings/1835\": read tcp 127.0.0.1:65281->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=333813&sort=total_asc\": read tcp 127.0.0.1:65296->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1829\": read tcp 127.0.0.1:65329->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1828/slots\": read tcp 127.0.0.1:65378->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=265478&sort=total_asc\": read tcp 127.0.0.1:49543->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Post \"https://127.0.0.1/api/v1/listings/1834/slots\": read tcp 127.0.0.1:65345->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1833/slots\": read tcp 127.0.0.1:65312->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Post \"https://127.0.0.1/api/v1/listings/1833/alerts\": read tcp 127.0.0.1:49550->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Post \"https://127.0.0.1/api/v1/listings/1819/slots\": read tcp 127.0.0.1:65300->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=241602&sort=total_asc\": read tcp 127.0.0.1:49553->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings/1809/slots\": read tcp 127.0.0.1:49551->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-13T00:12:39+05:00" level=warning msg="Request Failed" error="Post \"https://127.0.0.1/api/v1/listings/1833/alerts\": read tcp 127.0.0.1:65285->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+
+running (1m00.9s), 208/208 VUs, 1925 complete and 0 interrupted iterations
+users   [  63% ] 208/208 VUs  1m00.1s/1m35.0s
+
+running (1m01.9s), 208/208 VUs, 1954 complete and 0 interrupted iterations
+users   [  64% ] 208/208 VUs  1m01.1s/1m35.0s
+
+running (1m02.9s), 208/208 VUs, 2009 complete and 0 interrupted iterations
+users   [  65% ] 208/208 VUs  1m02.1s/1m35.0s
+
+running (1m03.9s), 208/208 VUs, 2045 complete and 0 interrupted iterations
+users   [  66% ] 208/208 VUs  1m03.1s/1m35.0s
+
+running (1m04.9s), 208/208 VUs, 2076 complete and 0 interrupted iterations
+users   [  67% ] 208/208 VUs  1m04.1s/1m35.0s
+
+
+  █ THRESHOLDS 
+
+    http_req_duration{name:search}
+    ✗ 'p(95)<500' p(95)=2.09s
+
+    http_req_failed
+    ✗ 'rate<0.01' rate=1.63%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 3562   54.576872/s
+    checks_succeeded...: 98.76% 3518 out of 3562
+    checks_failed......: 1.23%  44 out of 3562
+
+    ✗ search 200
+      ↳  98% — ✓ 1233 / ✗ 14
+    ✗ detail 200
+      ↳  98% — ✓ 1218 / ✗ 15
+    ✗ geo 200
+      ↳  99% — ✓ 226 / ✗ 1
+    ✗ filter 200
+      ↳  98% — ✓ 222 / ✗ 3
+    ✗ book 201/409
+      ↳  98% — ✓ 519 / ✗ 8
+    ✗ patch 200
+      ↳  97% — ✓ 100 / ✗ 3
+
+    CUSTOM
+    search_latency.................: avg=683.18ms p(50)=457.91ms p(95)=2.09s p(99)=2.64s  max=3.51s 
+
+    HTTP
+    http_req_duration..............: avg=767.92ms p(50)=505.74ms p(95)=2.32s p(99)=3s     max=4.22s 
+      { expected_response:true }...: avg=764.19ms p(50)=493.92ms p(95)=2.32s p(99)=3s     max=4.22s 
+      { name:search }..............: avg=694.86ms p(50)=471.44ms p(95)=2.09s p(99)=2.7s   max=3.51s 
+    http_req_failed................: 1.63%  96 out of 5862
+    http_reqs......................: 5862   89.817413/s
+
+    EXECUTION
+    iteration_duration.............: avg=5.12s    p(50)=4.81s    p(95)=8.79s p(99)=10.98s max=13.33s
+    iterations.....................: 2083   31.915672/s
+    vus............................: 208    min=0          max=208
+    vus_max........................: 208    min=208        max=208
+
+    NETWORK
+    data_received..................: 25 MB  375 kB/s
+    data_sent......................: 1.4 MB 22 kB/s
+
+
+
+
+running (1m05.3s), 000/208 VUs, 2083 complete and 208 interrupted iterations
+users ✗ [  68% ] 010/208 VUs  1m04.4s/1m35.0s
+time="2026-12-13T00:12:44+05:00" level=error msg="test run was aborted because k6 received a 'terminated' signal"

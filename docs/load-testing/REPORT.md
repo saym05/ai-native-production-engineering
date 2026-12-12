@@ -1,10 +1,12 @@
 # Load test report
 
-Issue #24. Measured on 2026-12-12. All raw k6 output, summaries and pod samples are in [`results/cluster-2026-12-12/`](results/cluster-2026-12-12/). Tier maths is in [`METHOD.md`](METHOD.md).
+Issues #24 and #82. Measured on 2026-12-12 and 2026-12-13. All raw k6 output, summaries and pod samples are in [`results/cluster-2026-12-12/`](results/cluster-2026-12-12/). Tier maths is in [`METHOD.md`](METHOD.md).
 
 ## Result in one paragraph
 
 On a local kind cluster, with the final code, all seven tiers from 1K to 100K ran with under 1% errors. Latency is what fails: p95 stays within 2 s up to 25K and reaches 5 s at 50K, 8 s at 75K and 11 s at 100K. The 25K pass is not stable: two earlier runs of the same fix missed the limit (2.9 and 3.3 s). Getting there took five fixes found by these tests; the first full run had failed from 25K with up to 52% errors. No tier has been run against a public or managed deployment.
+
+**Which numbers to trust.** The seven-tier table below is the reliable set: protocol load only, measured before the pricing, review, escrow and worker changes (#83, #84). A later run on the final code with browser users at every tier is [reported separately](#hybrid-run-on-the-final-code-contaminated) and its latency and error figures are contaminated by the load generator. The one clean check of the final code, 25K without browsers, did not pass.
 
 ## Environment (read before quoting a number)
 
@@ -38,6 +40,32 @@ VUs are concurrent virtual users from Little's Law, not the target user count. C
 From 25K up, the API pods reach their 1 CPU limit while the autoscaler is already at its maximum of 3 pods, so API CPU is the likely next limit. It has not been tested by raising either number, and on one laptop more pods would compete with k6 for the same 8 CPUs.
 
 **Cost:** 0 spent; everything ran on the laptop. Cloud cost estimates are in [`../infra/finops.md`](../infra/finops.md).
+
+Database connections: PostgreSQL held at most 51 connections for this database in every tier (sampled from `pg_stat_activity`).
+
+![p95 and error rate, first run against final run](results/before-after.svg)
+
+## Hybrid run on the final code (contaminated)
+
+All seven tiers again after #83 and #84, with 2 headless Chromium users beside the protocol load. Raw output: [`results/hybrid-2026-12-13/`](results/hybrid-2026-12-13/).
+
+**Do not compare these latencies and errors with the table above.** The browser script had no think time, so the two users reloaded pages without pause and host CPU reached 97 to 100% even at 1K, where the earlier run stayed at 10 to 25%. A 5 to 10 s think time was added afterwards and has not been run.
+
+| Users | RPS | p50 ms | p95 ms | Errors | Browser LCP avg / p95 ms | INP avg / p95 ms | Browser checks |
+|---|---|---|---|---|---|---|---|
+| 1,000 | 5.4 | 53 | 232 | 0.00% | 603 / 748 | 46 / 69 | 58/58 |
+| 5,000 | 26.7 | 76 | 482 | 0.04% | 707 / 962 | 49 / 72 | 56/56 |
+| 10,000 | 40.3 | 312 | 1,841 | 0.13% | 726 / 949 | 47 / 56 | 46/46 |
+| 25,000 | 47.6 | 2,009 | 6,447 | 0.04% | 834 / 1,054 | 48 / 64 | 28/28 |
+| 50,000 | 56.5 | 4,124 | 13,158 | 19.51% | 933 / 1,447 | 46 / 64 | 14/16 |
+| 75,000 | 52.1 | 9,514 | 13,528 | 18.25% | 1,076 / 1,885 | 49 / 72 | 13/16 |
+| 100,000 | 75.9 | 4,321 | 22,882 | 58.54% | 1,453 / 2,002 | 38 / 56 | 7/12 |
+
+The browser figures are still real observations of the UI under load; at the upper tiers they rest on only 7 to 14 page journeys. One API pod was restarted at 100K by a failed liveness probe (exit code 0, not out of memory).
+
+**Control run, final code, 25K, no browsers:** 89.8 RPS, p50 506 ms, p95 2,324 ms, p99 3,005 ms, errors 1.64% ([raw](results/hybrid-2026-12-13/control-25K/)). That misses the 2 s limit; the earlier code measured 107.9 RPS and 1,555 ms. It is one run, right after the hybrid run, on a database that had grown to about 1,800 listings, so the cause is not known. Docker Desktop stopped during the 50K control, so there is no 50K figure for the final code without browsers.
+
+**Hardware limit.** The load generator, the browser users and the cluster share 8 logical CPUs. Higher tiers need the generator on a separate machine before any tuning result can be trusted.
 
 ## Browser users and Core Web Vitals
 
