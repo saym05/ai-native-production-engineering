@@ -4,6 +4,7 @@ import { useSearchParams } from "react-router-dom";
 import { api, type Listing, type SearchQuery } from "../api/client";
 import { ListingCard } from "../components/ListingCard";
 import { EmptyState, ErrorState, Skeleton, usePageTitle } from "../components/states";
+import { track } from "../funnel";
 import { apiError } from "../i18n/errors";
 import { plural, useI18n } from "../i18n/i18n";
 
@@ -69,6 +70,7 @@ export function SearchPage() {
       if (typeof value === "string" && value.trim() !== "") next.set(key, value.trim());
     }
     if (form.get("complete_only") === "on") next.set("complete_only", "true");
+    track("search");
     setParams(next);
   }
 

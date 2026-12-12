@@ -228,6 +228,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record Event
+         * @description Anonymous funnel counter. No cookie, token or identifier is read or stored.
+         */
+        post: operations["recordFunnelEvent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/telegram/webhook": {
         parameters: {
             query?: never;
@@ -341,6 +361,40 @@ export interface components {
             commission_pct: number;
             /** Move In Kzt */
             move_in_kzt: number;
+        };
+        /**
+         * FunnelEventIn
+         * @description Closed lists only, so free text (and with it personal data) cannot be stored.
+         */
+        FunnelEventIn: {
+            /**
+             * Event
+             * @enum {string}
+             */
+            event: "first_visit" | "visit" | "search" | "detail" | "share" | "signup" | "booking" | "alert" | "return_d7";
+            /**
+             * Utm Source
+             * @default direct
+             * @enum {string}
+             */
+            utm_source: "direct" | "share" | "telegram" | "other";
+            /**
+             * Utm Medium
+             * @default none
+             * @enum {string}
+             */
+            utm_medium: "none" | "copy" | "native" | "telegram" | "other";
+            /**
+             * Utm Campaign
+             * @default none
+             * @enum {string}
+             */
+            utm_campaign: "none" | "listing_cost" | "other";
+            /**
+             * Cohort
+             * @description First-visit day, only for return_d7
+             */
+            cohort?: string | null;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -1255,6 +1309,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    recordFunnelEvent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FunnelEventIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
                 };
             };
         };

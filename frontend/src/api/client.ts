@@ -30,7 +30,9 @@ export function setToken(token: string | null): void {
 }
 
 const authMiddleware: Middleware = {
-  onRequest({ request }) {
+  onRequest({ request, schemaPath }) {
+    // Funnel events are anonymous: the session token must never travel with them.
+    if (schemaPath === "/api/v1/events") return request;
     const token = getToken();
     if (token !== null) request.headers.set("Authorization", `Bearer ${token}`);
     return request;

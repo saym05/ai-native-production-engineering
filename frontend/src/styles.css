@@ -303,6 +303,26 @@ button:disabled {
   color: var(--muted);
   cursor: not-allowed;
 }
+.button-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--accent-strong);
+}
+.button-link:hover {
+  background: var(--accent-soft);
+}
+.share p {
+  margin: var(--space-2) 0 0;
+}
+.share label {
+  margin-top: var(--space-2);
+}
 .filters {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));

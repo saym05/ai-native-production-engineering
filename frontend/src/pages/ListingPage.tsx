@@ -4,9 +4,11 @@ import { api, fetchSlots, type Listing, type Nearby, type Slot } from "../api/cl
 import { useAuth } from "../auth";
 import { CostBreakdown } from "../components/CostBreakdown";
 import { cityName } from "../components/ListingCard";
+import { ShareButton } from "../components/ShareButton";
 import { SlotList, type SlotMessage } from "../components/SlotList";
 import { ErrorState, Skeleton, usePageTitle } from "../components/states";
 import { formatDate, formatDistance, formatRooms } from "../format";
+import { track } from "../funnel";
 import { apiError } from "../i18n/errors";
 import { useI18n } from "../i18n/i18n";
 import { en, type Key } from "../i18n/messages";
@@ -58,8 +60,10 @@ function AlertButton({ listingId }: { listingId: number }) {
       const { response, error } = await api.POST("/api/v1/listings/{listing_id}/alerts", {
         params: { path: { listing_id: listingId } },
       });
-      if (response.status === 201) setState({ kind: "ok", key: "alert.ok" });
-      else if (response.status === 409) setState({ kind: "ok", key: "alert.already" });
+      if (response.status === 201) {
+        track("alert");
+        setState({ kind: "ok", key: "alert.ok" });
+      } else if (response.status === 409) setState({ kind: "ok", key: "alert.already" });
       else setState({ kind: "error", key: "alert.failed", error });
     } catch {
       setState({ kind: "error", key: "error.server" });
@@ -109,8 +113,10 @@ export function ListingPage() {
       api
         .GET("/api/v1/listings/{listing_id}", { params: { path: { listing_id: listingId } } })
         .then(({ data, response }) => {
-          if (data !== undefined) setListing(data);
-          else setListing(response.status < 500 ? "missing" : "failed");
+          if (data !== undefined) {
+            setListing(data);
+            track("detail");
+          } else setListing(response.status < 500 ? "missing" : "failed");
         })
         .catch(() => {
           setListing("failed");
@@ -138,8 +144,10 @@ export function ListingPage() {
       const { response, error } = await api.POST("/api/v1/slots/{slot_id}/bookings", {
         params: { path: { slot_id: slotId } },
       });
-      if (response.status === 201) outcome = { kind: "ok", key: "booking.ok" };
-      else outcome = { kind: "error", key: "booking.failed", error };
+      if (response.status === 201) {
+        track("booking");
+        outcome = { kind: "ok", key: "booking.ok" };
+      } else outcome = { kind: "error", key: "booking.failed", error };
     } catch {
       outcome = { kind: "error", key: "error.server" };
     }
@@ -197,6 +205,7 @@ export function ListingPage() {
         <section className="panel cost-panel" aria-labelledby="pay-title">
           <h2 id="pay-title">{t("detail.pay")}</h2>
           <CostBreakdown cost={listing.cost} />
+          {archived ? null : <ShareButton listing={listing} />}
           {user ? (
             <AlertButton listingId={listing.id} />
           ) : (
