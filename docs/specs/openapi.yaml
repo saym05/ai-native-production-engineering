@@ -1124,26 +1124,6 @@ paths:
                 $ref: '#/components/schemas/Health'
 components:
   schemas:
-    Action:
-      type: string
-      enum:
-      - hold
-      - release
-      - refund
-      - dispute
-      - resolve_release
-      - resolve_refund
-      title: Action
-    Action-Input:
-      type: string
-      enum:
-      - hold
-      - release
-      - refund
-      - dispute
-      - resolve_release
-      - resolve_refund
-      title: Action
     AlertOut:
       properties:
         id:
@@ -1162,6 +1142,13 @@ components:
       - listing_id
       - created_at
       title: AlertOut
+    BookingAction:
+      type: string
+      enum:
+      - cancel
+      - complete
+      - no_show
+      title: BookingAction
     BookingOut:
       properties:
         id:
@@ -1194,7 +1181,7 @@ components:
           description: The caller's side of this booking
         allowed_actions:
           items:
-            $ref: '#/components/schemas/app__lifecycle__Action'
+            $ref: '#/components/schemas/BookingAction'
           type: array
           title: Allowed Actions
           description: Transitions the caller may make now, from the server's transition table
@@ -1258,10 +1245,20 @@ components:
       - commission_pct
       - move_in_kzt
       title: CostBreakdown
+    DepositAction:
+      type: string
+      enum:
+      - hold
+      - release
+      - refund
+      - dispute
+      - resolve_release
+      - resolve_refund
+      title: DepositAction
     DepositActionIn:
       properties:
         action:
-          $ref: '#/components/schemas/Action-Input'
+          $ref: '#/components/schemas/DepositAction'
       type: object
       required:
       - action
@@ -1316,7 +1313,7 @@ components:
           description: How a resolved dispute ended
         allowed_actions:
           items:
-            $ref: '#/components/schemas/Action'
+            $ref: '#/components/schemas/DepositAction'
           type: array
           title: Allowed Actions
         events:
@@ -2030,13 +2027,6 @@ components:
       - msg
       - type
       title: ValidationError
-    app__lifecycle__Action:
-      type: string
-      enum:
-      - cancel
-      - complete
-      - no_show
-      title: Action
   securitySchemes:
     HTTPBearer:
       type: http

@@ -436,16 +436,6 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /**
-         * Action
-         * @enum {string}
-         */
-        Action: "hold" | "release" | "refund" | "dispute" | "resolve_release" | "resolve_refund";
-        /**
-         * Action
-         * @enum {string}
-         */
-        "Action-Input": "hold" | "release" | "refund" | "dispute" | "resolve_release" | "resolve_refund";
         /** AlertOut */
         AlertOut: {
             /** Id */
@@ -458,6 +448,11 @@ export interface components {
              */
             created_at: string;
         };
+        /**
+         * BookingAction
+         * @enum {string}
+         */
+        BookingAction: "cancel" | "complete" | "no_show";
         /** BookingOut */
         BookingOut: {
             /** Id */
@@ -485,7 +480,7 @@ export interface components {
              * Allowed Actions
              * @description Transitions the caller may make now, from the server's transition table
              */
-            allowed_actions: components["schemas"]["app__lifecycle__Action"][];
+            allowed_actions: components["schemas"]["BookingAction"][];
         };
         /**
          * BookingStatus
@@ -514,9 +509,14 @@ export interface components {
             /** Move In Kzt */
             move_in_kzt: number;
         };
+        /**
+         * DepositAction
+         * @enum {string}
+         */
+        DepositAction: "hold" | "release" | "refund" | "dispute" | "resolve_release" | "resolve_refund";
         /** DepositActionIn */
         DepositActionIn: {
-            action: components["schemas"]["Action-Input"];
+            action: components["schemas"]["DepositAction"];
         };
         /** DepositEventOut */
         DepositEventOut: {
@@ -554,7 +554,7 @@ export interface components {
             /** @description How a resolved dispute ended */
             resolution: components["schemas"]["DepositState"] | null;
             /** Allowed Actions */
-            allowed_actions: components["schemas"]["Action"][];
+            allowed_actions: components["schemas"]["DepositAction"][];
             /** Events */
             events: components["schemas"]["DepositEventOut"][];
         };
@@ -935,11 +935,6 @@ export interface components {
             /** Error Type */
             type: string;
         };
-        /**
-         * Action
-         * @enum {string}
-         */
-        app__lifecycle__Action: "cancel" | "complete" | "no_show";
     };
     responses: never;
     parameters: never;

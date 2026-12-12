@@ -8,6 +8,7 @@ import { usePageTitle } from "./components/states";
 import { useI18n } from "./i18n/i18n";
 import { AlertsPage } from "./pages/AlertsPage";
 import { LoginPage, RegisterPage } from "./pages/AuthPages";
+import { BookingPage } from "./pages/BookingPage";
 import { BookingsPage } from "./pages/BookingsPage";
 import { ListingPage } from "./pages/ListingPage";
 import { ManageListingPage, NewListingPage } from "./pages/ListerPages";
@@ -122,6 +123,14 @@ export function App() {
             element={
               <RequireRole>
                 <BookingsPage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="/bookings/:id"
+            element={
+              <RequireRole>
+                <BookingPage />
               </RequireRole>
             }
           />

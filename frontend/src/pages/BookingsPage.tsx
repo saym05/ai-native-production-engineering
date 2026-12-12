@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { api, type Booking } from "../api/client";
+import { api, type Booking, type BookingAction } from "../api/client";
+import { ACTION_KEYS, moveBooking, STATUS_KEYS } from "../components/bookingStatus";
 import { EmptyState, ErrorState, Skeleton, usePageTitle } from "../components/states";
 import { formatDateTime } from "../format";
 import { useI18n } from "../i18n/i18n";
@@ -17,7 +18,7 @@ async function loadBookings(): Promise<Booking[] | null> {
 export function BookingsPage() {
   const { lang, t } = useI18n();
   const [bookings, setBookings] = useState<Booking[] | null | "failed">(null);
-  const [cancelFailed, setCancelFailed] = useState(false);
+  const [failed, setFailed] = useState(false);
   usePageTitle(t("bookings.title"));
 
   const reload = useCallback(
@@ -32,15 +33,13 @@ export function BookingsPage() {
     void reload();
   }, [reload]);
 
-  async function cancel(bookingId: number) {
-    setCancelFailed(false);
+  async function move(bookingId: number, action: BookingAction) {
+    if (action === "no_show" && !window.confirm(t("bookings.noShowConfirm"))) return;
+    setFailed(false);
     try {
-      const { error } = await api.POST("/api/v1/bookings/{booking_id}/cancel", {
-        params: { path: { booking_id: bookingId } },
-      });
-      if (error !== undefined) setCancelFailed(true);
+      if ((await moveBooking(bookingId, action)) !== null) setFailed(true);
     } catch {
-      setCancelFailed(true);
+      setFailed(true);
     }
     await reload();
   }
@@ -48,7 +47,7 @@ export function BookingsPage() {
   return (
     <section>
       <h1>{t("bookings.title")}</h1>
-      {cancelFailed ? <ErrorState message={t("bookings.cancelFailed")} /> : null}
+      {failed ? <ErrorState message={t("bookings.actionFailed")} /> : null}
       {bookings === null ? <Skeleton label={t("common.loading")} /> : null}
       {bookings === "failed" ? (
         <ErrorState message={t("bookings.loadFailed")} onRetry={() => void reload()} />
@@ -83,15 +82,24 @@ export function BookingsPage() {
                     <Link to={`/listings/${b.listing_id}`}>
                       {t("bookings.listingRef", { id: b.listing_id })}
                     </Link>
+                    {b.side === "lister" ? (
+                      <span className="muted"> ({t("bookings.yourListing")})</span>
+                    ) : null}
                   </td>
+                  <td role="cell">{t(STATUS_KEYS[b.status])}</td>
                   <td role="cell">
-                    {t(b.status === "confirmed" ? "bookings.confirmed" : "bookings.cancelled")}
-                  </td>
-                  <td role="cell">
-                    {b.status === "confirmed" ? (
-                      <button type="button" className="secondary" onClick={() => void cancel(b.id)}>
-                        {t("bookings.cancel")}
+                    {b.allowed_actions.map((action) => (
+                      <button
+                        key={action}
+                        type="button"
+                        className="secondary"
+                        onClick={() => void move(b.id, action)}
+                      >
+                        {t(ACTION_KEYS[action])}
                       </button>
+                    ))}
+                    {b.status === "completed" ? (
+                      <Link to={`/bookings/${b.id}`}>{t("bookings.open")}</Link>
                     ) : null}
                   </td>
                 </tr>
