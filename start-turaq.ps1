@@ -15,6 +15,8 @@ function Wait-Url($url, $name) {
     throw "$name did not answer at $url. See the log files in $run"
 }
 function Invoke-Step($dir, $exe, $arguments) {
+    # Tools report progress on stderr; failures are detected by exit code instead.
+    $ErrorActionPreference = 'Continue'
     Push-Location (Join-Path $root $dir)
     try { & $exe @arguments; if ($LASTEXITCODE -ne 0) { throw "$exe $arguments failed" } }
     finally { Pop-Location }
@@ -46,7 +48,12 @@ $env:TURAQ_API_PROXY_TARGET = 'http://127.0.0.1:8000'
 
 Invoke-Step 'backend' 'uv' @('sync', '--frozen')
 Invoke-Step 'backend' 'uv' @('run', 'alembic', 'upgrade', 'head')
-if (-not (Test-Path (Join-Path $root 'frontend\node_modules'))) { Invoke-Step 'frontend' 'npm' @('ci') }
+# Install web dependencies on the first run and again whenever the lock file changes.
+$lock = Join-Path $root 'frontend\package-lock.json'
+$installed = Join-Path $root 'frontend\node_modules\.package-lock.json'
+if (-not (Test-Path $installed) -or (Get-Item $lock).LastWriteTime -gt (Get-Item $installed).LastWriteTime) {
+    Invoke-Step 'frontend' 'npm' @('ci')
+}
 
 if (-not (Test-Url 'http://127.0.0.1:8000/healthz')) {
     $api = Start-Process uv -ArgumentList 'run', 'uvicorn', 'app.main:app', '--host', '127.0.0.1', '--port', '8000' `
