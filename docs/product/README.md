@@ -1,6 +1,6 @@
 # Product Artifacts
 
-Status as of 2026-12-11. Product: Turaq (working name), long-term rentals for students and newcomers in Almaty and Astana (Track B, row 12). Direction comes from `docs/adr/0001-rentscout-reuse.md`.
+Status as of 2026-12-11 (competitor and pain-mining rows updated 2026-12-12). Product: Turaq (working name), long-term rentals for students and newcomers in Almaty and Astana (Track B, row 12). Direction comes from `docs/adr/0001-rentscout-reuse.md`.
 
 Status values:
 
@@ -16,14 +16,14 @@ Status values:
 | [design-review.md](design-review.md) | 1.2 | Done | Text review only, no mockups |
 | [eng-review.md](eng-review.md) | 1.2 | Done | Architecture input for specs (#11) |
 | [kill-criteria.md](kill-criteria.md) | 1.5 | Done | Set before any interview |
-| [competitors.md](competitors.md) | 1.5 | Missing evidence | Public facts with sources; several fields Unknown (krisha.kz listing pages blocked automated fetch) |
+| [competitors.md](competitors.md) | 1.5 | Missing evidence | Public facts with sources, including company-level unit economics; several fields still Unknown (onboarding steps, OLX fees, krisha.kz listing pages) |
 | [anti-wrapper.md](anti-wrapper.md) | 1.4 method 1 | Done | Argument only; does not prove demand |
 | [cusdev-script.md](cusdev-script.md) | 1.3 | Done | English and Russian, two personas, screener |
 | [cusdev-log.md](cusdev-log.md) | 1.3 | Template | 0 of 15 interviews recorded |
 | [cusdev-synthesis.md](cusdev-synthesis.md) | 1.3 | Template | Filled after interviews |
 | [validation/fake-door.md](validation/fake-door.md) | 1.4 method 2 | Template | Page not launched |
 | [validation/concierge-pilot.md](validation/concierge-pilot.md) | 1.4 method 3 | Template | 0 of 5 pilot users |
-| [validation/pain-mining.md](validation/pain-mining.md) | 1.4 method 4 | Template | 0 of 100 complaints coded |
+| [validation/pain-mining.md](validation/pain-mining.md) | 1.4 method 4 | Missing evidence | 0 of 100 complaints coded; automated collection from the App Store feeds was stopped (robots.txt, agent permission refusal). Offline coding script: `scripts/pain_mining/` |
 | [validation/loi-template.md](validation/loi-template.md) | 1.4 method 6 | Template | 0 of 3 LOIs signed |
 | [unit-economics.md](unit-economics.md) | 1.5 | Template | Inputs sourced or TODO |
 | [CHANGELOG.md](../../CHANGELOG.md) (repo root, public) | 1.5 | Template | 0 of 3 feedback-to-ship cycles |

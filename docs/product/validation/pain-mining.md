@@ -1,8 +1,54 @@
 # Market Pain Mining: Method
 
-- Issue: #9 (method). Collection needs its own labelled Issue.
+- Issue: #9 (method), #45 (collection)
 - Requirement: 1.4, method 4 (100+ real user complaints, 1 to 3 star reviews)
-- Status on 2026-12-11: **Method only. 0 reviews collected.**
+- Status on 2026-12-12: **0 complaints collected, 0 coded. The requirement is not met.**
+
+## Collection attempt, 2026-12-12 (Issue #45)
+
+The plan was to collect 1 to 3 star reviews from Apple's customer-reviews RSS JSON feeds (`https://itunes.apple.com/{country}/rss/customerreviews/...`). It was stopped, and no review was coded.
+
+Why it stopped:
+
+- `https://itunes.apple.com/robots.txt` (read 2026-12-12) contains `Disallow: /*/rss/*`, which covers these feeds.
+- Apple's website terms ban robots and page scraping, including getting material by means "not purposely made available through the Site" (https://www.apple.com/legal/internet-services/terms/site.html, read 2026-12-12). We did not settle whether an RSS feed counts as purposely made available. The media services terms page did not load.
+- The AI agent's permission check then refused the collector run as unauthorized access. The agent did not try another route to the same data.
+
+What ran before the robots.txt file was read: probe requests to some of these feeds, to see how many reviews they hold. Only counts were printed and no review text or name was written to disk. For example, the `kz` krisha.kz feed returned 100 reviews, 54 of them 1 to 3 stars, dated 2025-11-07 to 2026-12-01 (dates cover all ratings). These are availability counts. They are not coded complaints and do not count toward the 100.
+
+Also checked on 2026-12-12: `https://www.reddit.com/robots.txt` disallows all automated access; `https://play.google.com/robots.txt` disallows `/store/getreviews`. Other sources in this file were not checked for automated access.
+
+App Store ids found through Apple's iTunes Search API, for whoever collects (the same robots.txt disallows `/search*`, so look up any further id by hand):
+
+| App | Id | Scope |
+|---|---|---|
+| Krisha.kz | 965180355 | Kazakhstan, sale and rent |
+| OLX.kz | 663699492 | Kazakhstan, general classifieds; keep housing reviews only |
+| Недвижка.kz | 1630108222 | Kazakhstan real estate |
+| Kn.kz | 6746929154 | Kazakhstan real estate |
+| Циан | 911804296 | Russia, sale and rent |
+| Яндекс Аренда | 1638372880 | Russia, long-term rent |
+| Яндекс Недвижимость | 1020247568 | Russia, sale and rent |
+| Locals | 1003769301 | Russia, rent without agents |
+| Airbnb | 401626263 | Track B reference, mostly short stays; not evidence about long-term renting in Almaty |
+
+## How to finish
+
+A team member decides between these:
+
+1. **Collect by hand** in a browser, as this method already allows. Save `app,country,date,rating,text` (and `code`, your own reading) to `scripts/pain_mining/data/reviews.csv`, which is gitignored. Leave out names and avatars. Then run:
+
+   ```bash
+   python scripts/pain_mining/code_reviews.py scripts/pain_mining/data/reviews.csv --collected YYYY-MM-DD --out scripts/pain_mining/coding_table.csv
+   ```
+
+   The script applies inclusion rules 1, 2 and 4, assigns keyword codes, and reports how often they differ from the `code` column. It does not judge rule 3 (topic). Its keyword rules have been run only on made-up test rows, so their error on real reviews is unknown.
+2. **Get permission** from Apple, or from another platform, for automated collection.
+3. **Use an openly licensed dataset.** One candidate is https://github.com/yandex/geo-reviews-dataset-2023 (MIT, Yandex Maps reviews of organizations in Russia, January to July 2023). It is not about our competitors or Kazakhstan, so it would not by itself satisfy requirement 1.4 as written. It was not downloaded.
+
+## Findings and spec changes
+
+None. There are no coded complaints, so pain mining neither supports nor weakens any hypothesis, and it suggests no change to the specs.
 
 ## Sources
 
