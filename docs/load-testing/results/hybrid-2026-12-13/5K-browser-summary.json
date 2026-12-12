@@ -1,0 +1,128 @@
+{
+ "root_group": {
+  "name": "",
+  "path": "",
+  "id": "d41d8cd98f00b204e9800998ecf8427e",
+  "groups": {},
+  "checks": {
+   "listing detail rendered": {
+    "name": "listing detail rendered",
+    "path": "::listing detail rendered",
+    "id": "10271c373d43718a784c0fbc7f7aa499",
+    "passes": 28,
+    "fails": 0
+   },
+   "opened a listing from search": {
+    "fails": 0,
+    "name": "opened a listing from search",
+    "path": "::opened a listing from search",
+    "id": "497bf159116b3704ae886ad5214ab137",
+    "passes": 28
+   }
+  }
+ },
+ "metrics": {
+  "data_received": {
+   "count": 0,
+   "rate": 0
+  },
+  "iterations": {
+   "count": 28,
+   "rate": 0.3254986354283456
+  },
+  "browser_web_vital_lcp": {
+   "med": 694,
+   "max": 1008,
+   "p(90)": 918.8000000000001,
+   "p(95)": 962.1999999999999,
+   "avg": 707.1428571428571,
+   "min": 480,
+   "thresholds": {
+    "p(75)<2500": false
+   }
+  },
+  "vus": {
+   "max": 2,
+   "value": 1,
+   "min": 1
+  },
+  "browser_http_req_duration": {
+   "p(95)": 348.09189994999997,
+   "avg": 130.65022050931674,
+   "min": 5.898,
+   "med": 92.0769995,
+   "max": 1323.850001,
+   "p(90)": 269.12609920000017
+  },
+  "browser_web_vital_ttfb": {
+   "max": 309.59999999962747,
+   "p(90)": 198.10000000009316,
+   "p(95)": 246.9600000002887,
+   "avg": 97.39642857141527,
+   "min": 20.5,
+   "med": 83
+  },
+  "browser_http_req_failed": {
+   "fails": 322,
+   "passes": 0,
+   "value": 0
+  },
+  "browser_web_vital_fcp": {
+   "max": 1008,
+   "p(90)": 918.8000000000001,
+   "p(95)": 962.1999999999999,
+   "avg": 707.1428571428571,
+   "min": 480,
+   "med": 694
+  },
+  "vus_max": {
+   "max": 2,
+   "value": 2,
+   "min": 2
+  },
+  "browser_data_received": {
+   "count": 3258619,
+   "rate": 37881.28706717429
+  },
+  "browser_web_vital_inp": {
+   "avg": 49.02127659574468,
+   "min": 16,
+   "med": 48,
+   "max": 88,
+   "p(90)": 67.19999999999999,
+   "p(95)": 72
+  },
+  "data_sent": {
+   "count": 0,
+   "rate": 0
+  },
+  "iteration_duration": {
+   "avg": 3541.1526142857147,
+   "min": 2832.0637,
+   "med": 3473.3629,
+   "max": 4434.5766,
+   "p(90)": 3937.59853,
+   "p(95)": 4117.134085
+  },
+  "checks": {
+   "passes": 56,
+   "fails": 0,
+   "thresholds": {
+    "rate>0.95": false
+   },
+   "value": 1
+  },
+  "browser_data_sent": {
+   "rate": 2022.3230219163113,
+   "count": 173964
+  },
+  "browser_web_vital_cls": {
+   "avg": 0.08506944444444446,
+   "min": 0.08506944444444445,
+   "med": 0.08506944444444445,
+   "max": 0.08506944444444445,
+   "p(90)": 0.08506944444444445,
+   "p(95)": 0.08506944444444445
+  }
+ }
+}

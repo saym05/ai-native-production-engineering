@@ -2,7 +2,7 @@
 // Measures Core Web Vitals (LCP, FCP, INP/CLS where available) under load.
 // Run: k6 run -e WEB_URL=http://app.turaq.local -e BROWSER_VUS=2 browser.js
 import { browser } from "k6/browser";
-import { check } from "k6";
+import { check, sleep } from "k6";
 import { plan } from "./config.js";
 
 const P = plan(__ENV);
@@ -47,4 +47,5 @@ export default async function () {
   } finally {
     await page.close();
   }
+  sleep(5 + Math.random() * 5); // think time; without it two users kept the laptop's CPU at 100%
 }
