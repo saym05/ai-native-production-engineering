@@ -38,7 +38,7 @@ em{color:#4a505c;font-size:8.5pt;font-style:normal}</style><h1>Turaq: developmen
 </tbody>
 </table>
 <h2>How the repository was actually built</h2>
-<p>Interactive Claude Code sessions, each following labelled Issue, branch, proof, pull request. The orchestrator did not build it. 38 Issues, all labelled; 30 merged pull requests, each naming an Issue. All 101 commits on main come from one GitHub account.</p>
+<p>Interactive Claude Code sessions, each following labelled Issue, branch, proof, pull request. The orchestrator did not build it. 39 Issues, all labelled; 35 merged pull requests, each naming an Issue. All 101 commits on main come from one GitHub account.</p>
 <table>
 <thead>
 <tr>
@@ -49,11 +49,11 @@ em{color:#4a505c;font-size:8.5pt;font-style:normal}</style><h1>Turaq: developmen
 <tbody>
 <tr>
 <td>Backend</td>
-<td>54</td>
+<td>66</td>
 </tr>
 <tr>
 <td>Orchestrator</td>
-<td>57</td>
+<td>60</td>
 </tr>
 <tr>
 <td>Web unit</td>
@@ -237,4 +237,4 @@ em{color:#4a505c;font-size:8.5pt;font-style:normal}</style><h1>Turaq: developmen
 </table>
 <p>Browser users ran at the 5K tier only (2 Chromium users): LCP p95 896 ms, INP p95 56 ms, CLS 0.085, 56 of 56 checks.</p>
 <h2>Security</h2>
-<p>One AI-run audit (issue #66): 9 findings fixed (3 High, 6 Medium). Open: 1 High (the orchestrator is not a sandbox), 6 Medium, 13 Low. No subagent probes every pull request.</p>
+<p>One AI-run audit (issue #66): 9 findings fixed at once (3 High, 6 Medium), then 9 more the same day. Open: 1 High (the orchestrator is not a sandbox); a few Medium and Low items partly fixed or accepted. No subagent probes every pull request.</p>

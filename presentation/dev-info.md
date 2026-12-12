@@ -19,12 +19,12 @@ React 19 web app in Russian, Kazakh and English; FastAPI; PostgreSQL 17 behind P
 
 ## How the repository was actually built
 
-Interactive Claude Code sessions, each following labelled Issue, branch, proof, pull request. The orchestrator did not build it. 38 Issues, all labelled; 30 merged pull requests, each naming an Issue. All 101 commits on main come from one GitHub account.
+Interactive Claude Code sessions, each following labelled Issue, branch, proof, pull request. The orchestrator did not build it. 39 Issues, all labelled; 35 merged pull requests, each naming an Issue. All 101 commits on main come from one GitHub account.
 
 | Tests on main | Count |
 |---|---|
-| Backend | 54 |
-| Orchestrator | 57 |
+| Backend | 66 |
+| Orchestrator | 60 |
 | Web unit | 24 |
 | Browser end to end | 7 |
 
@@ -86,4 +86,4 @@ Browser users ran at the 5K tier only (2 Chromium users): LCP p95 896 ms, INP p9
 
 ## Security
 
-One AI-run audit (issue #66): 9 findings fixed (3 High, 6 Medium). Open: 1 High (the orchestrator is not a sandbox), 6 Medium, 13 Low. No subagent probes every pull request.
+One AI-run audit (issue #66): 9 findings fixed at once (3 High, 6 Medium), then 9 more the same day. Open: 1 High (the orchestrator is not a sandbox); a few Medium and Low items partly fixed or accepted. No subagent probes every pull request.
