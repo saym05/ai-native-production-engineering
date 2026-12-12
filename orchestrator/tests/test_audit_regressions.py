@@ -13,7 +13,7 @@ from typing import Any
 import pytest
 
 from orchestrator import llm, tools
-from orchestrator.config import ALLOWED_TOOLS, BASE_BRANCH, qa_env
+from orchestrator.config import ALLOWED_TOOLS, BASE_BRANCH, QA_BACKEND_CMD, qa_env
 from orchestrator.telegram_bot import Bot, spent_today
 
 HOST_SECRETS = ("TURAQ_ORCH_TELEGRAM_TOKEN", "TURAQ_ORCH_STT_API_KEY")
@@ -153,3 +153,9 @@ class _Silent:
 
     def send_message(self, chat_id: int, text: str) -> None:
         self.sent.append((chat_id, text))
+
+
+def test_qa_gate_checks_the_contract_and_the_migrations() -> None:
+    assert "alembic upgrade head" in QA_BACKEND_CMD and "alembic check" in QA_BACKEND_CMD
+    assert "scripts.export_openapi" in QA_BACKEND_CMD
+    assert "git diff --exit-code -- ../docs/specs/openapi.yaml" in QA_BACKEND_CMD

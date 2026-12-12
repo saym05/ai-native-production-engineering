@@ -33,6 +33,10 @@ spec:
           resources:
             requests: {cpu: 10m, memory: 32Mi}
             limits: {cpu: 200m, memory: 128Mi}
+          startupProbe:
+            httpGet: {path: /-/ready, port: http}
+            failureThreshold: 30
+            periodSeconds: 2
           readinessProbe:
             httpGet: {path: /-/ready, port: http}
           livenessProbe:
