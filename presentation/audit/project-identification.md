@@ -1,5 +1,7 @@
 # Project identification
 
+> Superseded on 2026-12-12. Written on 2026-12-11, before the product existed; kept as history. Current status: `requirements-matrix.md` and `missing-materials.md`.
+
 Date: 2026-12-11. Question: which repository holds the AI-Native Production Engineering final project?
 Result: **no confirmed project repository found.** `saym05/rentscout` was inspected and is most likely an earlier course assignment. It is not the final project.
 

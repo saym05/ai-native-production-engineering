@@ -1,24 +1,31 @@
 # Team speaking plan
 
-Speakers follow the four course roles. Names stay empty until the team confirms who owns what; the Q&A is individual, so each person should present the part they built (check against `git shortlog -sn` and Issue assignees).
+7 minutes, strict cutoff. Planned talk 6:25, which leaves 35 s for handovers and a slow demo. The plan has not been rehearsed by people.
 
-| Slides | Time | Role that should speak | Name |
+Names are not known to the repository. Put them into `TEAM` in `presentation/source/deck_content.py` and rerun the build scripts.
+
+| Time | Slide | Role | Speaker |
 |---|---|---|---|
-| 1-3 Product | 1:46 | Product & Growth Lead | pending |
-| 4 Architecture | 0:38 | Full-Stack & API Lead | pending |
-| 5-6 AI pipeline, skills, phone flow | 1:30 | AI & Agent Systems Engineer | pending |
-| 7 Demo | 0:58 | Whoever built the feature (presenter drives, a second person narrates) | pending |
-| 8-9 Infra and load | 1:46 | Platform, SRE & Load Lead | pending |
-| Total | 6:38 | | |
+| 0:00 to 0:10 | 1. Turaq (title) | Product & Growth | name: fill in |
+| 0:10 to 0:50 | 2. The listed rent is not what a renter pays | Product & Growth | name: fill in |
+| 0:50 to 1:45 | 3. Validation: documents are ready, interviews are not done | Product & Growth | name: fill in |
+| 1:45 to 2:25 | 4. Application architecture | Full-Stack & API | name: fill in |
+| 2:25 to 3:10 | 5. How every change was built | AI & Agent Systems | name: fill in |
+| 3:10 to 3:45 | 6. Orchestrator: coded and tested, not yet run for real | AI & Agent Systems | name: fill in |
+| 3:45 to 4:45 | 7. Demo: compare flats by what they cost | Full-Stack & API | name: fill in |
+| 4:45 to 5:25 | 8. Production-shaped on one laptop, not in the cloud | Platform, SRE & Load | name: fill in |
+| 5:25 to 6:25 | 9. Load test: errors under 1%, latency fails from 50K | Platform, SRE & Load | name: fill in |
 
-Handover lines should be one short sentence ("Now [name] will show how the code is built.") and are already counted in each block's time.
+| Role | Speaker | Talk time |
+|---|---|---|
+| Product & Growth | name: fill in | 1:45 |
+| Full-Stack & API | name: fill in | 1:40 |
+| AI & Agent Systems | name: fill in | 1:20 |
+| Platform, SRE & Load | name: fill in | 1:40 |
 
-Rehearsal checklist
-- Two timed run-throughs with a stopwatch; record the result here.
-- One run with the live demo failing on purpose, to practice the switch to the backup recording.
-- Each speaker answers three questions from `professor-questions.md` about their own area without notes.
+## Rules for the day
 
-| Rehearsal | Date | Duration | Notes |
-|---|---|---|---|
-| 1 | | | |
-| 2 | | | |
+- One person drives the slides and the demo laptop. Speakers do not touch it during handovers.
+- At 5:25 the infrastructure part must start. If the demo is late, switch to slide 7 and narrate the screenshot.
+- At 6:30 go to the last sentence of slide 9, whatever is left.
+- Q&A is 3 minutes and questions go to each person. Everyone prepares their own block in `professor-questions.md`.

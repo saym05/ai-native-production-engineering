@@ -1,5 +1,7 @@
 # Action plan to 17 December 2026
 
+> Superseded on 2026-12-12. Written on 2026-12-11, before the product existed; kept as history. Current status: `requirements-matrix.md` and `missing-materials.md`.
+
 Written 2026-12-11, six days before the deadline (17 Dec 23:59; later commits do not count). Current evidence coverage is 1.4% weighted (`requirements-matrix.md` section E). That figure measures inspectable evidence, not a grade.
 
 Every task below produces real evidence or nothing. No interview, user count, deployment, or load result may be written unless it happened.

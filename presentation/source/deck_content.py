@@ -60,8 +60,8 @@ SLIDES = [
         "shot": "assets/screens/demo-card-flagged.png",
         "shot_caption": "One listing card from the real app",
         "ev": ["P1", "D1"],
-        "notes": "This is Turaq: long-term rentals in Almaty where you see the full monthly cost in tenge before you call anyone. We go through the product, how it was built, one feature, and the infrastructure.",
-        "notes_ru": "Это Turaq: долгосрочная аренда в Алматы, где полная стоимость в месяц в тенге видна до звонка. Расскажем про продукт, про то, как он сделан, покажем одну функцию и инфраструктуру.",
+        "notes": "This is Turaq: long-term rentals in Almaty with the full monthly cost in tenge. Product, process, one feature, infrastructure.",
+        "notes_ru": "Это Turaq: долгосрочная аренда в Алматы с полной стоимостью в месяц в тенге. Продукт, процесс, одна функция, инфраструктура.",
     },
     {
         "id": "s2", "section": "product", "seconds": 40, "layout": "problem",

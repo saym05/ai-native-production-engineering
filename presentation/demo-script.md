@@ -1,27 +1,40 @@
-# Demo script (single feature, 0:58)
+# Demo script
 
-Status: feature not selected yet. Choose it from the top validated pain in `docs/product/cusdev-synthesis.md`. Do not choose login, sign-up, settings or a plain list/CRUD page.
+One feature: compare flats by what they cost. 60 seconds on slide 7. All listings are invented and titled DEMO.
 
-| Field | Fill in |
-|---|---|
-| Feature | |
-| Validated pain it answers (quote + interview ID) | |
-| Environment and URL | prod or dev, exact URL |
-| Starting state | which account, which data already loaded, which tab is open |
-| Step 1 | |
-| Step 2 | |
-| Step 3 | |
-| Step 4 (optional) | |
-| Expected result on screen | |
-| One sentence on why it matters | |
-| Backup | `assets/demo-backup.mp4` (real recording) and 3 screenshots |
+## Before the defense
 
-Timing: 0:05 context, 0:40 actions, 0:13 result and why it matters.
+1. Start Docker Desktop. It needs a minute after a reboot.
+2. From the repository root run `.\start-turaq.ps1 -SeedDemo` once. It starts PostgreSQL, the API on port 8000 and the web app on port 5173, then creates 12 demo listings.
+3. Do not pass `-SeedDemo` again on the same database. A second seed duplicates every card. After the first time use `.\start-turaq.ps1`.
+4. Open http://localhost:5173, switch the language to English, stay signed out.
+5. Rehearse the search once. With one seed on an empty database it returns exactly three cards. An older database returns more; the three below still appear.
+6. Zoom the browser so all three cards are visible on the projector. Close chat and mail windows.
 
-Before the defense
-1. Log in and load the starting state 10 minutes before; keep the tab open.
-2. Clear notifications, zoom the browser to 125% for the projector.
-3. Test the backup video plays offline from the laptop.
-4. Agree a code word for "switch to backup".
+## The 60 seconds
 
-Never stage a result that the real app does not produce. If the feature is not working on the day, show the recording and say it is a recording.
+| Time | Action | Say |
+|---|---|---|
+| 0:00 | District `Almaly`, Max monthly total `320000`, sort stays "Monthly total, lowest first", press Search | "No login. I want Almaly, at most 320 000 tenge a month, everything included." |
+| 0:12 | Point at the first card | "The rent says 165 000. You would pay 190 000." |
+| 0:25 | Point at the second card and its warning | "This owner did not state utilities. We mark the price as incomplete and do not show it as cheap." |
+| 0:40 | Point at its move-in line | "Rent 225 000, but 562 500 on the first day: month, deposit and commission." |
+| 0:52 | Stop | "That is the feature. Everything else exists to keep these numbers honest." |
+
+Expected numbers: totals 190 000, 225 000 plus utilities, 310 000; move-in 437 500, 562 500, 737 500 KZT.
+
+Do not open sign-up, booking or the lister form. The brief asks for one feature.
+
+## If it fails
+
+| Problem | Do this | Time limit |
+|---|---|---|
+| Page does not load or search errors | Go back to slide 7 and narrate the screenshot; it shows the same three cards | Decide within 10 s |
+| Wrong or extra cards | Use the screenshot; do not debug on stage | 10 s |
+| Laptop or projector fails | Present `final_presentation.pdf` from another laptop; slide 7 has the screenshot | |
+
+Say plainly that you are showing a screenshot taken on 2026-12-12 from the local app with invented data.
+
+## After
+
+`.\stop-turaq.ps1` stops the app.
