@@ -1,42 +1,59 @@
 # Final QA report
 
-Date: 2026-12-11. Scope: presentation files as built from `source/` with no project evidence yet. This report covers the quality of the presentation files only; it says nothing about the engineering project, which has no committed evidence.
+Date: 2026-12-12. Scope: the presentation files under `presentation/`, built from `source/`. This report says nothing about the quality of the product beyond what `requirements-matrix.md` records.
 
 ## Checks performed
 
 | Check | Method | Result |
 |---|---|---|
-| Section order (Product, Arch + AI, 1 demo, Infra + load) | slide list in `source/deck_content.py` | Pass |
-| Time budget | build step sums per-slide seconds, fails above 420 s | Pass: 6:38 planned. Not rehearsed by people yet |
-| One feature demo only | slide 7 only demo slide | Pass (feature not chosen yet) |
-| Invented numbers | every result slot shows Missing evidence / untested; register in `evidence-register.md` | Pass |
-| Text overflow / clipping, HTML | Playwright at 1920x1136, 1920x1080, 1366x768, 1280x720, 2560x1440; element bounds vs footer | Pass, 0 overflow |
-| Console errors, failed requests, offline | Playwright from file:// | Pass: 0 errors, 0 network requests; fonts bundled locally |
-| PDF export | Playwright print, 9 pages 1920x1080, PyMuPDF render of every page | Pass |
+| Section order (Product, Architecture and AI process, one demo, Infrastructure and load) | slide list in `source/deck_content.py` | Pass |
+| Time budget | `build.py` sums per-slide seconds and fails above 420 s | 6:25 planned. Not rehearsed by people |
+| One feature demo only | slide 7 is the only demo slide | Pass |
+| Claims have sources | `source/evidence.py` fails on a slide ID without a row or a missing file | Pass, 38 rows. The check proves a source exists, not that each sentence matches it; that was a manual reading |
+| HTML overflow and clipping | `shots.mjs` at 1920x1136, 1920x1080, 1366x768, 1280x720, 2560x1440 | Pass, no overflow reported |
+| Keyboard, reduced motion, offline | Playwright from `file://` with the network off: ArrowRight, PageDown, ArrowLeft, End, Home | Pass: navigation works, 0 running animations with reduced motion, 0 network requests, 0 script errors |
+| Deck PDF | Playwright print, every page rendered with PyMuPDF and viewed | Pass, 9 pages |
 | PPTX validity | pptx skill `validate.py` | Pass |
-| PPTX visual | LibreOffice render of all 9 slides | Pass after fixes (title/lead overlap, chip collisions, label wrap) |
-| PPTX editability | native text boxes, tables, freeform connectors, notes pane | Pass. No images used |
-| PDF / PPTX / HTML consistency | same content source and diagram geometry for all three | Pass. Font differs by design: Geist in HTML/PDF, Calibri in PPTX |
-| Contrast | ux-ui-agent-skills `contrast.py` | Muted grey failed (4.47:1), fixed to #5c6370 (5.59:1). Other pairs 6.3:1 to 16.6:1 |
-| Emoji and em/en dashes | `check_no_emoji.py` + Python scan of all .md | Pass |
-| Reduced motion and print | CSS `prefers-reduced-motion`; print media disables all animation | Pass (verified via PDF output and reduced-motion screenshots) |
-| Infographic page limit | PyMuPDF page count | product-info 2, dev-info 2, infra-info 2 (limit 3) |
-| Secrets | gitleaks dir + git, pre-commit hook | Pass: no leaks |
-| Independent design review | `ux-ui-agent-skills:design-critic` agent on rendered pages | 8 defects reported; 6 fixed (product name colour, per-row chip noise, load table styling, vertical balance, infra label size, PPTX hairlines), 2 already fixed in a newer render |
+| PPTX rendering | LibreOffice headless to PDF, all 9 slides viewed | Pass |
+| PPTX editability | native text boxes, tables, shapes, connectors and one bar chart; app and Grafana screenshots are pictures; speaker notes on 9 of 9 slides | Pass |
+| Summaries | page count with PyMuPDF, pages viewed | product 3, development 3, infrastructure 2 (limit 3 each) |
+| Personal data and secrets | pattern scan of text files, PDF text and metadata, PPTX XML; screenshots viewed | One local drive path in an older audit file, removed. No email address, user name or token found |
 
-## Not performed
+## Fixes made during QA
 
-- Live projector test and human rehearsal timing.
-- Animation frame-rate profiling (only transform/opacity animations and one rAF loop are used).
-- Screenshots of the real product, GitHub evidence, dashboards or load tests: none exist yet.
-- Hyperlink check: the deck has no external links.
-- Spelling review of Russian notes by a native speaker.
+- Load slide: the fixes list and caption overflowed; rows were laid out side by side.
+- Infrastructure slide: diagram height reduced so the result row fits.
+- PPTX: theme shadows removed from shapes; chips widened.
+- Design review (below): larger diagram sub-labels and status chips, a chart caption that states what the curve shows.
 
-## Known limitations
+## Design review
 
-- PPTX uses Calibri; Geist is bundled as TTF in `assets/fonts/` if the team wants to install it.
-- PPTX caption chips are positioned by estimated text width and may shift slightly in PowerPoint.
+Skill `ux-ui-agent-skills:design-review`, applied to the rendered slides by the same agent that built them, so it is a self-review and not an independent one. Scores are judgments, not measurements.
 
-## Update 2026-12-11 (project audit)
+| Dimension | Weight | Score of 10 |
+|---|---|---|
+| Visual hierarchy | 20% | 8 |
+| Consistency | 20% | 8 |
+| Accessibility | 20% | 7 |
+| Usability | 20% | 8 |
+| Responsiveness | 10% | 6 |
+| Performance | 10% | 9 |
+| Weighted | | 7.7 |
 
-The project search found no confirmed project repository (`project-identification.md`), so slide content was not changed and the deck exports were not rebuilt. Audit files updated: requirements matrix (five status values, coverage), evidence register (candidate repository section), missing materials, and a new action plan.
+Contrast, computed from the WCAG formula: muted grey on page 5.59:1, secondary text 7.49:1, blue on page 6.27:1, white on blue 6.78:1, orange on tint 6.54:1. The kit's `check_no_emoji.py` passed on `index.html` and `styles.css`.
+
+| Severity | Finding | Action |
+|---|---|---|
+| Major | Diagram sub-labels and chips were small for a projected room | Enlarged |
+| Major | Grafana axis labels on slide 9 cannot be read from a seat | Caption now states the reading; the table above carries the numbers |
+| Minor | Diagram sub-labels and footnotes remain the smallest text | Left; speakers do not rely on them |
+| Minor | Fixed 16:9 canvas, not designed for phones | Left; the deck is for a projector |
+| Enhancement | Screenshot text on slide 7 is small | The live demo is zoomed; the slide is the fallback |
+
+## Not checked
+
+- Rendering in Microsoft PowerPoint or Keynote; only LibreOffice was available.
+- A real projector.
+- Screen reader use of the HTML deck or the PPTX.
+- Spoken timing with the team.
+- Russian wording by a native speaker.

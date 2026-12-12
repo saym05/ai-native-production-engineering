@@ -88,7 +88,7 @@ def box(slide, x, y, w, h, fill=WHITE, line=LINE, dash=False, width=1.25, name=N
 
 
 def chip_width(status):
-    return 18 + len(C.STATUS_LABEL[status]) * 9.4
+    return 26 + len(C.STATUS_LABEL[status]) * 10
 
 
 def chip(slide, x, y, status):

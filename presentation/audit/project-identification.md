@@ -12,7 +12,7 @@ Result: **no confirmed project repository found.** `saym05/rentscout` was inspec
 | GitHub repos owned by the account | `gh repo list` | 2 repos: `ai-native-production-engineering` (this one) and `rentscout` |
 | GitHub orgs and collaborator repos | `gh api user/orgs`, `user/repos?affiliation=collaborator,organization_member` | none |
 | PRs and Issues involving the account | `gh search prs/issues --involves` | only these two repos |
-| Local drive `D:\` (FinMate excluded) | file-name search for course terms, AGENTS.md, k6, Terraform, Helm, cusdev, orchestrator; text search for course name and `final-project-requirements` | no course material outside this folder. `D:\track` is an unrelated time-tracker backend (3 commits, 2026-10-19). `D:\Uni\final project` belongs to the MAR 313 marketing course |
+| Local drive `D:\` (FinMate excluded) | file-name search for course terms, AGENTS.md, k6, Terraform, Helm, cusdev, orchestrator; text search for course name and `final-project-requirements` | no course material outside this folder. `D:\track` is an unrelated time-tracker backend (3 commits, 2026-10-19). a local course folder belongs to the MAR 313 marketing course |
 | `D:\` root phone screenshots | names only, not opened | several are dated 2026-11-02, the day the rentscout Issues were opened. Possibly related; the owner should say |
 
 ## rentscout (cloned read-only, commit `73b7244`, 2026-10-20)
