@@ -22,6 +22,7 @@ flowchart LR
 |---|---|---|
 | Frontend | React, TypeScript, Vite | Talks to the API only through the generated client |
 | API | FastAPI, SQLAlchemy 2, Alembic, Pydantic v2 | `backend/app`; OpenAPI 3.1 generated and committed as `docs/specs/openapi.yaml` |
+| Domain rules | Pure modules `costs.py`, `lifecycle.py`, `escrow.py`, `insight.py` | No I/O; transition tables and arithmetic are unit tested on their own |
 | Database | PostgreSQL 17 | Constraints enforce invariants (positive rent, one confirmed booking per slot) |
 | Auth | Argon2id password hashes, HS256 JWT bearer tokens | Object-level checks on every owner-scoped route |
 | Notifications | Outbox table + background delivery | API requests never wait on Telegram |
@@ -37,3 +38,6 @@ flowchart LR
 | Telegram down | Outbox rows stay unsent and are retried up to 5 times |
 | Two renters book one slot | Partial unique index; one gets 201, the other 409 |
 | Database down | `/readyz` returns 503, pod leaves the load balancer |
+| Two transitions on one viewing or deposit | Row lock (`SELECT ... FOR UPDATE`); the second sees the new state and gets 409 |
+| Repeated deposit request | Same `Idempotency-Key` returns the current record and writes nothing |
+| Too few comparable listings | Price insight answers `not_enough_data` |

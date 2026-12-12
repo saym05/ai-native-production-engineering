@@ -12,6 +12,14 @@ const KNOWN_DETAILS: Partial<Record<string, Key>> = {
   "Listing is archived": "error.archived",
   "Listing not found": "detail.missing",
   "Not authenticated": "error.session",
+  "The viewing has not started yet": "error.notStarted",
+  "The viewing has already started": "error.alreadyStarted",
+  "This viewing can no longer be changed": "error.changed",
+  "This deposit cannot change that way now": "error.changed",
+  "A deposit already exists": "error.changed",
+  "You have already reviewed this viewing": "error.alreadyReviewed",
+  "The review window has closed": "error.reviewClosed",
+  "This listing asks for no deposit": "deposit.noneRequired",
 };
 
 /** The request field named by the first FastAPI validation error, if any. */

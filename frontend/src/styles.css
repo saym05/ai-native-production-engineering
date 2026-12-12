@@ -602,6 +602,18 @@ button:disabled {
   }
 }
 
+.review h3 {
+  margin-bottom: 0;
+}
+.history {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+}
+.table td button + button,
+.table td button + a {
+  margin-inline-start: var(--space-2);
+}
+
 /* Bookings table: rows become stacked blocks on narrow screens (roles are set in the markup) */
 .table {
   border-collapse: collapse;

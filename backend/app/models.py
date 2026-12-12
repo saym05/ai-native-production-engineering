@@ -41,6 +41,24 @@ class ListingStatus(enum.StrEnum):
 class BookingStatus(enum.StrEnum):
     confirmed = "confirmed"
     cancelled = "cancelled"
+    completed = "completed"
+    no_show = "no_show"
+
+
+class Side(enum.StrEnum):
+    """The two parties of a booking."""
+
+    renter = "renter"
+    lister = "lister"
+
+
+class DepositState(enum.StrEnum):
+    initiated = "initiated"
+    held = "held"
+    released_to_lister = "released_to_lister"
+    refunded_to_renter = "refunded_to_renter"
+    disputed = "disputed"
+    resolved = "resolved"
 
 
 class User(Base):
@@ -137,7 +155,55 @@ class Booking(Base):
         Enum(BookingStatus, name="booking_status"), default=BookingStatus.confirmed
     )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     slot: Mapped[ViewingSlot] = relationship()
+
+
+class Review(Base):
+    """One per side of a completed viewing. Visibility rules live in app/lifecycle.py."""
+
+    __tablename__ = "reviews"
+    __table_args__ = (
+        UniqueConstraint("booking_id", "author_side", name="uq_review_booking_side"),
+        CheckConstraint("rating >= 1 AND rating <= 5", name="ck_review_rating"),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    booking_id: Mapped[int] = mapped_column(ForeignKey("bookings.id", ondelete="CASCADE"))
+    author_side: Mapped[Side] = mapped_column(Enum(Side, name="booking_side"))
+    rating: Mapped[int] = mapped_column(Integer)
+    text: Mapped[str] = mapped_column(String(500))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class Deposit(Base):
+    """SANDBOX escrow of one completed viewing. No money moves (app/escrow.py)."""
+
+    __tablename__ = "deposits"
+    __table_args__ = (CheckConstraint("amount_kzt > 0", name="ck_deposit_amount"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    # No cascade: a booking with a deposit history cannot be deleted.
+    booking_id: Mapped[int] = mapped_column(ForeignKey("bookings.id"), unique=True)
+    amount_kzt: Mapped[int] = mapped_column(Integer)
+    state: Mapped[DepositState] = mapped_column(Enum(DepositState, name="deposit_state"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, onupdate=now)
+
+
+class DepositEvent(Base):
+    """Append-only: a database trigger refuses UPDATE and DELETE (migration 0005)."""
+
+    __tablename__ = "deposit_events"
+    __table_args__ = (
+        UniqueConstraint("deposit_id", "idempotency_key", name="uq_deposit_event_key"),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    deposit_id: Mapped[int] = mapped_column(ForeignKey("deposits.id"))
+    idempotency_key: Mapped[str] = mapped_column(String(64))
+    action: Mapped[str] = mapped_column(String(20))
+    from_state: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    to_state: Mapped[str] = mapped_column(String(20))
+    actor_side: Mapped[Side] = mapped_column(Enum(Side, name="booking_side"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 
 class PriceAlert(Base):

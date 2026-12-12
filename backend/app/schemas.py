@@ -11,7 +11,9 @@ from pydantic import (
     model_validator,
 )
 
-from app.models import BookingStatus, ListingStatus, Role
+from app.escrow import DepositAction
+from app.lifecycle import BookingAction
+from app.models import BookingStatus, DepositState, ListingStatus, Role, Side
 
 KZT = Annotated[int, Field(ge=0, le=100_000_000, description="Amount in Kazakhstani tenge")]
 
@@ -138,6 +140,22 @@ class ListingPage(BaseModel):
     page_size: int
 
 
+class PriceInsightOut(BaseModel):
+    """Computed from other active listings; not a valuation and not a model."""
+
+    model_config = ConfigDict(from_attributes=True)
+    status: Literal["ok", "not_enough_data"]
+    scope: Literal["district", "city"] | None
+    sample_size: int
+    min_sample: int
+    median_total_kzt: int | None
+    percentile: int | None = Field(
+        description="Share of comparables that are cheaper; null when utilities are unknown"
+    )
+    suggested_rent_min_kzt: int | None
+    suggested_rent_max_kzt: int | None
+
+
 class SlotIn(BaseModel):
     starts_at: AwareDatetime
     ends_at: AwareDatetime
@@ -159,6 +177,63 @@ class BookingOut(BaseModel):
     starts_at: datetime
     status: BookingStatus
     created_at: datetime
+    completed_at: datetime | None
+    side: Side = Field(description="The caller's side of this booking")
+    allowed_actions: list[BookingAction] = Field(
+        description="Transitions the caller may make now, from the server's transition table"
+    )
+
+
+class ReviewIn(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+    rating: int = Field(ge=1, le=5)
+    text: str = Field(min_length=1, max_length=500)
+
+
+class ReviewOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    author_side: Side
+    rating: int
+    text: str
+    created_at: datetime
+
+
+class ReviewsOut(BaseModel):
+    """What the caller may see of the two reviews of one viewing."""
+
+    booking_id: int
+    mine: ReviewOut | None
+    theirs: ReviewOut | None = Field(
+        description="Null until both sides have reviewed or the review window has passed"
+    )
+    can_review: bool
+    window_ends_at: datetime | None
+
+
+class DepositActionIn(BaseModel):
+    action: DepositAction
+
+
+class DepositEventOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    action: str
+    from_state: DepositState | None
+    to_state: DepositState
+    actor_side: Side
+    created_at: datetime
+
+
+class DepositOut(BaseModel):
+    """A SANDBOX record. No money moves and no payment provider is connected."""
+
+    sandbox: Literal[True]
+    notice: str
+    booking_id: int
+    amount_kzt: int = Field(description="The listing's deposit when the record was created")
+    state: DepositState
+    resolution: DepositState | None = Field(description="How a resolved dispute ended")
+    allowed_actions: list[DepositAction]
+    events: list[DepositEventOut]
 
 
 class AlertOut(BaseModel):

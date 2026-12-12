@@ -108,6 +108,23 @@ export interface paths {
         patch: operations["updateListing"];
         trace?: never;
     };
+    "/api/v1/listings/{listing_id}/price-insight": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Price Insight */
+        get: operations["getPriceInsight"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/listings/{listing_id}/nearby": {
         parameters: {
             query?: never;
@@ -201,8 +218,28 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Mine */
+        /**
+         * Mine
+         * @description Viewings the caller booked, and viewings booked on the caller's listings.
+         */
         get: operations["listMyBookings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{booking_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get One */
+        get: operations["getBooking"];
         put?: never;
         post?: never;
         delete?: never;
@@ -222,6 +259,102 @@ export interface paths {
         put?: never;
         /** Cancel */
         post: operations["cancelBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{booking_id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Complete */
+        post: operations["completeBooking"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{booking_id}/no-show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** No Show */
+        post: operations["markNoShow"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{booking_id}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Reviews */
+        get: operations["getReviews"];
+        put?: never;
+        /** Create Review */
+        post: operations["createReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{booking_id}/deposit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get One
+         * @description SANDBOX: no money moves.
+         */
+        get: operations["getSandboxDeposit"];
+        put?: never;
+        /**
+         * Create
+         * @description SANDBOX: records a deposit for a completed viewing. No money moves.
+         */
+        post: operations["createSandboxDeposit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{booking_id}/deposit/transitions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move
+         * @description SANDBOX: changes the state of the record. No money moves.
+         */
+        post: operations["moveSandboxDeposit"];
         delete?: never;
         options?: never;
         head?: never;
@@ -315,6 +448,11 @@ export interface components {
              */
             created_at: string;
         };
+        /**
+         * BookingAction
+         * @enum {string}
+         */
+        BookingAction: "cancel" | "complete" | "no_show";
         /** BookingOut */
         BookingOut: {
             /** Id */
@@ -334,12 +472,21 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Completed At */
+            completed_at: string | null;
+            /** @description The caller's side of this booking */
+            side: components["schemas"]["Side"];
+            /**
+             * Allowed Actions
+             * @description Transitions the caller may make now, from the server's transition table
+             */
+            allowed_actions: components["schemas"]["BookingAction"][];
         };
         /**
          * BookingStatus
          * @enum {string}
          */
-        BookingStatus: "confirmed" | "cancelled";
+        BookingStatus: "confirmed" | "cancelled" | "completed" | "no_show";
         /** CostBreakdown */
         CostBreakdown: {
             /** Rent Kzt */
@@ -362,6 +509,60 @@ export interface components {
             /** Move In Kzt */
             move_in_kzt: number;
         };
+        /**
+         * DepositAction
+         * @enum {string}
+         */
+        DepositAction: "hold" | "release" | "refund" | "dispute" | "resolve_release" | "resolve_refund";
+        /** DepositActionIn */
+        DepositActionIn: {
+            action: components["schemas"]["DepositAction"];
+        };
+        /** DepositEventOut */
+        DepositEventOut: {
+            /** Action */
+            action: string;
+            from_state: components["schemas"]["DepositState"] | null;
+            to_state: components["schemas"]["DepositState"];
+            actor_side: components["schemas"]["Side"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * DepositOut
+         * @description A SANDBOX record. No money moves and no payment provider is connected.
+         */
+        DepositOut: {
+            /**
+             * Sandbox
+             * @constant
+             */
+            sandbox: true;
+            /** Notice */
+            notice: string;
+            /** Booking Id */
+            booking_id: number;
+            /**
+             * Amount Kzt
+             * @description The listing's deposit when the record was created
+             */
+            amount_kzt: number;
+            state: components["schemas"]["DepositState"];
+            /** @description How a resolved dispute ended */
+            resolution: components["schemas"]["DepositState"] | null;
+            /** Allowed Actions */
+            allowed_actions: components["schemas"]["DepositAction"][];
+            /** Events */
+            events: components["schemas"]["DepositEventOut"][];
+        };
+        /**
+         * DepositState
+         * @enum {string}
+         */
+        DepositState: "initiated" | "held" | "released_to_lister" | "refunded_to_renter" | "disputed" | "resolved";
         /**
          * FunnelEventIn
          * @description Closed lists only, so free text (and with it personal data) cannot be stored.
@@ -564,6 +765,34 @@ export interface components {
             /** Distance M */
             distance_m: number;
         };
+        /**
+         * PriceInsightOut
+         * @description Computed from other active listings; not a valuation and not a model.
+         */
+        PriceInsightOut: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "not_enough_data";
+            /** Scope */
+            scope: ("district" | "city") | null;
+            /** Sample Size */
+            sample_size: number;
+            /** Min Sample */
+            min_sample: number;
+            /** Median Total Kzt */
+            median_total_kzt: number | null;
+            /**
+             * Percentile
+             * @description Share of comparables that are cheaper; null when utilities are unknown
+             */
+            percentile: number | null;
+            /** Suggested Rent Min Kzt */
+            suggested_rent_min_kzt: number | null;
+            /** Suggested Rent Max Kzt */
+            suggested_rent_max_kzt: number | null;
+        };
         /** Problem */
         Problem: {
             /** Detail */
@@ -582,11 +811,52 @@ export interface components {
             display_name: string;
             role: components["schemas"]["Role"];
         };
+        /** ReviewIn */
+        ReviewIn: {
+            /** Rating */
+            rating: number;
+            /** Text */
+            text: string;
+        };
+        /** ReviewOut */
+        ReviewOut: {
+            author_side: components["schemas"]["Side"];
+            /** Rating */
+            rating: number;
+            /** Text */
+            text: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * ReviewsOut
+         * @description What the caller may see of the two reviews of one viewing.
+         */
+        ReviewsOut: {
+            /** Booking Id */
+            booking_id: number;
+            mine: components["schemas"]["ReviewOut"] | null;
+            /** @description Null until both sides have reviewed or the review window has passed */
+            theirs: components["schemas"]["ReviewOut"] | null;
+            /** Can Review */
+            can_review: boolean;
+            /** Window Ends At */
+            window_ends_at: string | null;
+        };
         /**
          * Role
          * @enum {string}
          */
         Role: "renter" | "lister";
+        /**
+         * Side
+         * @description The two parties of a booking.
+         * @enum {string}
+         */
+        Side: "renter" | "lister";
         /** SlotIn */
         SlotIn: {
             /**
@@ -984,6 +1254,46 @@ export interface operations {
             };
         };
     };
+    getPriceInsight: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                listing_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PriceInsightOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     getNearby: {
         parameters: {
             query?: never;
@@ -1273,7 +1583,7 @@ export interface operations {
             };
         };
     };
-    cancelBooking: {
+    getBooking: {
         parameters: {
             query?: never;
             header?: never;
@@ -1295,6 +1605,448 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancelBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    completeBooking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    markNoShow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getReviews: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewsOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    createReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewsOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getSandboxDeposit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepositOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    createSandboxDeposit: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Repeating a request with the same key changes nothing */
+                "Idempotency-Key": string;
+            };
+            path: {
+                booking_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepositOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    moveSandboxDeposit: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Repeating a request with the same key changes nothing */
+                "Idempotency-Key": string;
+            };
+            path: {
+                booking_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DepositActionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DepositOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

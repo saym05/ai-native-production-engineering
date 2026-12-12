@@ -14,7 +14,7 @@ This is a hypothesis. No customer interviews have been recorded yet (see [Projec
 
 Every listing has a `monthly_total_kzt` computed from rent, utilities, deposit and commission, and search sorts and filters on that total. A listing with unknown utilities is flagged as incomplete instead of being presented as cheap. The maths is pure code in [`backend/app/costs.py`](backend/app/costs.py).
 
-Around it: listing creation for owners, search by city, budget, rooms and distance, viewing slots with booking (no double booking), price-change alerts over Telegram, and nearby places from OpenStreetMap. The interface is in Russian, Kazakh and English (the Russian and Kazakh text still needs [native-speaker review](docs/product/localisation.md)), and a listing can be shared with its full monthly cost.
+Around it: listing creation for owners, search by city, budget, rooms and distance, viewing slots with booking (no double booking), price-change alerts over Telegram, nearby places from OpenStreetMap, a viewing lifecycle with two-sided reviews, a deposit escrow that is a sandbox only (no money moves), and a price comparison with similar listings. The interface is in Russian, Kazakh and English (the Russian and Kazakh text still needs [native-speaker review](docs/product/localisation.md)), and a listing can be shared with its full monthly cost.
 
 ## Architecture
 

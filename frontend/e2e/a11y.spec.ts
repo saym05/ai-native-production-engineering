@@ -33,6 +33,9 @@ const SCANS: Scan[] = [
   { name: "login", path: () => "/login", as: "anonymous" },
   { name: "register", path: () => "/register", as: "anonymous" },
   { name: "bookings", path: () => "/bookings", as: "renter" },
+  { name: "bookings-lister", path: () => "/bookings", as: "lister" },
+  { name: "viewing-renter", path: (s) => `/bookings/${s.completedBookingId}`, as: "renter" },
+  { name: "viewing-lister", path: (s) => `/bookings/${s.completedBookingId}`, as: "lister" },
   { name: "alerts", path: () => "/alerts", as: "renter" },
   { name: "lister-new", path: () => "/lister/new", as: "lister" },
   { name: "lister-manage", path: (s) => `/lister/listings/${s.listingId}`, as: "lister" },
@@ -172,7 +175,8 @@ test("a narrow 320px screen never scrolls sideways", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   for (const lang of LANGS) {
     await prepare(page, lang, data.renterToken);
-    for (const path of ["/", `/listings/${data.listingId}`, "/bookings", "/alerts", "/register"]) {
+    const paths = ["/", `/listings/${data.listingId}`, "/bookings", "/alerts", "/register"];
+    for (const path of [...paths, `/bookings/${data.completedBookingId}`]) {
       await page.goto(path);
       await settled(page);
       // System fonts differ per platform, so also check with a wide one.
