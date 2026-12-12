@@ -4,10 +4,10 @@ import threading
 from datetime import UTC, datetime, timedelta
 
 from fastapi.testclient import TestClient
-from sqlalchemy import select
+from sqlalchemy import event, select
 
 from app.db import get_session
-from app.models import Notification
+from app.models import Listing, Notification
 from tests.conftest import auth_headers
 
 ALMATY = {
@@ -250,3 +250,35 @@ def test_unhandled_error_is_logged_with_route_and_status(caplog) -> None:  # typ
         app.router.routes[:] = [
             rt for rt in app.router.routes if getattr(rt, "path", "") != "/api/v1/_test/boom"
         ]
+
+
+def test_geo_search_loads_only_the_requested_page(
+    client: TestClient, lister: dict[str, str]
+) -> None:
+    """Regression for #54: geo search must paginate in SQL, not load every match into memory."""
+    for i in range(5):
+        listing(client, lister, title=f"geo {i}", lat=43.238 + i * 0.001, lng=76.945)
+    loaded: list[int] = []
+
+    def on_load(target: Listing, _context: object) -> None:
+        loaded.append(target.id)
+
+    event.listen(Listing, "load", on_load)
+    try:
+        body = client.get(
+            "/api/v1/listings",
+            params={
+                "near_lat": 43.238,
+                "near_lng": 76.945,
+                "radius_km": 2,
+                "sort": "distance",
+                "page": 2,
+                "page_size": 2,
+            },
+        ).json()
+    finally:
+        event.remove(Listing, "load", on_load)
+    assert body["total"] == 5
+    assert [i["title"] for i in body["items"]] == ["geo 2", "geo 3"]
+    assert body["items"][0]["distance_km"] == 0.22
+    assert len(loaded) <= 2
