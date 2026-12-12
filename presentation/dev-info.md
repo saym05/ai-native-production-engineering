@@ -6,7 +6,7 @@ Part 2 of the rubric, 40%. State of main on 2026-12-12. Not part of the 7 minute
 
 ![Application architecture](assets/diagrams/app.png)
 
-React 19 web app in Russian, Kazakh and English; FastAPI; PostgreSQL 17 behind PgBouncer. No cache or queue service. Price alerts go through an outbox table. The product has no AI feature.
+React 19 web app in Russian, Kazakh and English; FastAPI; PostgreSQL 17 behind PgBouncer. No cache or message broker. Price alerts go into an outbox table that a separate worker process delivers. The product has no AI feature.
 
 ## The four pillars
 
@@ -37,16 +37,16 @@ Interactive Claude Code sessions, each following labelled Issue, branch, proof, 
 | Durable run state and trace | JSON per run in `docs/agents/runs/`; 1 real run |
 | Budgets | 3 USD per run, per-node turn and cost caps, at most 2 QA retries |
 | Isolation | Own git worktree and branch; never pushes to main. It is not a sandbox: open High risk in the security audit |
-| Deploy step | Opens a pull request only. Nothing is deployed. Its default base branch is stale |
+| Deploy step | Opens a pull request only. Nothing is deployed. QA runs lint, types, tests, migration and contract checks, but no browser tests |
 | Cost per feature | No figure: no run has completed |
 
 The one real run (2026-12-11, issue #35) stopped at intake because the headless login had expired: 0.00 USD, no branch, no pull request.
 
 ## Phone to DEV
 
-A Telegram text bot puts the message into the orchestrator. It is tested against fakes only. There is no bot token, no voice input, no DEV domain, no run log, no `phone-triggered` result and no chat screenshot. This requirement is not met.
+A Telegram bot puts a text or voice message into the orchestrator (voice through Whisper when a speech key is set). It is tested against fakes only. There is no bot token, no DEV domain, no run log, no `phone-triggered` result and no chat screenshot. This requirement is not met.
 
-Production alerts reach a mock phone service in a drill (110 s). The on-call helper is read-only and rule-based: it collects logs, metrics, traces and recent commits. No language model has been run in it.
+Production alerts reach a mock phone service in a drill (110 s). The on-call helper is read-only and rule-based: it collects logs, metrics, traces and rollout history. It does not read Git commits. No language model has been run in it.
 
 ## External APIs
 

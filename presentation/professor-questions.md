@@ -31,7 +31,7 @@ Q&A is 3 minutes and checks each person's own contribution. These answers descri
 22. **Is the agent sandboxed?** No. It runs in its own git worktree, which is not a security boundary. It is the one open High risk in the audit.
 23. **What happens at deploy?** The node opens a pull request. Nothing is deployed, and its default base branch is out of date.
 24. **What does one feature cost with your pipeline?** No figure, because no run completed.
-25. **Can you trigger it from your phone?** The Telegram bot is coded and tested against fakes. There is no token and it has never talked to Telegram. There is no voice input.
+25. **Can you trigger it from your phone?** The Telegram bot is coded and tested against fakes. Voice notes go to Whisper if a speech key is set; that is tested with a fake too. There is no token and it has never talked to Telegram.
 26. **Which skills did you use?** 12 open-source ones with sources and recorded use, plus 3 custom. Several are design and copy skills; the inventory says what each did.
 27. **What do your custom skills do?** One checks cost and booking invariants, one looks for contract drift, one builds a read-only incident packet.
 28. **How do you stop an agent from shipping bad code?** CI: lint, strict types, tests, browser tests, contract drift, secret scan, static analysis, image scan. Branch protection is not available on this repository, so merging is a human rule.
@@ -47,7 +47,7 @@ Q&A is 3 minutes and checks each person's own contribution. These answers descri
 35. **What happens when one of them is down?** The breaker opens after 5 failures and the feature degrades; the rest of the app keeps working. Tested with fakes, not observed live.
 36. **How is login secured?** Argon2id password hashes and JWT access tokens, with stricter rate limits on auth routes.
 37. **Is the Kazakh interface checked?** No native speaker has reviewed the Kazakh or Russian strings. Telegram messages are English only.
-38. **What is missing from the Airbnb core?** Dynamic pricing was cut. Escrow was cut. Viewing states requested, completed and reviewed, and price history in the UI, are not built.
+38. **What is missing from the Airbnb core?** Real money: the escrow is a sandbox with no payment provider. Pricing is a comparison with similar listings, not automatic repricing. There is no requested state, no admin to settle disputes and no price history in the UI.
 39. **Does the product use AI?** No. AI is how it was built.
 40. **What did the security audit find?** Nine issues fixed, three of them High. Open: one High, six Medium, thirteen Low. An AI agent did the audit.
 

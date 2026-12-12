@@ -15,10 +15,10 @@ Statuses are this project's own assessment, not a grade. Counts are numbers of r
 
 | Category | Rows | VERIFIED | PARTIALLY VERIFIED | NOT IMPLEMENTED | NOT VERIFIED | MISSING EVIDENCE | BLOCKED BY EXTERNAL REQUIREMENT |
 |---|---|---|---|---|---|---|---|
-| Defense and submission rules (not weighted) | 8 | 2 | 2 | 1 | 1 | 1 | 1 |
-| Part 1: Product (30%) | 13 | 3 | 5 | 5 | 0 | 0 | 0 |
-| Part 2: Development (40%) | 25 | 9 | 12 | 3 | 0 | 1 | 0 |
-| Part 3: Infrastructure (30%) | 25 | 8 | 9 | 4 | 0 | 0 | 4 |
+| Defense and submission rules (not weighted) | 8 | 4 | 0 | 1 | 1 | 1 | 1 |
+| Part 1: Product (30%) | 13 | 3 | 6 | 4 | 0 | 0 | 0 |
+| Part 2: Development (40%) | 25 | 8 | 14 | 2 | 0 | 1 | 0 |
+| Part 3: Infrastructure (30%) | 25 | 8 | 11 | 2 | 0 | 0 | 4 |
 | Repository deliverables checklist | 11 | 5 | 5 | 1 | 0 | 0 | 0 |
 
 ## Defense and submission rules (not weighted)
@@ -31,23 +31,23 @@ Statuses are this project's own assessment, not a grade. Counts are numbers of r
 | R4 | Team of 4 with individual contribution and commits by every member | MISSING EVIDENCE | - | - | - | - | audit/missing-materials.md | Names unknown; all commits on main from one account | 1, 5 |
 | R5 | Public GitHub repository | NOT IMPLEMENTED | - | - | #50 | - | - | Repository is private; the owner decides when to publish | - |
 | R6 | Submit repository URL as .txt on Moodle by 17 December 23:59 | BLOCKED BY EXTERNAL REQUIREMENT | - | - | - | - | audit/missing-materials.md | Manual step by the team | - |
-| R7 | No .env files or secrets in tree and history | PARTIALLY VERIFIED | .gitignore, .gitleaks.toml | secret-scan.yml | #49 | #67 2a88ae0 | docs/security/AUDIT.md | gitleaks clean; old commits contain local paths with a username | - |
-| R8 | Every change through a labelled Issue; PRs reference it | PARTIALLY VERIFIED | - | - | all | 35 merged PRs | AGENTS.md | 39 issues labelled and every merged PR names one; not every commit was audited | 5 |
+| R7 | No .env files or secrets in tree and history | VERIFIED | .gitignore, .gitleaks.toml | secret-scan.yml | #49 | #67 2a88ae0 | docs/security/AUDIT.md | gitleaks clean on full history; old commits contain local paths with the account name, which are not secrets | - |
+| R8 | Every change through a labelled Issue; PRs reference it | VERIFIED | - | - | all | all merged PRs | AGENTS.md | Every listed Issue is labelled and every merged PR names one; one initial commit predates the rule | 5 |
 
 ## Part 1: Product (30%)
 
 | ID | Requirement | Status | Code | Test | Issue | PR / commit | Doc | Blocker or limit | Slide |
 |---|---|---|---|---|---|---|---|---|---|
-| P1 | Track A or B with depth on the core complexity (geo search, no double booking, pricing, review state machine) | PARTIALLY VERIFIED | backend/app/routers | backend/tests | #14, #35 | #31 6e02565 | docs/specs/PRD.md | Booking lock and geo filter built; dynamic pricing cut; viewing states requested, completed, reviewed and price history not built | 1, 4 |
-| P2 | gstack office-hours, CEO, design and eng reviews committed, with cuts shown | VERIFIED | - | - | #8 | #28 454b8f2 | docs/product/*-review.md | Run by an AI agent without a founder answering | 3 |
+| P1 | Track A or B with depth on the core complexity (geo search, no double booking, pricing, review state machine) | PARTIALLY VERIFIED | backend/app/routers | backend/tests | #14, #77 | #31, #83 | docs/specs/PRD.md | Escrow is a sandbox with no money; pricing is a comparison rule; no requested state; price history not in the UI | 1, 4 |
+| P2 | gstack office-hours, CEO, design and eng reviews committed, with cuts shown | PARTIALLY VERIFIED | - | - | #8 | #28 454b8f2 | docs/product/*-review.md | Run by an AI agent without a founder answering; reviews were committed less than a minute before the first backend commit, so 'before code' is not shown | 3 |
 | P3 | At least 15 Mom Test interviews | NOT IMPLEMENTED | - | - | #9 | #32 3cf3a8b | docs/product/cusdev-log.md | 0 of 15; needs real people | 3 |
 | P4 | Interview script, log and synthesis files | PARTIALLY VERIFIED | - | - | #9 | #32 3cf3a8b | docs/product/cusdev-script.md | Script ready; log and synthesis are empty templates | 3 |
-| P5 | At least 3 AI-era demand or willingness-to-pay proofs | NOT IMPLEMENTED | - | - | #8, #45 | #53 2ffb371 | docs/product/anti-wrapper.md | 1 written argument, 0 demand measurements | 3 |
+| P5 | At least 3 AI-era demand or willingness-to-pay proofs | PARTIALLY VERIFIED | - | - | #8, #45 | #53 2ffb371 | docs/product/anti-wrapper.md | 1 written argument, 0 demand measurements | 3 |
 | P6 | Benchmark 3 competitors: pricing, onboarding, retention, unit economics | PARTIALLY VERIFIED | - | - | #45 | #53 2ffb371 | docs/product/competitors.md | Several cells are Unknown (krisha.kz refused automated requests) | 2 |
 | P7 | Kill or pivot criteria defined up front | VERIFIED | - | - | #8 | #28 454b8f2 | docs/product/kill-criteria.md | - | 3 |
 | P8 | 7-day walking skeleton live to real users, features traced to validated pains | NOT IMPLEMENTED | - | - | - | - | - | Nothing is deployed publicly; no validated pain | 3 |
 | P9 | At least 20 external users or 5 pilot teams | NOT IMPLEMENTED | - | - | - | - | docs/product/GROWTH.md | 0 users | 3 |
-| P10 | Instrumented funnel: UTM, signup, core action, day-7 retention | PARTIALLY VERIFIED | backend/app/funnel.py | backend/tests | #46 | #58 27adb21 | docs/product/GROWTH.md | Built; no traffic, so no results | - |
+| P10 | Instrumented funnel: UTM, signup, core action, day-7 retention | VERIFIED | backend/app/funnel.py | backend/tests | #46 | #58 27adb21 | docs/product/GROWTH.md | Built; no traffic, so no results | - |
 | P11 | Unit economics at 1K, 10K, 100K against ARPU, margin and CAC payback | PARTIALLY VERIFIED | - | - | #45 | #53 2ffb371 | docs/product/unit-economics.md | Template; ARPU, CAC and real costs are open | 3 |
 | P12 | At least one built-in growth loop | VERIFIED | frontend/src, backend/app/funnel.py | frontend and backend tests | #46 | #58 27adb21 | docs/product/GROWTH.md | Share loop built, never used by real users | - |
 | P13 | 3 feedback-to-ship cycles under 24 h, announced in CHANGELOG.md | NOT IMPLEMENTED | - | - | - | - | CHANGELOG.md | 0 cycles; no users to give feedback | 3 |
@@ -65,7 +65,7 @@ Statuses are this project's own assessment, not a grade. Counts are numbers of r
 | V7 | State-persisted graph orchestrator with the required nodes and edges | PARTIALLY VERIFIED | orchestrator/ | 60 tests | #21 | #40 cc64d1f | docs/agents/ORCHESTRATOR.md | No completed real run; no sandbox (High risk R1); deploy node only opens a PR | 6 |
 | V8 | Run state and trace with stage timings, tokens and dollar cost | PARTIALLY VERIFIED | orchestrator/state.py | orchestrator/tests | #21 | #40 cc64d1f | docs/agents/runs/ | Only one real run, 0 tokens | 6 |
 | V9 | Evidence-rich PRs: spec diff, test report, screenshots, security scan | PARTIALLY VERIFIED | .github/workflows | - | all | - | - | CI results and descriptions on PRs; screenshots and traces not attached to every PR | 5 |
-| V10 | Phone text or voice to orchestrator to DEV deploy with preview URL and report | NOT IMPLEMENTED | orchestrator/telegram_bot.py | test_telegram_bot.py | #23 | 1afb386 | docs/agents/PHONE.md | Text bot coded; no voice, no token, no DEV domain, never run | 6 |
+| V10 | Phone text or voice to orchestrator to DEV deploy with preview URL and report | PARTIALLY VERIFIED | orchestrator/telegram_bot.py | test_telegram_bot.py | #23 | 1afb386 | docs/agents/PHONE.md | Text and voice bot coded and tested with fakes; no token, no DEV domain, never run | 6 |
 | V11 | Preserved phone-triggered run logs, Issue, PR and chat screenshots in dev-info.md | MISSING EVIDENCE | - | - | #23 | - | dev-info.md | No such run happened | 6 |
 | V12 | Outage and SLO alerts to team phones | PARTIALLY VERIFIED | infra/observability/alerts.yaml | alert drill | #25 | #60 219800a | docs/infra/alerting.md | Mock phone only; needs a bot token | 8 |
 | V13 | Read-only AI on-call responder attaching a diagnostic packet | PARTIALLY VERIFIED | scripts/ops/oncall/responder.py | test_responder.py | #25 | #60 219800a | docs/infra/alerting.md | Rule-based packet; no language model was run | 8 |
@@ -76,7 +76,7 @@ Statuses are this project's own assessment, not a grade. Counts are numbers of r
 | V18 | Separate configurable user simulation with browser users, personas, think time, Little's Law | PARTIALLY VERIFIED | load-testing/k6/browser.js, config.js | - | #24 | #59, #69 | docs/load-testing/METHOD.md | Browser users at the 5K tier only | 9 |
 | V19 | Report with per-tier metrics including DB connections, replicas, Web Vitals, cost | PARTIALLY VERIFIED | - | - | #24 | #69 41e009f | docs/load-testing/REPORT.md | Web Vitals at one tier; DB CPU in the main table; cost is 0 spent | 9 |
 | V20 | Dashboard exports, bottleneck log with fixes and before and after evidence | VERIFIED | - | - | #24, #48 | #69 41e009f | docs/load-testing/REPORT.md | - | 9 |
-| V21 | Zero-drift gates for OpenAPI, types, migrations and tests | VERIFIED | .github/workflows/ci.yml | alembic check | #10 | #29 0e736ae | AGENTS.md | - | 4, 5 |
+| V21 | Zero-drift gates for OpenAPI, types, migrations and tests | PARTIALLY VERIFIED | .github/workflows/ci.yml | alembic check | #10 | #29 0e736ae | AGENTS.md | Nothing checks acceptance criteria against tests; no branch protection | 4, 5 |
 | V22 | Adversarial red-team QA subagent probing every PR | NOT IMPLEMENTED | - | - | #49 | #67 2a88ae0 | docs/security/AUDIT.md | One audit pass was run; nothing probes each PR | 5 |
 | V23 | Bug fixes start with a failing test | PARTIALLY VERIFIED | - | test_audit_regressions.py and bug tests | #41, #51, #54 | #43, #52, #55 | AGENTS.md | Rule and regression tests exist; red-first order not proven for every fix | 5 |
 | V24 | Agent FinOps: tokens, retries, failure rate, dollars per feature | NOT IMPLEMENTED | orchestrator/state.py | - | #49 | - | docs/agents/ORCHESTRATOR.md | No completed run, so no figure | 6 |
@@ -93,7 +93,7 @@ Statuses are this project's own assessment, not a grade. Counts are numbers of r
 | I5 | ECR and EKS or an approved managed equivalent | BLOCKED BY EXTERNAL REQUIREMENT | infra/terraform/aws/ | terraform validate | #48 | #61 c750256 | docs/infra/iac.md | Needs a cloud account and budget; kind is not an approved equivalent | 8 |
 | I6 | Multi-stage non-root pinned images with .dockerignore | VERIFIED | backend/Dockerfile, frontend/Dockerfile | containers.yml | #18 | #44 8fd2840 | docs/infra/README.md | - | 8 |
 | I7 | Image scanning in CI blocking critical CVEs | VERIFIED | .github/workflows/containers.yml | Trivy | #18 | #44 8fd2840 | docs/infra/evidence/trivy-api.txt | - | 5 |
-| I8 | Helm or Kustomize with separate dev and prod, probes, limits, HPA, PDB | VERIFIED | infra/k8s/ | kind evidence | #19 | #44 8fd2840 | docs/infra/README.md | Local cluster | 8 |
+| I8 | Helm or Kustomize with separate dev and prod, probes, limits, HPA, PDB | VERIFIED | infra/k8s/ | kind evidence | #19 | #44 8fd2840 | docs/infra/README.md | Local cluster; startup probes added in #81 | 8 |
 | I9 | Traces, metrics, logs through an OTel stack | VERIFIED | backend/app/telemetry.py, infra/k8s/observability/ | telemetry_tests | #20 | #44 8fd2840 | docs/infra/README.md | Local LGTM | 4, 8 |
 | I10 | trace_id from proxy to API, database and external calls | PARTIALLY VERIFIED | backend/app/telemetry.py | trace evidence | #20 | #44 8fd2840 | docs/infra/evidence/otel-trace.txt | No external-API span captured; no Redis or queue exists | 8 |
 | I11 | Structured JSON logs with trace_id and user_id, no PII | PARTIALLY VERIFIED | backend/app/telemetry.py, main.py | telemetry_tests | #20 | #44 8fd2840 | docs/infra/evidence/logs-trace-correlation.txt | Request log carries trace_id but not user_id | 8 |
@@ -102,10 +102,10 @@ Statuses are this project's own assessment, not a grade. Counts are numbers of r
 | I14 | All cloud infrastructure as code with remote state and plan on PRs | PARTIALLY VERIFIED | infra/terraform/ | terraform fmt and validate | #48 | #61 c750256 | docs/infra/iac.md | Never planned or applied | 8 |
 | I15 | Zero-downtime CI/CD with automatic rollback | NOT IMPLEMENTED | infra/k8s/base/ | - | #48 | - | docs/infra/README.md | Rolling updates only; no deploy pipeline or auto rollback | 8 |
 | I16 | Managed PostgreSQL with connection pooling | PARTIALLY VERIFIED | infra/k8s/components/pgbouncer/ | load runs | #48 | #59 1e08e9e | docs/load-testing/REPORT.md | PgBouncer yes; database is one in-cluster pod, not managed | 8, 9 |
-| I17 | Redis or async queue for heavy and external work | NOT IMPLEMENTED | backend/app/notifications.py | - | #48 | - | docs/adr/0002-stack.md | Database outbox only | 4 |
+| I17 | Redis or async queue for heavy and external work | PARTIALLY VERIFIED | backend/app/worker.py | backend/tests | #48 | #84 | docs/specs/ARCHITECTURE.md | Database outbox with a worker; no broker; geocoding stays in the request | 4 |
 | I18 | Daily backups and a documented restore drill | PARTIALLY VERIFIED | infra/k8s/components/backup/ | restore-drill.sh | #48 | #59 1e08e9e | docs/infra/backup-restore-drill.md | Backups stay on the same node | 8 |
 | I19 | Forward-only migrations as a pre-deploy job | VERIFIED | backend/migrations/, infra/k8s/base/migrate-job.yaml | alembic check | #19 | #44 8fd2840 | docs/specs/DATA_MODEL.md | - | - |
-| I20 | Secrets manager or sealed secrets; no secrets in Git or images | NOT IMPLEMENTED | scripts/ops/rotate_secrets.py | secret-scan.yml | #48 | #61 c750256 | docs/infra/secrets.md | Kubernetes secrets and rotation only; no secrets manager | 8 |
+| I20 | Secrets manager or sealed secrets; no secrets in Git or images | PARTIALLY VERIFIED | scripts/ops/rotate_secrets.py | secret-scan.yml | #48 | #61 c750256 | docs/infra/secrets.md | Kubernetes secrets and rotation only; no secrets manager | 8 |
 | I21 | Keyless CI cloud authentication with GitHub OIDC | NOT IMPLEMENTED | infra/terraform/aws/ci.tf | - | #48 | #61 c750256 | docs/infra/iac.md | Role written in Terraform, never created or used | 8 |
 | I22 | Two failure drills: self-healing, phone alert under 2 minutes, accurate diagnosis | PARTIALLY VERIFIED | scripts/ops/, infra/kind/chaos-pod-kill.sh | drill evidence | #25 | #60 219800a | docs/infra/chaos-drill.md | Drills done; alert to a mock phone in 110 s | 8 |
 | I23 | Blameless postmortem and runbooks for five failure modes | VERIFIED | - | - | #25 | #38 c75f925 | docs/infra/postmortem-01.md, RUNBOOKS.md | - | 8 |

@@ -20,7 +20,7 @@ Status words: Measured means a repository artifact records an observed result. H
 | A2 | OpenAPI 3.1 contract generated from the API; CI fails on contract or client type drift | Measured | `docs/specs/openapi.yaml`<br>`.github/workflows/ci.yml` | - | 4 |
 | A3 | At most one confirmed booking per viewing slot | Measured | `docs/adr/0004-booking-lock.md`<br>`backend/app/models.py` | Partial unique index. | 4 |
 | A4 | External calls use one client with timeout, retry and circuit breaker; tested with fakes, never live | Measured | `backend/app/integrations/resilience.py`<br>`backend/app/integrations/geo.py`<br>`backend/app/integrations/telegram.py` | - | 4 |
-| A5 | No Redis, cache or queue; price alerts go through an outbox table; no AI feature inside the product | Measured | `backend/app/notifications.py`<br>`docs/adr/0002-stack.md` | - | 4 |
+| A5 | No Redis or cache; a worker delivers price alerts from an outbox table; no AI feature inside the product | Measured | `backend/app/notifications.py`<br>`backend/app/worker.py` | - | 4 |
 | B1 | 39 Issues, all labelled | Measured | `docs/PROJECT-CHECKPOINT.md` | GitHub API, counted 2026-12-12. | 5 |
 | B2 | PRD, architecture, data model, acceptance criteria, OpenAPI 3.1, AGENTS.md, 4 ADRs | Measured | `docs/specs/PRD.md`<br>`docs/specs/DATA_MODEL.md`<br>`AGENTS.md`<br>`docs/adr/0003-auth.md` | - | 5 |
 | B3 | 12 open-source and 3 custom skills with recorded use | Measured | `docs/agents/SKILLS_INVENTORY.md`<br>`.agents/skills/turaq-cost-invariants/SKILL.md` | Some uses are copy and design passes, see the inventory. | 5 |

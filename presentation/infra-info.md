@@ -40,7 +40,7 @@ Postmortem: `docs/infra/postmortem-01.md`. Runbooks: `docs/infra/RUNBOOKS.md`.
 | `.kz` domain and DNS hosts | Not done | Purchase through a registrar |
 | Public TLS, SSL Labs A or A+ | Not done | The domain |
 | EKS and ECR or an approved equivalent | Terraform written, validated, never planned or applied | Cloud account and budget |
-| Managed database, Redis or queue | Not done | Budget; a queue also needs a design change |
+| Managed database, Redis | Not done; an outbox worker delivers alerts without a broker | Budget |
 | Secrets manager, GitHub OIDC | Role written in Terraform only | Cloud account |
 | Zero-downtime deploy with automatic rollback | Rolling updates only | A real environment |
 | WAF and billing budget alerts | Budget alerts in Terraform only | Cloud account |

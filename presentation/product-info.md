@@ -22,8 +22,8 @@ Hypothesis: students and newcomers cannot compare flats, because utilities, depo
 |---|---|---|
 | Geospatial search | Distance filter, sort and paging in SQL over OpenStreetMap coordinates | Built |
 | No double booking | One confirmed booking per viewing slot, enforced by a unique index | Built |
-| Dynamic pricing | Cut. Price changes are stored and drive price-drop alerts | Cut |
-| Escrow and review state machine | Escrow cut. Viewing states confirmed and cancelled exist; requested, completed and reviewed do not | Partly built |
+| Dynamic pricing | A rule-based comparison with similar listings: median, percentile, suggested rent range. No model, no automatic repricing | Built, narrow |
+| Escrow and review state machine | Viewing lifecycle (completed, no-show, cancelled), two-sided reviews, deposit escrow as a sandbox: no money moves | Built as a sandbox |
 
 ## Competitors, read on 2026-12-11
 
