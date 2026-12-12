@@ -1,0 +1,128 @@
+{
+ "root_group": {
+  "name": "",
+  "path": "",
+  "id": "d41d8cd98f00b204e9800998ecf8427e",
+  "groups": {},
+  "checks": {
+   "listing detail rendered": {
+    "name": "listing detail rendered",
+    "path": "::listing detail rendered",
+    "id": "10271c373d43718a784c0fbc7f7aa499",
+    "passes": 28,
+    "fails": 0
+   },
+   "opened a listing from search": {
+    "passes": 28,
+    "fails": 0,
+    "name": "opened a listing from search",
+    "path": "::opened a listing from search",
+    "id": "497bf159116b3704ae886ad5214ab137"
+   }
+  }
+ },
+ "metrics": {
+  "browser_web_vital_inp": {
+   "avg": 41.07692307692308,
+   "min": 32,
+   "med": 40,
+   "max": 64,
+   "p(90)": 56,
+   "p(95)": 56
+  },
+  "data_received": {
+   "count": 0,
+   "rate": 0
+  },
+  "vus": {
+   "value": 1,
+   "min": 1,
+   "max": 2
+  },
+  "iterations": {
+   "count": 28,
+   "rate": 0.35328985990573236
+  },
+  "checks": {
+   "passes": 56,
+   "fails": 0,
+   "thresholds": {
+    "rate>0.95": false
+   },
+   "value": 1
+  },
+  "browser_web_vital_fcp": {
+   "p(90)": 865.2,
+   "p(95)": 896,
+   "avg": 705,
+   "min": 452,
+   "med": 708,
+   "max": 976
+  },
+  "data_sent": {
+   "rate": 0,
+   "count": 0
+  },
+  "vus_max": {
+   "value": 2,
+   "min": 2,
+   "max": 2
+  },
+  "iteration_duration": {
+   "max": 4642.8281,
+   "p(90)": 3842.0899200000003,
+   "p(95)": 3935.68757,
+   "avg": 3506.5853107142866,
+   "min": 2866.626,
+   "med": 3470.9572
+  },
+  "browser_web_vital_ttfb": {
+   "med": 71.54999999701977,
+   "max": 237.09999999403954,
+   "p(90)": 142.30999999791385,
+   "p(95)": 179.89999999999992,
+   "avg": 85.48571428496923,
+   "min": 31.299999997019768
+  },
+  "browser_web_vital_lcp": {
+   "p(90)": 865.2,
+   "p(95)": 896,
+   "avg": 705,
+   "min": 452,
+   "med": 708,
+   "max": 976,
+   "thresholds": {
+    "p(75)<2500": false
+   }
+  },
+  "browser_data_received": {
+   "count": 3264993,
+   "rate": 41196.03284154274
+  },
+  "browser_http_req_failed": {
+   "passes": 0,
+   "fails": 335,
+   "value": 0
+  },
+  "browser_web_vital_cls": {
+   "p(90)": 0.08506944444444445,
+   "p(95)": 0.08506944444444445,
+   "avg": 0.08506944444444446,
+   "min": 0.08506944444444445,
+   "med": 0.08506944444444445,
+   "max": 0.08506944444444445
+  },
+  "browser_data_sent": {
+   "count": 177111,
+   "rate": 2234.6971563487205
+  },
+  "browser_http_req_duration": {
+   "max": 655.688,
+   "p(90)": 262.6526,
+   "p(95)": 341.6444007000001,
+   "avg": 111.23542981791043,
+   "min": 6.194,
+   "med": 70.153001
+  }
+ }
+}

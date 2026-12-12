@@ -5,16 +5,15 @@ Resume point if a session is interrupted. Updated 2026-12-12. Deadline: 2026-12-
 ## On `main`
 Backend (FastAPI, PostgreSQL, OpenAPI 3.1), React frontend in Russian, Kazakh and English, growth loop and anonymous funnel (#57, #58), CI gates, k6 suite, containers, kind dev/prod with PgBouncer, daily backups and restore drill (#59), OpenTelemetry metrics, traces and logs, alert rules, read-only on-call helper with a mock phone, chaos drill and postmortem (#60), Terraform (validated, never applied), secret rotation, cost estimate (#61), orchestrator, three custom skills, product reviews and validation templates.
 
-Load test (#24, #48): 1K, 5K, 10K pass. 25K misses p95. 50K and above fail; with PgBouncer the database connection errors are gone and the limit is inside the API (inferred: sessions held while waiting, synchronous `/healthz`, more request threads than pool connections).
+Load test (#24, #48), final code: all seven tiers under 1% errors; p95 within 2 s up to 25K (one of three runs), 5 to 11 s at 50K to 100K (#68). Security audit merged (#67, `docs/security/AUDIT.md`); one High risk stays open: the orchestrator is not a sandbox.
 
 ## Next
 | Work | Issue | State |
 |---|---|---|
-| README, Windows scripts, validation guide | #50 | This branch |
-| Fix the 50K failure in the API and rerun | #48 | Next |
-| Red-team QA, security audit, 10+ skills | #49 | Next |
-| Async worker | #48 | After the 50K fix |
-| Presentation and infographics | #26, #2 | Last |
+| Presentation and infographics | #26, #2 | Next |
+| 10+ skills record, FinOps $/feature | #49 | With the presentation |
+| Grading audit and final report | | After the presentation |
+| Async worker | #48 | Not started |
 | Pain mining (0 of 100 complaints) | #45 | Needs a decision, see below |
 | Telegram pipeline | #23 | Code done, needs a bot token |
 | Price history via a real orchestrator run | #35 | Blocked on CLI login and spend approval |
