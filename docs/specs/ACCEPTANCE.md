@@ -21,3 +21,20 @@ Each criterion is checked by the test named next to it (`backend/tests/`).
 | F4.3 | Removing the utilities amount is not announced as a price drop | test_api::test_removing_utilities_amount_is_not_a_price_drop |
 | F6.3 | An explicit null for a required field in an update is rejected (422) | test_api::test_patch_rejects_null_for_required_fields |
 | G1 | The funnel stores counters only and rejects unknown values | tests in backend/tests/test_funnel.py |
+| F7.1 | Every state, action and side outside the transition table is refused | test_lifecycle::test_every_combination_outside_the_table_is_refused |
+| F7.2 | Only the lister completes, only after the start; illegal transitions are 409, the wrong side 403 | test_lifecycle::test_completion_only_after_the_start_and_only_by_the_lister |
+| F7.3 | A no-show is final and a started viewing cannot be cancelled | test_lifecycle::test_no_show_is_final |
+| F8.1 | A review is hidden until the other side reviews too | test_reviews::test_review_is_hidden_until_the_other_side_reviews |
+| F8.2 | After 14 days the review is shown and no new one is accepted | test_reviews::test_after_14_days_the_review_is_shown_and_the_window_closes |
+| F8.3 | One review per side, completed viewings only, strangers get 404 | test_reviews::test_one_review_per_side_and_only_for_completed_viewings |
+| F9.1 | Sandbox deposit transitions follow the table and are logged | test_escrow::test_dispute_and_resolution_are_logged |
+| F9.2 | A repeated idempotency key changes nothing; a reused key for another action is 409 | test_escrow::test_replaying_a_key_changes_nothing |
+| F9.3 | Concurrent release and refund: exactly one succeeds | test_escrow::test_concurrent_release_and_refund_only_one_wins |
+| F9.4 | The event log refuses UPDATE and DELETE | test_escrow::test_event_log_cannot_be_rewritten |
+| F9.5 | Every deposit response says it is a sandbox | test_escrow::test_every_deposit_response_says_sandbox |
+| F10.1 | Median, percentile and range are deterministic | test_insight::test_median_percentile_and_rent_range |
+| F10.2 | Below 5 comparables the answer is not enough data | test_insight::test_not_enough_data_below_the_threshold |
+| F10.3 | Only active listings with the same city and rooms and a known total are compared | test_insight::test_endpoint_compares_only_like_active_listings |
+| Q1 | A price change only writes the outbox; the worker sends it | test_worker::test_a_price_change_request_only_writes_the_outbox |
+| Q2 | Failures back off (30, 60, 120, 240 s) and stop after 5 attempts | test_worker::test_failures_back_off_and_stop_at_the_attempt_limit |
+| Q3 | Two workers send every message exactly once | test_worker::test_two_workers_send_every_message_exactly_once |

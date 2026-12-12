@@ -1,6 +1,6 @@
-# Stops only what start-turaq.ps1 started: the recorded API and web processes and the turaq-pg container.
+# Stops only what start-turaq.ps1 started: the recorded API, worker and web processes and the turaq-pg container.
 $run = Join-Path $PSScriptRoot '.run'
-foreach ($name in 'web', 'api') {
+foreach ($name in 'web', 'worker', 'api') {
     $pidFile = Join-Path $run "$name.pid"
     if (Test-Path $pidFile) {
         $id = [int](Get-Content $pidFile)

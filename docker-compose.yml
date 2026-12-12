@@ -2,7 +2,7 @@
 # (OTel collector + Grafana + Tempo + Loki + Prometheus in one image).
 #
 #   cp .env.example .env            # optional: override the local placeholders
-#   docker compose up -d --build     # postgres, migrate, api, otel-lgtm
+#   docker compose up -d --build     # postgres, migrate, api, worker, otel-lgtm
 #   docker compose --profile web up -d --build   # also the web container (needs frontend/package.json)
 #
 # API: http://localhost:8000/docs   Grafana: http://localhost:3000 (admin/admin, local only)
@@ -69,6 +69,31 @@ services:
         condition: service_completed_successfully
       otel-lgtm:
         condition: service_started
+
+  # Sends the queued notifications. Same image as the API, no port.
+  worker:
+    image: turaq-api:local
+    pull_policy: never  # built by the api service
+    command: ["python", "-m", "app.worker"]
+    environment:
+      <<: *api-env
+      TURAQ_SERVICE_NAME: turaq-worker
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    healthcheck:  # replaces the image's HTTP check: the worker serves nothing
+      test: ["CMD", "python", "-m", "app.heartbeat"]
+      interval: 30s
+      timeout: 10s
+      start_period: 30s
+      retries: 3
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
 
   web:
     profiles: ["web"]

@@ -104,3 +104,22 @@ Requirement 1.1 row 12 (Airbnb) lists: geospatial search, availability calendar 
 4. Cut: in-app chat.
 5. Cut: Astana for V1.
 6. Cut: importing listings from other sites; supply comes from listers who sign up (concierge onboarding in #9).
+
+## Update 2026-12-12: the row 12 gaps (Issue #77)
+
+The decisions above are kept as written on 2026-12-11. Both deviations recorded there are now partly closed. This was driven by the course requirement, not by customer evidence.
+
+Built:
+
+- Viewing state machine: confirmed to completed, no_show or cancelled. There is no `requested` state: booking a free slot confirms it at once.
+- Two-sided reviews after a completed viewing, hidden until both are in or 14 days pass.
+- Deposit escrow as a SANDBOX state machine with an append-only log. No money moves and no payment provider is connected.
+- Price insight from comparable active listings (median, percentile, typical rent range). Arithmetic only, no model.
+
+Still cut:
+
+- Real payments, holding money, rent collection.
+- An arbiter for disputed deposits.
+- Public reviews or ratings on listings, and moderation of review text.
+- Automatic or demand-based pricing. The lister always sets the price.
+- In-app chat, lister ID verification, importing listings from other sites.

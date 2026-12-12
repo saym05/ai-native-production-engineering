@@ -1,6 +1,6 @@
 # PRD: Turaq
 
-Version 0.1, 2026-12-11. Issue #11. Status: draft built on hypotheses. Each pain below is marked with its evidence status and is updated from `docs/product/cusdev-synthesis.md` as interviews come in.
+Version 0.2, 2026-12-12. Issues #11, #77. Status: draft built on hypotheses. Each pain below is marked with its evidence status and is updated from `docs/product/cusdev-synthesis.md` as interviews come in.
 
 ## Problem (hypothesis)
 
@@ -23,10 +23,14 @@ Students and newcomers renting long term in Almaty and Astana compare listings w
 | F4 | Price-drop alerts via Telegram when the monthly total falls | Missing good offers (hypothesis) |
 | F5 | Nearby places (universities, transit, groceries, pharmacies) from OpenStreetMap | Location (hypothesis) |
 | F6 | Accounts with renter and lister roles | Needed by F3, F4 |
+| F7 | Viewing lifecycle: the lister marks a viewing completed or no-show after its start; either side cancels before it | Wasted viewings (hypothesis) |
+| F8 | Two-sided reviews of a completed viewing (rating 1-5 and short text), hidden until both are in or 14 days pass | Trust (hypothesis; added for course row 12) |
+| F9 | Deposit escrow as a SANDBOX record: no money moves, no payment provider, stated on every screen and response | Deposit disputes (hypothesis; added for course row 12) |
+| F10 | Price insight: median, percentile and typical rent range from comparable active listings, or "not enough data" below 5 | Hidden costs (hypothesis; added for course row 12) |
 
 ## Out of scope (cut, see docs/product/*-review.md)
 
-Payments and escrow, in-app chat, reviews, scraping other listing sites, native mobile apps. Russian, Kazakh and English interface text was added on 2026-12-12; the Russian and Kazakh strings still need native-speaker review (docs/product/localisation.md).
+Real payments and real escrow (F9 only records states), an arbiter for disputes, public reviews or ratings on listings, machine-learned or automatically applied prices, in-app chat, scraping other listing sites, native mobile apps. Russian, Kazakh and English interface text was added on 2026-12-12; the Russian and Kazakh strings still need native-speaker review (docs/product/localisation.md).
 
 ## Success metrics (to measure, not yet measured)
 

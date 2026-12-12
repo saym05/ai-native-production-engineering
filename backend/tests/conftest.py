@@ -18,7 +18,7 @@ from app.db import get_engine
 from app.main import app
 
 TABLES = (
-    "funnel_counts, notifications, price_alerts, price_changes, "
+    "funnel_counts, deposit_events, deposits, reviews, notifications, price_alerts, price_changes, "
     "bookings, viewing_slots, listings, users"
 )
 

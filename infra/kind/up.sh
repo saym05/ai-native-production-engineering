@@ -154,6 +154,7 @@ for env in "${ENVS[@]}"; do
   ${K} -n "${ns}" rollout status deployment/pgbouncer --timeout=5m
   ${K} -n "${ns}" wait --for=condition=complete job/api-migrate --timeout=5m
   ${K} -n "${ns}" rollout status deployment/api --timeout=5m
+  ${K} -n "${ns}" rollout status deployment/worker --timeout=5m
   ${K} -n "${ns}" rollout status deployment/web --timeout=5m
 done
 ${K} -n observability rollout status deployment/lgtm --timeout=10m

@@ -1,16 +1,17 @@
 import logging
 import math
+from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, status
+from fastapi import APIRouter, HTTPException, Query, status
 from sqlalchemy import ColumnElement, Float, Select, cast, func, null, select, type_coerce
 from sqlalchemy.exc import IntegrityError
 
 from app import notifications
 from app.costs import monthly_cost
-from app.db import get_session
+from app.insight import MIN_SAMPLE, price_insight
 from app.integrations import geo
 from app.integrations.resilience import ExternalUnavailable
 from app.models import (
@@ -32,6 +33,7 @@ from app.schemas import (
     ListingPatch,
     NearbyOut,
     PlaceNearby,
+    PriceInsightOut,
     Problem,
     SlotIn,
     SlotOut,
@@ -216,15 +218,43 @@ def get_one(listing_id: int, db: DB) -> ListingOut:
     return to_out(item)
 
 
+@router.get(
+    "/listings/{listing_id}/price-insight",
+    response_model=PriceInsightOut,
+    responses=NOT_FOUND,
+    operation_id="getPriceInsight",
+)
+def get_price_insight(listing_id: int, db: DB) -> PriceInsightOut:
+    item = db.get(Listing, listing_id)
+    if item is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Listing not found")
+    rows = db.execute(
+        select(Listing.monthly_total_kzt, func.lower(Listing.district)).where(
+            Listing.id != item.id,
+            Listing.status == ListingStatus.active,
+            func.lower(Listing.city) == func.lower(item.city),
+            Listing.rooms == item.rooms,
+            Listing.monthly_total_complete.is_(True),
+        )
+    ).all()
+    district = item.district.lower()
+    found = price_insight(
+        item.monthly_total_kzt,
+        item.monthly_total_complete,
+        0 if item.utilities_included else item.utilities_kzt,
+        [total for total, d in rows if district and d == district],
+        [total for total, _ in rows],
+    )
+    return PriceInsightOut(min_sample=MIN_SAMPLE, **asdict(found))
+
+
 @router.patch(
     "/listings/{listing_id}",
     response_model=ListingOut,
     responses={**NOT_FOUND, 403: {"model": Problem}},
     operation_id="updateListing",
 )
-def update(
-    listing_id: int, body: ListingPatch, user: Lister, db: DB, tasks: BackgroundTasks
-) -> ListingOut:
+def update(listing_id: int, body: ListingPatch, user: Lister, db: DB) -> ListingOut:
     item = get_owned(db, listing_id, user)
     old_total, old_complete = item.monthly_total_kzt, item.monthly_total_complete
     for k, v in body.model_dump(exclude_unset=True).items():
@@ -246,15 +276,10 @@ def update(
         db.add(change)
         db.flush()
         new_low = lowest_today is None or item.monthly_total_kzt < lowest_today
-        if new_low and notifications.enqueue_price_drop(db, item, old_total, change.id):
-            tasks.add_task(_deliver)
+        if new_low:  # written in this transaction; the worker process sends it
+            notifications.enqueue_price_drop(db, item, old_total, change.id)
     db.commit()
     return to_out(item)
-
-
-def _deliver() -> None:
-    for db in get_session():
-        notifications.deliver_pending(db)
 
 
 @router.get(

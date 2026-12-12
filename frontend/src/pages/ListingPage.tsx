@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { api, fetchSlots, type Listing, type Nearby, type Slot } from "../api/client";
 import { useAuth } from "../auth";
 import { CostBreakdown } from "../components/CostBreakdown";
+import { PriceInsightPanel } from "../components/PriceInsight";
 import { cityName } from "../components/ListingCard";
 import { ShareButton } from "../components/ShareButton";
 import { SlotList, type SlotMessage } from "../components/SlotList";
@@ -251,6 +252,7 @@ export function ListingPage() {
               />
             )}
           </section>
+          <PriceInsightPanel listingId={listing.id} />
           <section className="panel">
             <h2>{t("nearby.title")}</h2>
             <NearbyPlaces nearby={nearby} />

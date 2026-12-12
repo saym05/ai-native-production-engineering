@@ -9,11 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Viewing lifecycle (completed, no-show, cancelled), two-sided reviews, a sandbox deposit escrow (no money moves) and a price insight from comparable listings (#77).
 - Russian, Kazakh and English interface, redesigned screens, listing edit and archive, alerts page, automated accessibility checks.
 - Sharing a listing's monthly cost, and an anonymous first-party funnel (aggregate counters only).
 - PgBouncer, daily database backups with a restore drill, log export to Loki, alert rules, a read-only on-call helper and a chaos drill.
 - Terraform for the target cloud setup (validated, never applied), secret rotation script, cost estimate.
 - Windows start, stop, check and test scripts.
+
+### Changed
+
+- Notifications are delivered by a separate worker process (`python -m app.worker`) with retry backoff, no longer by the API (#48).
+- Cancelling a viewing that is already cancelled or has started now returns 409. `GET /me/bookings` also lists viewings on the caller's own listings.
 
 ### Fixed
 

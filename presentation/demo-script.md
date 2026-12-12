@@ -5,7 +5,7 @@ One feature: compare flats by what they cost. 60 seconds on slide 7. All listing
 ## Before the defense
 
 1. Start Docker Desktop. It needs a minute after a reboot.
-2. From the repository root run `.\start-turaq.ps1 -SeedDemo` once. It starts PostgreSQL, the API on port 8000 and the web app on port 5173, then creates 12 demo listings.
+2. From the repository root run `.\start-turaq.ps1 -SeedDemo` once. It starts PostgreSQL, the API on port 8000 and the web app on port 5173, then creates 30 demo listings.
 3. Do not pass `-SeedDemo` again on the same database. A second seed duplicates every card. After the first time use `.\start-turaq.ps1`.
 4. Open http://localhost:5173, switch the language to English, stay signed out.
 5. Rehearse the search once. With one seed on an empty database it returns exactly three cards. An older database returns more; the three below still appear.

@@ -27,9 +27,9 @@ def main() -> None:
     account = {"email": email, "password": password, "display_name": "Demo lister", "role": "lister"}
     call("/api/v1/auth/register", account)
     token = str(call("/api/v1/auth/login", {"email": email, "password": password})["access_token"])
-    for i in range(12):
+    for i in range(30):  # enough per room count for the price insight (it needs 5)
         rooms = 1 + i % 3
-        rent = 150_000 + i * 15_000
+        rent = 150_000 + (i % 10) * 15_000
         call(
             "/api/v1/listings",
             {
@@ -50,7 +50,7 @@ def main() -> None:
             },
             token,
         )
-    print("created 12 DEMO listings (made-up data)")
+    print("created 30 DEMO listings (made-up data)")
 
 
 if __name__ == "__main__":
