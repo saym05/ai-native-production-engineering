@@ -13,7 +13,7 @@ Version 0.2, 2026-12-12. Source of truth: `backend/app/models.py` and Alembic mi
 | deposits (SANDBOX) | booking_id, amount_kzt, state | one per booking; amount > 0, copied from the listing; no money is involved |
 | deposit_events (SANDBOX) | deposit_id, idempotency_key, action, from_state, to_state, actor_side | append-only (a trigger refuses UPDATE and DELETE); unique (deposit_id, idempotency_key) |
 | price_alerts | user_id, listing_id | unique per user and listing |
-| notifications | user_id, kind, payload, idempotency_key, sent_at, attempts | idempotency_key unique; at most 5 delivery attempts |
+| notifications | user_id, kind, payload, idempotency_key, sent_at, attempts, next_attempt_at | idempotency_key unique; at most 5 delivery attempts, with exponential backoff |
 | funnel_counts | day, event, source, medium, campaign, count | primary key on the first five; aggregate counters only, no visitor, user or listing id |
 
 Indexes: `ix_listings_search (city, status, monthly_total_kzt)` for the main search; `ix_listings_geo (lat, lng)` for the bounding-box prefilter.

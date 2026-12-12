@@ -31,7 +31,7 @@ are in [Not done yet](#not-done-yet); they wait on the owner's budget approval.
 
 ```bash
 cp .env.example .env              # optional; local placeholders are built in
-docker compose up -d --build      # postgres -> migrate -> api, plus otel-lgtm
+docker compose up -d --build      # postgres -> migrate -> api and worker, plus otel-lgtm
 curl localhost:8000/api/v1/listings
 # Grafana: http://localhost:3000 (admin/admin, local only)
 docker compose --profile web up -d --build   # adds web once frontend/package.json exists
