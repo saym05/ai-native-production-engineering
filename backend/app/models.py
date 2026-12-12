@@ -150,6 +150,22 @@ class Booking(Base):
     slot: Mapped[ViewingSlot] = relationship()
 
 
+class Review(Base):
+    """One per side of a completed viewing. Visibility rules live in app/lifecycle.py."""
+
+    __tablename__ = "reviews"
+    __table_args__ = (
+        UniqueConstraint("booking_id", "author_side", name="uq_review_booking_side"),
+        CheckConstraint("rating >= 1 AND rating <= 5", name="ck_review_rating"),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    booking_id: Mapped[int] = mapped_column(ForeignKey("bookings.id", ondelete="CASCADE"))
+    author_side: Mapped[Side] = mapped_column(Enum(Side, name="booking_side"))
+    rating: Mapped[int] = mapped_column(Integer)
+    text: Mapped[str] = mapped_column(String(500))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
 class PriceAlert(Base):
     __tablename__ = "price_alerts"
     __table_args__ = (UniqueConstraint("user_id", "listing_id", name="uq_alert_user_listing"),)

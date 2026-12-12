@@ -167,6 +167,32 @@ class BookingOut(BaseModel):
     )
 
 
+class ReviewIn(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+    rating: int = Field(ge=1, le=5)
+    text: str = Field(min_length=1, max_length=500)
+
+
+class ReviewOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    author_side: Side
+    rating: int
+    text: str
+    created_at: datetime
+
+
+class ReviewsOut(BaseModel):
+    """What the caller may see of the two reviews of one viewing."""
+
+    booking_id: int
+    mine: ReviewOut | None
+    theirs: ReviewOut | None = Field(
+        description="Null until both sides have reviewed or the review window has passed"
+    )
+    can_review: bool
+    window_ends_at: datetime | None
+
+
 class AlertOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
