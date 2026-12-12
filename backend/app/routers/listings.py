@@ -1,5 +1,6 @@
 import logging
 import math
+from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Annotated, Any, Literal
@@ -11,6 +12,7 @@ from sqlalchemy.exc import IntegrityError
 from app import notifications
 from app.costs import monthly_cost
 from app.db import get_session
+from app.insight import MIN_SAMPLE, price_insight
 from app.integrations import geo
 from app.integrations.resilience import ExternalUnavailable
 from app.models import (
@@ -32,6 +34,7 @@ from app.schemas import (
     ListingPatch,
     NearbyOut,
     PlaceNearby,
+    PriceInsightOut,
     Problem,
     SlotIn,
     SlotOut,
@@ -214,6 +217,36 @@ def get_one(listing_id: int, db: DB) -> ListingOut:
     if item is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Listing not found")
     return to_out(item)
+
+
+@router.get(
+    "/listings/{listing_id}/price-insight",
+    response_model=PriceInsightOut,
+    responses=NOT_FOUND,
+    operation_id="getPriceInsight",
+)
+def get_price_insight(listing_id: int, db: DB) -> PriceInsightOut:
+    item = db.get(Listing, listing_id)
+    if item is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Listing not found")
+    rows = db.execute(
+        select(Listing.monthly_total_kzt, func.lower(Listing.district)).where(
+            Listing.id != item.id,
+            Listing.status == ListingStatus.active,
+            func.lower(Listing.city) == func.lower(item.city),
+            Listing.rooms == item.rooms,
+            Listing.monthly_total_complete.is_(True),
+        )
+    ).all()
+    district = item.district.lower()
+    found = price_insight(
+        item.monthly_total_kzt,
+        item.monthly_total_complete,
+        0 if item.utilities_included else item.utilities_kzt,
+        [total for total, d in rows if district and d == district],
+        [total for total, _ in rows],
+    )
+    return PriceInsightOut(min_sample=MIN_SAMPLE, **asdict(found))
 
 
 @router.patch(

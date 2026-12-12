@@ -140,6 +140,22 @@ class ListingPage(BaseModel):
     page_size: int
 
 
+class PriceInsightOut(BaseModel):
+    """Computed from other active listings; not a valuation and not a model."""
+
+    model_config = ConfigDict(from_attributes=True)
+    status: Literal["ok", "not_enough_data"]
+    scope: Literal["district", "city"] | None
+    sample_size: int
+    min_sample: int
+    median_total_kzt: int | None
+    percentile: int | None = Field(
+        description="Share of comparables that are cheaper; null when utilities are unknown"
+    )
+    suggested_rent_min_kzt: int | None
+    suggested_rent_max_kzt: int | None
+
+
 class SlotIn(BaseModel):
     starts_at: AwareDatetime
     ends_at: AwareDatetime
