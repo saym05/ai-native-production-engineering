@@ -7,6 +7,8 @@ import { expect, type APIRequestContext, type Page } from "@playwright/test";
 export type Seed = {
   district: string;
   listingId: number;
+  /** A completed viewing with one review and a held sandbox deposit. */
+  completedBookingId: number;
   renterToken: string;
   listerToken: string;
 };
@@ -47,6 +49,45 @@ const FLATS = [
     utilities_included: true,
   },
 ];
+
+type Account = Awaited<ReturnType<typeof account>>;
+
+/**
+ * Books a slot that starts in a few seconds and completes it once it has started. The API never
+ * accepts a slot in the past, so the test has to wait for the start time.
+ */
+export async function completedViewing(
+  request: APIRequestContext,
+  listingId: number,
+  renter: Account,
+  lister: Account,
+): Promise<number> {
+  const start = new Date(Date.now() + 4000);
+  const slot = await request.post(`/api/v1/listings/${listingId}/slots`, {
+    headers: lister.headers,
+    data: {
+      starts_at: start.toISOString(),
+      ends_at: new Date(start.getTime() + 30 * 60_000).toISOString(),
+    },
+  });
+  expect(slot.status()).toBe(201);
+  const { id: slotId } = (await slot.json()) as { id: number };
+  const booked = await request.post(`/api/v1/slots/${slotId}/bookings`, {
+    headers: renter.headers,
+  });
+  expect(booked.status()).toBe(201);
+  const { id } = (await booked.json()) as { id: number };
+  await expect
+    .poll(
+      async () =>
+        (
+          await request.post(`/api/v1/bookings/${id}/complete`, { headers: lister.headers })
+        ).status(),
+      { timeout: 20_000 },
+    )
+    .toBe(200);
+  return id;
+}
 
 export async function seed(request: APIRequestContext, district: string): Promise<Seed> {
   const lister = await account(request, "lister", "Demo lister");
@@ -92,7 +133,28 @@ export async function seed(request: APIRequestContext, district: string): Promis
     headers: renter.headers,
   });
   expect(alert.status()).toBe(201);
-  return { district, listingId, renterToken: renter.token, listerToken: lister.token };
+  const completedBookingId = await completedViewing(request, listingId, renter, lister);
+  const reviewed = await request.post(`/api/v1/bookings/${completedBookingId}/reviews`, {
+    headers: renter.headers,
+    data: { rating: 4, text: "Demo review: the flat matched the listing." },
+  });
+  expect(reviewed.status()).toBe(201);
+  const key = () => ({ ...renter.headers, "Idempotency-Key": randomUUID() });
+  const deposit = `/api/v1/bookings/${completedBookingId}/deposit`;
+  expect((await request.post(deposit, { headers: key() })).status()).toBe(201);
+  const held = await request.post(`${deposit}/transitions`, {
+    headers: key(),
+    data: { action: "hold" },
+  });
+  expect(held.status()).toBe(200);
+
+  return {
+    district,
+    listingId,
+    completedBookingId,
+    renterToken: renter.token,
+    listerToken: lister.token,
+  };
 }
 
 /** Sets the UI language and, optionally, the session token before the app's scripts run. */
