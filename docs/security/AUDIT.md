@@ -110,7 +110,7 @@ browser-based QA of the UI, and dynamic scanning tools.
 | ID | Now | What changed |
 |---|---|---|
 | R1 | **Open (High)**, partly reduced | The QA gate no longer receives secret-named environment variables or the `gh` config directory. It still runs model-written code on the host, and a system keyring or the filesystem stays reachable |
-| R2 | Fixed | No new run once today's recorded spend reaches `TURAQ_ORCH_DAILY_MAX_USD` (default 10). A timed-out call still records 0 |
+| R2 | Fixed (#78) | No new run once today's recorded spend reaches `TURAQ_ORCH_DAILY_MAX_USD` (default 10). The first fix never fired: it read `*/state.json` while runs are saved as `<run_id>.json`, and its test built the same wrong layout; an independent audit found it. A timed-out call still records 0 |
 | R3 | Fixed | Startup fails on the public default secret outside `local` and `compose`; Compose ports bind to 127.0.0.1 |
 | R4 | Partly fixed | Environment label allow-listed; NetworkPolicy admits only Alertmanager. No webhook secret or rate cap |
 | R5 | Fixed | At most two upcoming viewings per renter and listing; the owner can cancel |
