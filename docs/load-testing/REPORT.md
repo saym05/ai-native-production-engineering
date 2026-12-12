@@ -160,6 +160,30 @@ Order: before, after, before, after, each 25K then 50K, one session on the same 
 - Refusals by the new limit count as errors. In "after 1" the API logs held 20 lines with status 503; in "after 2", none.
 - Throughput stays near 80 requests per second in every healthy run. What sets that ceiling has not been isolated: the API pods, PgBouncer (clients waited for a server connection in all runs) and the load generator share 8 CPUs.
 
+## Trace sampling: 50K before and after
+
+The API traced every request. Keeping 10% of traces (`OTEL_TRACES_SAMPLER_ARG=0.1`) was the only difference between "full" and "sampled". Same image (main after the security fixes), limits, HPA and script; order full, sampled, full, sampled, so the database was larger for each "sampled" run than for the "full" run before it. Raw output: [`results/sampling-2026-12-12/`](results/sampling-2026-12-12/).
+
+| 50K run | Requests | RPS | p50 ms | p95 ms | p99 ms | Errors |
+|---|---|---|---|---|---|---|
+| full 1 | 7,557 | 76.3 | 3,537 | 7,921 | 8,892 | 0.08% |
+| sampled 1 | 8,527 | 84.5 | 2,467 | 6,765 | 7,884 | 0.02% |
+| full 2 | 7,919 | 79.7 | 3,217 | 7,069 | 8,356 | 0.00% |
+| sampled 2 | 8,701 | 87.7 | 3,018 | 5,732 | 6,397 | 0.05% |
+
+Both sampled runs beat both full runs: about 10% more requests per second and about 15% lower p95. 50K still fails the 2 s limit. The sampled setting is now in the base configuration. The cost: an error trace is kept only one time in ten, so incident diagnosis relies on logs and metrics, which are complete. The seven-tier table above was measured with full tracing and was not rerun.
+
+## What a larger deployment would need (estimate, not measured)
+
+The healthy runs give about 29 requests per second per API CPU core (87.7 on 3 cores). The script generates about 0.7 requests per second per virtual user when the system is not the limit (58 with 83 users at 10K). Assuming CPU stays the limit and scales linearly, and running cores at 70%:
+
+| Target users | Demand, requests/s | API cores needed |
+|---|---|---|
+| 50,000 | about 290 | about 14 |
+| 100,000 | about 580 | about 29 |
+
+That is beyond one laptop. It also assumes the database keeps up, which has not been tested at that rate.
+
 ## Not measured
 
 - Any tier on a public or managed cluster, or with load from a separate machine.
