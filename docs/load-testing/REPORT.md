@@ -77,7 +77,7 @@ At 50K and above the API returns 500. PostgreSQL logged `too many clients alread
 
 ## PgBouncer: 50K before and after (#48)
 
-PgBouncer (transaction pooling, 2 replicas, `default_pool_size=25`, `reserve_pool_size=5`, `max_db_connections=30` each) was put between the API and PostgreSQL. The only difference between "direct" and "pooled" is the API's database URL; image, limits, HPA and k6 script are the same. Runs were made with `scripts/ops/load-cluster.sh` on the environment above, 12:43 to 13:15 UTC. Raw output: [`results/pgbouncer-2026-12-12/`](results/pgbouncer-2026-12-12/).
+PgBouncer (transaction pooling, 2 replicas, `default_pool_size=25`, `reserve_pool_size=5`, `max_db_connections=30` each) was put between the API and PostgreSQL. The only difference between "direct" and "pooled" is the API's database URL; image, limits, HPA and k6 script are the same. Runs were made with `scripts/ops/load-cluster.sh` on the environment above, 12:43 to 13:15 UTC. Raw output: [`results/pgbouncer-2026-12-12/`](results/pgbouncer-2026-12-12/). The laptop was shared with other agent sessions during these runs (host CPU samples range from 12% to 99%), so read small differences as noise.
 
 **Verdict: 50K still fails, and in both repeats it failed harder with PgBouncer. The connection errors are gone; a second defect in the API is now the first limit.**
 
