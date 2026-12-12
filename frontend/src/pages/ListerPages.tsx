@@ -1,16 +1,27 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { SubmitEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import {
-  api,
-  errorMessage,
-  fetchSlots,
-  type Listing,
-  type ListingIn,
-  type Slot,
-} from "../api/client";
+import { api, fetchSlots, type Listing, type ListingIn, type Slot } from "../api/client";
+import { useAuth } from "../auth";
 import { CostBreakdown } from "../components/CostBreakdown";
 import { SlotList } from "../components/SlotList";
+import { ErrorState, Skeleton, usePageTitle } from "../components/states";
+import { apiError, invalidField } from "../i18n/errors";
+import { useI18n } from "../i18n/i18n";
+import type { Key } from "../i18n/messages";
+
+const FIELD_LABELS: Record<string, Key> = {
+  title: "form.title",
+  district: "form.district",
+  address: "form.address",
+  rooms: "form.rooms",
+  area_m2: "form.area",
+  rent_kzt: "form.rent",
+  utilities_kzt: "form.utilities",
+  deposit_kzt: "form.deposit",
+  commission_pct: "form.commission",
+  description: "form.description",
+};
 
 function text(form: FormData, name: string): string {
   const v = form.get(name);
@@ -22,15 +33,106 @@ function optionalNumber(form: FormData, name: string): number | null {
   return v === "" ? null : Number(v);
 }
 
+/** Marks and focuses the input the API rejected. */
+function flagInvalid(formElement: HTMLFormElement, error: unknown): void {
+  const field = invalidField(error);
+  const input = field === null ? null : formElement.elements.namedItem(field);
+  if (input instanceof HTMLElement) {
+    input.setAttribute("aria-invalid", "true");
+    input.focus();
+  }
+}
+
+function clearInvalid(formElement: HTMLFormElement): void {
+  for (const el of formElement.querySelectorAll("[aria-invalid]")) {
+    el.removeAttribute("aria-invalid");
+  }
+}
+
+/** The price fields, shared by "new listing" and "edit listing". */
+function PriceFields({ listing }: { listing?: Listing }) {
+  const { t } = useI18n();
+  const cost = listing?.cost;
+  const [included, setIncluded] = useState(cost?.utilities_included ?? false);
+  return (
+    <>
+      <label>
+        {t("form.rent")}
+        <input
+          name="rent_kzt"
+          type="number"
+          min={1}
+          required
+          inputMode="numeric"
+          defaultValue={cost?.rent_kzt}
+        />
+      </label>
+      <label className="checkbox">
+        <input
+          type="checkbox"
+          name="utilities_included"
+          checked={included}
+          onChange={(e) => {
+            setIncluded(e.target.checked);
+          }}
+        />
+        {t("form.included")}
+      </label>
+      {included ? null : (
+        <label>
+          {t("form.utilities")}
+          <input
+            name="utilities_kzt"
+            type="number"
+            min={0}
+            inputMode="numeric"
+            defaultValue={cost?.utilities_kzt ?? undefined}
+          />
+        </label>
+      )}
+      <div className="row">
+        <label>
+          {t("form.deposit")}
+          <input name="deposit_kzt" type="number" min={0} defaultValue={cost?.deposit_kzt ?? 0} />
+        </label>
+        <label>
+          {t("form.commission")}
+          <input
+            name="commission_pct"
+            type="number"
+            min={0}
+            max={100}
+            step="0.5"
+            defaultValue={cost?.commission_pct ?? 0}
+          />
+        </label>
+      </div>
+    </>
+  );
+}
+
+function prices(form: FormData) {
+  const included = form.get("utilities_included") === "on";
+  return {
+    rent_kzt: Number(text(form, "rent_kzt")),
+    utilities_included: included,
+    utilities_kzt: included ? null : optionalNumber(form, "utilities_kzt"),
+    deposit_kzt: optionalNumber(form, "deposit_kzt") ?? 0,
+    commission_pct: optionalNumber(form, "commission_pct") ?? 0,
+  };
+}
+
 export function NewListingPage() {
   const navigate = useNavigate();
-  const [error, setError] = useState<string | null>(null);
+  const { t } = useI18n();
+  const [failure, setFailure] = useState<{ error: unknown } | "offline" | null>(null);
   const [busy, setBusy] = useState(false);
-  const [utilitiesIncluded, setUtilitiesIncluded] = useState(false);
+  usePageTitle(t("form.new.title"));
 
   async function onSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
-    const form = new FormData(e.currentTarget);
+    const element = e.currentTarget;
+    const form = new FormData(element);
     const body: ListingIn = {
       title: text(form, "title"),
       description: text(form, "description"),
@@ -39,119 +141,144 @@ export function NewListingPage() {
       address: text(form, "address"),
       rooms: Number(text(form, "rooms")),
       area_m2: optionalNumber(form, "area_m2"),
-      rent_kzt: Number(text(form, "rent_kzt")),
-      utilities_included: utilitiesIncluded,
-      utilities_kzt: utilitiesIncluded ? null : optionalNumber(form, "utilities_kzt"),
-      deposit_kzt: optionalNumber(form, "deposit_kzt") ?? 0,
-      commission_pct: optionalNumber(form, "commission_pct") ?? 0,
+      ...prices(form),
     };
+    clearInvalid(element);
+    setFailure(null);
     setBusy(true);
-    const { data, error: err } = await api.POST("/api/v1/listings", { body });
+    try {
+      const { data, error } = await api.POST("/api/v1/listings", { body });
+      if (data !== undefined) {
+        void navigate(`/lister/listings/${data.id}`);
+        return;
+      }
+      setFailure({ error });
+      flagInvalid(element, error);
+    } catch {
+      setFailure("offline");
+    }
     setBusy(false);
-    if (data === undefined) setError(errorMessage(err, "Could not create the listing"));
-    else void navigate(`/lister/listings/${data.id}`);
   }
 
   return (
     <section className="narrow">
-      <h1>New listing</h1>
-      <p className="muted">
-        Renters see the monthly total (rent plus utilities) first. If you leave utilities empty, the
-        listing is flagged as having an unknown monthly total.
-      </p>
-      <form onSubmit={(e) => void onSubmit(e)} className="stack">
+      <h1>{t("form.new.title")}</h1>
+      <p className="lead">{t("form.new.lead")}</p>
+      <form onSubmit={(e) => void onSubmit(e)} className="panel stack">
         <label>
-          Title
+          {t("form.title")}
           <input name="title" required minLength={3} maxLength={140} />
         </label>
         <label>
-          City
+          {t("form.city")}
           <select name="city" required defaultValue="Almaty">
-            <option value="Almaty">Almaty</option>
-            <option value="Astana">Astana</option>
+            <option value="Almaty">{t("city.Almaty")}</option>
+            <option value="Astana">{t("city.Astana")}</option>
           </select>
         </label>
         <label>
-          District
+          {t("form.district")}
           <input name="district" maxLength={80} />
         </label>
         <label>
-          Address
+          {t("form.address")}
           <input name="address" required minLength={3} maxLength={200} />
         </label>
         <div className="row">
           <label>
-            Rooms (0 for studio)
+            {t("form.rooms")}
             <input name="rooms" type="number" min={0} max={20} required defaultValue={1} />
           </label>
           <label>
-            Area, m²
+            {t("form.area")}
             <input name="area_m2" type="number" min={1} max={2000} step="0.1" />
           </label>
         </div>
+        <PriceFields />
         <label>
-          Rent per month, KZT
-          <input name="rent_kzt" type="number" min={1} required inputMode="numeric" />
-        </label>
-        <label className="checkbox">
-          <input
-            type="checkbox"
-            name="utilities_included"
-            checked={utilitiesIncluded}
-            onChange={(e) => {
-              setUtilitiesIncluded(e.target.checked);
-            }}
-          />
-          Utilities are included in the rent
-        </label>
-        {utilitiesIncluded ? null : (
-          <label>
-            Utilities per month, KZT (leave empty if unknown)
-            <input name="utilities_kzt" type="number" min={0} inputMode="numeric" />
-          </label>
-        )}
-        <div className="row">
-          <label>
-            Deposit, KZT
-            <input name="deposit_kzt" type="number" min={0} defaultValue={0} />
-          </label>
-          <label>
-            Agent commission, % of rent
-            <input name="commission_pct" type="number" min={0} max={100} step="0.5" defaultValue={0} />
-          </label>
-        </div>
-        <label>
-          Description
+          {t("form.description")}
           <textarea name="description" rows={4} maxLength={4000} />
         </label>
-        {error ? (
-          <p className="error" role="alert">
-            {error}
+        {failure !== null ? (
+          <p className="notice notice-error" role="alert">
+            {failure === "offline"
+              ? t("error.server")
+              : apiError(t, failure.error, "form.publishFailed", FIELD_LABELS)}
           </p>
         ) : null}
         <button type="submit" disabled={busy}>
-          Publish listing
+          {busy ? t("form.saving") : t("form.publish")}
         </button>
       </form>
     </section>
   );
 }
 
+type Message = { kind: "ok" | "error"; key: Key; error?: unknown };
+
 export function ManageListingPage() {
   const { id } = useParams();
   const listingId = Number(id);
-  const [listing, setListing] = useState<Listing | null>(null);
-  const [slots, setSlots] = useState<Slot[]>([]);
-  const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
+  const { user } = useAuth();
+  const { t } = useI18n();
+  const [listing, setListing] = useState<Listing | null | "failed">(null);
+  const [slots, setSlots] = useState<Slot[] | null | "failed">(null);
+  const [message, setMessage] = useState<Message | null>(null);
+  const [editing, setEditing] = useState(false);
+  usePageTitle(t("form.manage.title"));
+
+  const loadListing = useCallback(
+    () =>
+      api
+        .GET("/api/v1/listings/{listing_id}", { params: { path: { listing_id: listingId } } })
+        .then(({ data }) => {
+          setListing(data ?? "failed");
+        })
+        .catch(() => {
+          setListing("failed");
+        }),
+    [listingId],
+  );
+
+  const loadSlots = useCallback(
+    () =>
+      fetchSlots(listingId).then((result) => {
+        setSlots(result ?? "failed");
+      }),
+    [listingId],
+  );
 
   useEffect(() => {
-    void api
-      .GET("/api/v1/listings/{listing_id}", { params: { path: { listing_id: listingId } } })
-      .then(({ data }) => {
-        setListing(data ?? null);
+    void loadListing();
+    void loadSlots();
+  }, [loadListing, loadSlots]);
+
+  async function patch(
+    body: Partial<ReturnType<typeof prices>> & {
+      title?: string;
+      description?: string;
+      status?: Listing["status"];
+    },
+    element?: HTMLFormElement,
+  ) {
+    setMessage(null);
+    try {
+      const { data, error } = await api.PATCH("/api/v1/listings/{listing_id}", {
+        params: { path: { listing_id: listingId } },
+        body,
       });
-    void fetchSlots(listingId).then(setSlots);
-  }, [listingId]);
+      if (data === undefined) {
+        setMessage({ kind: "error", key: "form.edit.failed", error });
+        if (element) flagInvalid(element, error);
+        return;
+      }
+      setListing(data);
+      setEditing(false);
+      setMessage({ kind: "ok", key: "form.edit.saved" });
+    } catch {
+      setMessage({ kind: "error", key: "error.server" });
+    }
+  }
 
   async function addSlot(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -161,51 +288,161 @@ export function ManageListingPage() {
     if (local === "") return;
     const start = new Date(local); // datetime-local is local time; send it with a timezone
     const end = new Date(start.getTime() + minutes * 60_000);
-    const { error } = await api.POST("/api/v1/listings/{listing_id}/slots", {
-      params: { path: { listing_id: listingId } },
-      body: { starts_at: start.toISOString(), ends_at: end.toISOString() },
-    });
-    if (error !== undefined) {
-      setMessage({ kind: "error", text: errorMessage(error, "Could not add the slot") });
-      return;
+    setMessage(null);
+    try {
+      const { error } = await api.POST("/api/v1/listings/{listing_id}/slots", {
+        params: { path: { listing_id: listingId } },
+        body: { starts_at: start.toISOString(), ends_at: end.toISOString() },
+      });
+      if (error !== undefined) {
+        setMessage({ kind: "error", key: "form.slot.failed", error });
+        return;
+      }
+      setMessage({ kind: "ok", key: "form.slot.added" });
+      await loadSlots();
+    } catch {
+      setMessage({ kind: "error", key: "error.server" });
     }
-    setMessage({ kind: "ok", text: "Viewing slot added." });
-    setSlots(await fetchSlots(listingId));
   }
 
+  if (listing === null) return <Skeleton label={t("common.loading")} />;
+  if (listing === "failed") {
+    return (
+      <>
+        <h1>{t("form.manage.title")}</h1>
+        <ErrorState message={t("detail.failed")} onRetry={() => void loadListing()} />
+      </>
+    );
+  }
+  if (listing.owner_id !== user?.id) {
+    return (
+      <>
+        <h1>{t("form.manage.title")}</h1>
+        <ErrorState message={t("form.notOwner")} />
+      </>
+    );
+  }
+
+  const archived = listing.status === "archived";
+
   return (
-    <section>
-      <h1>Manage listing</h1>
-      {listing ? (
-        <div className="panel">
-          <h2>
-            <Link to={`/listings/${listing.id}`}>{listing.title}</Link>
-          </h2>
-          <CostBreakdown cost={listing.cost} />
+    <section className="stack">
+      <h1>{t("form.manage.title")}</h1>
+      <div className="panel">
+        <h2>
+          <Link to={`/listings/${listing.id}`}>{listing.title}</Link>
+        </h2>
+        {archived ? <p className="flag">{t("detail.archived")}</p> : null}
+        <CostBreakdown cost={listing.cost} />
+        <div className="actions">
+          <button
+            type="button"
+            className="secondary"
+            aria-expanded={editing}
+            onClick={() => {
+              setEditing((v) => !v);
+              setMessage(null);
+            }}
+          >
+            {t(editing ? "form.edit.close" : "form.edit.open")}
+          </button>
+          <button
+            type="button"
+            className="secondary"
+            onClick={() => {
+              if (archived) void patch({ status: "active" });
+              else if (window.confirm(t("form.archive.confirm"))) {
+                void patch({ status: "archived" });
+              }
+            }}
+          >
+            {t(archived ? "form.restore" : "form.archive")}
+          </button>
         </div>
+      </div>
+
+      {editing ? (
+        <form
+          className="panel stack"
+          aria-label={t("form.edit.open")}
+          onSubmit={(e) => {
+            e.preventDefault();
+            const element = e.currentTarget;
+            const form = new FormData(element);
+            clearInvalid(element);
+            void patch(
+              {
+                title: text(form, "title"),
+                description: text(form, "description"),
+                ...prices(form),
+              },
+              element,
+            );
+          }}
+        >
+          <label>
+            {t("form.title")}
+            <input
+              name="title"
+              required
+              minLength={3}
+              maxLength={140}
+              defaultValue={listing.title}
+            />
+          </label>
+          <PriceFields listing={listing} />
+          <label>
+            {t("form.description")}
+            <textarea
+              name="description"
+              rows={4}
+              maxLength={4000}
+              defaultValue={listing.description}
+            />
+          </label>
+          <button type="submit">{t("form.edit.save")}</button>
+        </form>
       ) : null}
-      <h2>Add a viewing slot</h2>
-      <form onSubmit={(e) => void addSlot(e)} className="row filters" aria-label="Add viewing slot">
-        <label>
-          Starts at
-          <input name="starts_at" type="datetime-local" required />
-        </label>
-        <label>
-          Length
-          <select name="duration" defaultValue="30">
-            <option value="30">30 minutes</option>
-            <option value="60">1 hour</option>
-          </select>
-        </label>
-        <button type="submit">Add slot</button>
-      </form>
+
       {message ? (
-        <p className={message.kind === "error" ? "error" : "success"} role="status">
-          {message.text}
+        <p
+          className={`notice ${message.kind === "error" ? "notice-error" : "notice-ok"}`}
+          role="status"
+        >
+          {apiError(t, message.error, message.key, FIELD_LABELS)}
         </p>
       ) : null}
-      <h2>Upcoming slots</h2>
-      <SlotList slots={slots} />
+
+      <div className="panel">
+        <h2>{t("form.slot.title")}</h2>
+        <form
+          onSubmit={(e) => void addSlot(e)}
+          className="row align-end"
+          aria-label={t("form.slot.aria")}
+        >
+          <label>
+            {t("form.slot.start")}
+            <input name="starts_at" type="datetime-local" required />
+          </label>
+          <label>
+            {t("form.slot.length")}
+            <select name="duration" defaultValue="30">
+              <option value="30">{t("form.slot.30")}</option>
+              <option value="60">{t("form.slot.60")}</option>
+            </select>
+          </label>
+          <button type="submit">{t("form.slot.add")}</button>
+        </form>
+      </div>
+
+      <div className="panel">
+        <h2>{t("form.slot.upcoming")}</h2>
+        {slots === null ? <p className="muted">{t("slots.loading")}</p> : null}
+        {slots === "failed" ? (
+          <ErrorState message={t("slots.error")} onRetry={() => void loadSlots()} />
+        ) : null}
+        {Array.isArray(slots) ? <SlotList slots={slots} /> : null}
+      </div>
     </section>
   );
 }

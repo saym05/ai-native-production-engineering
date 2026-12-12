@@ -1,48 +1,68 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { api, errorMessage, fetchSlots, type Listing, type Nearby, type Slot } from "../api/client";
+import { api, fetchSlots, type Listing, type Nearby, type Slot } from "../api/client";
 import { useAuth } from "../auth";
 import { CostBreakdown } from "../components/CostBreakdown";
+import { cityName } from "../components/ListingCard";
 import { SlotList, type SlotMessage } from "../components/SlotList";
-import { formatDistance, formatRooms } from "../format";
+import { ErrorState, Skeleton, usePageTitle } from "../components/states";
+import { formatDate, formatDistance, formatRooms } from "../format";
+import { apiError } from "../i18n/errors";
+import { useI18n } from "../i18n/i18n";
+import { en, type Key } from "../i18n/messages";
 
-export const SLOT_TAKEN_MESSAGE = "This slot was just taken. Please pick another time.";
+export const SLOT_TAKEN_MESSAGE = en["booking.taken"];
+
+/** A message kept as data, so it follows a later language switch. */
+type Outcome = { kind: "ok" | "error"; key: Key; error?: unknown };
+
+const NEARBY_KINDS: Partial<Record<string, Key>> = {
+  university: "nearby.kind.university",
+  transit: "nearby.kind.transit",
+  grocery: "nearby.kind.grocery",
+  pharmacy: "nearby.kind.pharmacy",
+};
 
 function NearbyPlaces({ nearby }: { nearby: Nearby | null | "error" }) {
-  if (nearby === null) return <p className="muted">Loading nearby places...</p>;
+  const { lang, t } = useI18n();
+  if (nearby === null) return <p className="muted">{t("nearby.loading")}</p>;
   if (nearby === "error" || !nearby.available) {
     return (
       <p className="muted" role="note">
-        Nearby places are unavailable right now. The listing and its costs are not affected.
+        {t("nearby.unavailable")}
       </p>
     );
   }
-  if (nearby.places.length === 0) return <p className="muted">No places found nearby.</p>;
+  if (nearby.places.length === 0) return <p className="muted">{t("nearby.empty")}</p>;
   return (
     <ul className="nearby">
-      {nearby.places.map((p) => (
-        <li key={`${p.kind}-${p.name}-${p.distance_m}`}>
-          {p.name} <span className="muted">({p.kind.replace(/_/g, " ")})</span>,{" "}
-          {formatDistance(p.distance_m)}
-        </li>
-      ))}
+      {nearby.places.map((p) => {
+        const kind = NEARBY_KINDS[p.kind];
+        return (
+          <li key={`${p.kind}-${p.name}-${p.distance_m}`}>
+            {p.name} <span className="muted">({kind ? t(kind) : p.kind})</span>,{" "}
+            {formatDistance(p.distance_m, lang)}
+          </li>
+        );
+      })}
     </ul>
   );
 }
 
 function AlertButton({ listingId }: { listingId: number }) {
-  const [state, setState] = useState<"idle" | "saving" | SlotMessage>("idle");
+  const { t } = useI18n();
+  const [state, setState] = useState<"idle" | "saving" | Outcome>("idle");
   async function create() {
     setState("saving");
-    const { response, error } = await api.POST("/api/v1/listings/{listing_id}/alerts", {
-      params: { path: { listing_id: listingId } },
-    });
-    if (response.status === 201) {
-      setState({ kind: "ok", text: "Alert set. We will notify you when the monthly total drops." });
-    } else if (response.status === 409) {
-      setState({ kind: "ok", text: "You are already watching this listing for price drops." });
-    } else {
-      setState({ kind: "error", text: errorMessage(error, "Could not set the alert") });
+    try {
+      const { response, error } = await api.POST("/api/v1/listings/{listing_id}/alerts", {
+        params: { path: { listing_id: listingId } },
+      });
+      if (response.status === 201) setState({ kind: "ok", key: "alert.ok" });
+      else if (response.status === 409) setState({ kind: "ok", key: "alert.already" });
+      else setState({ kind: "error", key: "alert.failed", error });
+    } catch {
+      setState({ kind: "error", key: "error.server" });
     }
   }
   return (
@@ -53,11 +73,11 @@ function AlertButton({ listingId }: { listingId: number }) {
         onClick={() => void create()}
         disabled={state === "saving"}
       >
-        Alert me when the price drops
+        {t("alert.button")}
       </button>
       {typeof state === "object" ? (
         <p className={state.kind === "error" ? "error" : "success"} role="status">
-          {state.text}
+          {apiError(t, state.error, state.key)}
         </p>
       ) : null}
     </div>
@@ -68,112 +88,151 @@ export function ListingPage() {
   const { id } = useParams();
   const listingId = Number(id);
   const { user } = useAuth();
-  const [listing, setListing] = useState<Listing | null | "missing">(null);
+  const { lang, t } = useI18n();
+  const [listing, setListing] = useState<Listing | null | "missing" | "failed">(null);
   const [nearby, setNearby] = useState<Nearby | null | "error">(null);
-  const [slots, setSlots] = useState<Slot[] | null>(null);
+  const [slots, setSlots] = useState<Slot[] | null | "failed">(null);
   const [bookingSlotId, setBookingSlotId] = useState<number | null>(null);
-  const [messages, setMessages] = useState<Record<number, SlotMessage | undefined>>({});
+  const [outcomes, setOutcomes] = useState<Record<number, Outcome | undefined>>({});
+  usePageTitle(typeof listing === "object" && listing ? listing.title : t("detail.pay"));
+
+  const loadSlots = useCallback(
+    () =>
+      fetchSlots(listingId).then((result) => {
+        setSlots(result ?? "failed");
+      }),
+    [listingId],
+  );
+
+  const loadListing = useCallback(
+    () =>
+      api
+        .GET("/api/v1/listings/{listing_id}", { params: { path: { listing_id: listingId } } })
+        .then(({ data, response }) => {
+          if (data !== undefined) setListing(data);
+          else setListing(response.status < 500 ? "missing" : "failed");
+        })
+        .catch(() => {
+          setListing("failed");
+        }),
+    [listingId],
+  );
 
   useEffect(() => {
-    const path = { listing_id: listingId };
-    void api.GET("/api/v1/listings/{listing_id}", { params: { path } }).then(({ data }) => {
-      setListing(data ?? "missing");
-    });
+    void loadListing();
     void api
-      .GET("/api/v1/listings/{listing_id}/nearby", { params: { path } })
+      .GET("/api/v1/listings/{listing_id}/nearby", { params: { path: { listing_id: listingId } } })
       .then(({ data }) => {
         setNearby(data ?? "error");
       })
       .catch(() => {
         setNearby("error");
       });
-    void fetchSlots(listingId).then(setSlots);
-  }, [listingId]);
+    void loadSlots();
+  }, [listingId, loadListing, loadSlots]);
 
   async function book(slotId: number) {
     setBookingSlotId(slotId);
-    const { response, error } = await api.POST("/api/v1/slots/{slot_id}/bookings", {
-      params: { path: { slot_id: slotId } },
-    });
-    let message: SlotMessage;
-    if (response.status === 201) {
-      message = { kind: "ok", text: "Viewing booked. See it under My bookings." };
-    } else if (response.status === 409) {
-      message = { kind: "error", text: SLOT_TAKEN_MESSAGE };
-    } else {
-      message = { kind: "error", text: errorMessage(error, "Could not book this slot") };
+    let outcome: Outcome;
+    try {
+      const { response, error } = await api.POST("/api/v1/slots/{slot_id}/bookings", {
+        params: { path: { slot_id: slotId } },
+      });
+      if (response.status === 201) outcome = { kind: "ok", key: "booking.ok" };
+      else outcome = { kind: "error", key: "booking.failed", error };
+    } catch {
+      outcome = { kind: "error", key: "error.server" };
     }
-    setMessages((m) => ({ ...m, [slotId]: message }));
+    setOutcomes((m) => ({ ...m, [slotId]: outcome }));
     setBookingSlotId(null);
-    setSlots(await fetchSlots(listingId));
+    await loadSlots();
   }
 
-  if (listing === null) return <p className="muted">Loading listing...</p>;
-  if (listing === "missing") {
+  if (listing === null) return <Skeleton label={t("detail.loading")} />;
+  if (listing === "missing" || listing === "failed") {
     return (
       <>
-        <h1>Listing not found</h1>
+        <h1>{t(listing === "missing" ? "detail.missing" : "detail.failed")}</h1>
+        {listing === "failed" ? (
+          <ErrorState
+            message={t("error.server")}
+            onRetry={() => {
+              setListing(null);
+              void loadListing();
+            }}
+          />
+        ) : null}
         <p>
-          <Link to="/">Back to search</Link>
+          <Link to="/">{t("common.back")}</Link>
         </p>
       </>
     );
   }
 
   const isOwner = user?.id === listing.owner_id;
-  const canBook = user?.role === "renter";
+  const archived = listing.status === "archived";
+  const canBook = user?.role === "renter" && !archived;
+  const messages: Record<number, SlotMessage | undefined> = {};
+  for (const [slotId, o] of Object.entries(outcomes)) {
+    if (o) messages[Number(slotId)] = { kind: o.kind, text: apiError(t, o.error, o.key) };
+  }
+
   return (
     <article className="detail">
       <p>
-        <Link to="/">Back to search</Link>
+        <Link to="/">{t("common.back")}</Link>
       </p>
       <h1>{listing.title}</h1>
-      <p className="muted">
-        {[listing.city, listing.district, listing.address].filter(Boolean).join(", ")} ·{" "}
-        {formatRooms(listing.rooms)}
+      <p className="meta">
+        {[cityName(listing.city, t), listing.district, listing.address].filter(Boolean).join(", ")}{" "}
+        · {formatRooms(listing.rooms, lang)}
         {listing.area_m2 !== null ? ` · ${listing.area_m2} m²` : ""}
-        {listing.available_from ? ` · available from ${listing.available_from}` : ""}
+        {listing.available_from
+          ? ` · ${t("listing.availableFrom", { date: formatDate(listing.available_from, lang) })}`
+          : ""}
       </p>
-      {listing.status === "archived" ? (
-        <p className="flag">This listing is archived and no longer available.</p>
-      ) : null}
+      {archived ? <p className="flag">{t("detail.archived")}</p> : null}
 
       <div className="detail-grid">
-        <div className="panel">
-          <h2>What you will pay</h2>
+        <section className="panel cost-panel" aria-labelledby="pay-title">
+          <h2 id="pay-title">{t("detail.pay")}</h2>
           <CostBreakdown cost={listing.cost} />
           {user ? (
             <AlertButton listingId={listing.id} />
           ) : (
             <p className="muted">
-              <Link to="/login">Log in</Link> to get a price-drop alert.
+              <Link to="/login">{t("nav.login")}</Link>
+              {t("detail.loginToAlert.rest")}
             </p>
           )}
-        </div>
-        <div>
+        </section>
+        <div className="detail-main">
           {listing.description ? (
-            <section>
-              <h2>Description</h2>
+            <section className="panel">
+              <h2>{t("detail.description")}</h2>
               <p className="pre-line">{listing.description}</p>
             </section>
           ) : null}
-          <section>
-            <h2>Viewing slots</h2>
+          <section className="panel">
+            <h2>{t("detail.slots")}</h2>
             {isOwner ? (
               <p>
-                <Link to={`/lister/listings/${listing.id}`}>Manage viewing slots</Link>
+                <Link to={`/lister/listings/${listing.id}`}>{t("detail.manage")}</Link>
               </p>
             ) : null}
             {!user ? (
               <p className="muted">
-                <Link to="/login">Log in as a renter</Link> to book a viewing.
+                <Link to="/login">{t("detail.loginToBook")}</Link>
+                {t("detail.loginToBook.rest")}
               </p>
             ) : null}
-            {user && !canBook && !isOwner ? (
-              <p className="muted">Only renter accounts can book viewings.</p>
+            {user && user.role !== "renter" && !isOwner ? (
+              <p className="muted">{t("detail.onlyRenters")}</p>
             ) : null}
             {slots === null ? (
-              <p className="muted">Loading slots...</p>
+              <p className="muted">{t("slots.loading")}</p>
+            ) : slots === "failed" ? (
+              <ErrorState message={t("slots.error")} onRetry={() => void loadSlots()} />
             ) : (
               <SlotList
                 slots={slots}
@@ -183,8 +242,8 @@ export function ListingPage() {
               />
             )}
           </section>
-          <section>
-            <h2>Nearby places</h2>
+          <section className="panel">
+            <h2>{t("nearby.title")}</h2>
             <NearbyPlaces nearby={nearby} />
           </section>
         </div>
