@@ -1,7 +1,9 @@
 """Runtime settings. Every value comes from the environment; nothing secret has a real default."""
 
 from functools import lru_cache
+from typing import Self
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -35,6 +37,13 @@ class Settings(BaseSettings):
     otel_enabled: bool = False
     otel_endpoint: str = "http://localhost:4318"
     service_name: str = "turaq-api"
+
+    @model_validator(mode="after")
+    def refuse_public_secret(self) -> Self:
+        """The default secret is in the public repository; only a developer machine may use it."""
+        if self.env not in ("local", "compose") and self.jwt_secret == "change-me-local-only":  # noqa: S105
+            raise ValueError("TURAQ_JWT_SECRET must be set outside local and compose")
+        return self
 
 
 @lru_cache

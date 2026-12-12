@@ -13,7 +13,7 @@ from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 GITHUB_REPO = "saym05/ai-native-production-engineering"
-BASE_BRANCH = os.environ.get("TURAQ_ORCH_BASE_BRANCH", "feat/13-backend")
+BASE_BRANCH = os.environ.get("TURAQ_ORCH_BASE_BRANCH", "main")
 RUNS_DIR = REPO_ROOT / "docs" / "agents" / "runs"
 WORKTREES_DIR = REPO_ROOT / ".orchestrator" / "worktrees"
 
