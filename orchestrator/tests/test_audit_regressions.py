@@ -2,11 +2,9 @@
 
 from __future__ import annotations
 
-import json
 import os
 import subprocess
 import sys
-from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -14,6 +12,7 @@ import pytest
 
 from orchestrator import llm, tools
 from orchestrator.config import ALLOWED_TOOLS, BASE_BRANCH, qa_env
+from orchestrator.state import RunState, RunStore
 from orchestrator.telegram_bot import Bot, spent_today
 
 HOST_SECRETS = ("TURAQ_ORCH_TELEGRAM_TOKEN", "TURAQ_ORCH_STT_API_KEY")
@@ -126,13 +125,11 @@ def test_group_chat_messages_do_not_start_runs() -> None:
 
 
 def test_no_new_run_once_the_daily_budget_is_spent(tmp_path: Path) -> None:
-    today = datetime.now(UTC).date().isoformat()
+    store = RunStore(tmp_path)  # the real writer, so reader and writer cannot drift apart
     for i in range(4):
-        run = tmp_path / f"run{i}"
-        run.mkdir()
-        (run / "state.json").write_text(
-            json.dumps({"created_at": f"{today}T01:00:00+00:00", "totals": {"cost_usd": 2.6}})
-        )
+        state = RunState(run_id=f"run{i}", request={}, budgets={}, driver="fake")
+        state.totals.cost_usd = 2.6
+        store.save(state)
     assert spent_today(tmp_path) == pytest.approx(10.4)
     bot = Bot(_Silent(), {111}, None, lambda _t, _b: None, spent=lambda: spent_today(tmp_path))  # type: ignore[arg-type, return-value]
     bot.handle({"update_id": 1, "message": {"chat": {"id": 111}, "text": "add a feature"}})
