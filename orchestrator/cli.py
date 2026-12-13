@@ -27,6 +27,8 @@ from orchestrator.llm import ClaudeCliDriver, FakeDriver
 from orchestrator.sandbox import (
     SandboxedClaudeDriver,
     SandboxQA,
+    build_image,
+    check,
     has_credential,
 )
 from orchestrator.state import RunState, RunStore, slugify
