@@ -1,4 +1,6 @@
 # KindDeployer on the local kind cluster: a healthy deploy, then a commit whose readiness check raises | 2026-12-13
+# The broken commit shows "113 insertions" only because the drill copied the source into a fresh repository;
+# the actual break was one added line that raises inside /readyz.
 # 2026-12-13T11:29:57+00:00 deploy good commit a498527
 {
  "env": "dev",
