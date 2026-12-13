@@ -22,6 +22,7 @@ from orchestrator.config import REPO_ROOT, child_env
 NODE = "turaq-control-plane"
 DEPLOYMENTS = {"api": "turaq-api", "worker": "turaq-api", "web": "turaq-web"}
 ROLLOUT_TIMEOUT = "180s"
+CHANGE_KEY = "turaq.kz/change"  # read by scripts/ops/oncall/responder.py
 SMOKE = (
     "import urllib.request as u;"
     "assert u.urlopen('http://127.0.0.1:8000/readyz', timeout=5).status == 200;"
@@ -134,9 +135,26 @@ class KindDeployer:
         self._k(namespace, "apply", "-f", "-", stdin=json.dumps(manifest))
         self._k(namespace, "wait", "--for=condition=complete", f"job/{name}", "--timeout=300s")
 
-    def set_images(self, namespace: str, images: dict[str, str]) -> None:
+    def change_summary(self, source: Path) -> str:
+        """The commit being deployed and the files it touched, for the on-call packet."""
+        argv = ["git", "-C", str(source), "log", "-1", "--stat=80", "--format=%h %s"]
+        code, out = self.run(argv, None)
+        return out.strip()[:900] if code == 0 else ""
+
+    def recorded_change(self, namespace: str) -> str:
+        key = CHANGE_KEY.replace(".", "\\.")
+        jsonpath = f"jsonpath={{.spec.template.metadata.annotations.{key}}}"
+        return self._k(namespace, "get", "deploy/api", "-o", jsonpath)
+
+    def set_images(self, namespace: str, images: dict[str, str], change: str = "") -> None:
         for deployment, image in images.items():
-            self._k(namespace, "set", "image", f"deploy/{deployment}", f"{deployment}={image}")
+            # Image and note in one patch: one rollout, and both come back on rollback.
+            template = {
+                "metadata": {"annotations": {CHANGE_KEY: change or None}},
+                "spec": {"containers": [{"name": deployment, "image": image}]},
+            }
+            patch = json.dumps({"spec": {"template": template}})
+            self._k(namespace, "patch", f"deploy/{deployment}", "-p", patch)
         for deployment in images:
             self._k(
                 namespace,
@@ -149,27 +167,29 @@ class KindDeployer:
     def smoke(self, namespace: str) -> None:
         self._k(namespace, "exec", "deploy/api", "--", "python", "-c", SMOKE)
 
-    def roll_out(self, env: str, tag: str) -> dict[str, Any]:
+    def roll_out(self, env: str, tag: str, change: str = "") -> dict[str, Any]:
         namespace = f"turaq-{env}"
         started = time.monotonic()
         previous = self.images(namespace)
+        previous_change = self.recorded_change(namespace)
         wanted = {d: f"{image}:{tag}" for d, image in DEPLOYMENTS.items()}
         result: dict[str, Any] = {
             "env": env,
             "tag": tag,
             "previous": previous,
+            "change": change,
             "ok": False,
             "rolled_back": False,
             "url": f"https://{'dev' if env == 'dev' else 'app'}.turaq.local (local cluster)",
         }
         try:
             self.migrate(namespace, tag)
-            self.set_images(namespace, wanted)
+            self.set_images(namespace, wanted, change)
             self.smoke(namespace)
             result["ok"] = True
         except DeployError as exc:
             result["error"] = str(exc)
-            self.set_images(namespace, previous)
+            self.set_images(namespace, previous, previous_change)
             self.smoke(namespace)
             result["rolled_back"] = True
         result["seconds"] = round(time.monotonic() - started, 1)
@@ -177,11 +197,11 @@ class KindDeployer:
 
     def deploy_dev(self, source: Path, tag: str) -> dict[str, Any]:
         self.build(source, tag)
-        return self.roll_out("dev", tag)
+        return self.roll_out("dev", tag, self.change_summary(source))
 
     def promote(self, tag: str) -> dict[str, Any]:
         """The images DEV ran, not a rebuild."""
-        return self.roll_out("prod", tag)
+        return self.roll_out("prod", tag, self.recorded_change("turaq-dev"))
 
 
 @dataclass

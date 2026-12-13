@@ -51,10 +51,17 @@ class Fake:
             stream = {"exc_type": "OperationalError", "trace_id": "abc123"}
             return {"data": {"result": [{"stream": stream, "values": line}]}}
         if url.startswith("http://tempo"):
-            return {"traces": []}
+            names = ["GET /api/v1/listings", "GET /api/v1/listings", "SELECT turaq"]
+            return {
+                "traces": [{"traceID": f"t{i}", "rootTraceName": n} for i, n in enumerate(names)]
+            }
         if url.startswith("https://kube"):
             if url.endswith("/deployments"):
-                return {"items": [{"metadata": {"name": "api"}, "spec": {"replicas": 0}}]}
+                note = {
+                    "turaq.kz/change": "1a2b3c4 break listings\n app/routers/listings.py | 2 +-"
+                }
+                spec = {"replicas": 0, "template": {"metadata": {"annotations": note}}}
+                return {"items": [{"metadata": {"name": "api"}, "spec": spec}]}
             return {"items": []}
         if url.startswith("http://phone"):
             return {"ok": True}
@@ -76,12 +83,19 @@ class WebhookTest(unittest.TestCase):
         self.assertIn("abc123", packet)
         self.assertIn("not run: no API key configured", packet)
 
+    def test_phone_and_packet_name_the_endpoint_and_the_deployed_commit(self) -> None:
+        fake = Fake()
+        [packet] = responder.handle_webhook({"alerts": [ALERT]}, CONFIG, fake)
+        [post] = [r for r in fake.requests if r.get_method() == "POST"]
+        message = json.loads(post.data or b"{}")["text"]
+        self.assertIn("Endpoint: GET /api/v1/listings", message)
+        self.assertIn("Deployed: 1a2b3c4 break listings", message)
+        self.assertIn("app/routers/listings.py | 2 +-", packet)
+
     def test_database_errors_point_to_the_database_runbook_not_a_rollback(self) -> None:
         fake = Fake()
         labels = {"alertname": "TuraqApiHigh5xxRatio", "deployment_environment": "dev"}
-        [packet] = responder.handle_webhook(
-            {"alerts": [{**ALERT, "labels": labels}]}, CONFIG, fake
-        )
+        [packet] = responder.handle_webhook({"alerts": [{**ALERT, "labels": labels}]}, CONFIG, fake)
         self.assertIn("section 2. Database unavailable", packet)
         self.assertNotIn("rollout undo", packet)
 
@@ -89,7 +103,9 @@ class WebhookTest(unittest.TestCase):
         fake = Fake()
         labels = {"alertname": "X", "deployment_environment": 'dev"} or up{a="'}
         responder.handle_webhook({"alerts": [{**ALERT, "labels": labels}]}, CONFIG, fake)
-        self.assertFalse([r for r in fake.requests if "or+up" in r.full_url or "or%20up" in r.full_url])
+        self.assertFalse(
+            [r for r in fake.requests if "or+up" in r.full_url or "or%20up" in r.full_url]
+        )
 
     def test_resolved_alert_sends_nothing(self) -> None:
         fake = Fake()
