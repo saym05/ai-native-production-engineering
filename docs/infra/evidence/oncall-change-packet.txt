@@ -1,0 +1,28 @@
+# synthetic alert posted to the on-call helper after stopping PostgreSQL in turaq-dev and calling one API pod six times
+# (all six answered 500) | 2026-12-13T11:38Z | the RuntimeError log lines are left over from the rollback drill minutes earlier
+
+[page] SYNTHETIC test alert, not from Prometheus
+Suspected: deployment api has no ready pod; API cannot use the database (OperationalError)
+Endpoint: GET /api/v1/listings (2 of 5 error traces)
+Deployed: a498527 feat(oncall): name the affected endpoint and the deployed commit (#93)
+Runbook 2. Database unavailable or connections exhausted
+Proposed (not executed): Check the database and the pooler: kubectl -n turaq-dev get pods -l 'app.kubernetes.io/name in (turaq-postgres,turaq-pgbouncer)'
+
+## Code running in api (Git commit recorded at deploy)
+    a498527 feat(oncall): name the affected endpoint and the deployed commit (#93)
+     orchestrator/deploy.py                    | 34 ++++++++++++++++-----
+     orchestrator/tests/test_sandbox_deploy.py | 30 +++++++++++++++----
+     scripts/ops/oncall/responder.py           | 50 +++++++++++++++++++++++++++----
+     scripts/ops/oncall/test_responder.py      | 28 +++++++++++++----
+     4 files changed, 118 insertions(+), 24 deletions(-)
+
+## Error logs, last 15 min (Loki)
+- 39 x RuntimeError
+- 6 x OperationalError
+
+## Delivery
+- phone message sent (mock phone): True at 2026-12-13T11:38:26+00:00
+## Model assessment
+not run: no API key configured
+
+# after scaling PostgreSQL back to 1: api 2/2 ready, /readyz 200, /api/v1/listings 200
