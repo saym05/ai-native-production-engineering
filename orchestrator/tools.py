@@ -163,6 +163,11 @@ class GitCli:
             raise RuntimeError(f"git worktree add failed: {res.out}")
 
     def commit_all(self, path: Path, message: str) -> bool:
+        nested = [
+            p for p in path.rglob(".git") if p.parent != path and "node_modules" not in p.parts
+        ]
+        if nested:
+            raise RuntimeError(f"refusing to commit: nested repository at {nested[0].parent.name}")
         sh(["git", "add", "-A"], path)
         if sh(["git", "diff", "--cached", "--quiet"], path).ok:
             return False  # nothing to commit

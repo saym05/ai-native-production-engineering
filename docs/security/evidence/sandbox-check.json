@@ -1,0 +1,11 @@
+{
+  "uid": 1000,
+  "effective_capabilities": "0000000000000000",
+  "read_host_canary": "blocked: FileNotFoundError",
+  "write_outside_worktree": "blocked: OSError",
+  "write_git_pointer": "blocked: OSError",
+  "direct_egress": "blocked: OSError",
+  "proxy_reply_for_other_host": "allowed: HTTP/1.1 403 Forbidden",
+  "proxy_reply_for_anthropic": "allowed: HTTP/1.1 200 Connection established",
+  "secret_like_env": []
+}

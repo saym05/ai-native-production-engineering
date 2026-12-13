@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 import time
 import urllib.parse
@@ -137,11 +138,21 @@ def format_result(state: RunState) -> str:
     if state.status == "escalated":
         return f"Escalated to a human: {state.result.get('escalation', '')}\nIssue: {issue}\n{cost}"
     pr = state.result.get("pr", {}).get("url", "")
+    prod = state.result.get("prod")
+    if state.status == "promoted_to_prod" and isinstance(prod, dict):
+        return f"PROD now runs tag {prod['tag']}.\nIssue: {issue}\nPR (merge it): {pr}"
+    dev = state.result.get("dev")
+    preview = f"{dev['url']}, tag {dev['tag']}" if dev else "nothing was deployed"
+    approve = (
+        f"\nReply /approve {state.run_id} to promote it to PROD."
+        if state.status == "awaiting_human_approval" and dev
+        else ""
+    )
     return (
         f"Ready for review (not merged).\nIssue: {issue}\nPR: {pr}\n"
         f"Tests: {state.result.get('test_summary', '')}\n"
         f"Secret scan: {state.result.get('security', {}).get('files_with_leaks', '?')} leaks\n"
-        f"{cost}\nDEV preview: not deployed yet (no dev cluster)."
+        f"{cost}\nDEV preview: {preview}{approve}"
     )
 
 
@@ -201,6 +212,9 @@ class Bot:
         if text.strip() in ("/start", "/help"):
             self.reply(chat_id, HELP)
             return
+        if text.startswith("/approve"):
+            self.approve(chat_id, text.removeprefix("/approve").strip())
+            return
         if self.spent() >= DAILY_MAX_USD:
             self.reply(chat_id, f"Daily budget of {DAILY_MAX_USD:.2f} USD is spent. Try tomorrow.")
             return
@@ -214,6 +228,18 @@ class Bot:
             state = self.runner.run(self.make_state(title, text))
         if state.status == "awaiting_user":
             self.pending[chat_id] = state
+        self.reply(chat_id, format_result(state))
+
+    def approve(self, chat_id: int, run_id: str) -> None:
+        """The human gate from the phone. Only an allow-listed private chat reaches this."""
+        if not re.fullmatch(r"[0-9A-Za-z][0-9A-Za-z_-]{0,80}", run_id):
+            self.reply(chat_id, "Usage: /approve <run id>")
+            return
+        try:
+            state = self.runner.approve(self.runner.ctx.store.load(run_id), f"telegram:{chat_id}")
+        except (OSError, ValueError) as exc:
+            self.reply(chat_id, f"Cannot approve: {exc}")
+            return
         self.reply(chat_id, format_result(state))
 
     def poll_once(self, timeout: int = 50) -> int:

@@ -1,0 +1,23 @@
+{
+  "at": "2026-12-13T11:22:23+00:00",
+  "passed": true,
+  "summary": "96 passed, 1 warning in 16.25s",
+  "steps": [
+    {
+      "name": "backend",
+      "cmd": "[sandbox] cd backend && ruff check . && ruff format --check . && mypy app && pytest -q -p no:cacheprovider && alembic upgrade head && alembic check && python -m scripts.export_openapi",
+      "ok": true,
+      "seconds": 38.5
+    },
+    {
+      "name": "frontend",
+      "cmd": "[sandbox] cd frontend && npm run -s lint && npm run -s typecheck && npm run -s test",
+      "ok": true,
+      "seconds": 36.7
+    },
+    {
+      "name": "contract-drift",
+      "ok": true
+    }
+  ]
+}

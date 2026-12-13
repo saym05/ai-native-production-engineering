@@ -15,6 +15,7 @@ from typing import Any
 
 from orchestrator import prompts
 from orchestrator.config import BASE_BRANCH, QA_BACKEND_CMD
+from orchestrator.deploy import Deployer, DeployError
 from orchestrator.llm import LLMDriver, LLMResult, extract_json_object
 from orchestrator.state import RunState, RunStore, slugify, utcnow
 from orchestrator.tools import CO_AUTHOR, Git, GitHub, QARunner, SecurityScanner
@@ -52,7 +53,7 @@ EDGES: tuple[Edge, ...] = (
     Edge("qa", "budget_exhausted", "escalate", BUDGET),
     Edge("qa", "pass", "deploy_dev", "all checks pass"),
     Edge("deploy_dev", "pr_opened", "human_gate", "PR opened"),
-    Edge("deploy_dev", "deploy_error", "escalate", "push or PR failed"),
+    Edge("deploy_dev", "deploy_error", "escalate", "push, PR or DEV rollout failed"),
     Edge("human_gate", "human_approved", "deploy_prod", "human approval"),
 )
 
@@ -64,9 +65,9 @@ TITLES = {
     "dev": "4. Dev agent, isolated worktree",
     "qa": "5. QA and security",
     "escalate": "Escalate to human",
-    "deploy_dev": "6. Push branch and open PR with evidence",
+    "deploy_dev": "6. Deploy to DEV and open PR with evidence",
     "human_gate": "Human approval gate",
-    "deploy_prod": "7. Promote to PROD, human only",
+    "deploy_prod": "7. Promote the DEV image to PROD",
 }
 
 # Nodes after which the runner stops; each sets a terminal status.
@@ -108,6 +109,7 @@ class Context:
     store: RunStore
     repo_root: Path
     worktrees_dir: Path
+    deployer: Deployer | None = None  # None: push and PR only
 
 
 NodeFn = Callable[[Context, RunState, dict[str, Any]], str]
@@ -258,6 +260,14 @@ def node_qa(ctx: Context, state: RunState, stage: dict[str, Any]) -> str:
     return "fail_retry"
 
 
+def dev_line(state: RunState) -> str:
+    dev = state.result.get("dev")
+    if not dev:
+        return "no deployer configured, nothing was deployed."
+    verdict = "rolled out and passed the smoke check" if dev["ok"] else "failed and was rolled back"
+    return f"image tag `{dev['tag']}` {verdict} on {dev['url']}."
+
+
 def pr_body(state: RunState, spec_diff: str) -> str:
     t = state.totals
     stages = "\n".join(
@@ -293,7 +303,7 @@ retries {state.retries}/{state.budget.max_retries}.
 |---|---|---|---|
 {stages}
 
-DEV environment: not deployed yet, so deploy-dev means push + PR.
+DEV: {dev_line(state)}
 """
 
 
@@ -303,18 +313,27 @@ def node_deploy_dev(ctx: Context, state: RunState, stage: dict[str, Any]) -> str
         ctx.git.push(worktree, state.branch)
         spec_diff = ctx.git.diff(worktree, "docs/specs/PRD.md", "docs/specs/ACCEPTANCE.md")
         state.artifacts["spec_diff"] = spec_diff[:6000]
+        if ctx.deployer is not None:
+            tag = state.run_id.split("-")[0].lower()
+            state.result["dev"] = ctx.deployer.deploy_dev(worktree, tag)
         labels = ["ai-agent", "feature"]
         if state.request.get("source") == "phone":
             labels.append("phone-triggered")
         pr = ctx.github.create_pr(
             state.branch, state.request["title"], pr_body(state, spec_diff), labels
         )
-    except RuntimeError as exc:
+    except (RuntimeError, DeployError) as exc:
         stage["detail"] = str(exc)
         state.result["escalation"] = str(exc)
         return "deploy_error"
     state.result["pr"] = pr
-    ctx.github.comment(int(state.issue["number"]), f"PR opened: {pr['url']}")
+    ctx.github.comment(
+        int(state.issue["number"]), f"PR opened: {pr['url']}\nDEV: {dev_line(state)}"
+    )
+    dev = stage["dev"] = state.result.get("dev")
+    if dev and not dev["ok"]:
+        state.result["escalation"] = f"DEV rollout failed: {dev.get('error', '')}"
+        return "deploy_error"
     return "pr_opened"
 
 
@@ -324,9 +343,25 @@ def node_human_gate(ctx: Context, state: RunState, stage: dict[str, Any]) -> str
 
 
 def node_deploy_prod(ctx: Context, state: RunState, stage: dict[str, Any]) -> str:
-    # Never merges: promotion to prod happens when a human merges the PR and CD runs.
-    state.status = "approved_for_prod"
-    state.result["prod"] = "approval recorded; merge and prod deploy are done by a human"
+    """Reached only through `approve`. Never merges; promotes the images DEV ran."""
+    dev = state.result.get("dev")
+    if ctx.deployer is None or not dev:
+        state.status = "approved_for_prod"
+        state.result["prod"] = "approval recorded; this run deployed nothing"
+        return "paused"
+    try:
+        prod = ctx.deployer.promote(str(dev["tag"]))
+    except (RuntimeError, DeployError) as exc:
+        prod = {"ok": False, "rolled_back": False, "error": str(exc)}
+    state.result["prod"] = stage["prod"] = prod
+    state.status = "promoted_to_prod" if prod["ok"] else "escalated"
+    if not prod["ok"]:
+        state.result["escalation"] = f"PROD promotion failed: {prod.get('error', '')}"
+    ctx.github.comment(
+        int(state.issue["number"]),
+        f"PROD promotion approved by {state.result.get('approved_by')}: "
+        f"{'succeeded' if prod['ok'] else 'failed'} (tag {dev['tag']}).",
+    )
     return "paused"
 
 
