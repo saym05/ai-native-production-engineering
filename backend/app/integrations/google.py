@@ -1,16 +1,15 @@
 """Google sign-in: OAuth 2.0 authorization code flow with PKCE (OpenID Connect).
 
-Server-side only: the browser never loads a Google script. The ID token comes straight from the
-token endpoint over TLS with our client secret, so its issuer, audience, expiry and nonce are
-checked but its signature is not fetched and verified again (OpenID Connect Core 3.1.3.7).
+Server-side only: the browser never loads a Google script. The ID token's RS256 signature is
+checked against Google's published keys, then its issuer, audience, expiry and nonce.
 """
 
 import base64
 import hashlib
 import secrets
-import time
 from dataclasses import dataclass
 from functools import lru_cache
+from typing import Any
 from urllib.parse import urlencode
 
 import jwt
@@ -70,6 +69,38 @@ def authorization_url(state: str, nonce: str, challenge: str) -> str:
 
 
 @lru_cache
+def keys_client() -> ResilientClient:
+    return ResilientClient(
+        "google-keys",
+        get_settings().google_keys_url,
+        timeout_s=5.0,
+        breaker=CircuitBreaker(3, 60.0),
+    )
+
+
+@lru_cache(maxsize=4)
+def signing_keys() -> dict[str, jwt.PyJWK]:
+    """Google's current keys by key id. Cached until a token names a key that is not here."""
+    keys = keys_client().request("GET", "").json()["keys"]
+    return {k["kid"]: jwt.PyJWK(k) for k in keys}
+
+
+def verified_claims(id_token: str) -> dict[str, Any]:
+    kid = jwt.get_unverified_header(id_token)["kid"]
+    if kid not in signing_keys():
+        signing_keys.cache_clear()  # Google rotates its keys
+    claims: dict[str, Any] = jwt.decode(
+        id_token,
+        signing_keys()[kid],
+        algorithms=["RS256"],
+        audience=get_settings().google_client_id,
+        issuer=ISSUERS,
+        options={"require": ["exp", "iss", "aud", "sub"]},
+    )
+    return claims
+
+
+@lru_cache
 def token_client() -> ResilientClient:
     # Two attempts only: an authorization code is single-use.
     return ResilientClient(
@@ -99,11 +130,7 @@ def exchange_code(code: str, verifier: str, nonce: str) -> GoogleIdentity:
         },
     )
     try:
-        claims = jwt.decode(resp.json()["id_token"], options={"verify_signature": False})
-        if claims["iss"] not in ISSUERS or claims["aud"] != s.google_client_id:
-            raise InvalidIdentity("wrong issuer or audience")
-        if claims["exp"] < time.time():
-            raise InvalidIdentity("expired")
+        claims = verified_claims(resp.json()["id_token"])
         if claims["nonce"] != nonce:
             raise InvalidIdentity("nonce mismatch")
         if claims["email_verified"] is not True:

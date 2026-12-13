@@ -29,6 +29,7 @@ class Settings(BaseSettings):
     google_client_secret: str = ""
     google_auth_url: str = "https://accounts.google.com/o/oauth2/v2/auth"
     google_token_url: str = "https://oauth2.googleapis.com/token"  # noqa: S105  a URL
+    google_keys_url: str = "https://www.googleapis.com/oauth2/v3/certs"
     public_url: str = "http://localhost:5173"
     external_apis_enabled: bool = True
     # Funnel events accepted per minute and per process (the endpoint is anonymous)

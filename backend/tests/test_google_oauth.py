@@ -1,5 +1,6 @@
 """Google sign-in against a recorded-shape token endpoint; no network."""
 
+import json
 import time
 from collections.abc import Iterator
 from typing import Any
@@ -8,6 +9,7 @@ from urllib.parse import parse_qs, urlsplit
 import httpx
 import jwt
 import pytest
+from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi.testclient import TestClient
 
 from app.config import get_settings
@@ -15,6 +17,13 @@ from app.integrations import google
 from app.integrations.resilience import CircuitBreaker, ResilientClient, RetryPolicy
 
 CLIENT_ID = "test-client.apps.googleusercontent.com"
+SIGNING_KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+ATTACKER_KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+JWKS = {
+    "keys": [
+        json.loads(jwt.algorithms.RSAAlgorithm.to_jwk(SIGNING_KEY.public_key())) | {"kid": "k1"}
+    ]
+}
 
 
 class Provider:
@@ -23,13 +32,16 @@ class Provider:
     def __init__(self) -> None:
         self.claims: dict[str, Any] = {}
         self.status = 200
+        self.key = SIGNING_KEY
         self.requests: list[dict[str, list[str]]] = []
 
     def handle(self, request: httpx.Request) -> httpx.Response:
+        if request.method == "GET":
+            return httpx.Response(200, json=JWKS)
         self.requests.append(parse_qs(request.content.decode()))
         if self.status != 200:
             return httpx.Response(self.status, json={"error": "server_error"})
-        token = jwt.encode(self.claims, "google-test-key-of-sufficient-length!", "HS256")
+        token = jwt.encode(self.claims, self.key, "RS256", headers={"kid": "k1"})
         return httpx.Response(200, json={"id_token": token, "access_token": "unused"})
 
 
@@ -49,6 +61,13 @@ def provider(monkeypatch: pytest.MonkeyPatch) -> Iterator[Provider]:
         sleep=lambda _s: None,
     )
     monkeypatch.setattr(google, "token_client", lambda: client)
+    keys = ResilientClient(
+        "google-keys",
+        "https://www.googleapis.com/oauth2/v3/certs",
+        transport=httpx.MockTransport(fake.handle),
+    )
+    monkeypatch.setattr(google, "keys_client", lambda: keys)
+    google.signing_keys.cache_clear()
     yield fake
 
 
@@ -112,6 +131,11 @@ def test_wrong_claims_are_refused(
     client: TestClient, provider: Provider, bad: dict[str, Any]
 ) -> None:
     assert sign_in(client, provider, **bad) == "google_error=refused"
+
+
+def test_a_token_signed_with_another_key_is_refused(client: TestClient, provider: Provider) -> None:
+    provider.key = ATTACKER_KEY
+    assert sign_in(client, provider) == "google_error=refused"
 
 
 def test_forged_state_and_missing_cookie_are_refused_without_calling_google(
