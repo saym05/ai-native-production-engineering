@@ -19,6 +19,8 @@ Everything runs on one Windows laptop in a kind cluster. There is no domain, pub
 
 ## Dashboards under load
 
+A later run on the final code with browser users at every tier is contaminated by the load generator (host CPU 97% at 1K); a 25K check without browsers gave p95 2.3 s and 1.6% errors. Both are in `docs/load-testing/REPORT.md`.
+
 ![Grafana panels over the seven final load runs: request rate, p95 latency, 5xx share, database pool](assets/screens/grafana-final-run.png)
 *Grafana Explore with the dashboard queries, namespace turaq-dev, 2026-12-12 14:52 to 15:12 UTC. Rate, errors, duration and database pool. A USE dashboard for the node does not exist.*
 

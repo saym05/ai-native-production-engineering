@@ -1,6 +1,6 @@
 # Final QA report
 
-Date: 2026-12-12. Scope: the presentation files under `presentation/`, built from `source/`. This report says nothing about the quality of the product beyond what `requirements-matrix.md` records.
+Date: 2026-12-13 (rebuilt after the last features and load runs; slides re-rendered and viewed again). Scope: the presentation files under `presentation/`, built from `source/`. This report says nothing about the quality of the product beyond what `requirements-matrix.md` records.
 
 ## Checks performed
 

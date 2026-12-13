@@ -1,6 +1,6 @@
 # Missing materials
 
-What the repository cannot supply. Each item needs a person, money or an account. Updated 2026-12-12.
+What the repository cannot supply. Each item needs a person, money or an account. Updated 2026-12-13.
 
 ## Fill in before the defense
 
@@ -10,7 +10,7 @@ What the repository cannot supply. Each item needs a person, money or an account
 | Name, role AI & Agent Systems | same | team |
 | Name, role Full-Stack & API | same | team |
 | Name, role Platform, SRE & Load | same | team |
-| What each person did, with their own commits, Issues or reviews | Q&A preparation; all 101 commits on main come from one account | each member |
+| What each person did, with their own commits, Issues or reviews | Q&A preparation; all commits on main come from one GitHub account | each member |
 
 The name fields are also editable text boxes on slide 1 of the PPTX (named `Team name - <role>`), but the HTML and PDF are built from `TEAM`.
 

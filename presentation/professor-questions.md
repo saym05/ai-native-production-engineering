@@ -63,14 +63,17 @@ Q&A is 3 minutes and checks each person's own contribution. These answers descri
 48. **Does the on-call helper use an LLM?** Not in any run. It collects evidence with rules and has read-only access.
 49. **Do you have RED and USE dashboards?** Rate, errors, duration and database pool, yes. A node USE dashboard, no.
 50. **How do you get 100K users from a laptop?** Little's Law: 10% of users in the peak hour with 300 s sessions gives 833 concurrent virtual users. That is an assumption about traffic, not 100K real users.
-51. **What passed?** Up to 10K cleanly. 25K passed once in three runs. 50K, 75K and 100K fail the 2 s p95 limit, at 5.1, 8.1 and 11.1 s, with errors under 1%.
+51. **What passed?** Up to 10K cleanly. 25K passed once in three runs, and the final code missed it once (p95 2.3 s, 1.6% errors). 50K, 75K and 100K fail the 2 s p95 limit, at 5.1, 8.1 and 11.1 s, with errors under 1%, on the code before pricing and escrow.
 52. **What is the bottleneck now?** Probably API CPU: the pods sit at their 1 CPU limit with the autoscaler at its maximum of 3. We have not tested it by raising either, and k6 competes for the same CPU.
 53. **What did the tests find?** Password-hash memory, a geo query loading all rows, allocator memory, database connection exhaustion and too many requests in flight.
-54. **Are your numbers repeatable?** Only partly: one run per tier. 25K varied between runs, so treat single figures with care.
-55. **Did you measure the browser under load?** At 5K only, two Chromium users: LCP p95 896 ms, INP p95 56 ms.
+54. **Are your numbers repeatable?** Only partly: one run per tier on one laptop. 25K varied between runs, and the final code has one clean check, at 25K only.
+55. **Did you measure the browser under load?** Cleanly at 5K only: LCP p95 896 ms, INP p95 56 ms. We later ran browsers at every tier, but the script had no think time, host CPU hit 97% at 1K, and we marked that run as contaminated.
 56. **What would you do first with a budget?** Buy the domain, apply Terraform, get public TLS and rerun the load tiers from a separate machine.
 
 ## Deadline and submission
 
 57. **Is the repository public?** Not yet. It has to be public before submission.
 58. **What is the weakest part of the project?** Validation. No interviews and no users, so we built something whose demand we have not shown.
+59. **What did the sandbox escrow prove?** Only the state machine: allowed transitions, idempotency keys, row locks and an append-only log. No money moves and no payment provider is connected, and every response says so.
+60. **How is the price comparison calculated?** Median and quartiles of active listings with the same city and room count, the district first, and nothing below 5 comparables. No model.
+61. **Why are reviews hidden at first?** So one side cannot answer the other's rating. They show when both are in, or after 14 days.

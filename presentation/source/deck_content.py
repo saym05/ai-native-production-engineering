@@ -193,7 +193,7 @@ SLIDES = [
     },
     {
         "id": "s9", "section": "infra", "seconds": 60, "layout": "load",
-        "title": "Load test: errors under 1%, latency fails from 50K",
+        "title": "Load test: passes to 10K, unstable at 25K, fails from 50K",
         "lead": "Pass line: at most 5% errors and p95 at most 2 s. One laptop, one run per tier.",
         "tiers": ["1K", "5K", "10K", "25K", "50K", "75K", "100K"],
         "table": [
@@ -212,10 +212,10 @@ SLIDES = [
         ],
         "shot": "assets/screens/grafana-p95.png",
         "shot_caption": "Grafana p95: flat to 10K, then up to the 10 s cap",
-        "footnote": "*25K passed once in three runs. Browser users at 5K only: LCP p95 896 ms, INP p95 56 ms. Virtual users come from Little's Law: L = arrival rate x 300 s session.",
+        "footnote": "Table: code before the last two features. *25K passed once in three runs; the final code missed it once (p95 2.3 s). Clean browser figures at 5K only: LCP p95 896 ms, INP p95 56 ms.",
         "ev": ["L1", "L2", "L3", "L4", "L5"],
-        "notes": "Seven tiers from one thousand to one hundred thousand users. Little's Law turns 100K users into 833 virtual users. In the final run every tier stayed under 1% errors. Latency fails: p95 is about 1.6 seconds at 25K, 5 at 50K and 11 at 100K. The 25K pass happened once in three runs. The tests found five defects, among them memory exhaustion and database connection exhaustion. At the top tiers the API pods sit at their CPU limit, which we have not yet tested as the cause. Sampling one trace in ten later raised throughput at 50K by about 10% and cut p95 by about 15%, still over the limit.",
-        "notes_ru": "Семь уровней от тысячи до ста тысяч пользователей. По закону Литтла 100K пользователей это 833 виртуальных пользователя. В финальном прогоне на всех уровнях ошибок меньше 1%. Не проходит задержка: p95 около 1,6 секунды на 25K, 5 на 50K и 11 на 100K. 25K прошёл один раз из трёх. Тесты нашли пять дефектов, в том числе нехватку памяти и исчерпание соединений с базой. На верхних уровнях поды API упираются в лимит CPU, но то, что причина в этом, мы не проверяли. Позже сохранение каждой десятой трассы подняло пропускную способность на 50K примерно на 10% и снизило p95 примерно на 15%, но предел всё ещё превышен.",
+        "notes": "Seven tiers from one thousand to one hundred thousand users. Little's Law turns 100K users into 833 virtual users. In the final run every tier stayed under 1% errors. Latency fails: p95 is about 1.6 seconds at 25K, 5 at 50K and 11 at 100K. The 25K pass happened once in three runs. The tests found five defects, among them memory exhaustion and database connection exhaustion. At the top tiers the API pods sit at their CPU limit, which we have not yet tested as the cause. The newest code was checked once at 25K and missed, at 2.3 seconds. A later run with browsers at every tier was spoiled by our own browser script, so we do not quote its latency.",
+        "notes_ru": "Семь уровней от тысячи до ста тысяч пользователей. По закону Литтла 100K пользователей это 833 виртуальных пользователя. В финальном прогоне на всех уровнях ошибок меньше 1%. Не проходит задержка: p95 около 1,6 секунды на 25K, 5 на 50K и 11 на 100K. 25K прошёл один раз из трёх. Тесты нашли пять дефектов, в том числе нехватку памяти и исчерпание соединений с базой. На верхних уровнях поды API упираются в лимит CPU, но то, что причина в этом, мы не проверяли. Новейший код мы один раз проверили на 25K, и он не уложился: 2,3 секунды. Более поздний прогон с браузерами на всех уровнях испорчен нашим же браузерным сценарием, поэтому его задержки мы не приводим.",
     },
 ]
 
