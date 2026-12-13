@@ -13,11 +13,11 @@ Q&A is 3 minutes and checks each person's own contribution. These answers descri
 7. **Which demand proofs do you have?** Only the written anti-wrapper argument. It is not a demand measurement. No fake door was launched, no concierge pilot ran, and no 100 complaints were collected.
 8. **Why not collect complaints automatically?** The attempt was stopped by robots rules and a permission refusal, and we did not work around them.
 9. **What are your kill criteria?** Five hypotheses with thresholds in `docs/product/kill-criteria.md`, set before any interview. For example, if 2 of 10 renters or fewer were surprised by the total cost, the wedge is dead.
-10. **What did the gstack reviews change?** The headline moved from price alerts to total monthly cost, and payments, chat, dynamic pricing and Astana were cut. An AI agent ran the reviews without a founder answering live.
+10. **What did the gstack reviews change?** The headline moved from price alerts to total monthly cost, and payments, chat, dynamic pricing and Astana were cut. Sandbox escrow and a pricing rule came back later because Track B requires them. An AI agent ran the reviews without a founder answering live.
 11. **Why can't ChatGPT do this?** It can add numbers. It does not hold today's listings, cannot lock a slot two renters want, and cannot send an alert next week. That shows Turaq is not a prompt wrapper, not that people want it.
 12. **Who are the competitors?** krisha.kz, OLX.kz and Airbnb monthly stays. krisha.kz pages refused our automated request, so several of its cells say Unknown.
 13. **How would you make money?** Undecided. The unit-economics file has a model with open inputs: no price, no acquisition cost.
-14. **What does an active user cost at 10K?** We cannot say. We have a cloud estimate for the planned setup, about 223 USD per month idle, but no measured cost and no user base.
+14. **What does an active user cost at 10K?** About 15 ₸ a month in our model, against an assumed 150 ₸ of revenue. It is a calculation from published Yandex Cloud Kazakhstan prices; the cluster size, price, conversion and acquisition cost are assumptions. Nothing is measured.
 15. **Where is the growth loop?** A renter shares a listing's monthly cost with a tagged link that opens without login. Nobody outside the team has used it.
 16. **How fast do you ship feedback?** We have no external feedback yet, so zero cycles.
 
@@ -25,11 +25,11 @@ Q&A is 3 minutes and checks each person's own contribution. These answers descri
 
 17. **Did your orchestrator build this repository?** No. Interactive Claude Code sessions did, following Issue, branch, checks, pull request.
 18. **Has the orchestrator completed a real run?** No. The one real run stopped at intake because the headless login had expired: 0 USD, no branch, no pull request.
-19. **Then how do you know it works?** 60 tests drive every edge with a fake model. That proves the control flow, not the quality of what a real model would produce.
+19. **Then how do you know it works?** 72 orchestrator tests cover the edges, the sandbox limits, deploy and rollback with fakes. The sandbox and the DEV rollout were also run for real by hand. None of that shows the quality of what a real model would produce.
 20. **What stops a runaway loop?** 3 USD per run, a turn and cost cap per node, at most 2 QA retries, then escalation to a human.
 21. **Who decides the next step?** Code in `orchestrator/graph.py`. A model fills a node; it does not choose the edge.
-22. **Is the agent sandboxed?** No. It runs in its own git worktree, which is not a security boundary. It is the one open High risk in the audit.
-23. **What happens at deploy?** The node opens a pull request. Nothing is deployed, and its default base branch is out of date.
+22. **Is the agent sandboxed?** Model calls and tests run in a container with no capabilities, a read-only filesystem, only the worktree mounted and no network except the Anthropic API. Escape attempts were blocked. It shares the host kernel, and the model can read its own API credential.
+23. **What happens at deploy?** The images are built and rolled out to the DEV namespace of a local cluster, with a migration and a smoke check, and rolled back on failure. A human approval promotes the same images to PROD. DEV rollout and rollback were drilled by hand; PROD promotion only with fakes.
 24. **What does one feature cost with your pipeline?** No figure, because no run completed.
 25. **Can you trigger it from your phone?** The Telegram bot is coded and tested against fakes. Voice notes go to Whisper if a speech key is set; that is tested with a fake too. There is no token and it has never talked to Telegram.
 26. **Which skills did you use?** 12 open-source ones with sources and recorded use, plus 3 custom. Several are design and copy skills; the inventory says what each did.
@@ -43,13 +43,13 @@ Q&A is 3 minutes and checks each person's own contribution. These answers descri
 31. **How do you prevent a double booking?** A partial unique index allows one confirmed viewing per slot, so the database rejects the second request. A concurrency test covers it.
 32. **How is the monthly total computed?** `backend/app/costs.py`, pure functions. Unknown utilities stay unknown and are flagged.
 33. **How does geo search work?** Distance filter, sort and paging run in SQL. The first version loaded every row into the API and ran out of memory under load.
-34. **Which external APIs?** Nominatim, Overpass and the Telegram Bot API, through one client with timeouts, three attempts with jitter and a circuit breaker.
-35. **What happens when one of them is down?** The breaker opens after 5 failures and the feature degrades; the rest of the app keeps working. Tested with fakes, not observed live.
+34. **Which external APIs?** OpenStreetMap (Nominatim and Overpass, counted once), Telegram Bot API and Google OAuth, through one client with timeouts, retries with jitter and a circuit breaker.
+35. **What happens when one of them is down?** The breaker opens after 5 failures and the feature degrades; the rest of the app keeps working. Tested with fakes, and seen once live: Overpass returned 502 and nearby places showed as unavailable.
 36. **How is login secured?** Argon2id password hashes and JWT access tokens, with stricter rate limits on auth routes.
 37. **Is the Kazakh interface checked?** No native speaker has reviewed the Kazakh or Russian strings. Telegram messages are English only.
-38. **What is missing from the Airbnb core?** Real money: the escrow is a sandbox with no payment provider. Pricing is a comparison with similar listings, not automatic repricing. There is no requested state, no admin to settle disputes and no price history in the UI.
+38. **What is missing from the Airbnb core?** Real money: the escrow is a sandbox with no payment provider. The suggested rent follows a stated rule on demand and days listed, not a fitted model, and never changes a price by itself. There is no requested state, no admin to settle disputes and no price history in the UI.
 39. **Does the product use AI?** No. AI is how it was built.
-40. **What did the security audit find?** Nine issues fixed, three of them High. Open: one High, six Medium, thirteen Low. An AI agent did the audit.
+40. **What did the security audit find?** Nine issues fixed first, three of them High, then nine more. The one open High, agents running unsandboxed, is now closed for model calls and tests, with a Medium risk left. An AI agent did the audit.
 
 ## Infrastructure and load (Platform, SRE & Load)
 
@@ -75,5 +75,5 @@ Q&A is 3 minutes and checks each person's own contribution. These answers descri
 57. **Is the repository public?** Not yet. It has to be public before submission.
 58. **What is the weakest part of the project?** Validation. No interviews and no users, so we built something whose demand we have not shown.
 59. **What did the sandbox escrow prove?** Only the state machine: allowed transitions, idempotency keys, row locks and an append-only log. No money moves and no payment provider is connected, and every response says so.
-60. **How is the price comparison calculated?** Median and quartiles of active listings with the same city and room count, the district first, and nothing below 5 comparables. No model.
+60. **How is the price advice calculated?** Median and quartiles of active listings with the same city and room count, the district first, nothing below 5 comparables. Then: +5% if viewing requests are over 1.5 times the comparable average, -5% if none, -3% or -6% after 30 or 60 days, capped at 10%. No model.
 61. **Why are reviews hidden at first?** So one side cannot answer the other's rating. They show when both are in, or after 14 days.

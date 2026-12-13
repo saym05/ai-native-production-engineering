@@ -1,15 +1,18 @@
 # Project checkpoint
 
-Updated 2026-12-13. Deadline: 2026-12-17 23:59. Development is stopped; what remains needs people, accounts or money.
+Updated 2026-12-13. Deadline: 2026-12-17 23:59.
 
 ## On `main`
-Rentals app (geo search, full monthly cost, viewing booking without double booking, viewing lifecycle, two-sided reviews, sandbox deposit escrow, price comparison, alert worker), RU/KK/EN web app, CI gates, containers, local kind dev/prod with PgBouncer and backups, observability and on-call helper, orchestrator and Telegram bot tested with fakes, k6 suite, security audit, defense deck.
+Rentals app (geo search, full monthly cost, viewing booking without double booking, viewing lifecycle, two-sided reviews, sandbox deposit escrow, price comparison with demand-based advice, Google sign-in, alert worker), RU/KK/EN web app, CI gates, containers, local kind dev/prod with PgBouncer and backups, observability and on-call helper, sandboxed orchestrator with DEV deploy, rollback and gated PROD promotion, Telegram bot, k6 suite, security audit, unit economics, user-testing kit, defense deck.
 
 ## Load
-Reliable: protocol-only run before #83/#84, all tiers under 1% errors, p95 within 2 s to 10K (25K once in three runs), 5 to 11 s at 50K to 100K. Final code: 25K checked once, p95 2.3 s. The all-tier browser run is contaminated by the generator. See `docs/load-testing/REPORT.md`.
+Reliable: protocol-only run before #83/#84, all tiers under 1% errors, p95 within 2 s to 10K (25K once in three runs), 5 to 11 s at 50K to 100K. Newer code: 25K checked once, p95 2.3 s. The all-tier browser run is contaminated by the generator. See `docs/load-testing/REPORT.md`.
+
+## Not run for real
+A model run of the orchestrator, the Telegram bot, Google sign-in, PROD promotion, any cloud.
 
 ## What the team must do
 [docs/submission/CHECKLIST.md](submission/CHECKLIST.md)
 
 ## Gaps an agent could still close
-Deploy pipeline with automatic rollback, secrets manager, red-team job on pull requests, cost-per-feature log, a clean load run with the generator on another machine. Deliberately not started.
+CI deploy pipeline, secrets manager, user id in request logs, red-team job on pull requests, cost-per-feature log (needs a real run), a clean load run with the generator on another machine.

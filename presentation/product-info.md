@@ -1,6 +1,6 @@
 # Turaq: product summary
 
-Part 1 of the rubric, 30%. State of main on 2026-12-12. Not part of the 7 minute talk.
+Part 1 of the rubric, 30%. State on 2026-12-13. Not part of the 7 minute talk.
 
 Turaq is long-term rentals in Almaty with the full monthly cost in KZT. It is Track B, row 12 (Airbnb), narrowed to long-term rentals. The product is built and runs locally. No person outside the team has used it, and no market claim on this page is proven.
 
@@ -22,7 +22,7 @@ Hypothesis: students and newcomers cannot compare flats, because utilities, depo
 |---|---|---|
 | Geospatial search | Distance filter, sort and paging in SQL over OpenStreetMap coordinates | Built |
 | No double booking | One confirmed booking per viewing slot, enforced by a unique index | Built |
-| Dynamic pricing | A rule-based comparison with similar listings: median, percentile, suggested rent range. No model, no automatic repricing | Built, narrow |
+| Dynamic pricing | Suggested rent from similar listings, adjusted by viewing requests in the last 14 days and days on market, capped at 10% each way. A stated rule, not a fitted model; no automatic repricing | Built |
 | Escrow and review state machine | Viewing lifecycle (completed, no-show, cancelled), two-sided reviews, deposit escrow as a sandbox: no money moves | Built as a sandbox |
 
 ## Competitors, read on 2026-12-11
@@ -43,7 +43,7 @@ Four reviews (office-hours, CEO, design, engineering) were run by an AI agent, w
 | Change | Reason recorded |
 |---|---|
 | Headline moved from price alerts to total monthly cost | OLX already sends price-drop notices |
-| Cut payments and escrow, in-app chat, dynamic pricing, Astana, importing other sites' listings | Scope for one team and a short deadline |
+| Cut payments and escrow, in-app chat, dynamic pricing, Astana, importing other sites' listings | Scope for one team and a short deadline. Sandbox escrow and dynamic pricing came back later because Track B requires them |
 | Cut a separate search service and a message broker | PostgreSQL and an outbox table are enough for V1 |
 | Kazakh interface deferred in design review | Added later under issue #47; strings not reviewed by a native speaker |
 
@@ -73,12 +73,21 @@ None has been tested.
 
 A chat model can add the numbers. It cannot hold today's listings, search them by total cost, lock a viewing slot that two renters want, or send a price alert next week. This argues that Turaq is not a wrapper. It says nothing about demand.
 
-## Unit economics and growth
+## Unit economics (a model, not a measurement)
+
+| ₸ per month | 1K users | 10K | 100K |
+|---|---|---|---|
+| Infrastructure | 125,562 | 153,064 | 769,050 |
+| Cost per active user | 126 | 15 | 8 |
+| Gross margin at an assumed ARPU of 150 | 16% | 90% | 95% |
+| CAC payback, months, at an assumed CAC of 600 | 24.6 | 4.5 | 4.2 |
+
+Published inputs: Yandex Cloud Kazakhstan prices and the National Bank rate. Assumed: 3,000 ₸ per paying lister, 5% of active users pay, the cluster size at each tier. With 1% paying, 1K users lose money. Model: `docs/product/unit-economics.md`.
+
+## Growth
 
 | Item | State |
 |---|---|
-| Unit economics at 1K, 10K, 100K users | Model and formulas in `docs/product/unit-economics.md`; ARPU, CAC and measured costs are open |
-| Cloud cost | About 223 USD per month idle for the planned AWS setup, estimated from list prices |
 | Growth loop | Built: share a listing's monthly cost, tagged links, no login to view |
 | Funnel | Built: first-party aggregate counters from visit to booking, with day-7 return. No traffic |
 
