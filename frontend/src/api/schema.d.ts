@@ -72,6 +72,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Providers */
+        get: operations["listAuthProviders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/google/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Start
+         * @description `role` applies only when this sign-in creates a new account.
+         */
+        get: operations["startGoogleSignIn"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/google/callback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Callback
+         * @description Every failure returns to the login page with an error code, never with details.
+         */
+        get: operations["finishGoogleSignIn"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/listings": {
         parameters: {
             query?: never;
@@ -436,6 +493,16 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AdjustmentOut */
+        AdjustmentOut: {
+            /**
+             * Factor
+             * @enum {string}
+             */
+            factor: "high_demand" | "no_demand" | "on_market_30_days" | "on_market_60_days";
+            /** Percent */
+            percent: number;
+        };
         /** AlertOut */
         AlertOut: {
             /** Id */
@@ -447,6 +514,11 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /** AuthProvidersOut */
+        AuthProvidersOut: {
+            /** Google */
+            google: boolean;
         };
         /**
          * BookingAction
@@ -563,6 +635,29 @@ export interface components {
          * @enum {string}
          */
         DepositState: "initiated" | "held" | "released_to_lister" | "refunded_to_renter" | "disputed" | "resolved";
+        /**
+         * DynamicRentOut
+         * @description Demand-based advice. It never changes the listing price.
+         */
+        DynamicRentOut: {
+            /** Base Rent Kzt */
+            base_rent_kzt: number;
+            /** Suggested Rent Kzt */
+            suggested_rent_kzt: number;
+            /** Total Percent */
+            total_percent: number;
+            /**
+             * Requests
+             * @description Viewing requests for this listing in the last 14 days
+             */
+            requests: number;
+            /** Comparable Average Requests */
+            comparable_average_requests: number;
+            /** Days On Market */
+            days_on_market: number;
+            /** Adjustments */
+            adjustments: components["schemas"]["AdjustmentOut"][];
+        };
         /**
          * FunnelEventIn
          * @description Closed lists only, so free text (and with it personal data) cannot be stored.
@@ -792,6 +887,8 @@ export interface components {
             suggested_rent_min_kzt: number | null;
             /** Suggested Rent Max Kzt */
             suggested_rent_max_kzt: number | null;
+            /** @description Null without enough comparables or a known utilities amount */
+            dynamic?: components["schemas"]["DynamicRentOut"] | null;
         };
         /** Problem */
         Problem: {
@@ -1073,6 +1170,96 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TelegramLinkOut"];
+                };
+            };
+        };
+    };
+    listAuthProviders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthProvidersOut"];
+                };
+            };
+        };
+    };
+    startGoogleSignIn: {
+        parameters: {
+            query?: {
+                role?: components["schemas"]["Role"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            302: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    finishGoogleSignIn: {
+        parameters: {
+            query?: {
+                code?: string;
+                state?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: {
+                turaq_google_flow?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            302: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

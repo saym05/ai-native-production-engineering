@@ -3,6 +3,32 @@ import { api, type PriceInsight } from "../api/client";
 import { formatKzt } from "../format";
 import { useI18n } from "../i18n/i18n";
 
+function DynamicRentView({ dynamic }: { dynamic: NonNullable<PriceInsight["dynamic"]> }) {
+  const { t } = useI18n();
+  return (
+    <>
+      <h3>{t("insight.dynamic.title")}</h3>
+      <p>
+        <strong>{formatKzt(dynamic.suggested_rent_kzt)}</strong>{" "}
+        {dynamic.adjustments.length === 0
+          ? t("insight.dynamic.none")
+          : t("insight.dynamic.from", { base: formatKzt(dynamic.base_rent_kzt) })}
+      </p>
+      {dynamic.adjustments.length > 0 ? (
+        <ul>
+          {dynamic.adjustments.map((a) => (
+            <li key={a.factor}>
+              {t(`insight.dynamic.${a.factor}`)}: {a.percent > 0 ? "+" : ""}
+              {a.percent}%
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <p className="muted">{t("insight.dynamic.note")}</p>
+    </>
+  );
+}
+
 export function PriceInsightView({ insight }: { insight: PriceInsight }) {
   const { t } = useI18n();
   if (insight.status === "not_enough_data") {
@@ -43,6 +69,7 @@ export function PriceInsightView({ insight }: { insight: PriceInsight }) {
           : t("insight.percentile", { pct: percentile })}
       </p>
       <p className="muted">{t("insight.note")}</p>
+      {insight.dynamic ? <DynamicRentView dynamic={insight.dynamic} /> : null}
     </>
   );
 }

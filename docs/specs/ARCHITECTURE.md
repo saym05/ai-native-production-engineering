@@ -14,6 +14,7 @@ flowchart LR
   A -->|geocode, 1 req/s| N[OSM Nominatim]
   A -->|nearby places| O[OSM Overpass]
   TG[Telegram] -->|webhook + secret token| A
+  A <-->|OAuth 2.0 code + PKCE| GO[Google identity]
   A -->|OTLP traces, metrics| C[OTel Collector] --> G[Grafana LGTM]
 ```
 
@@ -23,17 +24,18 @@ flowchart LR
 |---|---|---|
 | Frontend | React, TypeScript, Vite | Talks to the API only through the generated client |
 | API | FastAPI, SQLAlchemy 2, Alembic, Pydantic v2 | `backend/app`; OpenAPI 3.1 generated and committed as `docs/specs/openapi.yaml` |
-| Domain rules | Pure modules `costs.py`, `lifecycle.py`, `escrow.py`, `insight.py` | No I/O; transition tables and arithmetic are unit tested on their own |
+| Domain rules | Pure modules `costs.py`, `lifecycle.py`, `escrow.py`, `insight.py`, `pricing.py` | No I/O; transition tables and arithmetic are unit tested on their own |
 | Database | PostgreSQL 17 | Constraints enforce invariants (positive rent, one confirmed booking per slot) |
-| Auth | Argon2id password hashes, HS256 JWT bearer tokens | Object-level checks on every owner-scoped route |
+| Auth | Argon2id password hashes, HS256 JWT bearer tokens; optional Google sign-in (off until a client id and secret are set) | Object-level checks on every owner-scoped route |
 | Notifications | Outbox table + separate worker process (same image as the API) | API requests only write rows. The worker polls, claims one row per transaction with `FOR UPDATE SKIP LOCKED`, retries after 30, 60, 120 and 240 s and gives up after 5 attempts; delivery is at least once |
-| External APIs | Nominatim, Overpass, Telegram | `app/integrations/resilience.py`: timeouts, retries with exponential backoff and full jitter, circuit breaker; recorded fixtures in tests |
+| External APIs | OpenStreetMap (Nominatim and Overpass, counted as one provider), Telegram Bot API, Google OAuth | `app/integrations/resilience.py`: timeouts, retries with exponential backoff and full jitter, circuit breaker; recorded fixtures in tests |
 | Telemetry | OpenTelemetry SDK, OTLP/HTTP | Traces for HTTP, SQL and outgoing HTTP; JSON logs with trace_id |
 
 ## Failure modes
 
 | Failure | Behaviour |
 |---|---|
+| Google sign-in down or not configured | Login page returns an error code; email and password still work |
 | Nominatim down | Listing is saved without coordinates; distance search skips it |
 | Overpass down | Nearby returns `available: false` |
 | Telegram down | Outbox rows stay unsent and are retried with backoff, up to 5 attempts |

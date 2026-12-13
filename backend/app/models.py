@@ -66,6 +66,7 @@ class User(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     email: Mapped[str] = mapped_column(String(254), unique=True)
     password_hash: Mapped[str] = mapped_column(String(255))
+    google_sub: Mapped[str | None] = mapped_column(String(64), unique=True, nullable=True)
     display_name: Mapped[str] = mapped_column(String(80))
     role: Mapped[Role] = mapped_column(Enum(Role, name="user_role"))
     telegram_chat_id: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
