@@ -3,11 +3,9 @@
 Issue #23. Code: `orchestrator/telegram_bot.py`. Tests: `orchestrator/tests/test_telegram_bot.py`
 (fake Telegram transport, fake driver).
 
-Status on 2026-12-11: the code and tests are done. No bot token exists yet, so nothing has run
+Status on 2026-12-13: the code and tests are done. No bot token exists yet, so nothing has run
 against Telegram, there are no chat screenshots, and `presentation/dev-info.md` has no phone run
-to show. Headless `claude` on the build machine is not logged in either (see
-`docs/agents/ORCHESTRATOR.md`, Real runs). A phone run would escalate at intake until that is
-fixed.
+to show. No Claude credential is configured for headless runs, so a real run would stop at intake.
 
 ## What happens to a message
 
@@ -21,39 +19,52 @@ fixed.
    - reject: the bot sends the reason to the chat and comments it on the Issue.
    - clarify: the bot sends the questions. Your next message in that chat is taken as the
      answer, and intake runs again with it.
-4. Approved requests go through PM, eng review, dev and QA. The bot then replies with the Issue
-   link, the PR link, the pytest summary line, the gitleaks result, the run cost and tokens.
-   DEV preview is reported as "not deployed yet" until a dev cluster exists.
-5. Nothing is merged. Approval stays with a human
-   (`python -m orchestrator approve <run_id> --by <name>`, then merge on GitHub).
+4. The bot sends one line as each stage starts.
+5. Approved requests go through PM, eng review, dev and QA, then a deploy to the `turaq-dev`
+   namespace of the local cluster and a pull request. The reply has the Issue and PR links, the
+   test summary, the secret scan, cost and tokens, and the DEV address. That address is on the
+   local cluster, so it does not open from the phone.
+6. `/approve <run_id>` promotes the same images to `turaq-prod`. Only an allow-listed private chat
+   can send it. Nothing is merged: you merge the pull request on GitHub.
 
 The bot handles one message at a time. A full run blocks polling until it finishes, which is
 fine for one owner and keeps runs from competing for the same budget.
 
 ## Setup (owner)
 
-1. In Telegram, open @BotFather, run `/newbot`, and copy the token. Use a **separate bot** from
+1. In Telegram, open @BotFather, send `/newbot`, and copy the token. Use a **separate bot** from
    the product's notification bot: that one uses a webhook (`backend/app/routers/telegram.py`),
    and Telegram refuses `getUpdates` on a bot that has a webhook set.
-2. Send any message to the new bot, then find your chat id:
-   `curl -s "https://api.telegram.org/bot$TURAQ_ORCH_TELEGRAM_TOKEN/getUpdates"` and read
-   `message.chat.id`.
-3. On the machine that runs the orchestrator (it needs `git`, `gh` logged in, `uv`, `gitleaks`,
-   Docker Postgres for the backend tests, and `claude` logged in), set the environment.
-   Use the shell or a secret manager. Do not put these values in a file in this repo.
+2. Send any message to the new bot. In PowerShell, set the token for this window only and read
+   your chat id from the answer:
 
-   ```bash
-   export TURAQ_ORCH_TELEGRAM_TOKEN=...            # from BotFather
-   export TURAQ_ORCH_TELEGRAM_ALLOWED_CHAT_IDS=... # comma separated
-   # optional voice support
-   export TURAQ_ORCH_STT_PROVIDER=openai
-   export TURAQ_ORCH_STT_API_KEY=...
+   ```powershell
+   $env:TURAQ_ORCH_TELEGRAM_TOKEN = Read-Host "Bot token"
+   (Invoke-RestMethod "https://api.telegram.org/bot$env:TURAQ_ORCH_TELEGRAM_TOKEN/getUpdates").result.message.chat.id
    ```
 
-4. Check headless Claude works: `claude auth status` must show `"loggedIn": true`.
-5. Start the bot from the repository root:
-   `uv run --project orchestrator python -m orchestrator.telegram_bot`
-6. Dry run without spending tokens or touching GitHub: add `TURAQ_ORCH_DRIVER=fake`.
+3. Give the agents a Claude credential. They run in a container that cannot see your own login.
+   `claude setup-token` prints a long-lived token; an API key works too. Runs cost money, capped
+   at 3 USD per run and 10 USD per day by default.
+
+   ```powershell
+   claude setup-token
+   $env:CLAUDE_CODE_OAUTH_TOKEN = Read-Host "Token printed above"
+   ```
+
+4. In the same window, from the repository root (needs Docker, `git`, a logged-in `gh`, `uv`,
+   `gitleaks` and the `turaq` kind cluster):
+
+   ```powershell
+   $env:TURAQ_ORCH_TELEGRAM_ALLOWED_CHAT_IDS = "<chat id from step 2>"
+   uv run --project orchestrator python -m orchestrator sandbox-build
+   uv run --project orchestrator python -m orchestrator.telegram_bot
+   ```
+
+   Optional voice: `TURAQ_ORCH_STT_PROVIDER=openai` and `TURAQ_ORCH_STT_API_KEY`.
+5. Dry run without spending tokens or touching GitHub: set `$env:TURAQ_ORCH_DRIVER = "fake"`.
+
+Never put these values in a file in the repository.
 
 ## Evidence to collect for grading
 

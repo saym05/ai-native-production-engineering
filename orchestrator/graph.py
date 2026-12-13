@@ -397,6 +397,15 @@ NODES: dict[str, NodeFn] = {
 class Runner:
     def __init__(self, ctx: Context) -> None:
         self.ctx = ctx
+        self.progress: Callable[[str], None] | None = None  # told before each stage
+
+    def report(self, run_id: str, node: str) -> None:
+        if self.progress is None:
+            return
+        try:
+            self.progress(f"[{run_id}] {TITLES[node]}")
+        except (OSError, RuntimeError):
+            pass  # a lost notification must not stop a paid run
 
     def ensure_issue(self, state: RunState) -> None:
         if state.issue:
@@ -415,6 +424,8 @@ class Runner:
         stage: dict[str, Any] = {"node": node, "attempt": state.retries + 1, "started_at": utcnow()}
         state.stages.append(stage)
         self.ctx.store.save(state)  # a crash inside the node leaves current_node for --resume
+        if node not in ("user_reply", "human_gate"):
+            self.report(state.run_id, node)
         started = time.monotonic()
         outcome = NODES[node](self.ctx, state, stage)
         stage.update(outcome=outcome, ended_at=utcnow())

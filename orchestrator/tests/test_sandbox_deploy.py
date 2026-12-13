@@ -187,3 +187,24 @@ def test_approve_from_the_phone_promotes_and_strangers_cannot(
     bot.handle(message(f"/approve {run_id}"))
     assert [env for env, _ in ctx.deployer.calls] == ["dev", "prod"]
     assert phone.sent[-1].startswith("PROD now runs tag")
+
+
+def test_the_phone_hears_each_stage_and_a_dead_network_does_not_stop_the_run(
+    make_ctx: MakeCtx, state: RunState
+) -> None:
+    phone = Phone()
+    bot = Bot(phone, {7}, Runner(make_ctx()), lambda title, body: state, spent=lambda: 0.0)
+    bot.handle(message("add price history"))
+    stages = [s.split("] ", 1)[1] for s in phone.sent if s.startswith("[")]
+    assert stages[0] == "1. Intake and Necessity Validator"
+    assert stages[-1] == "6. Deploy to DEV and open PR with evidence"
+    assert "5. QA and security" in stages
+
+    def offline(_: str) -> None:
+        raise OSError("network down")
+
+    runner = Runner(make_ctx())
+    runner.progress = offline
+    state.run_id, state.current_node, state.stages = "offline-run", "intake", []
+    state.status, state.issue, state.worktree, state.branch = "running", {}, "", ""
+    assert runner.run(state).status == "awaiting_human_approval"
