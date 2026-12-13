@@ -23,9 +23,9 @@ flowchart LR
     dev["4. Dev agent, isolated worktree"]
     qa["5. QA and security"]
     escalate["Escalate to human"]
-    deploy_dev["6. Push branch and open PR with evidence"]
+    deploy_dev["6. Deploy to DEV and open PR with evidence"]
     human_gate["Human approval gate"]
-    deploy_prod["7. Promote to PROD, human only"]
+    deploy_prod["7. Promote the DEV image to PROD"]
     intake -->|approved| pm
     intake -->|clarify / rejected| user_reply
     intake -->|driver error / budget exhausted| escalate
@@ -40,7 +40,7 @@ flowchart LR
     qa -->|retries exhausted / budget exhausted| escalate
     qa -->|all checks pass| deploy_dev
     deploy_dev -->|PR opened| human_gate
-    deploy_dev -->|push or PR failed| escalate
+    deploy_dev -->|push, PR or DEV rollout failed| escalate
     human_gate -->|human approval| deploy_prod
 ```
 
@@ -51,10 +51,12 @@ Changes from the graph in requirements 2.3:
   runs on missing output.
 - `user_reply -> intake` (user answered): a clarification answered from the phone or the CLI
   goes back through intake before any dev budget is spent.
-- `deploy_dev` pushes the branch and opens a PR against `main`. There is no DEV
-  cluster yet, so it does not deploy anything, and the PR body says that.
-- `human_gate` is a pause. `deploy_prod` runs only after `python -m orchestrator approve <run_id>
-  --by <name>`, and all it does is record the approval. The orchestrator never merges.
+- `deploy_dev` builds the run's images with the trusted Dockerfiles, rolls them out to the
+  `turaq-dev` namespace of the local kind cluster, runs a smoke check, restores the previous
+  images if either fails, then opens the PR. DEV is a local cluster, not a public host.
+- `human_gate` is a pause. `deploy_prod` runs only after `python -m orchestrator approve
+  <run_id> --by <name>` or `/approve <run_id>` from an allow-listed Telegram chat, and
+  promotes the same images to `turaq-prod`. The orchestrator never merges.
 
 ## Nodes
 
@@ -66,21 +68,31 @@ Changes from the graph in requirements 2.3:
 | eng_review | Implementation plan: files, route, schema, authz, tests, risks | yes, read-only tools |
 | dev | Implements in the worktree and runs the QA command itself. The runner commits `feat: ... Closes #n` | yes, edit tools plus `uv run` |
 | qa | `cd backend`: ruff, mypy, pytest, `alembic upgrade head` and `alembic check` (local development database), then an OpenAPI regeneration that must leave `openapi.yaml` unchanged; frontend lint/typecheck/test/build if `frontend/package.json` exists, `gitleaks dir` on every changed file and `gitleaks git` over the branch commits. Fails if dev committed nothing | no |
-| deploy_dev | `git push -u origin agent/...` and `gh pr create --base main` with labels `ai-agent,feature` (+ `phone-triggered`). The body carries `Closes #n`, the spec diff, the test report, the gitleaks summary and a per-node cost table | no |
+| deploy_dev | Build, roll out to DEV (migration Job, image update, rollout status, smoke, rollback on failure), `git push`, `gh pr create` with the spec diff, test report, gitleaks summary, DEV result and a per-node cost table | no |
 | human_gate | Status `awaiting_human_approval` | no |
-| deploy_prod | Records who approved. The merge and the prod deploy stay with a human | no |
+| deploy_prod | Promotes the DEV images to PROD with the same rollout and rollback. Status `promoted_to_prod` or `escalated` | no |
 | escalate | Status `escalated`. Comments the reason on the Issue | no |
 
-## What the model may run
+## Isolation
 
-`ALLOWED_TOOLS` in `orchestrator/config.py`. The dev node may run `uv run` only for ruff, mypy,
-pytest, alembic and the contract export, plus `uv sync`, `git status` and `git diff`. The model
-and QA subprocesses do not inherit the bot's Telegram token or speech-to-text key.
+`orchestrator/sandbox.py` runs every LLM node and the QA gate in a Docker container:
 
-This is not a sandbox. pytest, alembic, `uv sync` and the `npm` QA steps execute code and
-dependencies that the model wrote, with the host user's rights (including `gh` credentials), and
-the run budget is per run, not per day. Only allow-list chats you trust, and prefer a throwaway VM
-or container for unattended runs. Details: `docs/security/AUDIT.md`.
+| Restriction | How |
+|---|---|
+| Files | only the run's worktree is mounted; its `.git` pointer is read-only; nodes without a worktree get a `git archive` of tracked files |
+| Privileges | uid 1000, all capabilities dropped, `no-new-privileges`, read-only root, pid, memory and CPU limits |
+| Credentials | LLM nodes get `CLAUDE_CODE_OAUTH_TOKEN` or `ANTHROPIC_API_KEY` only; the QA gate gets none; the host `gh` login, SSH keys and other variables are never passed |
+| Network | an `--internal` network with a throwaway Postgres; LLM nodes may use a proxy that connects to `api.anthropic.com:443` and refuses everything else |
+
+Real escape attempts: [`docs/security/evidence/sandbox-check.json`](../security/evidence/sandbox-check.json).
+The full QA gate passing inside it: [`sandbox-qa-run.json`](../security/evidence/sandbox-qa-run.json).
+
+Limits: containers share the Docker Desktop VM kernel; model-run code in an LLM node can read
+that node's one Claude credential; `deploy_dev` builds the model's code with `docker build`,
+which has network access but no host mounts or secrets. `TURAQ_ORCH_SANDBOX=none` turns the
+sandbox off and is for debugging only.
+
+The allowed tools are still listed per node in `orchestrator/config.py`.
 
 ## Hard budgets (`orchestrator/config.py`)
 
@@ -133,10 +145,20 @@ uv run --project orchestrator python -m orchestrator mermaid
 uv run --project orchestrator python -m orchestrator run --title Demo --driver fake
 ```
 
-Real runs start with a preflight: `git`, `gh`, `uv`, `claude` and `gitleaks` must resolve, or
-the run stops before any Issue is created. Environment overrides: `TURAQ_ORCH_BASE_BRANCH`
-(default `main`), `TURAQ_ORCH_DAILY_MAX_USD` (default 10, no new run once today's recorded spend reaches it) and `TURAQ_ORCH_GITLEAKS` (path to the binary when it is not on
-`PATH`).
+Before the first real run:
+
+```bash
+uv run --project orchestrator python -m orchestrator sandbox-build   # again after dependency changes
+uv run --project orchestrator python -m orchestrator sandbox-check
+claude setup-token        # then set CLAUDE_CODE_OAUTH_TOKEN in the shell, never in a file
+```
+
+The preflight needs `git`, `gh`, `uv`, `gitleaks`, `docker` and the credential, and stops before
+any Issue is created. Environment overrides: `TURAQ_ORCH_BASE_BRANCH` (default `main`),
+`TURAQ_ORCH_DAILY_MAX_USD` (default 10), `TURAQ_ORCH_GITLEAKS`, `TURAQ_ORCH_DEPLOY=none`
+(push and PR only) and `TURAQ_ORCH_KUBECTL`, for example
+`docker exec -i turaq-control-plane kubectl --kubeconfig /etc/kubernetes/admin.conf` when
+Windows has reserved the API server port.
 
 Every run without `--issue` starts by creating an Issue with labels `feature`, `ai-agent`, any
 `--labels`, and `phone-triggered` when the source is the phone.
