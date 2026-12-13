@@ -57,6 +57,10 @@ Changes from the graph in requirements 2.3:
 - `human_gate` is a pause. `deploy_prod` runs only after `python -m orchestrator approve
   <run_id> --by <name>` or `/approve <run_id>` from an allow-listed Telegram chat, and
   promotes the same images to `turaq-prod`. The orchestrator never merges.
+- Drill on 2026-12-13, run by hand with `KindDeployer`, not by an agent run: a healthy commit
+  rolled out to `turaq-dev` in 64 s; a commit whose readiness check raises timed out and the
+  previous images were restored ([evidence](../infra/evidence/deploy-rollback-drill.txt)). PROD
+  promotion is covered by tests only.
 
 ## Nodes
 

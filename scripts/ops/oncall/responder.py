@@ -240,6 +240,29 @@ def kube_findings(evidence: Evidence, ns: str) -> tuple[list[str], list[str]]:
     return lines, causes
 
 
+CHANGE_ANNOTATION = "turaq.kz/change"  # written by orchestrator/deploy.py
+
+
+def deployed_change(evidence: Evidence, ns: str) -> str:
+    """Commit and diffstat the running API was rolled out with, as recorded at deploy time."""
+    for dep in evidence.kube(f"/apis/apps/v1/namespaces/{ns}/deployments"):
+        if dep["metadata"]["name"] == "api":
+            meta = dep["spec"].get("template", {}).get("metadata", {})
+            return str(meta.get("annotations", {}).get(CHANGE_ANNOTATION, ""))
+    return ""
+
+
+def affected_endpoint(traces: list[dict[str, Any]]) -> str:
+    names = [t.get("rootTraceName", "") for t in traces]
+    routes = Counter(
+        n for n in names if n.startswith(("GET ", "POST ", "PUT ", "PATCH ", "DELETE "))
+    )
+    if not routes:
+        return ""
+    route, count = routes.most_common(1)[0]
+    return f"{route} ({count} of {len(traces)} error traces)"
+
+
 def log_findings(evidence: Evidence, env: str) -> tuple[list[str], list[str]]:
     query = (
         f'{{service_name="turaq-api", deployment_environment="{env}"}} '
@@ -284,13 +307,24 @@ def build_packet(alert: Mapping[str, Any], evidence: Evidence) -> tuple[str, str
         "Error logs, last 15 min (Loki)",
         lambda: with_causes(lambda: log_findings(evidence, env)),
     )
-    body += _safe(
-        "Error traces, last 15 min (Tempo)",
-        lambda: [
+    traces: list[dict[str, Any]] = []
+    change: list[str] = []
+
+    def trace_lines() -> list[str]:
+        traces.extend(evidence.error_traces())
+        return [
             f"- {t.get('traceID')} {t.get('rootTraceName')} {t.get('durationMs', '?')} ms"
-            for t in evidence.error_traces()
-        ],
-    )
+            for t in traces
+        ]
+
+    def change_lines() -> list[str]:
+        change.extend(deployed_change(evidence, ns).splitlines())
+        return [f"    {line}" for line in change] or ["- not recorded for this rollout"]
+
+    body += _safe("Error traces, last 15 min (Tempo)", trace_lines)
+    body += _safe("Code running in api (Git commit recorded at deploy)", change_lines)
+    endpoint = affected_endpoint(traces) or "not determined from the evidence"
+    deployed = change[0] if change else "commit not recorded"
     if DATABASE_CAUSE in causes and not name.startswith("TuraqApiDown"):
         runbook = DATABASE_RUNBOOK
     cause = "; ".join(dict.fromkeys(causes)) or "not determined from the evidence"
@@ -302,12 +336,16 @@ def build_packet(alert: Mapping[str, Any], evidence: Evidence) -> tuple[str, str
         f"- alert: {summary}",
         f"- alert started: {alert.get('startsAt', '?')}",
         f"- suspected cause: {cause}",
+        f"- affected endpoint: {endpoint}",
+        f"- deployed commit: {deployed}",
         f"- runbook: {RUNBOOK_URL}, section {runbook.section}",
         f"- proposed step (a human runs it): {step}",
     ]
     message = (
         f"[{labels.get('severity', '?')}] {summary}\n"
         f"Suspected: {cause}\n"
+        f"Endpoint: {endpoint}\n"
+        f"Deployed: {deployed}\n"
         f"Runbook {runbook.section}\n"
         f"Proposed (not executed): {step}"
     )

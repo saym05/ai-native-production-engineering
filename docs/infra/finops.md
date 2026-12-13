@@ -72,3 +72,40 @@ but it gives up the managed control plane and database. It was not priced here.
 
 The Terraform defines a monthly budget ($250 by default) with alerts at 80% actual and 100%
 forecast. It has not been created.
+
+## Public hosting under a `.kz` name (checked 2026-12-13)
+
+The AWS estimate above cannot serve a `.kz` domain. The registry requires a `.kz` name to point at
+server hardware located in Kazakhstan ([KazNIC FAQ](https://nic.kz/en/domains/faq)); DNS servers
+may be elsewhere and no local company is needed. AWS Frankfurt does not meet this.
+
+The option that does is **Yandex Cloud, Kazakhstan region** (Managed Kubernetes and Container
+Registry, the approved equivalent of EKS and ECR). From its published prices
+([Managed Kubernetes pricing](https://yandex.cloud/ru-kz/docs/managed-kubernetes/pricing), VAT
+included): one master plus two 2 vCPU / 8 GB workers and a database VM of the same size is about
+**125,600 ₸ a month (about 268 USD)**. The arithmetic is in
+[../product/unit_economics.py](../product/unit_economics.py). Load balancer, traffic and registry
+storage are not in that figure. The Terraform in this repository targets AWS and has **not** been
+ported to Yandex Cloud.
+
+A `.kz` registration is bought from an [accredited registrar](https://nic.kz/en/registrars/list).
+A third-party listing showed about 6,600 ₸ a year; confirm it with the registrar.
+
+### Three states of this project
+
+| State | What exists |
+|---|---|
+| Local | kind cluster with dev and prod namespaces; this is what has been run and verified |
+| Deployment-ready | container images, Kubernetes manifests, AWS Terraform (validated, never applied) |
+| Public | nothing: no domain, no certificate, no cloud account, no spend |
+
+### Activation checklist (each step needs the owner's approval to spend)
+
+1. Create a Yandex Cloud Kazakhstan account with billing and a monthly budget alert.
+2. Register the `.kz` name; point an A record at the cluster's load balancer address.
+3. Create the registry, the Managed Kubernetes cluster and the database; push the images.
+4. Install ingress-nginx and cert-manager, and use a Let's Encrypt issuer in place of the local one
+   ([tls.md](tls.md)).
+5. Create the Kubernetes secrets from the shell, apply the prod overlay, run the migration job.
+6. Set the Google OAuth redirect URL and the Telegram webhook to the public address.
+7. Run the TLS grade check and one smoke load test against the public address, and record both.

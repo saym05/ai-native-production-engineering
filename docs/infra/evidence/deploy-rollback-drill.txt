@@ -1,0 +1,42 @@
+# KindDeployer on the local kind cluster: a healthy deploy, then a commit whose readiness check raises | 2026-12-13
+# The broken commit shows "113 insertions" only because the drill copied the source into a fresh repository;
+# the actual break was one added line that raises inside /readyz.
+# 2026-12-13T11:29:57+00:00 deploy good commit a498527
+{
+ "env": "dev",
+ "tag": "a498527",
+ "previous": {
+  "api": "turaq-api:local",
+  "worker": "turaq-api:local",
+  "web": "turaq-web:local"
+ },
+ "change": "a498527 feat(oncall): name the affected endpoint and the deployed commit (#93)\n\n orchestrator/deploy.py                    | 34 ++++++++++++++++-----\n orchestrator/tests/test_sandbox_deploy.py | 30 +++++++++++++++----\n scripts/ops/oncall/responder.py           | 50 +++++++++++++++++++++++++++----\n scripts/ops/oncall/test_responder.py      | 28 +++++++++++++----\n 4 files changed, 118 insertions(+), 24 deletions(-)",
+ "ok": true,
+ "rolled_back": false,
+ "url": "https://dev.turaq.local (local cluster)",
+ "seconds": 64.2
+}
+# 2026-12-13T11:31:40+00:00 deploy a commit whose readiness check raises
+{
+ "env": "dev",
+ "tag": "a498527-broken",
+ "previous": {
+  "api": "turaq-api:a498527",
+  "worker": "turaq-api:a498527",
+  "web": "turaq-web:a498527"
+ },
+ "change": "75e45e3 drill: break readiness on purpose\n\n backend/app/main.py | 113 ++++++++++++++++++++++++++++++++++++++++++++++++++++\n 1 file changed, 113 insertions(+)",
+ "ok": false,
+ "rolled_back": true,
+ "url": "https://dev.turaq.local (local cluster)",
+ "error": "-n turaq-dev rollout status deploy/api --timeout=180s: Waiting for deployment \"api\" rollout to finish: 1 out of 2 new replicas have been updated...\nerror: timed out waiting for the condition",
+ "seconds": 249.8
+}
+# 2026-12-13T11:36:12+00:00 running after the drill: {"api": "turaq-api:a498527", "worker": "turaq-api:a498527", "web": "turaq-web:a498527"}
+recorded change: a498527 feat(oncall): name the affected endpoint and the deployed commit (#93)
+
+ orchestrator/deploy.py                    | 34 ++++++++++++++++-----
+ orchestrator/tests/test_sandbox_deploy.py | 30 +++++++++++++++----
+ scripts/ops/oncall/responder.py           | 50 +++++++++++++++++++++++++++----
+ scripts/ops/oncall/test_responder.py      | 28 +++++++++++++----
+ 4 files changed, 118 insertions(+), 24 deletions(-)

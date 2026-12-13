@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -69,18 +70,26 @@ class Cluster:
     def __init__(self, broken: bool = False) -> None:
         self.broken = broken
         self.images = {"api": "turaq-api:local", "worker": "turaq-api:local", "web": "web:old"}
+        self.change = "0000000 previous release"
         self.calls: list[list[str]] = []
 
     def run(self, argv: list[str], stdin: str | None = None) -> tuple[int, str]:
         self.calls.append(argv)
         line = " ".join(argv)
-        if "get deploy/" in line:
+        if "get deploy/" in line and "containers[0].image" in line:
             return 0, self.images[argv[-3].split("/")[1]]
         if "get job/api-migrate" in line:
             return 0, '{"spec":{"template":{"spec":{"containers":[{"image":"turaq-api:local"}]}}}}'
-        if "set image" in line:
-            name, image = argv[-1].split("=")
-            self.images[name] = image
+        if "log -1" in line:
+            return 0, "1a2b3c4 add price history\n app/routers/listings.py | 9 +++"
+        if "jsonpath={.spec.template.metadata.annotations" in line:
+            return 0, self.change
+        if "patch deploy/" in line:
+            template = json.loads(argv[-1])["spec"]["template"]
+            name = template["spec"]["containers"][0]["name"]
+            self.images[name] = template["spec"]["containers"][0]["image"]
+            if name == "api":
+                self.change = template["metadata"]["annotations"]["turaq.kz/change"] or ""
         if "rollout status" in line and self.broken and self.images["api"].endswith(":t1"):
             return 1, "error: timed out waiting for the condition"
         return 0, ""
@@ -93,7 +102,7 @@ def test_a_healthy_rollout_migrates_first_and_keeps_the_new_images() -> None:
     assert cluster.images["web"] == "turaq-web:t1"
     lines = [" ".join(c) for c in cluster.calls]
     migrated = next(i for i, c in enumerate(lines) if "wait --for=condition=complete" in c)
-    assert migrated < next(i for i, c in enumerate(lines) if "set image" in c)
+    assert migrated < next(i for i, c in enumerate(lines) if "patch deploy/" in c)
 
 
 def test_a_failed_rollout_restores_the_images_that_were_running() -> None:
@@ -102,6 +111,17 @@ def test_a_failed_rollout_restores_the_images_that_were_running() -> None:
     result = KindDeployer(kubectl=["kubectl"], run=cluster.run).roll_out("dev", "t1")
     assert not result["ok"] and result["rolled_back"]
     assert cluster.images == before
+
+
+def test_the_rolled_out_commit_is_recorded_and_restored_on_rollback(tmp_path: Path) -> None:
+    cluster = Cluster()
+    deployer = KindDeployer(kubectl=["kubectl"], run=cluster.run)
+    deployer.roll_out("dev", "t1", deployer.change_summary(tmp_path))
+    assert cluster.change.startswith("1a2b3c4 add price history")
+
+    broken = Cluster(broken=True)
+    KindDeployer(kubectl=["kubectl"], run=broken.run).roll_out("dev", "t1", "bad commit")
+    assert broken.change == "0000000 previous release"
 
 
 def test_dev_is_deployed_before_the_gate_and_approval_promotes_the_same_tag(
@@ -167,3 +187,24 @@ def test_approve_from_the_phone_promotes_and_strangers_cannot(
     bot.handle(message(f"/approve {run_id}"))
     assert [env for env, _ in ctx.deployer.calls] == ["dev", "prod"]
     assert phone.sent[-1].startswith("PROD now runs tag")
+
+
+def test_the_phone_hears_each_stage_and_a_dead_network_does_not_stop_the_run(
+    make_ctx: MakeCtx, state: RunState
+) -> None:
+    phone = Phone()
+    bot = Bot(phone, {7}, Runner(make_ctx()), lambda title, body: state, spent=lambda: 0.0)
+    bot.handle(message("add price history"))
+    stages = [s.split("] ", 1)[1] for s in phone.sent if s.startswith("[")]
+    assert stages[0] == "1. Intake and Necessity Validator"
+    assert stages[-1] == "6. Deploy to DEV and open PR with evidence"
+    assert "5. QA and security" in stages
+
+    def offline(_: str) -> None:
+        raise OSError("network down")
+
+    runner = Runner(make_ctx())
+    runner.progress = offline
+    state.run_id, state.current_node, state.stages = "offline-run", "intake", []
+    state.status, state.issue, state.worktree, state.branch = "running", {}, "", ""
+    assert runner.run(state).status == "awaiting_human_approval"

@@ -45,9 +45,11 @@ Known gaps:
 ## On-call helper
 
 `scripts/ops/oncall/responder.py`, standard library only. For each firing alert it collects request
-rate, 5xx rate, p95, deployment and pod state, the last rollouts, error logs and error traces,
-picks the runbook for the alert, and sends a short message: severity, suspected cause, runbook and
-a proposed command that **a human** runs.
+rate, 5xx rate, p95, deployment and pod state, the last rollouts, error logs and error traces, and
+the commit and changed files that the deployer recorded on the running pods. It picks the runbook
+for the alert and sends a short message: severity, suspected cause, affected endpoint, deployed
+commit, runbook and a proposed command that **a human** runs. A rollout done with plain `kubectl`
+records no commit, and the packet says so.
 
 It cannot change anything:
 
@@ -77,6 +79,7 @@ kubectl --context kind-turaq -n observability logs deploy/mock-telegram # what t
 | One request found by `trace_id` in stdout, Loki and Tempo | yes | same file |
 | `TuraqApiDownDev` fired on purpose (dev API scaled to 0) | mock phone message 110 s after the scale-down | [alert-drill.txt](evidence/alert-drill.txt) |
 | Real API errors reach Loki with only the exception type, and the helper names the database | synthetic alert posted by hand after stopping PostgreSQL | [oncall-error-packet.txt](evidence/oncall-error-packet.txt) |
+| Message names the endpoint and the deployed commit (2026-12-13) | synthetic alert after stopping PostgreSQL | [oncall-change-packet.txt](evidence/oncall-change-packet.txt) |
 | ServiceAccount cannot delete, patch, create or read Secrets | yes | [oncall-rbac.txt](evidence/oncall-rbac.txt) |
 
 The other three rules have not been fired. One timing run only.

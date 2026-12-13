@@ -218,6 +218,7 @@ class Bot:
         if self.spent() >= DAILY_MAX_USD:
             self.reply(chat_id, f"Daily budget of {DAILY_MAX_USD:.2f} USD is spent. Try tomorrow.")
             return
+        self.runner.progress = lambda note: self.reply(chat_id, note)
         waiting = self.pending.pop(chat_id, None)
         if waiting is not None:
             self.reply(chat_id, "Thanks, re-running intake with your answer.")
