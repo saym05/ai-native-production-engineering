@@ -93,6 +93,10 @@ Write down: finished or not, seconds taken, where they stopped, their words. The
 
 **Feedback form:** What were you trying to do? What happened? What did you expect? May we message you when it is fixed?
 
+The session protocol, source links and the activation and iteration logs are in
+[product-testing.md](product-testing.md). To get the form without pasting questions by hand, run
+[validation/feedback-form.gs](validation/feedback-form.gs) at script.google.com.
+
 ## Other experiments
 
 | Experiment | File | Needs from you |
