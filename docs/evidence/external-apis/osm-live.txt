@@ -1,0 +1,6 @@
+overpass attempt 1 failed: ReadTimeout
+overpass attempt 2 failed: HTTPStatusError
+overpass attempt 3 failed: HTTPStatusError
+Live run 2026-12-13T11:00:24+00:00 from a developer laptop, through the app's ResilientClient
+nominatim geocode 'Abay ave 10, Almaty': OK in 0.6s -> (43.2418922, 76.9468425)
+overpass nearby 43.2380,76.9450 r=1000: FAILED ExternalUnavailable: overpass: HTTPStatusError

@@ -105,6 +105,89 @@ paths:
                 $ref: '#/components/schemas/TelegramLinkOut'
       security:
       - HTTPBearer: []
+  /api/v1/auth/providers:
+    get:
+      tags:
+      - auth
+      summary: Providers
+      operationId: listAuthProviders
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthProvidersOut'
+  /api/v1/auth/google/start:
+    get:
+      tags:
+      - auth
+      summary: Start
+      description: '`role` applies only when this sign-in creates a new account.'
+      operationId: startGoogleSignIn
+      parameters:
+      - name: role
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Role'
+          default: renter
+      responses:
+        '302':
+          description: Successful Response
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Service Unavailable
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/auth/google/callback:
+    get:
+      tags:
+      - auth
+      summary: Callback
+      description: Every failure returns to the login page with an error code, never with details.
+      operationId: finishGoogleSignIn
+      parameters:
+      - name: code
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 2048
+          default: ''
+          title: Code
+      - name: state
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 128
+          default: ''
+          title: State
+      - name: turaq_google_flow
+        in: cookie
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Turaq Google Flow
+      responses:
+        '302':
+          description: Successful Response
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /api/v1/listings:
     get:
       tags:
@@ -1124,6 +1207,24 @@ paths:
                 $ref: '#/components/schemas/Health'
 components:
   schemas:
+    AdjustmentOut:
+      properties:
+        factor:
+          type: string
+          enum:
+          - high_demand
+          - no_demand
+          - on_market_30_days
+          - on_market_60_days
+          title: Factor
+        percent:
+          type: integer
+          title: Percent
+      type: object
+      required:
+      - factor
+      - percent
+      title: AdjustmentOut
     AlertOut:
       properties:
         id:
@@ -1142,6 +1243,15 @@ components:
       - listing_id
       - created_at
       title: AlertOut
+    AuthProvidersOut:
+      properties:
+        google:
+          type: boolean
+          title: Google
+      type: object
+      required:
+      - google
+      title: AuthProvidersOut
     BookingAction:
       type: string
       enum:
@@ -1343,6 +1453,43 @@ components:
       - disputed
       - resolved
       title: DepositState
+    DynamicRentOut:
+      properties:
+        base_rent_kzt:
+          type: integer
+          title: Base Rent Kzt
+        suggested_rent_kzt:
+          type: integer
+          title: Suggested Rent Kzt
+        total_percent:
+          type: integer
+          title: Total Percent
+        requests:
+          type: integer
+          title: Requests
+          description: Viewing requests for this listing in the last 14 days
+        comparable_average_requests:
+          type: number
+          title: Comparable Average Requests
+        days_on_market:
+          type: integer
+          title: Days On Market
+        adjustments:
+          items:
+            $ref: '#/components/schemas/AdjustmentOut'
+          type: array
+          title: Adjustments
+      type: object
+      required:
+      - base_rent_kzt
+      - suggested_rent_kzt
+      - total_percent
+      - requests
+      - comparable_average_requests
+      - days_on_market
+      - adjustments
+      title: DynamicRentOut
+      description: Demand-based advice. It never changes the listing price.
     FunnelEventIn:
       properties:
         event:
@@ -1780,6 +1927,11 @@ components:
           - type: integer
           - type: 'null'
           title: Suggested Rent Max Kzt
+        dynamic:
+          anyOf:
+          - $ref: '#/components/schemas/DynamicRentOut'
+          - type: 'null'
+          description: Null without enough comparables or a known utilities amount
       type: object
       required:
       - status

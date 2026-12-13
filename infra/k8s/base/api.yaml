@@ -75,6 +75,24 @@ spec:
                   name: turaq-secrets
                   key: telegram-webhook-secret
                   optional: true
+            - name: TURAQ_GOOGLE_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: turaq-secrets
+                  key: google-client-id
+                  optional: true
+            - name: TURAQ_GOOGLE_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: turaq-secrets
+                  key: google-client-secret
+                  optional: true
+            - name: TURAQ_PUBLIC_URL
+              valueFrom:
+                secretKeyRef:
+                  name: turaq-secrets
+                  key: public-url
+                  optional: true
           # CPU limit of 1 core: with 500m the two uvicorn workers needed ~35 s to start
           # (OTel + SQLAlchemy imports), which slowed self-healing and made the HPA flap.
           resources:

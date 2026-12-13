@@ -12,7 +12,16 @@ from sqlalchemy.exc import DataError
 from app.admission import AdmissionMiddleware
 from app.config import get_settings
 from app.db import get_engine
-from app.routers import auth, bookings, deposits, events, listings, reviews, telegram
+from app.routers import (
+    auth,
+    bookings,
+    deposits,
+    events,
+    listings,
+    oauth,
+    reviews,
+    telegram,
+)
 from app.schemas import Health
 from app.telemetry import setup_logging, setup_otel
 
@@ -76,6 +85,7 @@ async def access_log(
 
 for r in (
     auth.router,
+    oauth.router,
     listings.router,
     bookings.router,
     reviews.router,

@@ -140,6 +140,29 @@ class ListingPage(BaseModel):
     page_size: int
 
 
+class AdjustmentOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    factor: Literal["high_demand", "no_demand", "on_market_30_days", "on_market_60_days"]
+    percent: int
+
+
+class DynamicRentOut(BaseModel):
+    """Demand-based advice. It never changes the listing price."""
+
+    model_config = ConfigDict(from_attributes=True)
+    base_rent_kzt: int
+    suggested_rent_kzt: int
+    total_percent: int
+    requests: int = Field(description="Viewing requests for this listing in the last 14 days")
+    comparable_average_requests: float
+    days_on_market: int
+    adjustments: list[AdjustmentOut]
+
+
+class AuthProvidersOut(BaseModel):
+    google: bool
+
+
 class PriceInsightOut(BaseModel):
     """Computed from other active listings; not a valuation and not a model."""
 
@@ -154,6 +177,9 @@ class PriceInsightOut(BaseModel):
     )
     suggested_rent_min_kzt: int | None
     suggested_rent_max_kzt: int | None
+    dynamic: DynamicRentOut | None = Field(
+        default=None, description="Null without enough comparables or a known utilities amount"
+    )
 
 
 class SlotIn(BaseModel):
