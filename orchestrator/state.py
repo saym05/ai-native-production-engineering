@@ -18,6 +18,7 @@ TERMINAL = {
     "escalated",
     "awaiting_human_approval",
     "approved_for_prod",
+    "promoted_to_prod",
 }
 
 

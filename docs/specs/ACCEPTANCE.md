@@ -18,6 +18,9 @@ Each criterion is checked by the test named next to it (`backend/tests/`).
 | F6.1 | Only listers create listings; only the owner edits | test_api::test_renter_cannot_create_listing, test_only_owner_can_update |
 | F6.2 | Users cannot cancel another user's booking | test_api::test_cannot_cancel_someone_elses_booking |
 | F3.4 | A slot of an archived listing cannot be booked (409) | test_api::test_archived_listing_cannot_be_booked |
+| F5.1 | The rent advice rises with viewing requests above the comparables and ignores requests older than 14 days | test_pricing::test_api_suggestion_follows_viewing_requests |
+| F5.2 | Google sign-in never takes over an existing password account | test_google_oauth::test_an_existing_password_account_is_not_taken_over |
+| F5.3 | A forged state or a missing flow cookie is refused before Google is called | test_google_oauth::test_forged_state_and_missing_cookie_are_refused_without_calling_google |
 | F4.3 | Removing the utilities amount is not announced as a price drop | test_api::test_removing_utilities_amount_is_not_a_price_drop |
 | F6.3 | An explicit null for a required field in an update is rejected (422) | test_api::test_patch_rejects_null_for_required_fields |
 | G1 | The funnel stores counters only and rejects unknown values | tests in backend/tests/test_funnel.py |

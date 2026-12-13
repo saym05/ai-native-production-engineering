@@ -5,6 +5,8 @@ from __future__ import annotations
 import argparse
 import io
 import json
+import os
+import shutil
 import sys
 import tempfile
 from dataclasses import replace
@@ -19,8 +21,16 @@ from orchestrator.config import (
     Budgets,
     missing_tools,
 )
+from orchestrator.deploy import KindDeployer
 from orchestrator.graph import Context, Runner, mermaid
 from orchestrator.llm import ClaudeCliDriver, FakeDriver
+from orchestrator.sandbox import (
+    SandboxedClaudeDriver,
+    SandboxQA,
+    build_image,
+    check,
+    has_credential,
+)
 from orchestrator.state import RunState, RunStore, slugify
 from orchestrator.tools import (
     FakeGit,
@@ -48,17 +58,26 @@ def build_context(driver: str, runs_dir: Path | None = None) -> Context:
             worktrees_dir=tmp / "worktrees",
         )
     missing = missing_tools()
+    # "none" runs model output on the host with the user's rights: for debugging only.
+    sandboxed = os.environ.get("TURAQ_ORCH_SANDBOX", "docker") != "none"
+    if sandboxed:
+        missing = [m for m in missing if m != "claude"]  # claude runs inside the image
+        if shutil.which("docker") is None:
+            missing.append("docker")
+        if not has_credential():
+            missing.append("CLAUDE_CODE_OAUTH_TOKEN (from `claude setup-token`)")
     if missing:
         raise SystemExit(f"preflight failed, missing: {', '.join(missing)}")
     return Context(
-        driver=ClaudeCliDriver(),
+        driver=SandboxedClaudeDriver() if sandboxed else ClaudeCliDriver(),
         github=GhCli(cwd=REPO_ROOT),
         git=GitCli(REPO_ROOT),
-        qa=ShellQA(),
+        qa=SandboxQA() if sandboxed else ShellQA(),
         scanner=GitleaksScanner(),
         store=RunStore(runs_dir or RUNS_DIR),
         repo_root=REPO_ROOT,
         worktrees_dir=WORKTREES_DIR,
+        deployer=None if os.environ.get("TURAQ_ORCH_DEPLOY") == "none" else KindDeployer(),
     )
 
 
@@ -118,6 +137,8 @@ def parser() -> argparse.ArgumentParser:
     sub.choices["answer"].add_argument("--text", required=True)
     sub.choices["approve"].add_argument("--by", required=True)
     sub.add_parser("mermaid", help="print the graph generated from EDGES")
+    sub.add_parser("sandbox-build", help="build the sandbox image")
+    sub.add_parser("sandbox-check", help="run the escape attempts and save the evidence")
     return p
 
 
@@ -125,6 +146,14 @@ def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
     if args.cmd == "mermaid":
         sys.stdout.write(mermaid())
+        return 0
+    if args.cmd == "sandbox-build":
+        built = build_image()
+        sys.stdout.write(built.out[-2000:] + "\n")
+        return built.code
+    if args.cmd == "sandbox-check":
+        report = check(REPO_ROOT / "docs" / "security" / "evidence" / "sandbox-check.json")
+        sys.stdout.write(json.dumps(report, indent=2) + "\n")
         return 0
     ctx = build_context(args.driver, args.runs_dir)
     runner = Runner(ctx)

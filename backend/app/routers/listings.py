@@ -24,9 +24,11 @@ from app.models import (
     User,
     ViewingSlot,
 )
+from app.pricing import DEMAND_WINDOW, dynamic_rent
 from app.schemas import (
     AlertOut,
     CostBreakdown,
+    DynamicRentOut,
     ListingIn,
     ListingOut,
     ListingPage,
@@ -229,7 +231,7 @@ def get_price_insight(listing_id: int, db: DB) -> PriceInsightOut:
     if item is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Listing not found")
     rows = db.execute(
-        select(Listing.monthly_total_kzt, func.lower(Listing.district)).where(
+        select(Listing.id, Listing.monthly_total_kzt, func.lower(Listing.district)).where(
             Listing.id != item.id,
             Listing.status == ListingStatus.active,
             func.lower(Listing.city) == func.lower(item.city),
@@ -238,14 +240,44 @@ def get_price_insight(listing_id: int, db: DB) -> PriceInsightOut:
         )
     ).all()
     district = item.district.lower()
+    utilities = 0 if item.utilities_included else item.utilities_kzt
     found = price_insight(
         item.monthly_total_kzt,
         item.monthly_total_complete,
-        0 if item.utilities_included else item.utilities_kzt,
-        [total for total, d in rows if district and d == district],
-        [total for total, _ in rows],
+        utilities,
+        [total for _, total, d in rows if district and d == district],
+        [total for _, total, _ in rows],
     )
-    return PriceInsightOut(min_sample=MIN_SAMPLE, **asdict(found))
+    out = PriceInsightOut(min_sample=MIN_SAMPLE, **asdict(found))
+    if found.median_total_kzt is not None and utilities is not None:
+        base = found.median_total_kzt - utilities
+        if base > 0:
+            ids = [i for i, _, d in rows if found.scope == "city" or d == district]
+            counts = viewing_requests(db, [item.id, *ids])
+            out.dynamic = DynamicRentOut.model_validate(
+                dynamic_rent(
+                    base,
+                    counts.get(item.id, 0),
+                    [counts.get(i, 0) for i in ids],
+                    (datetime.now(UTC) - item.created_at).days,
+                )
+            )
+    return out
+
+
+def viewing_requests(db: DB, listing_ids: list[int]) -> dict[int, int]:
+    """Viewing requests per listing within the demand window, cancelled ones excluded."""
+    q = (
+        select(ViewingSlot.listing_id, func.count())
+        .join(Booking, Booking.slot_id == ViewingSlot.id)
+        .where(
+            ViewingSlot.listing_id.in_(listing_ids),
+            Booking.status != BookingStatus.cancelled,
+            Booking.created_at > datetime.now(UTC) - DEMAND_WINDOW,
+        )
+        .group_by(ViewingSlot.listing_id)
+    )
+    return {listing: count for listing, count in db.execute(q)}
 
 
 @router.patch(

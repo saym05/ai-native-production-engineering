@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { SubmitEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import type { Role } from "../api/client";
+import { api, type Role } from "../api/client";
 import { useAuth } from "../auth";
 import { usePageTitle } from "../components/states";
 import { track } from "../funnel";
+import { googleFailure, startGoogle } from "../google";
 import { apiError } from "../i18n/errors";
 import { useI18n } from "../i18n/i18n";
 
@@ -18,6 +19,42 @@ const FIELD_LABELS = {
   password: "auth.password",
   display_name: "auth.name",
 } as const;
+
+function GoogleSignIn() {
+  const { t } = useI18n();
+  const [available, setAvailable] = useState(false);
+  useEffect(() => {
+    void api
+      .GET("/api/v1/auth/providers")
+      .then(({ data }) => {
+        setAvailable(data?.google === true);
+      })
+      .catch(() => {
+        setAvailable(false);
+      });
+  }, []);
+  const failed = googleFailure();
+  return (
+    <>
+      {failed !== null ? (
+        <p className="notice notice-error" role="alert">
+          {t(`auth.google.${failed}`)}
+        </p>
+      ) : null}
+      {available ? (
+        <button
+          type="button"
+          className="link-button"
+          onClick={() => {
+            startGoogle();
+          }}
+        >
+          {t("auth.google.button")}
+        </button>
+      ) : null}
+    </>
+  );
+}
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -65,6 +102,7 @@ export function LoginPage() {
           {t("auth.login.submit")}
         </button>
       </form>
+      <GoogleSignIn />
       <p>
         {t("auth.noAccount")} <Link to="/register">{t("auth.createOne")}</Link>
       </p>

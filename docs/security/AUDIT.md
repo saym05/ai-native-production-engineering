@@ -125,3 +125,13 @@ browser-based QA of the UI, and dynamic scanning tools.
 
 R10, R11, R12, R13, R15, R16 and R18 are unchanged and accepted for the course scope.
 
+## R1 after the sandbox (2026-12-13)
+
+| ID | Status | What changed | Evidence |
+|---|---|---|---|
+| R1 | **Closed for the LLM nodes and the QA gate; residual risk Medium** | They run in the container described in `docs/agents/ORCHESTRATOR.md`, Isolation. Host git refuses a repository nested in the worktree. Deploy uses trusted Dockerfiles and the cluster's own manifests | `evidence/sandbox-check.json`, `evidence/sandbox-qa-run.json`, `orchestrator/tests/test_sandbox_deploy.py` |
+
+Left open: containers share a kernel; an LLM node can read its own Claude credential;
+`docker build` of model code has network access; model code runs in the DEV namespace once
+deployed, and in PROD after a human approves. No real model run has exercised the sandbox yet.
+
