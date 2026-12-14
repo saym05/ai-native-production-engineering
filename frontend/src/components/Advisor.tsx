@@ -5,6 +5,7 @@ import { api } from "../api/client";
 import { useAuth } from "../auth";
 import { useI18n } from "../i18n/i18n";
 import type { Key } from "../i18n/messages";
+import { at } from "../motion/reveal";
 
 const SUGGESTIONS = ["cost", "ask", "compare"] as const;
 
@@ -112,9 +113,20 @@ export function Advisor({ listingId }: { listingId: number }) {
             </button>
           </form>
           <div aria-live="polite">
+            {reply.state === "asking" ? (
+              <span className="thinking" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
+            ) : null}
             {reply.state === "answer" ? (
               <div className="advisor-answer">
-                <p className="pre-line">{reply.text}</p>
+                {reply.text.split(/\n{2,}/).map((paragraph, i) => (
+                  <p key={i} className="pre-line" style={at(i)}>
+                    {paragraph}
+                  </p>
+                ))}
                 <p className="muted">{t("advisor.generated")}</p>
               </div>
             ) : null}

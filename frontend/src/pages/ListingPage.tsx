@@ -20,6 +20,7 @@ import { formatDate, formatDistance, formatKzt, formatRooms } from "../format";
 import { track } from "../funnel";
 import { apiError } from "../i18n/errors";
 import { useI18n } from "../i18n/i18n";
+import { seenListing } from "../motion/cache";
 import { en, type Key } from "../i18n/messages";
 
 export const SLOT_TAKEN_MESSAGE = en["booking.taken"];
@@ -112,8 +113,9 @@ export function ListingPage() {
   const backTo = `/${state?.from ?? ""}`;
   const { user } = useAuth();
   const { lang, t } = useI18n();
+  // Seen on the search page already: draw it at once, then refresh it below.
   const [listing, setListing] = useState<Listing | null | "missing" | "failed">(
-    null,
+    () => seenListing(listingId) ?? null,
   );
   const [nearby, setNearby] = useState<Nearby | null | "error">(null);
   const [slots, setSlots] = useState<Slot[] | null | "failed">(null);
@@ -277,7 +279,7 @@ export function ListingPage() {
             </p>
           )}
         </section>
-        <div className="detail-main">
+        <div className="detail-main" data-stagger>
           {listing.description ? (
             <section className="panel">
               <h2>{t("detail.description")}</h2>

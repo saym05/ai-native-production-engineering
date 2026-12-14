@@ -102,7 +102,7 @@ export function AlertsPage() {
         </EmptyState>
       ) : null}
       {Array.isArray(alerts) && alerts.length > 0 ? (
-        <ul className="watched">
+        <ul className="watched" data-stagger>
           {alerts.map((a) => (
             <li key={a.id} className="panel">
               <Link to={`/listings/${a.listingId}`}>

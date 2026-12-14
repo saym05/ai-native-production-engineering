@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import type { Listing } from "../api/client";
 import { formatKzt } from "../format";
 import { useI18n } from "../i18n/i18n";
+import { at, reveal } from "../motion/reveal";
 import { AERIAL, buildingPhoto, CITY } from "../photos";
 import { Icon } from "./icons";
 import { cityName } from "./ListingCard";
@@ -33,7 +34,7 @@ export function Districts({ listings }: { listings: Listing[] }) {
   if (top.length < 2) return null;
   return (
     <section className="home-section districts-section">
-      <h2>{t("home.districts.title")}</h2>
+      <h2 ref={reveal}>{t("home.districts.title")}</h2>
       <ul className="districts">
         {top.map((d, i) => {
           const picture = buildingPhoto(i);
@@ -42,7 +43,7 @@ export function Districts({ listings }: { listings: Listing[] }) {
             district: d.district,
           });
           return (
-            <li key={`${d.city}-${d.district}`}>
+            <li key={`${d.city}-${d.district}`} ref={reveal} style={at(i)}>
               <Link to={`/?${query.toString()}`}>
                 <img
                   src={picture.src}
@@ -123,7 +124,7 @@ export function Story({ sample }: { sample: Listing | null }) {
   return (
     <div className="bento bento-story">
       {sample ? (
-        <section className="home-section story" aria-labelledby="formula-title">
+        <section className="home-section story" aria-labelledby="formula-title" ref={reveal}>
           <div>
             <h2 id="formula-title">{t("home.sample.title")}</h2>
             <p className="lead">
@@ -133,7 +134,12 @@ export function Story({ sample }: { sample: Listing | null }) {
           <Sample listing={sample} />
         </section>
       ) : null}
-      <section className="home-section how" aria-labelledby="how-title">
+      <section
+        className="home-section how grows"
+        aria-labelledby="how-title"
+        ref={reveal}
+        style={at(1)}
+      >
         <img
           src={CITY.src}
           srcSet={CITY.srcSet}
@@ -143,8 +149,8 @@ export function Story({ sample }: { sample: Listing | null }) {
         />
         <h2 id="how-title">{t("home.how.title")}</h2>
         <ol className="steps">
-          {STEPS.map((step) => (
-            <li key={step}>
+          {STEPS.map((step, i) => (
+            <li key={step} ref={reveal} style={at(i)}>
               <Icon
                 name={
                   step === "search"
@@ -168,18 +174,23 @@ export function Why() {
   const { t } = useI18n();
   return (
     <div className="bento bento-why">
-      <section className="home-section trust" aria-labelledby="trust-title">
+      <section className="home-section trust" aria-labelledby="trust-title" ref={reveal}>
         <h2 id="trust-title">{t("home.trust.title")}</h2>
         <ul>
-          {PROMISES.map((key) => (
-            <li key={key}>
+          {PROMISES.map((key, i) => (
+            <li key={key} ref={reveal} style={at(i)}>
               <Icon name={key} />
               {t(`home.trust.${key}`)}
             </li>
           ))}
         </ul>
       </section>
-      <section className="home-section lister" aria-labelledby="lister-title">
+      <section
+        className="home-section lister grows"
+        aria-labelledby="lister-title"
+        ref={reveal}
+        style={at(1)}
+      >
         <img
           src={AERIAL.src}
           srcSet={AERIAL.srcSet}

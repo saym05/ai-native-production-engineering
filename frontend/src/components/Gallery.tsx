@@ -1,6 +1,17 @@
-import { useRef, useState } from "react";
+import { useRef, useState, ViewTransition } from "react";
+import type { ReactNode } from "react";
 import { useI18n } from "../i18n/i18n";
 import { photosFor } from "../photos";
+
+/** Only the lead photograph has a counterpart on the search page. */
+function Shared({ name, children }: { name?: string; children: ReactNode }) {
+  if (name === undefined) return <>{children}</>;
+  return (
+    <ViewTransition name={name} default="none" share="morph">
+      {children}
+    </ViewTransition>
+  );
+}
 
 /** A mosaic on wide screens, a swipeable strip on phones, and a full-screen viewer. */
 export function Gallery({ listingId }: { listingId: number }) {
@@ -8,13 +19,17 @@ export function Gallery({ listingId }: { listingId: number }) {
   const photos = photosFor(listingId);
   const dialog = useRef<HTMLDialogElement>(null);
   const [index, setIndex] = useState(0);
+  // Which way the last step went, so the next photograph comes in from that side.
+  const [dir, setDir] = useState<"next" | "prev" | undefined>();
   const current = photos[index] ?? photos[0];
 
   function open(i: number) {
     setIndex(i);
+    setDir(undefined);
     dialog.current?.showModal();
   }
   function step(by: number) {
+    setDir(by > 0 ? "next" : "prev");
     setIndex((i) => (i + by + photos.length) % photos.length);
   }
 
@@ -31,6 +46,7 @@ export function Gallery({ listingId }: { listingId: number }) {
                 open(i);
               }}
             >
+              <Shared name={i === 0 ? `photo-${listingId}` : undefined}>
               <img
                 src={photo.src}
                 srcSet={photo.srcSet}
@@ -42,6 +58,7 @@ export function Gallery({ listingId }: { listingId: number }) {
                 fetchPriority={i === 0 ? "high" : "auto"}
                 decoding="async"
               />
+              </Shared>
             </button>
           </li>
         ))}
@@ -52,6 +69,7 @@ export function Gallery({ listingId }: { listingId: number }) {
       <dialog
         ref={dialog}
         className="viewer"
+        data-step={dir}
         aria-label={t("gallery.title")}
         onKeyDown={(e) => {
           if (e.key === "ArrowRight") step(1);
