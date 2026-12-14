@@ -2,6 +2,12 @@
 // (see docs/product/localisation.md). TypeScript makes a missing key a compile error.
 
 export const en = {
+  "brand.tagline": "Long-term rentals",
+  "home.word": "Rentals",
+  "home.featured": "Lowest monthly totals",
+  "home.browse": "Browse listings",
+  "home.studios": "Studios",
+  "home.from": "Monthly totals from {price}",
   "app.title": "Turaq: the full monthly cost of a rental",
   "app.skip": "Skip to content",
   "app.demo": "Demo data: the listings and people on this screen are invented.",
@@ -331,6 +337,12 @@ export const en = {
 export type Key = keyof typeof en;
 
 export const ru: Record<Key, string> = {
+  "brand.tagline": "Долгосрочная аренда",
+  "home.word": "Аренда",
+  "home.featured": "Самые низкие суммы в месяц",
+  "home.browse": "Смотреть квартиры",
+  "home.studios": "Студии",
+  "home.from": "Итого в месяц от {price}",
   "app.title": "Turaq: полная стоимость аренды за месяц",
   "app.skip": "Перейти к содержимому",
   "app.demo": "Демо-данные: объявления и люди на этом экране вымышлены.",
@@ -659,6 +671,12 @@ export const ru: Record<Key, string> = {
 };
 
 export const kk: Record<Key, string> = {
+  "brand.tagline": "Ұзақ мерзімге жалдау",
+  "home.word": "Жалдау",
+  "home.featured": "Айлық төлемі ең төмен",
+  "home.browse": "Пәтерлерді көру",
+  "home.studios": "Студиялар",
+  "home.from": "Айына барлығы {price} бастап",
   "app.title": "Turaq: жалдаудың бір айлық толық құны",
   "app.skip": "Мазмұнға өту",
   "app.demo": "Демо деректер: бұл экрандағы хабарландырулар мен адамдар ойдан шығарылған.",

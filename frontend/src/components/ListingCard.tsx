@@ -4,6 +4,7 @@ import { formatDate, formatRooms } from "../format";
 import { useI18n, type Translate } from "../i18n/i18n";
 import { photosFor } from "../photos";
 import { CostBreakdown } from "./CostBreakdown";
+import { Icon } from "./icons";
 
 export function cityName(city: string, t: Translate): string {
   if (city === "Almaty") return t("city.Almaty");
@@ -52,6 +53,9 @@ export function ListingCard({ listing }: { listing: Listing }) {
         <CostBreakdown cost={listing.cost} />
         <p className="card-cta" aria-hidden="true">
           {t("card.details")}
+          <span className="round">
+            <Icon name="arrow" />
+          </span>
         </p>
       </div>
     </article>

@@ -3,12 +3,14 @@ import type { SubmitEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { api, type Listing, type SearchQuery } from "../api/client";
 import { Districts, HomeSections } from "../components/HomeSections";
+import { Icon } from "../components/icons";
 import { ListingCard } from "../components/ListingCard";
 import { EmptyState, ErrorState, Skeleton, usePageTitle } from "../components/states";
 import { track } from "../funnel";
+import { formatKzt } from "../format";
 import { apiError } from "../i18n/errors";
 import { plural, useI18n } from "../i18n/i18n";
-import { HERO } from "../photos";
+import { buildingPhoto, HERO } from "../photos";
 
 const SORTS = ["total_asc", "total_desc", "newest"] as const;
 type Sort = (typeof SORTS)[number];
@@ -89,30 +91,69 @@ export function SearchPage() {
   const pages = result.state === "ok" ? Math.ceil(result.total / PAGE_SIZE) : 0;
   let shown: Listing[] = result.state === "ok" ? result.items : [];
   if (home) shown = shown.slice(0, HOME_CARDS);
+  // The default order is by monthly total, so the first item is the lowest one.
+  const cheapest = result.state === "ok" ? (result.items[0] ?? null) : null;
+  const total = result.state === "ok" ? result.total : 0;
 
   return (
     <>
-      <div className={home ? "hero" : "page-head"}>
-        <div className="hero-copy">
-          <h1>{t(home ? "home.title" : "search.title")}</h1>
+      {home ? (
+        <div className="hero">
+          <img
+            className="hero-photo"
+            src={HERO.src}
+            srcSet={HERO.srcSet}
+            sizes="100vw"
+            alt=""
+            width="1400"
+            height="933"
+            fetchPriority="high"
+          />
+          <div className="hero-intro">
+            <p>{t("search.lead")}</p>
+            <ul>
+              <li>
+                <Link to="/?city=Almaty">{t("city.Almaty")}</Link>
+              </li>
+              <li>
+                <Link to="/?city=Astana">{t("city.Astana")}</Link>
+              </li>
+              <li>
+                <Link to="/?rooms=0">{t("home.studios")}</Link>
+              </li>
+            </ul>
+            <Link className="pill" to="/?sort=total_asc">
+              {t("home.browse")}
+              <span>
+                <Icon name="arrow" />
+              </span>
+            </Link>
+          </div>
+          <h1>
+            <span className="hero-word">{t("home.word")}</span>
+            <span className="hero-sub">{t("home.title")}</span>
+          </h1>
+          {cheapest ? (
+            <Link className="hero-card" to="/?sort=total_asc">
+              <img src={buildingPhoto(2).src} alt="" width="96" height="96" />
+              <span>
+                <strong>{plural(lang, "found", total)}</strong>
+                {t("home.from", { price: formatKzt(cheapest.cost.monthly_total_kzt) })}
+                {cheapest.cost.monthly_total_complete ? "" : ` ${t("cost.plusUtilities")}`}
+              </span>
+              <span className="round">
+                <Icon name="arrow" />
+              </span>
+            </Link>
+          ) : null}
+          <span className="art-tag">{t("art.tag")}</span>
+        </div>
+      ) : (
+        <div className="page-head">
+          <h1>{t("search.title")}</h1>
           <p className="lead">{t("search.lead")}</p>
         </div>
-        {home ? (
-          <>
-            <img
-              className="hero-photo"
-              src={HERO.src}
-              srcSet={HERO.srcSet}
-              sizes="(max-width: 1360px) 100vw, 1280px"
-              alt=""
-              width="2000"
-              height="1257"
-              fetchPriority="high"
-            />
-            <span className="art-tag">{t("art.tag")}</span>
-          </>
-        ) : null}
-      </div>
+      )}
       <form
         className={`filters${moreFilters ? " open" : ""}${home ? " docked" : ""}`}
         onSubmit={onSubmit}
@@ -201,7 +242,10 @@ export function SearchPage() {
         ) : null}
         {result.state === "ok" ? (
           <>
-            <p className="count">{plural(lang, "found", result.total)}</p>
+            <div className="feed-head">
+              {home ? <h2>{t("home.featured")}</h2> : null}
+              <p className="count">{plural(lang, "found", result.total)}</p>
+            </div>
             {result.items.length === 0 ? (
               <EmptyState title={t("search.empty.title")}>
                 <p>{t("search.empty.body")}</p>

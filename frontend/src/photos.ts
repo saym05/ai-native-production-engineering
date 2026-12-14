@@ -25,7 +25,7 @@ function wide(name: string) {
   };
 }
 
-export const HERO = wide("hero-city");
+export const CITY = wide("hero-city");
 export const AERIAL = wide("hero-aerial");
 
 const BUILDINGS = [1, 2, 3].map((n) => photo(`facade-${n}`, "building"));
@@ -38,6 +38,9 @@ function pick(list: Photo[], n: number): Photo {
   if (item === undefined) throw new Error("empty photo set");
   return item;
 }
+
+/** The home hero: the warmest interior in the licensed set. */
+export const HERO = photo("kitchen-2", "kitchen");
 
 const SETS = [LIVING, BEDROOMS, KITCHENS, BUILDINGS];
 

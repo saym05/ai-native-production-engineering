@@ -2,7 +2,8 @@ import { Link } from "react-router-dom";
 import type { Listing } from "../api/client";
 import { formatKzt } from "../format";
 import { useI18n } from "../i18n/i18n";
-import { AERIAL, buildingPhoto } from "../photos";
+import { AERIAL, buildingPhoto, CITY } from "../photos";
+import { Icon } from "./icons";
 import { cityName } from "./ListingCard";
 
 const STEPS = ["search", "compare", "book"] as const;
@@ -22,7 +23,7 @@ export function Districts({ listings }: { listings: Listing[] }) {
   const top = [...groups.values()].sort((a, b) => b.ids.length - a.ids.length).slice(0, 3);
   if (top.length < 2) return null;
   return (
-    <section className="home-section">
+    <section className="home-section districts-section">
       <h2>{t("home.districts.title")}</h2>
       <ul className="districts">
         {top.map((d, i) => {
@@ -32,9 +33,14 @@ export function Districts({ listings }: { listings: Listing[] }) {
             <li key={`${d.city}-${d.district}`}>
               <Link to={`/?${query.toString()}`}>
                 <img src={picture.src} srcSet={picture.srcSet} sizes="420px" alt="" loading="lazy" />
-                <span>
-                  <strong>{d.district}</strong>
-                  {cityName(d.city, t)}. {t("home.districts.count", { n: d.ids.length })}
+                <span className="district-label">
+                  <span>
+                    <strong>{d.district}</strong>
+                    {cityName(d.city, t)}. {t("home.districts.count", { n: d.ids.length })}
+                  </span>
+                  <span className="round">
+                    <Icon name="arrow" />
+                  </span>
                 </span>
               </Link>
             </li>
@@ -93,51 +99,68 @@ export function HomeSections({ sample }: { sample: Listing | null }) {
   const { t } = useI18n();
   return (
     <>
-      {sample ? (
-        <section className="home-section story" aria-labelledby="formula-title">
-          <div>
-            <h2 id="formula-title">{t("home.sample.title")}</h2>
-            <p className="lead">
-              {t("home.cost.body")} {t("home.sample.body")}
-            </p>
-          </div>
-          <Sample listing={sample} />
-        </section>
-      ) : null}
-      <section className="home-section" aria-labelledby="how-title">
-        <h2 id="how-title">{t("home.how.title")}</h2>
-        <ol className="steps">
-          {STEPS.map((step) => (
-            <li key={step}>
-              <h3>{t(`home.how.${step}.title`)}</h3>
-              <p>{t(`home.how.${step}.body`)}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-      <section className="home-section trust" aria-labelledby="trust-title">
-        <div className="trust-photo">
+      <div className="bento bento-story">
+        {sample ? (
+          <section className="home-section story" aria-labelledby="formula-title">
+            <div>
+              <h2 id="formula-title">{t("home.sample.title")}</h2>
+              <p className="lead">
+                {t("home.cost.body")} {t("home.sample.body")}
+              </p>
+            </div>
+            <Sample listing={sample} />
+          </section>
+        ) : null}
+        <section className="home-section how" aria-labelledby="how-title">
           <img
-            src={AERIAL.src}
-            srcSet={AERIAL.srcSet}
-            sizes="(max-width: 860px) 100vw, 600px"
+            src={CITY.src}
+            srcSet={CITY.srcSet}
+            sizes="(max-width: 960px) 100vw, 820px"
             alt=""
             loading="lazy"
           />
-          <span className="art-tag">{t("art.tag")}</span>
-        </div>
-        <div>
+          <h2 id="how-title">{t("home.how.title")}</h2>
+          <ol className="steps">
+            {STEPS.map((step) => (
+              <li key={step}>
+                <Icon name={step === "search" ? "search" : step === "compare" ? "compare" : "book"} />
+                <h3>{t(`home.how.${step}.title`)}</h3>
+                <p>{t(`home.how.${step}.body`)}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
+      <div className="bento bento-why">
+        <section className="home-section trust" aria-labelledby="trust-title">
           <h2 id="trust-title">{t("home.trust.title")}</h2>
           <ul>
             {PROMISES.map((key) => (
-              <li key={key}>{t(`home.trust.${key}`)}</li>
+              <li key={key}>
+                <Icon name={key} />
+                {t(`home.trust.${key}`)}
+              </li>
             ))}
           </ul>
-          <p>
-            {t("home.lister.lead")} <Link to="/register">{t("home.lister.link")}</Link>
-          </p>
-        </div>
-      </section>
+        </section>
+        <section className="home-section lister" aria-labelledby="lister-title">
+          <img
+            src={AERIAL.src}
+            srcSet={AERIAL.srcSet}
+            sizes="(max-width: 960px) 100vw, 520px"
+            alt=""
+            loading="lazy"
+          />
+          <h2 id="lister-title">{t("home.lister.lead")}</h2>
+          <Link className="pill" to="/register">
+            {t("home.lister.link")}
+            <span>
+              <Icon name="arrow" />
+            </span>
+          </Link>
+          <span className="art-tag">{t("art.tag")}</span>
+        </section>
+      </div>
     </>
   );
 }
