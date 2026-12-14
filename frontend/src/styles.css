@@ -936,6 +936,14 @@ main.container {
   text-align: end;
   /* amounts hold together by their non-breaking spaces; phrases must be able to wrap */
 }
+/* A price range is wider than one amount: on a narrow screen it goes under its label. */
+.breakdown .range {
+  flex-wrap: wrap;
+}
+.breakdown .range dd {
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
 .breakdown .move-in {
   border-bottom: 0;
 }
