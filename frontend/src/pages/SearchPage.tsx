@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import type { SubmitEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { api, type Listing, type SearchQuery } from "../api/client";
+import { CityArt } from "../components/Art";
+import { HomeSections } from "../components/HomeSections";
 import { ListingCard } from "../components/ListingCard";
 import { EmptyState, ErrorState, Skeleton, usePageTitle } from "../components/states";
 import { track } from "../funnel";
@@ -41,7 +43,10 @@ export function SearchPage() {
   const { lang, t } = useI18n();
   const [result, setResult] = useState<Result>({ state: "loading" });
   const [attempt, setAttempt] = useState(0);
+  const [moreFilters, setMoreFilters] = useState(false);
   const query = params.toString();
+  // Without a search in the URL this is the home page; with one it is the catalogue.
+  const home = query === "";
   usePageTitle(t("app.title"));
 
   useEffect(() => {
@@ -84,9 +89,24 @@ export function SearchPage() {
 
   return (
     <>
-      <h1>{t("search.title")}</h1>
-      <p className="lead">{t("search.lead")}</p>
-      <form className="filters" onSubmit={onSubmit} aria-label={t("search.filters")} key={query}>
+      <div className={home ? "hero" : "page-head"}>
+        <div className="hero-copy">
+          <h1>{t("search.title")}</h1>
+          <p className="lead">{t("search.lead")}</p>
+        </div>
+        {home ? (
+          <div className="art hero-art">
+            <CityArt />
+            <span className="art-tag">{t("art.tag")}</span>
+          </div>
+        ) : null}
+      </div>
+      <form
+        className={moreFilters ? "filters open" : "filters"}
+        onSubmit={onSubmit}
+        aria-label={t("search.filters")}
+        key={query}
+      >
         <label>
           {t("search.city")}
           <select name="city" defaultValue={params.get("city") ?? ""}>
@@ -110,7 +130,7 @@ export function SearchPage() {
             defaultValue={params.get("max_total") ?? ""}
           />
         </label>
-        <label>
+        <label className="extra">
           {t("search.rooms")}
           <select name="rooms" defaultValue={params.get("rooms") ?? ""}>
             <option value="">{t("search.anyRooms")}</option>
@@ -121,7 +141,7 @@ export function SearchPage() {
             <option value="4">4</option>
           </select>
         </label>
-        <label>
+        <label className="extra">
           {t("search.sort")}
           <select name="sort" defaultValue={params.get("sort") ?? "total_asc"}>
             {SORTS.map((value) => (
@@ -131,7 +151,7 @@ export function SearchPage() {
             ))}
           </select>
         </label>
-        <label className="checkbox">
+        <label className="checkbox extra">
           <input
             type="checkbox"
             name="complete_only"
@@ -139,6 +159,16 @@ export function SearchPage() {
           />
           {t("search.completeOnly")}
         </label>
+        <button
+          type="button"
+          className="secondary filters-toggle"
+          aria-expanded={moreFilters}
+          onClick={() => {
+            setMoreFilters((open) => !open);
+          }}
+        >
+          {t("search.more")}
+        </button>
         <button type="submit">{t("search.submit")}</button>
       </form>
 
@@ -203,6 +233,7 @@ export function SearchPage() {
           </>
         ) : null}
       </section>
+      {home ? <HomeSections /> : null}
     </>
   );
 }

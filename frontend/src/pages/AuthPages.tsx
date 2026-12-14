@@ -44,7 +44,7 @@ function GoogleSignIn() {
       {available ? (
         <button
           type="button"
-          className="link-button"
+          className="secondary wide"
           onClick={() => {
             startGoogle();
           }}

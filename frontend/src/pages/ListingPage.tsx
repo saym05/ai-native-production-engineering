@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api, fetchSlots, type Listing, type Nearby, type Slot } from "../api/client";
 import { useAuth } from "../auth";
+import { ListingArt } from "../components/Art";
 import { CostBreakdown } from "../components/CostBreakdown";
 import { PriceInsightPanel } from "../components/PriceInsight";
 import { cityName } from "../components/ListingCard";
@@ -201,6 +202,11 @@ export function ListingPage() {
           : ""}
       </p>
       {archived ? <p className="flag">{t("detail.archived")}</p> : null}
+
+      <div className="art detail-art">
+        <ListingArt seed={listing.id} rooms={listing.rooms} area={listing.area_m2} wide />
+        <span className="art-tag">{t("art.tag")}</span>
+      </div>
 
       <div className="detail-grid">
         <section className="panel cost-panel" aria-labelledby="pay-title">

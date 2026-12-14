@@ -27,7 +27,7 @@ test("capture the main screens", async ({ browser, playwright, baseURL }) => {
     size: keyof typeof SIZES,
     who: Who = "anonymous",
   ) {
-    const context = await browser.newContext({ viewport: SIZES[size] });
+    const context = await browser.newContext({ viewport: SIZES[size], reducedMotion: "reduce" });
     const page = await context.newPage();
     const token = { anonymous: undefined, renter: data.renterToken, lister: data.listerToken };
     await prepare(page, lang, token[who]);
