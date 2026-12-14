@@ -166,7 +166,7 @@ SLIDES = [
     {
         "id": "s7", "section": "demo", "seconds": 60, "layout": "demo",
         "title": "Demo: compare flats by what they cost",
-        "lead": "District Almaly, monthly total up to 320 000 KZT, lowest first. No login.",
+        "lead": "District Almaly, 2 rooms, monthly total up to 320 000 KZT, lowest first. No login.",
         "lead_status": "demo",
         "steps": [
             ("Search by monthly total", "Rent 165 000 shows as 190 000"),
@@ -176,8 +176,8 @@ SLIDES = [
         "shot": "assets/screens/demo-search-cards.png",
         "shot_caption": "Screenshot of the real app running locally with invented listings (captured 2026-12-14). It is also the fallback if the live demo fails.",
         "ev": ["D1", "D2"],
-        "notes": "Demo, no login. I choose district Almaly, set the monthly total to at most 320 000 tenge and search. First card: rent is 165 000, but you pay 190 000 a month. Second card: the owner did not state utilities, so the price is marked as incomplete and not shown as cheap. Move-in cash for it is 562 500, two and a half times the rent. All listings are invented.",
-        "notes_ru": "Демо без входа в аккаунт. Выбираю район Almaly, ставлю максимум 320 000 тенге в месяц и ищу. Первая карточка: аренда 165 000, а платить 190 000 в месяц. Вторая: хозяин не указал коммуналку, поэтому цена помечена как неполная и не выглядит дешёвой. Для заезда нужно 562 500, это в два с половиной раза больше аренды. Все объявления выдуманные.",
+        "notes": "Demo, no login. I choose district Almaly and two rooms, set the monthly total to at most 320 000 tenge and search. First card: rent is 165 000, but you pay 190 000 a month. Third card: the owner did not state utilities, so the price is marked as incomplete and not shown as cheap. Move-in cash for it is 562 500, two and a half times the rent. All listings are invented.",
+        "notes_ru": "Демо без входа в аккаунт. Выбираю район Almaly и две комнаты, ставлю максимум 320 000 тенге в месяц и ищу. Первая карточка: аренда 165 000, а платить 190 000 в месяц. Третья: хозяин не указал коммуналку, поэтому цена помечена как неполная и не выглядит дешёвой. Для заезда нужно 562 500, это в два с половиной раза больше аренды. Все объявления выдуманные.",
     },
     {
         "id": "s8", "section": "infra", "seconds": 40, "layout": "infra",

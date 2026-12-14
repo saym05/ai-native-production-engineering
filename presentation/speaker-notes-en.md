@@ -40,9 +40,9 @@ The orchestrator follows the course graph: intake, spec, review, dev, QA, deploy
 
 ## Slide 7. Demo: compare flats by what they cost
 
-3:45 to 4:45 (60 s), Full-Stack & API. 70 words.
+3:45 to 4:45 (60 s), Full-Stack & API. 73 words.
 
-Demo, no login. I choose district Almaly, set the monthly total to at most 320 000 tenge and search. First card: rent is 165 000, but you pay 190 000 a month. Second card: the owner did not state utilities, so the price is marked as incomplete and not shown as cheap. Move-in cash for it is 562 500, two and a half times the rent. All listings are invented.
+Demo, no login. I choose district Almaly and two rooms, set the monthly total to at most 320 000 tenge and search. First card: rent is 165 000, but you pay 190 000 a month. Third card: the owner did not state utilities, so the price is marked as incomplete and not shown as cheap. Move-in cash for it is 562 500, two and a half times the rent. All listings are invented.
 
 ## Slide 8. Production-shaped on one laptop, not in the cloud
 

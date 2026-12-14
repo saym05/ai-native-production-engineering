@@ -15,9 +15,9 @@ One feature: compare flats by what they cost. 60 seconds on slide 7. All listing
 
 | Time | Action | Say |
 |---|---|---|
-| 0:00 | District `Almaly`, Max monthly total `320000`, sort stays "Monthly total, lowest first", press Search | "No login. I want Almaly, at most 320 000 tenge a month, everything included." |
+| 0:00 | District `Almaly`, Max monthly total `320000`, Rooms `2`, sort stays "Monthly total, lowest first", press Search | "No login. I want two rooms in Almaly, at most 320 000 tenge a month, everything included." |
 | 0:12 | Point at the first card | "The rent says 165 000. You would pay 190 000." |
-| 0:25 | Point at the second card and its warning | "This owner did not state utilities. We mark the price as incomplete and do not show it as cheap." |
+| 0:25 | Point at the third card and its warning | "This owner did not state utilities. We mark the price as incomplete and do not show it as cheap." |
 | 0:40 | Point at its move-in line | "Rent 225 000, but 562 500 on the first day: month, deposit and commission." |
 | 0:52 | Stop | "That is the feature. Everything else exists to keep these numbers honest." |
 

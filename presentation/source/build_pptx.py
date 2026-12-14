@@ -375,7 +375,7 @@ def s_demo(prs, s, i):
         text(sl, x + 44, 288, 512, 30, a, size=13, bold=True)
         text(sl, x + 44, 322, 512, 30, b, size=12, color=INK2)
     picture(sl, s["shot"], 264, 374, 1392,
-            "Three demo listings in Almaly sorted by monthly total, each with its move-in cost")
+            "Three demo two-room listings in Almaly sorted by monthly total, each with its move-in cost")
     w = chip_width("demo")
     chip(sl, 96, 935, "demo")
     text(sl, 96 + w + 14, 938, 1600, 30, s["shot_caption"], size=11, color=INK3)
