@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Motion (2026-12-15, #107)
+- Page transitions, a photograph that travels from card to listing, cards that move when search results change, scroll arrivals, gallery, menu, loading and concierge states. Movement is off under reduced motion. See `docs/product/motion.md`.
+- No new dependency, API or database changes.
+
 ## Warm architectural redesign (2026-12-14, #105)
 - New direction for the web app: warm ivory and walnut panels, a photographic home hero, hairline search bar, photo cards, a dark concierge panel and light display type. See `docs/product/design-system.md`.
 - Home page shows one lead listing with four under it (three on phones). The worked cost example comes before them, after them on phones.
