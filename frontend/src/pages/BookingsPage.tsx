@@ -74,7 +74,7 @@ export function BookingsPage() {
                 </th>
               </tr>
             </thead>
-            <tbody role="rowgroup">
+            <tbody role="rowgroup" data-stagger>
               {bookings.map((b) => (
                 <tr key={b.id} role="row">
                   <td role="cell">{formatDateTime(b.starts_at, lang)}</td>

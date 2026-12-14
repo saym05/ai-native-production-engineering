@@ -338,11 +338,13 @@
     transform: scale(0.94);
   }
 }
+/* The two pages overlap: the old one leaves evenly while the new one is already arriving,
+   so there is no blank moment between them. */
 ::view-transition-old(.page-out) {
-  animation: vt-out var(--dur-quick) var(--ease-out) both;
+  animation: vt-out var(--dur-quick) linear both;
 }
 ::view-transition-new(.page-in) {
-  animation: vt-in var(--dur-page) var(--ease-out) 90ms both;
+  animation: vt-in var(--dur-page) var(--ease-out) both;
 }
 ::view-transition-group(.morph) {
   z-index: 2;
@@ -366,17 +368,12 @@
 ::view-transition-old(.card-out) {
   animation: vt-card-out var(--dur-quick) var(--ease-out) both;
 }
-::view-transition-new(.toast-in) {
-  animation: vt-card-in var(--dur-page) var(--spring) both;
-}
-::view-transition-old(.toast-out) {
-  animation: vt-card-out var(--dur-quick) var(--ease-out) both;
-}
+/* Equal and opposite, so the two languages cross without the page dimming. */
 ::view-transition-old(.lang-swap) {
-  animation: vt-fade-out var(--dur-quick) var(--ease-out) both;
+  animation: vt-fade-out var(--dur-quick) linear both;
 }
 ::view-transition-new(.lang-swap) {
-  animation: vt-fade-in var(--dur-base) var(--ease-out) 80ms both;
+  animation: vt-fade-in var(--dur-quick) linear both;
 }
 ::view-transition-group(lang-pill) {
   z-index: 40;
