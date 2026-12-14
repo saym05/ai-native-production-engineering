@@ -51,6 +51,9 @@ function Header() {
           <img src={mark} alt="" width="30" height="30" />
           Turaq
         </Link>
+        <span className="brand-tag" aria-hidden="true">
+          {t("brand.tagline")}
+        </span>
         <button
           type="button"
           className="menu-toggle secondary"

@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Warm architectural redesign (2026-12-14, #105)
+- New direction for the web app: warm ivory and walnut panels, a photographic home hero, hairline search bar, photo cards, a dark concierge panel and light display type. See `docs/product/design-system.md`.
+- Home page shows one lead listing with four under it (three on phones). The worked cost example comes before them, after them on phones.
+- District tiles no longer show a listing count: it was taken from the first page of results only.
+- No API or database changes.
+
 ## Rental advisor (2026-12-14, #100)
 - An AI advisor on the listing page, answering from the listing's figures through the OpenAI API. Off until the operator sets `TURAQ_OPENAI_API_KEY`. See `docs/adr/0005-rental-advisor.md`.
 - New: `GET /api/v1/advisor`, `POST /api/v1/listings/{listing_id}/advisor`.

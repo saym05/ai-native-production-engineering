@@ -15,7 +15,12 @@ function url(file: string): string {
 }
 
 function photo(name: string, room: Room): Photo {
-  return { name, room, src: url(name), srcSet: `${url(`${name}-720`)} 720w, ${url(name)} 1400w` };
+  return {
+    name,
+    room,
+    src: url(name),
+    srcSet: `${url(`${name}-720`)} 720w, ${url(name)} 1400w`,
+  };
 }
 
 function wide(name: string) {
@@ -25,7 +30,7 @@ function wide(name: string) {
   };
 }
 
-export const HERO = wide("hero-city");
+export const CITY = wide("hero-city");
 export const AERIAL = wide("hero-aerial");
 
 const BUILDINGS = [1, 2, 3].map((n) => photo(`facade-${n}`, "building"));
@@ -39,17 +44,21 @@ function pick(list: Photo[], n: number): Photo {
   return item;
 }
 
-const SETS = [LIVING, BEDROOMS, KITCHENS, BUILDINGS];
+/** The home hero: the warmest interior in the licensed set. */
+export const HERO = photo("bedroom-2", "bedroom");
+
+const ROOMS = [LIVING, BEDROOMS, KITCHENS];
 
 /**
- * The same listing always gets the same pictures. The shift by id / 4 keeps every fourth id (one
- * district in the demo data) from landing on the same room; the set adds the other three rooms.
+ * The same listing always gets the same pictures: three rooms, then a building, so a room is
+ * always the cover. The shift by id / 3 keeps neighbouring ids from repeating a pair.
  */
 export function photosFor(id: number): Photo[] {
-  const set = (id + Math.floor(id / 4)) % SETS.length;
-  const variant = id % 3;
-  const at = (i: number) => pick(SETS[i % SETS.length] ?? LIVING, variant);
-  return [at(set), at(set + 1), at(set + 2), at(set + 3)];
+  const set = (id + Math.floor(id / 3)) % ROOMS.length;
+  const variant = (id + 2) % 3;
+  const room = (i: number) =>
+    pick(ROOMS[(set + i) % ROOMS.length] ?? LIVING, variant);
+  return [room(0), room(1), room(2), pick(BUILDINGS, variant)];
 }
 
 /** One building picture per position, for tiles that stand side by side. */
