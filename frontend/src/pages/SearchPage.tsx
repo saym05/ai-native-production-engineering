@@ -16,7 +16,7 @@ const SORTS = ["total_asc", "total_desc", "newest"] as const;
 type Sort = (typeof SORTS)[number];
 
 const PAGE_SIZE = 20;
-const HOME_CARDS = 7;
+const HOME_CARDS = 8;
 
 function toQuery(params: URLSearchParams): SearchQuery {
   const q: SearchQuery = {};

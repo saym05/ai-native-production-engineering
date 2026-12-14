@@ -937,9 +937,6 @@ main.container {
   .featured .results {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  .featured .results .card:first-child {
-    grid-column: span 2;
-  }
 }
 @media (hover: hover) and (pointer: fine) {
   .results .card:hover .art img,
