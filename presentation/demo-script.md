@@ -21,7 +21,7 @@ One feature: compare flats by what they cost. 60 seconds on slide 7. All listing
 | 0:40 | Point at its move-in line | "Rent 225 000, but 562 500 on the first day: month, deposit and commission." |
 | 0:52 | Stop | "That is the feature. Everything else exists to keep these numbers honest." |
 
-Expected numbers: totals 190 000, 225 000 plus utilities, 310 000; move-in 437 500, 562 500, 737 500 KZT.
+Expected numbers, first to third card: totals 190 000, 220 000, 225 000 plus utilities; move-in 437 500, 512 500, 562 500 KZT.
 
 Do not open sign-up, booking or the lister form. The brief asks for one feature.
 
