@@ -1,19 +1,20 @@
 import { useEffect, useState } from "react";
 import type { SubmitEvent } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { api, type Listing, type SearchQuery } from "../api/client";
-import { CityArt } from "../components/Art";
-import { HomeSections } from "../components/HomeSections";
+import { Districts, HomeSections } from "../components/HomeSections";
 import { ListingCard } from "../components/ListingCard";
 import { EmptyState, ErrorState, Skeleton, usePageTitle } from "../components/states";
 import { track } from "../funnel";
 import { apiError } from "../i18n/errors";
 import { plural, useI18n } from "../i18n/i18n";
+import { HERO } from "../photos";
 
 const SORTS = ["total_asc", "total_desc", "newest"] as const;
 type Sort = (typeof SORTS)[number];
 
 const PAGE_SIZE = 20;
+const HOME_CARDS = 7;
 
 function toQuery(params: URLSearchParams): SearchQuery {
   const q: SearchQuery = {};
@@ -86,23 +87,34 @@ export function SearchPage() {
   }
 
   const pages = result.state === "ok" ? Math.ceil(result.total / PAGE_SIZE) : 0;
+  let shown: Listing[] = result.state === "ok" ? result.items : [];
+  if (home) shown = shown.slice(0, HOME_CARDS);
 
   return (
     <>
       <div className={home ? "hero" : "page-head"}>
         <div className="hero-copy">
-          <h1>{t("search.title")}</h1>
+          <h1>{t(home ? "home.title" : "search.title")}</h1>
           <p className="lead">{t("search.lead")}</p>
         </div>
         {home ? (
-          <div className="art hero-art">
-            <CityArt />
+          <>
+            <img
+              className="hero-photo"
+              src={HERO.src}
+              srcSet={HERO.srcSet}
+              sizes="(max-width: 1360px) 100vw, 1280px"
+              alt=""
+              width="2000"
+              height="1257"
+              fetchPriority="high"
+            />
             <span className="art-tag">{t("art.tag")}</span>
-          </div>
+          </>
         ) : null}
       </div>
       <form
-        className={moreFilters ? "filters open" : "filters"}
+        className={`filters${moreFilters ? " open" : ""}${home ? " docked" : ""}`}
         onSubmit={onSubmit}
         aria-label={t("search.filters")}
         key={query}
@@ -167,12 +179,16 @@ export function SearchPage() {
             setMoreFilters((open) => !open);
           }}
         >
-          {t("search.more")}
+          {t(moreFilters ? "search.fewer" : "search.more")}
         </button>
         <button type="submit">{t("search.submit")}</button>
       </form>
 
-      <section aria-live="polite" aria-busy={result.state === "loading"}>
+      <section
+        className={home ? "listing-feed featured" : "listing-feed"}
+        aria-live="polite"
+        aria-busy={result.state === "loading"}
+      >
         {result.state === "loading" ? <Skeleton label={t("search.loading")} cards={3} /> : null}
         {result.state === "error" ? (
           <ErrorState
@@ -201,11 +217,18 @@ export function SearchPage() {
               </EmptyState>
             ) : null}
             <div className="results">
-              {result.items.map((l) => (
+              {shown.map((l) => (
                 <ListingCard key={l.id} listing={l} />
               ))}
             </div>
-            {pages > 1 ? (
+            {home && result.total > shown.length ? (
+              <p className="see-all">
+                <Link className="button-link" to="/?sort=total_asc">
+                  {t("home.all", { n: result.total })}
+                </Link>
+              </p>
+            ) : null}
+            {!home && pages > 1 ? (
               <nav className="pager" aria-label={t("search.pages")}>
                 <button
                   type="button"
@@ -233,7 +256,10 @@ export function SearchPage() {
           </>
         ) : null}
       </section>
-      {home ? <HomeSections /> : null}
+      {home && result.state === "ok" ? <Districts listings={result.items} /> : null}
+      {home ? (
+        <HomeSections sample={result.state === "ok" ? (result.items[0] ?? null) : null} />
+      ) : null}
     </>
   );
 }

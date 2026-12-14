@@ -1,8 +1,8 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import type { Listing } from "../api/client";
 import { formatDate, formatRooms } from "../format";
 import { useI18n, type Translate } from "../i18n/i18n";
-import { ListingArt } from "./Art";
+import { photosFor } from "../photos";
 import { CostBreakdown } from "./CostBreakdown";
 
 export function cityName(city: string, t: Translate): string {
@@ -13,16 +13,31 @@ export function cityName(city: string, t: Translate): string {
 
 export function ListingCard({ listing }: { listing: Listing }) {
   const { lang, t } = useI18n();
+  const { search } = useLocation();
   const place = [cityName(listing.city, t), listing.district].filter(Boolean).join(", ");
+  const cover = photosFor(listing.id)[0];
   return (
     <article className="card" aria-labelledby={`listing-${listing.id}-title`}>
       <div className="art">
-        <ListingArt seed={listing.id} rooms={listing.rooms} area={listing.area_m2} />
+        {cover ? (
+          <img
+            src={cover.src}
+            srcSet={cover.srcSet}
+            sizes="(max-width: 700px) 100vw, 420px"
+            alt=""
+            width="1400"
+            height="933"
+            loading="lazy"
+            decoding="async"
+          />
+        ) : null}
         <span className="art-tag">{t("art.tag")}</span>
       </div>
       <div className="card-body">
         <h2 id={`listing-${listing.id}-title`} className="card-title">
-          <Link to={`/listings/${listing.id}`}>{listing.title}</Link>
+          <Link to={`/listings/${listing.id}`} state={{ from: search }}>
+            {listing.title}
+          </Link>
         </h2>
         <p className="meta">
           {place} · {formatRooms(listing.rooms, lang)}

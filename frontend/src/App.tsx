@@ -124,6 +124,7 @@ function useFocusOnNavigation() {
 
 export function App() {
   const { t } = useI18n();
+  const { pathname } = useLocation();
   const main = useFocusOnNavigation();
   return (
     <>
@@ -137,6 +138,7 @@ export function App() {
       ) : null}
       <Header />
       <main id="main" className="container" tabIndex={-1} ref={main}>
+        <div className="page" key={pathname}>
         <Routes>
           <Route path="/" element={<SearchPage />} />
           <Route path="/listings/:id" element={<ListingPage />} />
@@ -184,10 +186,14 @@ export function App() {
           />
           <Route path="*" element={<NotFound />} />
         </Routes>
+        </div>
       </main>
       <footer className="site-footer">
         <div className="container">
-          <p className="brand-word">Turaq</p>
+          <p className="brand-word">
+            <img src={mark} alt="" width="28" height="28" />
+            Turaq
+          </p>
           <p>{t("app.footer")}</p>
           <p>{t("footer.art")}</p>
         </div>

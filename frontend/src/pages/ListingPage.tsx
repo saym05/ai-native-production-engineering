@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { api, fetchSlots, type Listing, type Nearby, type Slot } from "../api/client";
 import { useAuth } from "../auth";
-import { ListingArt } from "../components/Art";
 import { CostBreakdown } from "../components/CostBreakdown";
+import { Gallery } from "../components/Gallery";
 import { PriceInsightPanel } from "../components/PriceInsight";
 import { cityName } from "../components/ListingCard";
 import { ShareButton } from "../components/ShareButton";
 import { SlotList, type SlotMessage } from "../components/SlotList";
 import { ErrorState, Skeleton, usePageTitle } from "../components/states";
-import { formatDate, formatDistance, formatRooms } from "../format";
+import { formatDate, formatDistance, formatKzt, formatRooms } from "../format";
 import { track } from "../funnel";
 import { apiError } from "../i18n/errors";
 import { useI18n } from "../i18n/i18n";
@@ -93,6 +93,8 @@ function AlertButton({ listingId }: { listingId: number }) {
 export function ListingPage() {
   const { id } = useParams();
   const listingId = Number(id);
+  const state = useLocation().state as { from?: string } | null;
+  const backTo = `/${state?.from ?? ""}`;
   const { user } = useAuth();
   const { lang, t } = useI18n();
   const [listing, setListing] = useState<Listing | null | "missing" | "failed">(null);
@@ -190,23 +192,33 @@ export function ListingPage() {
   return (
     <article className="detail">
       <p>
-        <Link to="/">{t("common.back")}</Link>
+        <Link to={backTo}>{t("common.back")}</Link>
       </p>
       <h1>{listing.title}</h1>
       <p className="meta">
-        {[cityName(listing.city, t), listing.district, listing.address].filter(Boolean).join(", ")}{" "}
-        · {formatRooms(listing.rooms, lang)}
-        {listing.area_m2 !== null ? ` · ${listing.area_m2} m²` : ""}
-        {listing.available_from
-          ? ` · ${t("listing.availableFrom", { date: formatDate(listing.available_from, lang) })}`
-          : ""}
+        {[cityName(listing.city, t), listing.district, listing.address].filter(Boolean).join(", ")}
       </p>
+      <dl className="facts">
+        <div>
+          <dt>{t("search.rooms")}</dt>
+          <dd>{formatRooms(listing.rooms, lang)}</dd>
+        </div>
+        {listing.area_m2 !== null ? (
+          <div>
+            <dt>{t("detail.area")}</dt>
+            <dd>{listing.area_m2} m²</dd>
+          </div>
+        ) : null}
+        {listing.available_from ? (
+          <div>
+            <dt>{t("detail.from")}</dt>
+            <dd>{formatDate(listing.available_from, lang)}</dd>
+          </div>
+        ) : null}
+      </dl>
       {archived ? <p className="flag">{t("detail.archived")}</p> : null}
 
-      <div className="art detail-art">
-        <ListingArt seed={listing.id} rooms={listing.rooms} area={listing.area_m2} wide />
-        <span className="art-tag">{t("art.tag")}</span>
-      </div>
+      <Gallery listingId={listing.id} />
 
       <div className="detail-grid">
         <section className="panel cost-panel" aria-labelledby="pay-title">
@@ -229,7 +241,7 @@ export function ListingPage() {
               <p className="pre-line">{listing.description}</p>
             </section>
           ) : null}
-          <section className="panel">
+          <section className="panel" id="viewings">
             <h2>{t("detail.slots")}</h2>
             {isOwner ? (
               <p>
@@ -265,6 +277,20 @@ export function ListingPage() {
           </section>
         </div>
       </div>
+      {archived || !Array.isArray(slots) || slots.length === 0 ? null : (
+        <div className="book-bar">
+          <p>
+            <span>{t("cost.total")}</span>
+            <strong>
+              {formatKzt(listing.cost.monthly_total_kzt)}
+              {listing.cost.monthly_total_complete ? "" : ` ${t("cost.plusUtilities")}`}
+            </strong>
+          </p>
+          <a className="button-link primary" href="#viewings">
+            {t("detail.seeTimes")}
+          </a>
+        </div>
+      )}
     </article>
   );
 }

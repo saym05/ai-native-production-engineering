@@ -55,18 +55,18 @@ export function PriceInsightView({ insight }: { insight: PriceInsight }) {
           </div>
         ) : null}
         {low !== null && high !== null ? (
-          <div>
+          <div className="range">
             <dt>{t("insight.range")}</dt>
-            <dd>
-              {formatKzt(low)} – {formatKzt(high)}
-            </dd>
+            <dd>{low === high ? formatKzt(low) : `${formatKzt(low)} – ${formatKzt(high)}`}</dd>
           </div>
         ) : null}
       </dl>
       <p>
         {percentile === null
           ? t("insight.noPercentile")
-          : t("insight.percentile", { pct: percentile })}
+          : percentile === 0
+              ? t("insight.cheapest")
+              : t("insight.percentile", { pct: percentile })}
       </p>
       <p className="muted">{t("insight.note")}</p>
       {insight.dynamic ? <DynamicRentView dynamic={insight.dynamic} /> : null}
