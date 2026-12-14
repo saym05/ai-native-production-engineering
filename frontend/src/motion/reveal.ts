@@ -5,13 +5,20 @@ export const at = (step: number) => ({ "--i": step }) as CSSProperties;
 
 let observer: IntersectionObserver | undefined;
 
+// The observer's first report says where each element is, so nothing is measured while the page
+// is being built (measuring there forced a layout per element and slowed the first screen).
 function watch(): IntersectionObserver {
   observer ??= new IntersectionObserver(
     (entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        entry.target.setAttribute("data-reveal", "in");
-        observer?.unobserve(entry.target);
+      for (const { target, isIntersecting, boundingClientRect } of entries) {
+        if (!target.hasAttribute("data-reveal")) {
+          // Already on the first screen, or scrolled past: leave it as it is.
+          if (boundingClientRect.top < window.innerHeight) observer?.unobserve(target);
+          else target.setAttribute("data-reveal", "wait");
+        } else if (isIntersecting) {
+          target.setAttribute("data-reveal", "in");
+          observer?.unobserve(target);
+        }
       }
     },
     { rootMargin: "0px 0px -6% 0px" },
@@ -26,9 +33,6 @@ function watch(): IntersectionObserver {
 export function reveal(element: Element | null) {
   if (element === null || typeof IntersectionObserver === "undefined") return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  // Position in the document, not the viewport: a new page is scrolled to the top after this runs.
-  if (element.getBoundingClientRect().top + window.scrollY < window.innerHeight * 0.94) return;
-  element.setAttribute("data-reveal", "wait");
   watch().observe(element);
   return () => {
     observer?.unobserve(element);

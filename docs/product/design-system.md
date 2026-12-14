@@ -34,7 +34,7 @@ Licensed Unsplash photographs, self-hosted (`frontend/src/assets/photos/CREDITS.
 Header with a menu below 960 px, home hero with one large word, search bar divided by hairlines, a lead listing across the row with four under it on the home page (flats come before the explainer panels on phones), listing card with one link, cost breakdown with bar, district tiles, sample ledger, dark "how it works" panel, promise columns, lister panel, photo mosaic (a swipe strip below 900 px) with a full-screen viewer, walnut AI concierge panel, sticky booking bar below 860 px.
 
 ## Motion
-CSS only. One authored moment: the home hero opens and its word rises. Other pages settle on change. Photographs open as they are scrolled to, where `animation-timeline` is supported; boxes that hold words are never clipped. Hover moves only for fine pointers. `prefers-reduced-motion` turns everything off.
+React `ViewTransition` for page, layout and shared-photograph changes; CSS for entrances, hover and scroll-linked depth; one `IntersectionObserver` for arrivals. No motion library. Tokens, moments, limits and measurements are in [motion.md](motion.md).
 
 ## Considered and rejected
 Suggestions from the design skills that were not taken: glassmorphism and a teal palette, a serif display face, GSAP or another motion library, film grain, nested double borders, uppercase labels above headings.

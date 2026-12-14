@@ -8,5 +8,5 @@ Rules a change must keep:
 - One link per listing card, named by the listing title. The round arrows are decoration.
 - Every cost figure has a text label. Unknown utilities are stated, never counted as zero.
 - Photographs are labelled illustrative. Nothing says or implies they show a listed flat or a district.
-- Motion never clips a box that holds words, and `prefers-reduced-motion` turns it off.
+- Motion never leaves words clipped or faded out: entrance masks end fully open, scroll-linked clipping is for photographs only, and `prefers-reduced-motion` turns movement off. See [docs/product/motion.md](docs/product/motion.md).
 - Russian, Kazakh and English must fit: check the hero word, the filter bar and the header at 360, 768, 1100 and 1280.
