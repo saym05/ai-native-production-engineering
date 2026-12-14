@@ -204,7 +204,7 @@ export function ListingPage() {
       {archived ? <p className="flag">{t("detail.archived")}</p> : null}
 
       <div className="art detail-art">
-        <ListingArt seed={listing.id} rooms={listing.rooms} wide />
+        <ListingArt seed={listing.id} rooms={listing.rooms} area={listing.area_m2} wide />
         <span className="art-tag">{t("art.tag")}</span>
       </div>
 

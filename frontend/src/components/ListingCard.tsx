@@ -17,7 +17,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
   return (
     <article className="card" aria-labelledby={`listing-${listing.id}-title`}>
       <div className="art">
-        <ListingArt seed={listing.id} rooms={listing.rooms} />
+        <ListingArt seed={listing.id} rooms={listing.rooms} area={listing.area_m2} />
         <span className="art-tag">{t("art.tag")}</span>
       </div>
       <div className="card-body">
@@ -30,12 +30,10 @@ export function ListingCard({ listing }: { listing: Listing }) {
           {listing.distance_km !== null && listing.distance_km !== undefined
             ? ` · ${t("listing.distance", { km: listing.distance_km })}`
             : ""}
+          {listing.available_from
+            ? ` · ${t("listing.availableFrom", { date: formatDate(listing.available_from, lang) })}`
+            : ""}
         </p>
-        {listing.available_from ? (
-          <p className="meta">
-            {t("listing.availableFrom", { date: formatDate(listing.available_from, lang) })}
-          </p>
-        ) : null}
         <CostBreakdown cost={listing.cost} />
         <p className="card-cta" aria-hidden="true">
           {t("card.details")}

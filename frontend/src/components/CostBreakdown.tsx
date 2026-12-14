@@ -40,6 +40,7 @@ function MoveInBar({ cost, commissionKzt }: { cost: Cost; commissionKzt: number 
 export function CostBreakdown({ cost, headingLevel = 3 }: { cost: Cost; headingLevel?: 2 | 3 }) {
   const { t } = useI18n();
   const commissionKzt = cost.move_in_kzt - cost.monthly_total_kzt - cost.deposit_kzt;
+  const [moveInLabel, moveInParts] = t("cost.moveIn").split(" (");
   const Heading = headingLevel === 2 ? "h2" : "h3";
   return (
     <div className="cost">
@@ -54,7 +55,6 @@ export function CostBreakdown({ cost, headingLevel = 3 }: { cost: Cost; headingL
         </span>
       </p>
       <UtilitiesFlag cost={cost} />
-      <MoveInBar cost={cost} commissionKzt={commissionKzt} />
       <dl className="breakdown">
         <div className="row-rent">
           <dt>{t("cost.rent")}</dt>
@@ -73,10 +73,14 @@ export function CostBreakdown({ cost, headingLevel = 3 }: { cost: Cost; headingL
           <dd>{formatKzt(commissionKzt)}</dd>
         </div>
         <div className="move-in">
-          <dt>{t("cost.moveIn")}</dt>
+          <dt>
+            {moveInLabel}
+            {moveInParts ? <span className="move-in-parts"> ({moveInParts}</span> : null}
+          </dt>
           <dd data-testid="move-in">{formatKzt(cost.move_in_kzt)}</dd>
         </div>
       </dl>
+      <MoveInBar cost={cost} commissionKzt={commissionKzt} />
     </div>
   );
 }

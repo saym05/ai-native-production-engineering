@@ -8,15 +8,17 @@ const TONES = [
   { sky: "#eee9df", wall: "#8a7a55", trim: "#655839" },
 ] as const;
 
-type ArtProps = { seed: number; rooms: number; wide?: boolean };
+type ArtProps = { seed: number; rooms: number; area: number | null; wide?: boolean };
 
-/** A facade that differs by listing: tone from the id, window columns from the room count. */
-export function ListingArt({ seed, rooms, wide = false }: ArtProps) {
+/** A facade that differs by listing: tone and roof from the id, width from rooms, height from area. */
+export function ListingArt({ seed, rooms, area, wide = false }: ArtProps) {
   const tone = TONES[seed % TONES.length] ?? TONES[0];
   const cols = Math.min(Math.max(rooms, 1), 4) + 1;
   const width = 62 + cols * 34;
   const x = (400 - width) / 2 + ((seed % 5) - 2) * 14;
-  const lit = seed % (cols * 3);
+  const floors = (area ?? 40) > 60 ? 4 : (area ?? 40) > 35 ? 3 : 2;
+  const top = 206 - floors * 40 - 26;
+  const lit = seed % (cols * floors);
   return (
     <svg
       viewBox={wide ? "-200 0 800 220" : "0 0 400 220"}
@@ -25,30 +27,41 @@ export function ListingArt({ seed, rooms, wide = false }: ArtProps) {
     >
       <rect x="-200" width="800" height="220" fill={tone.sky} />
       <path
-        d="M-200 206v-70l72-40 56 46 72-66v130zM400 206V92l64 58 52-40 84 70v26z"
+        d="M-200 190l110-80 90 40 70-58 46 34 58-62 70 70 44-32 112 80 90-60 110 70v28h-800z"
         fill="#fff"
         opacity="0.55"
       />
-      <circle cx={seed % 2 ? 62 : 338} cy="48" r="20" fill="#e9b97a" opacity="0.75" />
-      <path d="M0 150 70 92l46 34 58-62 70 70 44-32 112 80v38H0z" fill="#fff" opacity="0.55" />
-      <rect x={x} y="56" width={width} height="164" fill={tone.wall} />
-      <rect x={x - 6} y="50" width={width + 12} height="9" fill={tone.trim} />
-      {Array.from({ length: cols * 3 }, (_, i) => (
-        <rect
-          key={i}
-          x={x + 24 + (i % cols) * 34}
-          y={76 + Math.floor(i / cols) * 42}
-          width="20"
-          height="26"
-          rx="1.5"
-          fill={i === lit ? "#f4c87f" : "#f7f5f0"}
-          opacity={i === lit ? 1 : 0.82}
-        />
-      ))}
-      <ellipse cx={x - 26} cy="186" rx="17" ry="30" fill="#2f6b4f" />
-      <ellipse cx={x + width + 30} cy="192" rx="14" ry="24" fill="#3d7a5c" />
-      {[-150, -92, 468, 540].map((tx) => (
-        <ellipse key={tx} cx={tx} cy="190" rx="15" ry="27" fill="#2f6b4f" />
+      <rect x={x} y={top} width={width} height={220 - top} fill={tone.wall} />
+      {seed % 3 === 0 ? (
+        <path d={`M${x - 8} ${top}l${width / 2 + 8}-22 ${width / 2 + 8} 22z`} fill={tone.trim} />
+      ) : (
+        <rect x={x - 6} y={top - 6} width={width + 12} height="9" fill={tone.trim} />
+      )}
+      {seed % 3 === 1 ? (
+        <rect x={x + width - 46} y={top - 22} width="28" height="16" fill={tone.trim} />
+      ) : null}
+      {Array.from({ length: cols * floors }, (_, i) => {
+        const wx = x + 24 + (i % cols) * 34;
+        const wy = top + 18 + Math.floor(i / cols) * 40;
+        return (
+          <g key={i}>
+            <rect
+              x={wx}
+              y={wy}
+              width="20"
+              height="24"
+              rx="1.5"
+              fill={i === lit ? "#f4c87f" : "#f7f5f0"}
+              opacity={i === lit ? 1 : 0.82}
+            />
+            {(i + seed) % 3 === 0 ? (
+              <rect x={wx - 4} y={wy + 20} width="28" height="6" fill={tone.trim} />
+            ) : null}
+          </g>
+        );
+      })}
+      {[-150, -92, 468, 540, x - 26, x + width + 30].map((tx, i) => (
+        <ellipse key={tx} cx={tx} cy={188 + (i % 2) * 4} rx="15" ry={26 - (i % 3) * 3} fill="#2f6b4f" />
       ))}
       <path d="M-200 206h800v14h-800z" fill={tone.trim} opacity="0.35" />
     </svg>

@@ -556,7 +556,8 @@ button:disabled {
     grid-template-columns: 1fr;
   }
   .hero-art {
-    height: 13rem;
+    height: auto;
+    aspect-ratio: 16 / 9;
   }
   .filters {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -579,7 +580,7 @@ button:disabled {
     margin-bottom: 0;
   }
   .hero-art {
-    height: 8rem;
+    display: none;
   }
   .filters {
     grid-template-columns: 1fr;
@@ -643,6 +644,7 @@ button:disabled {
   padding: var(--space-4) var(--space-5) var(--space-4);
 }
 .card-title {
+  min-height: 2lh;
   text-wrap: pretty;
   font-size: 1.0625rem;
   margin: 0 0 var(--space-1);
@@ -727,6 +729,7 @@ button:disabled {
   font-variant-numeric: tabular-nums;
 }
 .total-suffix {
+  display: block;
   font-size: 0.9375rem;
   font-weight: 560;
   letter-spacing: 0;
@@ -816,6 +819,12 @@ button:disabled {
 .breakdown .move-in dd {
   color: var(--text);
   font-weight: 650;
+}
+.move-in-parts {
+  display: block;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 420;
 }
 
 /* Home sections */
@@ -941,13 +950,13 @@ button:disabled {
   gap: var(--space-4);
   min-width: 0;
 }
+.cost-panel button,
+.cost-panel .button-link {
+  width: 100%;
+  justify-content: center;
+  margin-top: var(--space-2);
+}
 @media (max-width: 600px) {
-  .cost-panel button,
-  .cost-panel .button-link {
-    width: 100%;
-    justify-content: center;
-    margin-top: var(--space-2);
-  }
   .slot > span:first-child {
     flex-basis: 8rem;
   }
