@@ -302,6 +302,10 @@ h3 {
     flex-direction: column;
     align-items: stretch;
   }
+  .site-menu nav a::after {
+    right: auto;
+    width: 2rem;
+  }
   .site-menu .account {
     margin: var(--space-2) 0 0;
     padding-top: var(--space-2);
@@ -505,7 +509,7 @@ button:disabled {
 /* Home hero */
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.95fr);
   align-items: center;
   gap: clamp(1.5rem, 4vw, 4rem);
   padding-bottom: var(--space-5);
@@ -514,6 +518,7 @@ button:disabled {
   font-size: clamp(2.125rem, 1.2rem + 4vw, 3.75rem);
   letter-spacing: -0.038em;
   line-height: 1.04;
+  text-wrap: pretty;
 }
 .hero .lead {
   font-size: 1.125rem;
@@ -540,6 +545,9 @@ button:disabled {
   box-shadow: var(--shadow-lift);
   margin: var(--space-4) 0 var(--space-6);
 }
+.filters > button[type="submit"] {
+  grid-column: -2;
+}
 .filters-toggle {
   display: none;
 }
@@ -556,11 +564,31 @@ button:disabled {
   }
 }
 @media (max-width: 600px) {
+  main.container {
+    padding-top: var(--space-4);
+  }
+  .hero {
+    padding-bottom: 0;
+    gap: var(--space-3);
+  }
+  .hero h1 {
+    font-size: 1.875rem;
+  }
+  .hero .lead {
+    font-size: 0.9375rem;
+    margin-bottom: 0;
+  }
+  .hero-art {
+    height: 8rem;
+  }
   .filters {
     grid-template-columns: 1fr;
   }
   .filters-toggle {
     display: block;
+  }
+  .filters > button[type="submit"] {
+    grid-column: 1;
   }
   .filters:not(.open) .extra {
     display: none;
@@ -583,7 +611,6 @@ button:disabled {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
   gap: var(--space-5);
-  align-items: start;
 }
 .results .card {
   position: relative;
@@ -610,9 +637,13 @@ button:disabled {
   aspect-ratio: 16 / 9;
 }
 .card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   padding: var(--space-4) var(--space-5) var(--space-4);
 }
 .card-title {
+  text-wrap: pretty;
   font-size: 1.0625rem;
   margin: 0 0 var(--space-1);
 }
@@ -630,7 +661,8 @@ button:disabled {
   outline: none;
 }
 .card-cta {
-  margin: var(--space-4) 0 0;
+  margin: auto 0 0;
+  padding-top: var(--space-4);
   color: var(--accent);
   font-size: 0.9375rem;
   font-weight: 600;
@@ -883,7 +915,7 @@ button:disabled {
 
 /* Listing detail */
 .detail-art {
-  height: clamp(12rem, 30vw, 21rem);
+  height: clamp(10rem, 24vw, 17rem);
   border-radius: var(--radius-l);
   margin-top: var(--space-4);
 }

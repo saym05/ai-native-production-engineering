@@ -8,16 +8,27 @@ const TONES = [
   { sky: "#eee9df", wall: "#8a7a55", trim: "#655839" },
 ] as const;
 
+type ArtProps = { seed: number; rooms: number; wide?: boolean };
+
 /** A facade that differs by listing: tone from the id, window columns from the room count. */
-export function ListingArt({ seed, rooms }: { seed: number; rooms: number }) {
+export function ListingArt({ seed, rooms, wide = false }: ArtProps) {
   const tone = TONES[seed % TONES.length] ?? TONES[0];
   const cols = Math.min(Math.max(rooms, 1), 4) + 1;
   const width = 62 + cols * 34;
   const x = (400 - width) / 2 + ((seed % 5) - 2) * 14;
   const lit = seed % (cols * 3);
   return (
-    <svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <rect width="400" height="220" fill={tone.sky} />
+    <svg
+      viewBox={wide ? "-200 0 800 220" : "0 0 400 220"}
+      preserveAspectRatio="xMidYMax slice"
+      aria-hidden="true"
+    >
+      <rect x="-200" width="800" height="220" fill={tone.sky} />
+      <path
+        d="M-200 206v-70l72-40 56 46 72-66v130zM400 206V92l64 58 52-40 84 70v26z"
+        fill="#fff"
+        opacity="0.55"
+      />
       <circle cx={seed % 2 ? 62 : 338} cy="48" r="20" fill="#e9b97a" opacity="0.75" />
       <path d="M0 150 70 92l46 34 58-62 70 70 44-32 112 80v38H0z" fill="#fff" opacity="0.55" />
       <rect x={x} y="56" width={width} height="164" fill={tone.wall} />
@@ -36,7 +47,10 @@ export function ListingArt({ seed, rooms }: { seed: number; rooms: number }) {
       ))}
       <ellipse cx={x - 26} cy="186" rx="17" ry="30" fill="#2f6b4f" />
       <ellipse cx={x + width + 30} cy="192" rx="14" ry="24" fill="#3d7a5c" />
-      <path d="M0 206h400v14H0z" fill={tone.trim} opacity="0.35" />
+      {[-150, -92, 468, 540].map((tx) => (
+        <ellipse key={tx} cx={tx} cy="190" rx="15" ry="27" fill="#2f6b4f" />
+      ))}
+      <path d="M-200 206h800v14h-800z" fill={tone.trim} opacity="0.35" />
     </svg>
   );
 }
