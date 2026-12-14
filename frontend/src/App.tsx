@@ -15,8 +15,6 @@ import { ListingPage } from "./pages/ListingPage";
 import { ManageListingPage, NewListingPage } from "./pages/ListerPages";
 import { SearchPage } from "./pages/SearchPage";
 
-const env = import.meta.env as Record<string, string | undefined>;
-
 function RequireRole({ role, children }: { role?: Role; children: ReactNode }) {
   const { user, loading } = useAuth();
   const { t } = useI18n();
@@ -134,11 +132,6 @@ export function App() {
       <a href="#main" className="skip-link">
         {t("app.skip")}
       </a>
-      {env.VITE_DEMO_DATA === "1" ? (
-        <aside className="demo-banner" aria-label="Demo">
-          {t("app.demo")}
-        </aside>
-      ) : null}
       <Header />
       <main id="main" className="container" tabIndex={-1} ref={main}>
         <ViewTransition

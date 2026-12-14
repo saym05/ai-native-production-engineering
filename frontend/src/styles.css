@@ -129,15 +129,6 @@ main.container {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
-.demo-banner {
-  background: var(--warn-bg);
-  color: var(--warn-text);
-  text-align: center;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  padding: var(--space-1) var(--space-4);
-}
-
 /* Typography */
 h1,
 h2,
@@ -619,23 +610,6 @@ button:disabled {
   filter: var(--grade);
   transition: transform 900ms var(--ease);
 }
-.art-tag {
-  display: inline-block;
-  padding: 0.125rem var(--space-2);
-  border-radius: var(--radius-s);
-  background: rgb(255 255 255 / 0.94);
-  color: var(--muted);
-  font-size: 0.6875rem;
-  font-weight: 560;
-}
-.art .art-tag,
-.hero .art-tag,
-.trust-photo .art-tag {
-  position: absolute;
-  right: var(--space-3);
-  bottom: var(--space-3);
-}
-
 /* Home hero: one photograph, one large word. */
 .hero {
   position: relative;
@@ -762,11 +736,6 @@ button:disabled {
   display: block;
   color: var(--text);
   font-weight: 500;
-}
-.hero .art-tag {
-  position: absolute;
-  right: var(--space-3);
-  bottom: var(--space-3);
 }
 .page-head {
   padding: var(--space-4) var(--space-2) 0;
@@ -1446,11 +1415,6 @@ main.container {
 .lister h2 {
   margin: 0;
 }
-.lister .art-tag {
-  position: absolute;
-  top: var(--space-3);
-  right: var(--space-3);
-}
 .how :focus-visible,
 .lister :focus-visible {
   outline-color: #fff;
@@ -2057,4 +2021,66 @@ button.shot-button:focus-visible {
   .brand-tag {
     display: none;
   }
+}
+
+/* City photographs: the credit stays visible, the change of city is a slow crossfade. */
+.photo-credit {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  max-width: calc(100% - 2 * var(--space-3));
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-s);
+  background: rgb(33 22 15 / 0.62);
+  color: #fff;
+  font-size: 0.6875rem;
+  line-height: 1.3;
+  text-decoration: none;
+}
+.photo-credit:hover {
+  text-decoration: underline;
+}
+.city-in {
+  opacity: 0;
+  transition: opacity 900ms var(--ease);
+}
+.city-in[data-loaded] {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .city-in {
+    transition: none;
+  }
+}
+.city-head {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: clamp(15rem, 24vw, 22rem);
+  padding: var(--space-5) var(--space-5) var(--space-6);
+  border-radius: var(--radius-l);
+  overflow: hidden;
+  background: var(--walnut);
+  color: #fff;
+  isolation: isolate;
+}
+.city-head::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to top, rgb(33 22 15 / 0.82), rgb(33 22 15 / 0.08));
+}
+.city-head h1,
+.city-head .lead {
+  color: #fff;
+}
+.city-head .photo-credit {
+  z-index: 0;
+}
+.disclosure {
+  margin: var(--space-2) 0 var(--space-4);
+  color: var(--muted);
+  font-size: 0.8125rem;
 }

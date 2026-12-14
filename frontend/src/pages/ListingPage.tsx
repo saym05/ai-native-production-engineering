@@ -268,7 +268,7 @@ export function ListingPage() {
       </dl>
       {archived ? <p className="flag">{t("detail.archived")}</p> : null}
 
-      <Gallery listingId={listing.id} />
+      <Gallery listing={listing} />
 
       <div className="detail-grid">
         <section className="panel cost-panel" aria-labelledby="pay-title">

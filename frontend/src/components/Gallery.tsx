@@ -1,7 +1,9 @@
 import { useRef, useState, ViewTransition } from "react";
 import type { ReactNode } from "react";
 import { useI18n } from "../i18n/i18n";
+import type { Listing } from "../api/client";
 import { photosFor } from "../photos";
+import { Disclosure } from "./Disclosure";
 
 /** Only the lead photograph has a counterpart on the search page. */
 function Shared({ name, children }: { name?: string; children: ReactNode }) {
@@ -14,9 +16,9 @@ function Shared({ name, children }: { name?: string; children: ReactNode }) {
 }
 
 /** A mosaic on wide screens, a swipeable strip on phones, and a full-screen viewer. */
-export function Gallery({ listingId }: { listingId: number }) {
+export function Gallery({ listing }: { listing: Listing }) {
   const { t } = useI18n();
-  const photos = photosFor(listingId);
+  const photos = photosFor(listing);
   const dialog = useRef<HTMLDialogElement>(null);
   const [index, setIndex] = useState(0);
   // Which way the last step went, so the next photograph comes in from that side.
@@ -37,7 +39,7 @@ export function Gallery({ listingId }: { listingId: number }) {
     <div className="gallery">
       <ul className="mosaic">
         {photos.map((photo, i) => (
-          <li key={photo.name}>
+          <li key={`${String(i)}-${photo.name}`}>
             <button
               type="button"
               className="shot-button"
@@ -46,7 +48,7 @@ export function Gallery({ listingId }: { listingId: number }) {
                 open(i);
               }}
             >
-              <Shared name={i === 0 ? `photo-${listingId}` : undefined}>
+              <Shared name={i === 0 ? `photo-${listing.id}` : undefined}>
               <img
                 src={photo.src}
                 srcSet={photo.srcSet}
@@ -63,9 +65,7 @@ export function Gallery({ listingId }: { listingId: number }) {
           </li>
         ))}
       </ul>
-      <p className="gallery-note">
-        <span className="art-tag">{t("art.tag")}</span> {t("gallery.note")}
-      </p>
+      <Disclosure photos={t("gallery.note")} />
       <dialog
         ref={dialog}
         className="viewer"

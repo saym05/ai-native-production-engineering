@@ -7,10 +7,12 @@ export function PlaceFields({
   anyCity = false,
   city: initialCity,
   district: initialDistrict = "",
+  onCityChange,
 }: {
   anyCity?: boolean;
   city?: string;
   district?: string;
+  onCityChange?: (city: string) => void;
 }) {
   const { lang, t } = useI18n();
   const cities = useLocations();
@@ -29,6 +31,7 @@ export function PlaceFields({
     );
     setTyped(kept ? district : "");
     setChosen(next);
+    onCityChange?.(next);
   }
 
   return (

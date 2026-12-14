@@ -11,7 +11,9 @@ WORKDIR /src
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY . .
-RUN npm run build
+# "1" makes the site say that its listings are invented.
+ARG VITE_DEMO_DATA=""
+RUN VITE_DEMO_DATA="$VITE_DEMO_DATA" npm run build
 
 # ---------- runtime stage ----------
 FROM ${NGINX_IMAGE} AS runtime
