@@ -615,6 +615,9 @@ button:disabled {
     grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
     row-gap: var(--space-2);
   }
+  .filters label:has(select[name="sort"]) {
+    grid-column: span 2;
+  }
   .filters > button[type="submit"] {
     grid-column: 5;
     grid-row: 1;
@@ -636,6 +639,7 @@ button:disabled {
     border-radius: var(--radius-l);
   }
   .hero .hero-copy {
+    padding-top: 3.25rem;
     padding-bottom: 4rem;
   }
   .hero .lead {
@@ -660,6 +664,12 @@ button:disabled {
   .filters.open .extra {
     animation: drop 220ms var(--ease);
   }
+}
+
+/* While a page loads, the footer stays below the fold, so filling the page does not move it. */
+main.container {
+  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 /* Surfaces */
@@ -1508,6 +1518,7 @@ button.shot-button:focus-visible {
   font-weight: 600;
 }
 .detail-main .panel {
+  background: transparent;
   border: 0;
   border-top: 1px solid var(--line);
   border-radius: 0;
