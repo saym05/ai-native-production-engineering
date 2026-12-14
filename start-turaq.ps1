@@ -1,7 +1,8 @@
 # Starts Turaq locally: PostgreSQL in Docker, the API on :8000, the web app on :5173.
-# Usage: .\start-turaq.ps1            (add -SeedDemo for clearly labelled demo listings)
+# Usage: .\start-turaq.ps1   starts everything with the made-up demo catalogue (-NoSeed to skip it).
+# -SeedDemo is still accepted and does nothing extra.
 # Stop with .\stop-turaq.ps1. Needs Docker Desktop, uv and Node.js 22+.
-param([switch]$SeedDemo)
+param([switch]$SeedDemo, [switch]$NoSeed)
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $run = Join-Path $root '.run'
@@ -80,7 +81,8 @@ if (-not (Test-Url 'http://localhost:5173')) {
 }
 Wait-Url 'http://localhost:5173' 'Web app'
 
-if ($SeedDemo) { Invoke-Step 'backend' 'uv' @('run', 'python', '..\scripts\seed_demo.py') }
+# Safe on every start: only missing demo listings are added.
+if (-not $NoSeed) { Invoke-Step 'backend' 'uv' @('run', 'python', '-m', 'app.demo_seed') }
 
 Write-Host ''
 Write-Host 'Turaq is running'

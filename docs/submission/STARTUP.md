@@ -4,14 +4,14 @@ Needs Docker Desktop, [uv](https://docs.astral.sh/uv/) and Node.js 22 or newer. 
 
 | Step | Command | Result |
 |---|---|---|
-| Start with demo data | `.\start-turaq.ps1 -SeedDemo` | App on http://localhost:5173, API on http://localhost:8000, API reference on http://localhost:8000/docs |
+| Start | `.\start-turaq.ps1` | App on http://localhost:5173, API on http://localhost:8000, API reference on http://localhost:8000/docs; 70 demo listings are added if missing |
 | Check | `.\check-turaq.ps1` | One OK line per part |
 | Run all tests | `.\run-tests.ps1 -E2E` | The same gates as CI, app must be running |
 | Stop | `.\stop-turaq.ps1` | Data is kept |
 
-If PowerShell refuses to run a script, start it as `powershell -ExecutionPolicy Bypass -File .\start-turaq.ps1 -SeedDemo`. This affects that one run only.
+If PowerShell refuses to run a script, start it as `powershell -ExecutionPolicy Bypass -File .\start-turaq.ps1`. This affects that one run only.
 
-Use `-SeedDemo` once. Demo listings are invented and their titles start with "DEMO".
+The demo listings are invented and each description says so. A second run adds nothing and leaves your own listings alone. `-NoSeed` skips them.
 
 ## AI rental advisor (optional, paid)
 

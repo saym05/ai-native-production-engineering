@@ -55,10 +55,10 @@ git clone https://github.com/saym05/ai-native-production-engineering.git
 On Windows, from the repository root:
 
 ```powershell
-.\start-turaq.ps1 -SeedDemo
+.\start-turaq.ps1
 ```
 
-It starts PostgreSQL in Docker, applies migrations, and runs the API, the notification worker and the web app in the background. `-SeedDemo` adds 12 listings whose titles start with `DEMO`; they are made up. If PowerShell blocks the script, run it with `powershell -ExecutionPolicy Bypass -File .\start-turaq.ps1`, which changes nothing permanently.
+It starts PostgreSQL in Docker, applies migrations, and runs the API, the notification worker and the web app in the background. It also adds 70 demo listings across seven cities (`python -m app.demo_seed`); they are made up, each description says so, and running it again adds nothing. `-NoSeed` skips them. If PowerShell blocks the script, run it with `powershell -ExecutionPolicy Bypass -File .\start-turaq.ps1`, which changes nothing permanently.
 
 | What | Local URL |
 |---|---|

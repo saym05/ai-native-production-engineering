@@ -74,6 +74,24 @@ services:
       otel-lgtm:
         condition: service_started
 
+  # Adds the made-up demo catalogue once the schema is ready; a rerun adds nothing.
+  # Skip it with `docker compose up -d --scale seed=0`.
+  seed:
+    image: turaq-api:local
+    pull_policy: never  # built by the api service
+    command: ["python", "-m", "app.demo_seed"]
+    environment: *api-env
+    restart: "no"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
   # Sends the queued notifications. Same image as the API, no port.
   worker:
     image: turaq-api:local

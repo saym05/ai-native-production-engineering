@@ -1,4 +1,7 @@
-"""Create clearly labelled demo listings through the public API. Demo data, not real inventory."""
+"""Older demo seed (30 listings over HTTP), kept because the 2026-12-15 screenshots came from it.
+
+The current catalogue is `python -m app.demo_seed` in backend/. Demo data, not real inventory.
+"""
 
 import json
 import secrets
