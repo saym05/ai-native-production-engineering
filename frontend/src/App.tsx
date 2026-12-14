@@ -1,7 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import type { Role } from "./api/client";
+import mark from "./assets/favicon.svg";
 import { useAuth } from "./auth";
 import { LanguageSwitcher } from "./components/LanguageSwitcher";
 import { usePageTitle } from "./components/states";
@@ -34,13 +35,34 @@ function RequireRole({ role, children }: { role?: Role; children: ReactNode }) {
 function Header() {
   const { user, logout } = useAuth();
   const { t } = useI18n();
+  const { pathname } = useLocation();
+  // The menu belongs to the page it was opened on, so navigating closes it.
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  const open = openOn === pathname;
   return (
-    <header className="site-header">
+    <header
+      className="site-header"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") setOpenOn(null);
+      }}
+    >
       <div className="container header-inner">
         <Link to="/" className="brand">
+          <img src={mark} alt="" width="30" height="30" />
           Turaq
         </Link>
-        <LanguageSwitcher />
+        <button
+          type="button"
+          className="menu-toggle secondary"
+          aria-expanded={open}
+          aria-controls="site-menu"
+          onClick={() => {
+            setOpenOn(open ? null : pathname);
+          }}
+        >
+          {t("nav.menu")}
+        </button>
+        <div id="site-menu" className={open ? "site-menu open" : "site-menu"}>
         <nav aria-label={t("nav.main")}>
           <NavLink to="/" end>
             {t("nav.search")}
@@ -66,6 +88,8 @@ function Header() {
             </span>
           )}
         </nav>
+        <LanguageSwitcher />
+        </div>
       </div>
     </header>
   );
@@ -161,7 +185,13 @@ export function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
-      <footer className="container site-footer">{t("app.footer")}</footer>
+      <footer className="site-footer">
+        <div className="container">
+          <p className="brand-word">Turaq</p>
+          <p>{t("app.footer")}</p>
+          <p>{t("footer.art")}</p>
+        </div>
+      </footer>
     </>
   );
 }
