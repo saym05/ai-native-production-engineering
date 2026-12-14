@@ -941,6 +941,17 @@ button:disabled {
   gap: var(--space-4);
   min-width: 0;
 }
+@media (max-width: 600px) {
+  .cost-panel button,
+  .cost-panel .button-link {
+    width: 100%;
+    justify-content: center;
+    margin-top: var(--space-2);
+  }
+  .slot > span:first-child {
+    flex-basis: 8rem;
+  }
+}
 @media (max-width: 860px) {
   .detail-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -978,6 +989,9 @@ button:disabled {
 }
 .slot:last-child {
   border-bottom: 0;
+}
+.slot > span:first-child {
+  flex: 1 1 12rem;
 }
 .slot > p {
   flex-basis: 100%;
