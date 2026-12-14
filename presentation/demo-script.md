@@ -33,7 +33,7 @@ Do not open sign-up, booking or the lister form. The brief asks for one feature.
 | Wrong or extra cards | Use the screenshot; do not debug on stage | 10 s |
 | Laptop or projector fails | Present `final_presentation.pdf` from another laptop; slide 7 has the screenshot | |
 
-Say plainly that you are showing a screenshot taken on 2026-12-14 from the local app with invented data.
+Say plainly that you are showing a screenshot taken on 2026-12-15 from the local app with invented data.
 
 ## After
 

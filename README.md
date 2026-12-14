@@ -184,6 +184,7 @@ Nothing is deployed publicly. There is no domain and no paid cloud account, and 
 | Specs and acceptance criteria | [`docs/specs/`](docs/specs/) |
 | Browser end-to-end run | [`docs/evidence/`](docs/evidence/) |
 | Screenshots and accessibility results | [`docs/evidence/ui/`](docs/evidence/ui/) |
+| Design system and motion | [`DESIGN.md`](DESIGN.md), [`docs/product/motion.md`](docs/product/motion.md) |
 | Growth loop and funnel | [`docs/product/GROWTH.md`](docs/product/GROWTH.md) |
 | Backup drill, chaos drill, postmortem | [`docs/infra/`](docs/infra/) |
 | Infrastructure output | [`docs/infra/evidence/`](docs/infra/evidence/) |
