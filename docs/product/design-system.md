@@ -1,38 +1,40 @@
 # Turaq design system
 
-Tokens live in `frontend/src/styles.css`. First redesign: issue #96. Current direction: issue #99.
+Tokens live in `frontend/src/styles.css`. Earlier directions: issues #96 and #99. Current direction: issue #105.
 
 ## Direction
-The photograph sells the place, the ledger tells the price. White gallery surfaces, ink type and one accent. The money is the subject, so the signature element is the cost composition bar (rent, utilities, deposit, commission), with a hatched segment when utilities are unknown.
+Rooms first, the monthly total plainly beside them. A warm greige ground holds rounded ivory and walnut panels in an asymmetric grid with narrow equal gutters. The reference is a furniture studio site the team chose; its composition and mood are followed, its brand and content are not.
 
 ## Colour
 | Role | Token | Value |
 |---|---|---|
-| Page and card | `--bg`, `--card` | `#ffffff` |
-| Sunken | `--sunken` | `#f3f4f6` |
-| Text | `--text` | `#12161c` |
-| Muted text | `--muted` | `#545d69` |
-| Accent (Almaty's Aport apple red) | `--accent` / `--accent-strong` | `#a3232f` / `#821b25` |
-| Warning | `--warn-bg` / `--warn-text` | `#fdf1d6` / `#6b3b0c` |
-| Error | `--error` | `#b00020` |
-| Cost parts | `--part-*` | ink, slate, ochre, apple red |
+| Page | `--bg` | `#ebe6de` |
+| Panel | `--card` | `#f8f5f0` |
+| Sunken | `--sunken` | `#e8e1d7` |
+| Text | `--text` | `#1e1a17` |
+| Muted text | `--muted` | `#5f5249` |
+| Walnut panels | `--walnut` | `#35251b` |
+| Accent | `--accent` / `--accent-strong` | `#4a3224` / `#2c1d14` |
+| Round arrows | `--taupe` | `#84705f` |
+| Warning | `--warn-bg` / `--warn-text` | `#f3e3c3` / `#5c3508` |
+| Cost parts | `--part-*` | walnut, taupe, brass, terracotta |
 
 Colour never carries meaning alone: every cost part is also a labelled row, and unknown utilities have a text note.
 
 ## Type
-Geist variable, self-hosted (SIL OFL 1.1, licence next to the font). It lacks the tenge sign, and the app writes `KZT`. Headings are 620 to 650 with negative tracking. Figures are tabular.
+Geist variable, self-hosted (SIL OFL 1.1). It covers the Kazakh letters and lacks the tenge sign, so the app writes `KZT`. Display headings are weight 200 to 300; body text and labels are 400 or heavier. The home word is sized from its panel (`cqi`), so the Russian and Kazakh words fit too. Figures are tabular.
 
-## Shape and depth
-Radii 8, 12, 20 and 28 px; buttons are pills. Listing cards have no box: the photograph is the card. Touch targets are at least 44 px.
+## Shape
+Radii 6, 10 and 18 px; buttons are pills. A round arrow marks a way further and is decorative: the link or card around it carries the name. Touch targets are at least 44 px.
 
 ## Pictures
-Listings have no photo field, so the pictures are licensed Unsplash photographs, self-hosted (`frontend/src/assets/photos/CREDITS.md`). Each is tagged "Illustrative photo", and the gallery and footer say they do not show the flat. `frontend/src/photos.ts` picks them from the listing id.
+Licensed Unsplash photographs, self-hosted (`frontend/src/assets/photos/CREDITS.md`). A warm grade is applied in CSS; the files are unchanged. Each is tagged "Illustrative photo", and the gallery and footer say they do not show the flat.
 
 ## Components
-Header with a menu below 920 px, search panel docked under the home photograph, listing card with one link, cost breakdown with bar, photo mosaic (a swipe strip below 900 px) with a full-screen viewer, sticky cost panel on wide screens and a sticky booking bar below 860 px, booking table that stacks below 640 px, empty, error, notice and skeleton states.
+Header with a menu below 960 px, home hero with one large word, search bar divided by hairlines, listing card with one link, cost breakdown with bar, district tiles, sample ledger, dark "how it works" panel, promise columns, lister panel, photo mosaic (a swipe strip below 900 px) with a full-screen viewer, walnut AI concierge panel, sticky booking bar below 860 px.
 
 ## Motion
-CSS only, no animation library. A short page-change rise, one hero settle, hover zoom on photographs only for fine pointers, and blocks easing in on scroll where `animation-timeline` is supported. Text moves but does not fade. `prefers-reduced-motion` turns everything off.
+CSS only. One authored moment: the home hero opens and its word rises. Other pages settle on change. Photographs open as they are scrolled to, where `animation-timeline` is supported; boxes that hold words are never clipped. Hover moves only for fine pointers. `prefers-reduced-motion` turns everything off.
 
 ## Considered and rejected
-Suggestions from the design skills that were not taken: glassmorphism and a teal palette, Google Fonts (the content security policy blocks them), GSAP (one motion approach, no new dependency), fade-up on every element, uppercase eyebrow pills and nested double borders.
+Suggestions from the design skills that were not taken: glassmorphism and a teal palette, a serif display face, GSAP or another motion library, film grain, nested double borders, uppercase labels above headings.

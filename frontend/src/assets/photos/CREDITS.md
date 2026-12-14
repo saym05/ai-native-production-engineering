@@ -1,7 +1,7 @@
 # Photo credits
 
 Stock photos from Unsplash under the [Unsplash License](https://unsplash.com/license), downloaded 2026-12-14.
-They illustrate the site. None of them shows a listed flat.
+They illustrate the site. None of them shows a listed flat. The site applies a warm colour grade in CSS; the files themselves are not edited.
 
 | File | Photographer | Source page |
 |---|---|---|
