@@ -14,7 +14,7 @@ Turaq is long-term rentals in Almaty with the full monthly cost in KZT. It is Tr
 Hypothesis: students and newcomers cannot compare flats, because utilities, deposit and commission come up on the phone or at the viewing. It has not been tested.
 
 ![Demo listing cards with monthly total and move-in cost](assets/screens/demo-search-cards.png)
-*Real app running locally, invented listings, captured 2026-12-12.*
+*Real app running locally, invented listings, captured 2026-12-15.*
 
 ## Core complexity of the reference product
 

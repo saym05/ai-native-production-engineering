@@ -1,6 +1,6 @@
 # UI evidence (issue #47)
 
-Captured on 2026-12-14 from the real app: production build served by `vite preview`, the FastAPI
+Captured on 2026-12-15 from the real app: production build served by `vite preview`, the FastAPI
 backend and PostgreSQL 17 on one Windows 11 developer machine, Playwright 1.66.0 Chromium.
 External APIs were disabled, so "nearby places" shows its unavailable state.
 
@@ -13,13 +13,14 @@ The PNG files are reduced to 256 colours to keep the repository small. Russian a
 `axe-results.json`, written by `frontend/e2e/a11y.spec.ts` (axe-core through
 `@axe-core/playwright` 4.14.1; tags wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa):
 
-- 72 scans: 12 page states x RU, KK, EN x desktop (1280 px) and mobile (375 px);
+- 90 scans: 15 page states x RU, KK, EN x desktop (1280 px) and mobile (375 px);
 - 0 violations of any impact, so 0 serious or critical;
-- 0 results marked "incomplete" (nothing left for manual judgement by axe).
+- 18 results marked "incomplete", all `color-contrast` on the search and listing pages: axe could
+  not measure text against its background there. They have not been checked by hand.
 
 States scanned: search results, empty search, failed search, listing (signed out and renter),
-missing listing, log in, register, bookings, alerts, new listing, manage listing with the edit
-form open. Also tested: keyboard-only search and navigation, language persistence, and no sideways
+missing listing, log in, register, bookings (renter and lister), viewing (renter and lister),
+alerts, new listing, manage listing with the edit form open. Also tested: keyboard-only search and navigation, language persistence, and no sideways
 scrolling at 320 px.
 
 Automated checks cover only part of WCAG. No manual screen-reader test and no usability test with
