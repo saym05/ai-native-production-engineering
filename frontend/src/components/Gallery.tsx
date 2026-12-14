@@ -39,6 +39,7 @@ export function Gallery({ listingId }: { listingId: number }) {
                 width="1400"
                 height="933"
                 loading={i === 0 ? "eager" : "lazy"}
+                fetchPriority={i === 0 ? "high" : "auto"}
                 decoding="async"
               />
             </button>

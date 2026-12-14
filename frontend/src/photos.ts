@@ -21,7 +21,7 @@ function photo(name: string, room: Room): Photo {
 function wide(name: string) {
   return {
     src: url(name),
-    srcSet: `${url(`${name}-720`)} 720w, ${url(`${name}-1100`)} 1100w, ${url(name)} 2000w`,
+    srcSet: `${url(`${name}-720`)} 720w, ${url(`${name}-1100`)} 1100w, ${url(`${name}-1400`)} 1400w, ${url(name)} 2000w`,
   };
 }
 
