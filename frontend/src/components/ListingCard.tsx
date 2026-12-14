@@ -12,10 +12,18 @@ export function cityName(city: string, t: Translate): string {
   return city;
 }
 
-export function ListingCard({ listing }: { listing: Listing }) {
+export function ListingCard({
+  listing,
+  lead = false,
+}: {
+  listing: Listing;
+  lead?: boolean;
+}) {
   const { lang, t } = useI18n();
   const { search } = useLocation();
-  const place = [cityName(listing.city, t), listing.district].filter(Boolean).join(", ");
+  const place = [cityName(listing.city, t), listing.district]
+    .filter(Boolean)
+    .join(", ");
   const cover = photosFor(listing.id)[0];
   return (
     <article className="card" aria-labelledby={`listing-${listing.id}-title`}>
@@ -24,7 +32,11 @@ export function ListingCard({ listing }: { listing: Listing }) {
           <img
             src={cover.src}
             srcSet={cover.srcSet}
-            sizes="(max-width: 700px) 100vw, 420px"
+            sizes={
+              lead
+                ? "(max-width: 700px) 100vw, 720px"
+                : "(max-width: 700px) 100vw, 420px"
+            }
             alt=""
             width="1400"
             height="933"

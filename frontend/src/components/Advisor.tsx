@@ -41,13 +41,18 @@ export function Advisor({ listingId }: { listingId: number }) {
     e.preventDefault();
     setReply({ state: "asking" });
     try {
-      const { data, response } = await api.POST("/api/v1/listings/{listing_id}/advisor", {
-        params: { path: { listing_id: listingId } },
-        body: { question: question.trim(), language: lang },
-      });
+      const { data, response } = await api.POST(
+        "/api/v1/listings/{listing_id}/advisor",
+        {
+          params: { path: { listing_id: listingId } },
+          body: { question: question.trim(), language: lang },
+        },
+      );
       if (data) setReply({ state: "answer", text: data.answer });
-      else if (response.status === 401) setReply({ state: "error", key: "error.session" });
-      else if (response.status === 429) setReply({ state: "error", key: "advisor.limit" });
+      else if (response.status === 401)
+        setReply({ state: "error", key: "error.session" });
+      else if (response.status === 429)
+        setReply({ state: "error", key: "advisor.limit" });
       else setReply({ state: "error", key: "advisor.failed" });
     } catch {
       setReply({ state: "error", key: "error.server" });
@@ -55,12 +60,18 @@ export function Advisor({ listingId }: { listingId: number }) {
   }
 
   if (enabled === null) return null;
+  if (!enabled) {
+    return (
+      <section className="panel" aria-labelledby="advisor-title">
+        <h2 id="advisor-title">{t("advisor.title")}</h2>
+        <p className="muted">{t("advisor.off")}</p>
+      </section>
+    );
+  }
   return (
     <section className="panel advisor" aria-labelledby="advisor-title">
       <h2 id="advisor-title">{t("advisor.title")}</h2>
-      {!enabled ? (
-        <p className="muted">{t("advisor.off")}</p>
-      ) : !user ? (
+      {!user ? (
         <p className="muted">
           <Link to="/login">{t("nav.login")}</Link> {t("advisor.loginRest")}
         </p>
@@ -107,7 +118,9 @@ export function Advisor({ listingId }: { listingId: number }) {
                 <p className="muted">{t("advisor.generated")}</p>
               </div>
             ) : null}
-            {reply.state === "error" ? <p className="error">{t(reply.key)}</p> : null}
+            {reply.state === "error" ? (
+              <p className="error">{t(reply.key)}</p>
+            ) : null}
           </div>
           <p className="muted advisor-privacy">{t("advisor.privacy")}</p>
         </>

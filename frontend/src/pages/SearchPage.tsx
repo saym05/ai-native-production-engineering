@@ -2,10 +2,15 @@ import { useEffect, useState } from "react";
 import type { SubmitEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { api, type Listing, type SearchQuery } from "../api/client";
-import { Districts, HomeSections } from "../components/HomeSections";
+import { Districts, Story, Why } from "../components/HomeSections";
 import { Icon } from "../components/icons";
 import { ListingCard } from "../components/ListingCard";
-import { EmptyState, ErrorState, Skeleton, usePageTitle } from "../components/states";
+import {
+  EmptyState,
+  ErrorState,
+  Skeleton,
+  usePageTitle,
+} from "../components/states";
 import { track } from "../funnel";
 import { formatKzt } from "../format";
 import { apiError } from "../i18n/errors";
@@ -16,7 +21,8 @@ const SORTS = ["total_asc", "total_desc", "newest"] as const;
 type Sort = (typeof SORTS)[number];
 
 const PAGE_SIZE = 20;
-const HOME_CARDS = 8;
+// One lead listing and four beside it.
+const HOME_CARDS = 5;
 
 function toQuery(params: URLSearchParams): SearchQuery {
   const q: SearchQuery = {};
@@ -55,11 +61,20 @@ export function SearchPage() {
   useEffect(() => {
     let active = true;
     void api
-      .GET("/api/v1/listings", { params: { query: toQuery(new URLSearchParams(query)) } })
+      .GET("/api/v1/listings", {
+        params: { query: toQuery(new URLSearchParams(query)) },
+      })
       .then(({ data, error }) => {
         if (!active) return;
-        if (data === undefined) setResult({ state: "error", error, offline: false });
-        else setResult({ state: "ok", items: data.items, total: data.total, page: data.page });
+        if (data === undefined)
+          setResult({ state: "error", error, offline: false });
+        else
+          setResult({
+            state: "ok",
+            items: data.items,
+            total: data.total,
+            page: data.page,
+          });
       })
       .catch(() => {
         if (active) setResult({ state: "error", error: null, offline: true });
@@ -75,7 +90,8 @@ export function SearchPage() {
     const next = new URLSearchParams();
     for (const key of ["city", "district", "max_total", "rooms", "sort"]) {
       const value = form.get(key);
-      if (typeof value === "string" && value.trim() !== "") next.set(key, value.trim());
+      if (typeof value === "string" && value.trim() !== "")
+        next.set(key, value.trim());
     }
     if (form.get("complete_only") === "on") next.set("complete_only", "true");
     track("search");
@@ -138,8 +154,12 @@ export function SearchPage() {
               <img src={buildingPhoto(2).src} alt="" width="96" height="96" />
               <span>
                 <strong>{plural(lang, "found", total)}</strong>
-                {t("home.from", { price: formatKzt(cheapest.cost.monthly_total_kzt) })}
-                {cheapest.cost.monthly_total_complete ? "" : ` ${t("cost.plusUtilities")}`}
+                {t("home.from", {
+                  price: formatKzt(cheapest.cost.monthly_total_kzt),
+                })}
+                {cheapest.cost.monthly_total_complete
+                  ? ""
+                  : ` ${t("cost.plusUtilities")}`}
               </span>
               <span className="round">
                 <Icon name="arrow" />
@@ -225,15 +245,25 @@ export function SearchPage() {
         <button type="submit">{t("search.submit")}</button>
       </form>
 
+      {home ? (
+        <Story
+          sample={result.state === "ok" ? (result.items[0] ?? null) : null}
+        />
+      ) : null}
+
       <section
         className={home ? "listing-feed featured" : "listing-feed"}
         aria-live="polite"
         aria-busy={result.state === "loading"}
       >
-        {result.state === "loading" ? <Skeleton label={t("search.loading")} cards={3} /> : null}
+        {result.state === "loading" ? (
+          <Skeleton label={t("search.loading")} cards={3} />
+        ) : null}
         {result.state === "error" ? (
           <ErrorState
-            message={result.offline ? t("error.server") : apiError(t, result.error)}
+            message={
+              result.offline ? t("error.server") : apiError(t, result.error)
+            }
             onRetry={() => {
               setResult({ state: "loading" });
               setAttempt((n) => n + 1);
@@ -261,8 +291,8 @@ export function SearchPage() {
               </EmptyState>
             ) : null}
             <div className="results">
-              {shown.map((l) => (
-                <ListingCard key={l.id} listing={l} />
+              {shown.map((l, i) => (
+                <ListingCard key={l.id} listing={l} lead={home && i === 0} />
               ))}
             </div>
             {home && result.total > shown.length ? (
@@ -300,10 +330,10 @@ export function SearchPage() {
           </>
         ) : null}
       </section>
-      {home && result.state === "ok" ? <Districts listings={result.items} /> : null}
-      {home ? (
-        <HomeSections sample={result.state === "ok" ? (result.items[0] ?? null) : null} />
+      {home && result.state === "ok" ? (
+        <Districts listings={result.items} />
       ) : null}
+      {home ? <Why /> : null}
     </>
   );
 }

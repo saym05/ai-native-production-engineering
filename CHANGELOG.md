@@ -7,7 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Warm architectural redesign (2026-12-14, #105)
 - New direction for the web app: warm ivory and walnut panels, a photographic home hero, hairline search bar, photo cards, a dark concierge panel and light display type. See `docs/product/design-system.md`.
-- Home page shows eight listings instead of seven.
+- Home page shows one lead listing and four beside it, after the worked cost example.
+- District tiles no longer show a listing count: it was taken from the first page of results only.
 - No API or database changes.
 
 ## Rental advisor (2026-12-14, #100)
