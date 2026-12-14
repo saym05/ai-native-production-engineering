@@ -2,14 +2,14 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api, fetchSlots, type Listing, type Nearby, type Slot } from "../api/client";
 import { useAuth } from "../auth";
-import { ListingArt } from "../components/Art";
 import { CostBreakdown } from "../components/CostBreakdown";
+import { Gallery } from "../components/Gallery";
 import { PriceInsightPanel } from "../components/PriceInsight";
 import { cityName } from "../components/ListingCard";
 import { ShareButton } from "../components/ShareButton";
 import { SlotList, type SlotMessage } from "../components/SlotList";
 import { ErrorState, Skeleton, usePageTitle } from "../components/states";
-import { formatDate, formatDistance, formatRooms } from "../format";
+import { formatDate, formatDistance, formatKzt, formatRooms } from "../format";
 import { track } from "../funnel";
 import { apiError } from "../i18n/errors";
 import { useI18n } from "../i18n/i18n";
@@ -203,10 +203,7 @@ export function ListingPage() {
       </p>
       {archived ? <p className="flag">{t("detail.archived")}</p> : null}
 
-      <div className="art detail-art">
-        <ListingArt seed={listing.id} rooms={listing.rooms} area={listing.area_m2} wide />
-        <span className="art-tag">{t("art.tag")}</span>
-      </div>
+      <Gallery listingId={listing.id} />
 
       <div className="detail-grid">
         <section className="panel cost-panel" aria-labelledby="pay-title">
@@ -229,7 +226,7 @@ export function ListingPage() {
               <p className="pre-line">{listing.description}</p>
             </section>
           ) : null}
-          <section className="panel">
+          <section className="panel" id="viewings">
             <h2>{t("detail.slots")}</h2>
             {isOwner ? (
               <p>
@@ -265,6 +262,20 @@ export function ListingPage() {
           </section>
         </div>
       </div>
+      {archived ? null : (
+        <div className="book-bar">
+          <p>
+            <span>{t("cost.total")}</span>
+            <strong>
+              {formatKzt(listing.cost.monthly_total_kzt)}
+              {listing.cost.monthly_total_complete ? "" : ` ${t("cost.plusUtilities")}`}
+            </strong>
+          </p>
+          <a className="button-link primary" href="#viewings">
+            {t("detail.seeTimes")}
+          </a>
+        </div>
+      )}
     </article>
   );
 }
