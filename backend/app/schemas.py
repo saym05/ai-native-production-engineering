@@ -310,3 +310,18 @@ class FunnelEventIn(BaseModel):
 
 class Health(BaseModel):
     status: str
+
+
+class AdvisorStatus(BaseModel):
+    enabled: bool
+
+
+class AdvisorQuestion(BaseModel):
+    question: str = Field(min_length=3, max_length=500)
+    language: Literal["en", "ru", "kk"] = "en"
+
+
+class AdvisorAnswer(BaseModel):
+    answer: str
+    model: str
+    ai_generated: Literal[True] = True

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { api, fetchSlots, type Listing, type Nearby, type Slot } from "../api/client";
 import { useAuth } from "../auth";
+import { Advisor } from "../components/Advisor";
 import { CostBreakdown } from "../components/CostBreakdown";
 import { Gallery } from "../components/Gallery";
 import { PriceInsightPanel } from "../components/PriceInsight";
@@ -270,6 +271,7 @@ export function ListingPage() {
               />
             )}
           </section>
+          {archived ? null : <Advisor listingId={listing.id} />}
           <PriceInsightPanel listingId={listing.id} />
           <section className="panel">
             <h2>{t("nearby.title")}</h2>

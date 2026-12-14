@@ -7,6 +7,71 @@ servers:
 - url: /
   description: Same origin
 paths:
+  /api/v1/advisor:
+    get:
+      tags:
+      - advisor
+      summary: Advisor Status
+      operationId: getAdvisorStatus
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdvisorStatus'
+  /api/v1/listings/{listing_id}/advisor:
+    post:
+      tags:
+      - advisor
+      summary: Ask
+      operationId: askAdvisor
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: listing_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Listing Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdvisorQuestion'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdvisorAnswer'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not Found
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Too Many Requests
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Service Unavailable
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /api/v1/auth/register:
     post:
       tags:
@@ -1225,6 +1290,52 @@ components:
       - factor
       - percent
       title: AdjustmentOut
+    AdvisorAnswer:
+      properties:
+        answer:
+          type: string
+          title: Answer
+        model:
+          type: string
+          title: Model
+        ai_generated:
+          type: boolean
+          const: true
+          title: Ai Generated
+          default: true
+      type: object
+      required:
+      - answer
+      - model
+      title: AdvisorAnswer
+    AdvisorQuestion:
+      properties:
+        question:
+          type: string
+          maxLength: 500
+          minLength: 3
+          title: Question
+        language:
+          type: string
+          enum:
+          - en
+          - ru
+          - kk
+          title: Language
+          default: en
+      type: object
+      required:
+      - question
+      title: AdvisorQuestion
+    AdvisorStatus:
+      properties:
+        enabled:
+          type: boolean
+          title: Enabled
+      type: object
+      required:
+      - enabled
+      title: AdvisorStatus
     AlertOut:
       properties:
         id:
