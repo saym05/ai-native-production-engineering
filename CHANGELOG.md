@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Web redesign with photography (2026-12-14, #99)
+- Licensed photographs, a photo gallery with a full-screen viewer, a new home page, search, cards and listing page, and a new mark. Photographs are labelled as illustrative: they do not show the listed flats.
+- Page-change and scroll motion in CSS, off under reduced motion.
+- No API or database changes.
+
 ## Web redesign (2026-12-14, #96)
 - New design system, home page, catalogue cards, listing layout, mobile menu and motion. See `docs/product/design-system.md`.
 - Listing pictures are original illustrations and are labelled as such.
