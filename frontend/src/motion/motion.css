@@ -417,8 +417,8 @@ input[type="checkbox"]:checked {
   animation-delay: var(--stagger);
 }
 
-/* The phone menu slides open and closed. */
-@media (max-width: 1100px) {
+/* The phone menu slides open and closed. Same breakpoint as the menu button in styles.css. */
+@media (max-width: 960px) {
   .site-menu {
     opacity: 0;
     translate: 0 -0.75rem;
