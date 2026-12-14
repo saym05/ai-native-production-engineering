@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, ViewTransition } from "react";
 import type { ReactNode } from "react";
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import type { Role } from "./api/client";
@@ -116,7 +116,7 @@ function useFocusOnNavigation() {
   const { pathname } = useLocation();
   const main = useRef<HTMLElement>(null);
   const previous = useRef(pathname);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (previous.current === pathname) return;
     previous.current = pathname;
     main.current?.focus({ preventScroll: true });
@@ -141,7 +141,14 @@ export function App() {
       ) : null}
       <Header />
       <main id="main" className="container" tabIndex={-1} ref={main}>
-        <div className="page" key={pathname}>
+        <ViewTransition
+          key={pathname}
+          default="none"
+          enter="page-in"
+          exit="page-out"
+          update={{ lang: "lang-swap", default: "none" }}
+        >
+        <div className="page">
         <Routes>
           <Route path="/" element={<SearchPage />} />
           <Route path="/listings/:id" element={<ListingPage />} />
@@ -190,6 +197,7 @@ export function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
         </div>
+        </ViewTransition>
       </main>
       <footer className="site-footer">
         <div className="container">

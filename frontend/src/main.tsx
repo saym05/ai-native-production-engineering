@@ -7,6 +7,7 @@ import { captureUtm, trackLanding } from "./funnel";
 import { consumeGoogleRedirect } from "./google";
 import { I18nProvider } from "./i18n/i18n";
 import "./styles.css";
+import "./motion/motion.css";
 
 const root = document.getElementById("root");
 if (root === null) throw new Error("#root element missing");

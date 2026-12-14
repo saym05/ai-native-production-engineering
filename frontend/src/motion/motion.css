@@ -1,0 +1,647 @@
+/* Turaq motion. Tokens first, then one section per moment. Documented in docs/product/motion.md.
+   Primary system: React <ViewTransition> (View Transitions API) for anything that changes what is on
+   screen; CSS for entrances, hover and scroll-linked depth. Only transform, translate, scale,
+   opacity and clip-path move. */
+
+:root {
+  --ease-out: var(--ease); /* arrivals: cubic-bezier(0.23, 1, 0.32, 1) */
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1); /* things already on screen that travel */
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1); /* sheets and shared photographs */
+  /* Damping 0.74: settles with a 3% overshoot. */
+  --spring: linear(
+    0, 0.047, 0.159, 0.3, 0.447, 0.585, 0.705, 0.804, 0.882, 0.939, 0.98, 1.006, 1.022, 1.029,
+    1.032, 1.03, 1.027, 1.022, 1.018, 1.013, 1.009, 1.006, 1.004, 1.002, 1
+  );
+  --dur-press: 120ms;
+  --dur-quick: 160ms;
+  --dur-base: 280ms;
+  --dur-page: 460ms;
+  --dur-shared: 560ms;
+  --dur-reveal: 800ms;
+  --dur-hero: 1000ms;
+  --stagger: 70ms;
+  --rise: 2.75rem;
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes rise {
+  from {
+    transform: translateY(16px);
+  }
+}
+@keyframes drop {
+  from {
+    transform: translateY(-8px);
+    opacity: 0;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pop {
+  from {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+}
+@keyframes settle {
+  from {
+    transform: scale(1.18);
+  }
+}
+@keyframes curtain {
+  from {
+    clip-path: inset(9% 7% round 3rem);
+  }
+}
+/* A line of type leaving its baseline. Ends unclipped. */
+@keyframes line {
+  from {
+    transform: translateY(70%);
+    clip-path: inset(0 -5% 100% -5%);
+  }
+  to {
+    clip-path: inset(-20% -5% -20% -5%);
+  }
+}
+@keyframes wipe {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(12px);
+  }
+  to {
+    clip-path: inset(-10% -10% -10% -10%);
+  }
+}
+@keyframes from-side {
+  from {
+    translate: 3.5rem 0;
+    opacity: 0;
+  }
+}
+@keyframes from-below {
+  from {
+    translate: 0 var(--rise);
+  }
+}
+@keyframes slide-up {
+  from {
+    translate: 0 100%;
+  }
+}
+@keyframes unveil {
+  from {
+    clip-path: inset(9% 7% round 1.5rem);
+  }
+}
+@keyframes drift {
+  to {
+    translate: 0 14%;
+  }
+}
+@keyframes drift-up {
+  to {
+    translate: 0 -2.5rem;
+  }
+}
+@keyframes pan {
+  from {
+    translate: 0 -3.5%;
+  }
+  to {
+    translate: 0 3.5%;
+  }
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes blink {
+  0%,
+  70%,
+  100% {
+    opacity: 0.3;
+    translate: 0 0;
+  }
+  35% {
+    opacity: 1;
+    translate: 0 -0.3rem;
+  }
+}
+@keyframes draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+/* ---------- First screen ----------
+   Everything is clickable from the first frame; the sequence is over in about 1.4 s. */
+.site-header {
+  animation: drop 520ms var(--ease-out) backwards;
+}
+.hero.intro {
+  animation: curtain var(--dur-hero) var(--ease-drawer) backwards;
+}
+.hero.intro .hero-photo {
+  animation: settle 2000ms var(--ease-out) backwards;
+}
+.hero.intro .hero-word {
+  animation: line var(--dur-hero) var(--ease-out) 160ms both;
+}
+.hero.intro .hero-sub {
+  animation: line var(--dur-reveal) var(--ease-out) 340ms both;
+}
+.hero.intro .hero-intro p {
+  animation: wipe 900ms var(--ease-out) 420ms both;
+}
+.hero.intro .hero-intro li {
+  animation: wipe var(--dur-reveal) var(--ease-out) both;
+}
+.hero.intro .hero-intro li:nth-child(1) {
+  animation-delay: 540ms;
+}
+.hero.intro .hero-intro li:nth-child(2) {
+  animation-delay: 600ms;
+}
+.hero.intro .hero-intro li:nth-child(3) {
+  animation-delay: 660ms;
+}
+.hero.intro .hero-intro .pill {
+  animation: from-below 900ms var(--spring) 620ms backwards;
+}
+.hero.intro .hero-card {
+  animation: from-side 900ms var(--spring) 700ms backwards;
+}
+.filters.docked.intro {
+  animation: from-below 900ms var(--spring) 380ms backwards;
+}
+
+/* ---------- Depth on scroll (only where the browser can tie it to the scroll itself) ---------- */
+@supports (animation-timeline: view()) {
+  .hero-photo {
+    animation: drift linear both;
+    animation-timeline: view();
+    animation-range: exit;
+  }
+  .hero.intro .hero-photo {
+    animation:
+      settle 2000ms var(--ease-out) backwards,
+      drift linear both;
+    animation-timeline: auto, view();
+    animation-range: normal, exit;
+  }
+  .hero h1 {
+    animation: drift-up linear both;
+    animation-timeline: view();
+    animation-range: exit;
+  }
+  /* Only photographs are clipped, never a box that holds words. */
+  .card .art img,
+  .how > img,
+  .lister > img {
+    animation: unveil linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 60%;
+  }
+  .districts a img {
+    scale: 1.1;
+    animation:
+      unveil linear both,
+      pan linear both;
+    animation-timeline: view(), view();
+    animation-range:
+      entry 0% entry 60%,
+      cover;
+  }
+}
+
+/* ---------- Arrival of what was off screen (reveal.ts sets data-reveal) ----------
+   Text never fades: it is readable, and measurable for contrast, from the first frame. */
+[data-reveal] {
+  transition:
+    translate var(--dur-reveal) var(--ease-out) calc(var(--i, 0) * var(--stagger)),
+    scale var(--dur-reveal) var(--ease-out) calc(var(--i, 0) * var(--stagger)),
+    transform 420ms var(--ease-out);
+}
+[data-reveal="wait"] {
+  translate: 0 var(--rise);
+  transition: none;
+}
+[data-reveal="wait"].grows {
+  translate: 0 1.25rem;
+  scale: 0.94;
+}
+[data-reveal] .art img,
+[data-reveal] > img,
+[data-reveal] > a > img {
+  transition:
+    scale 1100ms var(--ease-out) calc(var(--i, 0) * var(--stagger)),
+    opacity 700ms var(--ease-out) calc(var(--i, 0) * var(--stagger)),
+    transform 900ms var(--ease-out);
+}
+[data-reveal="wait"] .art img,
+[data-reveal="wait"] > img,
+[data-reveal="wait"] > a > img {
+  scale: 1.22;
+  opacity: 0;
+}
+
+/* ---------- Listing cards ---------- */
+.listing-feed .results {
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+.listing-feed[aria-busy="true"] .results {
+  opacity: 0.55;
+}
+.results .card {
+  isolation: isolate;
+}
+@media (hover: hover) and (pointer: fine) {
+  .results .card {
+    transition: transform 420ms var(--ease-out);
+  }
+  /* The elevation is its own layer, so only opacity changes. */
+  .results .card::before {
+    content: "";
+    position: absolute;
+    inset: -0.5rem;
+    z-index: -1;
+    border: 1px solid var(--line);
+    border-radius: calc(var(--radius) + 0.5rem);
+    background: var(--card);
+    box-shadow: var(--shadow-lift);
+    opacity: 0;
+    transition: opacity var(--dur-base) var(--ease-out);
+  }
+  .results .card:hover {
+    transform: translateY(-6px);
+  }
+  .results .card:hover::before {
+    opacity: 1;
+  }
+}
+.round {
+  transition:
+    background-color var(--dur-quick),
+    transform 520ms var(--spring);
+}
+
+/* ---------- Page and layout transitions (React ViewTransition) ---------- */
+::view-transition {
+  pointer-events: none;
+}
+.site-header {
+  view-transition-name: site-header;
+}
+::view-transition-group(site-header) {
+  z-index: 30;
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(2rem) scale(0.96);
+  }
+}
+@keyframes vt-card-out {
+  to {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+::view-transition-old(.page-out) {
+  animation: vt-out var(--dur-quick) var(--ease-out) both;
+}
+::view-transition-new(.page-in) {
+  animation: vt-in var(--dur-page) var(--ease-out) 90ms both;
+}
+::view-transition-group(.morph) {
+  z-index: 2;
+  animation-duration: var(--dur-shared);
+  animation-timing-function: var(--ease-drawer);
+}
+/* The photograph is cropped, never stretched, while its frame changes shape. */
+::view-transition-old(.morph),
+::view-transition-new(.morph) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+::view-transition-group(.card-move) {
+  animation-duration: 620ms;
+  animation-timing-function: var(--spring);
+}
+::view-transition-new(.card-in) {
+  animation: vt-card-in var(--dur-page) var(--ease-out) 120ms both;
+}
+::view-transition-old(.card-out) {
+  animation: vt-card-out var(--dur-quick) var(--ease-out) both;
+}
+::view-transition-new(.toast-in) {
+  animation: vt-card-in var(--dur-page) var(--spring) both;
+}
+::view-transition-old(.toast-out) {
+  animation: vt-card-out var(--dur-quick) var(--ease-out) both;
+}
+::view-transition-old(.lang-swap) {
+  animation: vt-fade-out var(--dur-quick) var(--ease-out) both;
+}
+::view-transition-new(.lang-swap) {
+  animation: vt-fade-in var(--dur-base) var(--ease-out) 80ms both;
+}
+::view-transition-group(lang-pill) {
+  z-index: 40;
+  animation-duration: 420ms;
+  animation-timing-function: var(--spring);
+}
+.lang-switcher button[aria-pressed="true"] {
+  view-transition-name: lang-pill;
+}
+
+/* ---------- Controls ---------- */
+button,
+.button-link {
+  transition:
+    background-color var(--dur-quick),
+    border-color var(--dur-quick),
+    color var(--dur-quick),
+    transform var(--dur-press) var(--ease-out);
+}
+input,
+select,
+textarea {
+  transition:
+    border-color var(--dur-quick),
+    background-color var(--dur-quick),
+    box-shadow var(--dur-base) var(--ease-out);
+}
+input:not([type="checkbox"]):focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  box-shadow: 0 2px 0 var(--accent);
+}
+input[type="checkbox"]:checked {
+  animation: pop 260ms var(--spring);
+}
+/* Fade only: a moving field would cross the button under it, and the form is redrawn per search. */
+.filters.open .extra {
+  animation: fade var(--dur-base) var(--ease-out) backwards;
+}
+.filters.open .extra ~ .extra {
+  animation-delay: var(--stagger);
+}
+
+/* The phone menu slides open and closed. */
+@media (max-width: 1100px) {
+  .site-menu {
+    opacity: 0;
+    translate: 0 -0.75rem;
+    transition:
+      opacity var(--dur-quick) var(--ease-out),
+      translate var(--dur-base) var(--ease-out),
+      display var(--dur-base) allow-discrete;
+  }
+  .site-menu.open {
+    opacity: 1;
+    translate: 0 0;
+    animation: none;
+  }
+  @starting-style {
+    .site-menu.open {
+      opacity: 0;
+      translate: 0 -0.75rem;
+    }
+  }
+}
+
+/* ---------- Gallery viewer: rises as a sheet on phones ---------- */
+.viewer {
+  opacity: 0;
+  scale: 0.96;
+  transition:
+    opacity var(--dur-base) var(--ease-out),
+    scale var(--dur-page) var(--ease-drawer),
+    translate var(--dur-page) var(--ease-drawer),
+    overlay var(--dur-page) allow-discrete,
+    display var(--dur-page) allow-discrete;
+}
+.viewer[open] {
+  opacity: 1;
+  scale: 1;
+}
+.viewer::backdrop {
+  opacity: 0;
+  transition:
+    opacity var(--dur-page) var(--ease-out),
+    overlay var(--dur-page) allow-discrete,
+    display var(--dur-page) allow-discrete;
+}
+.viewer[open]::backdrop {
+  opacity: 1;
+}
+@starting-style {
+  .viewer[open] {
+    opacity: 0;
+    scale: 0.96;
+  }
+  .viewer[open]::backdrop {
+    opacity: 0;
+  }
+}
+@media (max-width: 600px) {
+  .viewer {
+    scale: 1;
+    translate: 0 100%;
+  }
+  .viewer[open] {
+    translate: 0 0;
+  }
+  @starting-style {
+    .viewer[open] {
+      scale: 1;
+      translate: 0 100%;
+    }
+  }
+}
+.viewer[data-step="next"] figure img {
+  animation: from-side var(--dur-page) var(--ease-out);
+}
+.viewer[data-step="prev"] figure img {
+  animation: from-left var(--dur-page) var(--ease-out);
+}
+@keyframes from-left {
+  from {
+    translate: -3.5rem 0;
+    opacity: 0;
+  }
+}
+
+/* ---------- Loading ---------- */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.65) 50%, transparent 70%);
+  transform: translateX(-100%);
+  animation: sweep 1300ms var(--ease-in-out) infinite;
+}
+.skeleton span {
+  animation: none;
+}
+
+/* ---------- Feedback ---------- */
+.notice {
+  animation: from-below var(--dur-page) var(--spring);
+}
+.success[role="status"] {
+  animation: drop var(--dur-page) var(--spring);
+}
+.success[role="status"]::before {
+  content: "";
+  display: inline-block;
+  width: 0.4rem;
+  height: 0.75rem;
+  margin-inline: 0.25rem 0.625rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+  animation: draw var(--dur-reveal) var(--ease-out) 200ms backwards;
+}
+.book-bar {
+  animation: slide-up var(--dur-page) var(--ease-drawer) 300ms backwards;
+}
+[data-stagger] > * {
+  animation: from-below var(--dur-page) var(--ease-out) backwards;
+}
+[data-stagger] > :nth-child(2) {
+  animation-delay: var(--stagger);
+}
+[data-stagger] > :nth-child(3) {
+  animation-delay: calc(2 * var(--stagger));
+}
+[data-stagger] > :nth-child(n + 4) {
+  animation-delay: calc(3 * var(--stagger));
+}
+
+/* ---------- AI concierge ---------- */
+.advisor .suggestions li {
+  animation: from-below var(--dur-page) var(--spring) backwards;
+}
+.advisor .suggestions li:nth-child(2) {
+  animation-delay: var(--stagger);
+}
+.advisor .suggestions li:nth-child(3) {
+  animation-delay: calc(2 * var(--stagger));
+}
+.thinking {
+  display: inline-flex;
+  gap: 0.3rem;
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: var(--ivory);
+  border-radius: 99px;
+}
+.thinking i {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--walnut);
+  animation: blink 1100ms var(--ease-in-out) infinite;
+}
+.thinking i:nth-child(2) {
+  animation-delay: 150ms;
+}
+.thinking i:nth-child(3) {
+  animation-delay: 300ms;
+}
+/* One answer arrives whole; its paragraphs open one after another. */
+.advisor-answer {
+  animation: pop var(--dur-page) var(--spring) backwards;
+}
+.advisor-answer p {
+  animation: wipe var(--dur-reveal) var(--ease-out) calc(120ms + var(--i, 0) * 140ms) backwards;
+}
+
+/* ---------- Phones: no depth layers and no image scaling while the finger is scrolling.
+   On a slow phone they cost frames and are barely visible at this width. ---------- */
+@media (max-width: 700px) {
+  .hero-photo,
+  .hero.intro .hero-photo {
+    animation: none;
+  }
+  .hero.intro .hero-photo {
+    animation: settle 1400ms var(--ease-out) backwards;
+  }
+  .hero h1,
+  .card .art img,
+  .districts a img,
+  .how > img,
+  .lister > img {
+    animation: none;
+  }
+  .districts a img {
+    scale: 1;
+  }
+  [data-reveal="wait"] .art img,
+  [data-reveal="wait"] > img,
+  [data-reveal="wait"] > a > img {
+    scale: 1;
+  }
+  [data-reveal="wait"].grows {
+    scale: 1;
+  }
+}
+
+/* ---------- Reduced motion: nothing travels; content is simply there. ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+  }
+}
+
+/* The reply is split so it can arrive paragraph by paragraph; keep the blank line it had. */
+.advisor-answer p.pre-line + p.pre-line {
+  margin-top: 1lh;
+}

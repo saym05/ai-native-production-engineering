@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { addTransitionType, startTransition, useEffect, useState, ViewTransition } from "react";
 import type { SubmitEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { api, type Listing, type SearchQuery } from "../api/client";
@@ -16,7 +16,11 @@ import { formatKzt } from "../format";
 import { useMediaQuery } from "../useMediaQuery";
 import { apiError } from "../i18n/errors";
 import { plural, useI18n } from "../i18n/i18n";
+import { lastSearch, rememberSearch, type Found } from "../motion/cache";
 import { buildingPhoto, HERO } from "../photos";
+
+// The first-screen sequence plays once per visit; coming back to the home page must be quick.
+let introPlayed = false;
 
 const SORTS = ["total_asc", "total_desc", "newest"] as const;
 type Sort = (typeof SORTS)[number];
@@ -43,22 +47,33 @@ function toQuery(params: URLSearchParams): SearchQuery {
   return q;
 }
 
+// `query` says which search a result answers; an older one stays on screen while the next loads.
 type Result =
   | { state: "loading" }
-  | { state: "error"; error: unknown; offline: boolean }
-  | { state: "ok"; items: Listing[]; total: number; page: number };
+  | { state: "error"; query: string; error: unknown; offline: boolean }
+  | ({ state: "ok"; query: string } & Found);
 
 export function SearchPage() {
   const [params, setParams] = useSearchParams();
   const { lang, t } = useI18n();
-  const [result, setResult] = useState<Result>({ state: "loading" });
   const [attempt, setAttempt] = useState(0);
   const [moreFilters, setMoreFilters] = useState(false);
   const query = params.toString();
+  const [stored, setResult] = useState<Result>(() => {
+    const known = lastSearch(query);
+    return known ? { state: "ok", query, ...known } : { state: "loading" };
+  });
+  const stale = stored.state !== "loading" && stored.query !== query;
+  const result: Result = stale && stored.state === "error" ? { state: "loading" } : stored;
+  const busy = result.state === "loading" || stale;
   // Without a search in the URL this is the home page; with one it is the catalogue.
   const home = query === "";
   const phone = useMediaQuery("(max-width: 600px)");
   usePageTitle(t("app.title"));
+  const [intro] = useState(() => !introPlayed);
+  useEffect(() => {
+    if (home) introPlayed = true;
+  }, [home]);
 
   useEffect(() => {
     let active = true;
@@ -69,17 +84,19 @@ export function SearchPage() {
       .then(({ data, error }) => {
         if (!active) return;
         if (data === undefined)
-          setResult({ state: "error", error, offline: false });
-        else
-          setResult({
-            state: "ok",
-            items: data.items,
-            total: data.total,
-            page: data.page,
+          setResult({ state: "error", query, error, offline: false });
+        else {
+          const found = { items: data.items, total: data.total, page: data.page };
+          rememberSearch(query, found);
+          // A transition, so cards travel to their new places instead of jumping.
+          startTransition(() => {
+            addTransitionType("results");
+            setResult({ state: "ok", query, ...found });
           });
+        }
       })
       .catch(() => {
-        if (active) setResult({ state: "error", error: null, offline: true });
+        if (active) setResult({ state: "error", query, error: null, offline: true });
       });
     return () => {
       active = false;
@@ -119,8 +136,9 @@ export function SearchPage() {
 
   return (
     <>
+      <ViewTransition key={home ? "home" : "catalogue"} default="none" enter="page-in" exit="page-out">
       {home ? (
-        <div className="hero">
+        <div className={intro ? "hero intro" : "hero"}>
           <img
             className="hero-photo"
             src={HERO.src}
@@ -180,8 +198,9 @@ export function SearchPage() {
           <p className="lead">{t("search.lead")}</p>
         </div>
       )}
+      </ViewTransition>
       <form
-        className={`filters${moreFilters ? " open" : ""}${home ? " docked" : ""}`}
+        className={`filters${moreFilters ? " open" : ""}${home ? " docked" : ""}${home && intro ? " intro" : ""}`}
         onSubmit={onSubmit}
         aria-label={t("search.filters")}
         key={query}
@@ -256,7 +275,7 @@ export function SearchPage() {
       <section
         className={home ? "listing-feed featured" : "listing-feed"}
         aria-live="polite"
-        aria-busy={result.state === "loading"}
+        aria-busy={busy}
       >
         {result.state === "loading" ? (
           <Skeleton label={t("search.loading")} cards={3} />
@@ -294,7 +313,16 @@ export function SearchPage() {
             ) : null}
             <div className="results">
               {shown.map((l, i) => (
-                <ListingCard key={l.id} listing={l} lead={home && i === 0} />
+                // Cards move only when results arrive, not on every navigation around them.
+                <ViewTransition
+                  key={l.id}
+                  default="none"
+                  update={{ results: "card-move", default: "none" }}
+                  enter={{ results: "card-in", default: "none" }}
+                  exit={{ results: "card-out", default: "none" }}
+                >
+                  <ListingCard listing={l} lead={home && i === 0} step={i % 4} />
+                </ViewTransition>
               ))}
             </div>
             {home && result.total > shown.length ? (

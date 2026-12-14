@@ -1,3 +1,4 @@
+import { addTransitionType, startTransition } from "react";
 import { LANGS, useI18n, type Lang } from "../i18n/i18n";
 
 // Each language is named in itself and marked with `lang`, so screen readers pronounce it right.
@@ -14,7 +15,10 @@ export function LanguageSwitcher() {
           lang={code}
           aria-pressed={code === lang}
           onClick={() => {
-            setLang(code);
+            startTransition(() => {
+              addTransitionType("lang");
+              setLang(code);
+            });
           }}
         >
           {NAMES[code]}

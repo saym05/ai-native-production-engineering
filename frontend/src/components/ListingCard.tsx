@@ -1,7 +1,9 @@
+import { ViewTransition } from "react";
 import { Link, useLocation } from "react-router-dom";
 import type { Listing } from "../api/client";
 import { formatDate, formatRooms } from "../format";
 import { useI18n, type Translate } from "../i18n/i18n";
+import { at, reveal } from "../motion/reveal";
 import { photosFor } from "../photos";
 import { CostBreakdown } from "./CostBreakdown";
 import { Icon } from "./icons";
@@ -15,9 +17,11 @@ export function cityName(city: string, t: Translate): string {
 export function ListingCard({
   listing,
   lead = false,
+  step = 0,
 }: {
   listing: Listing;
   lead?: boolean;
+  step?: number;
 }) {
   const { lang, t } = useI18n();
   const { search } = useLocation();
@@ -26,9 +30,16 @@ export function ListingCard({
     .join(", ");
   const cover = photosFor(listing.id)[0];
   return (
-    <article className="card" aria-labelledby={`listing-${listing.id}-title`}>
+    <article
+      className="card"
+      aria-labelledby={`listing-${listing.id}-title`}
+      ref={reveal}
+      style={at(lead ? 0 : step)}
+    >
       <div className="art">
         {cover ? (
+          // The same photograph travels to the listing page and back.
+          <ViewTransition name={`photo-${listing.id}`} default="none" share="morph">
           <img
             src={cover.src}
             srcSet={cover.srcSet}
@@ -43,6 +54,7 @@ export function ListingCard({
             loading="lazy"
             decoding="async"
           />
+          </ViewTransition>
         ) : null}
         <span className="art-tag">{t("art.tag")}</span>
       </div>
