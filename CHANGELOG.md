@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## Motion (2026-12-15, #107)
 - Page transitions, a photograph that travels from card to listing, cards that move when search results change, scroll arrivals, gallery, menu, loading and concierge states. Movement is off under reduced motion. See `docs/product/motion.md`.
 - No new dependency, API or database changes.
+- Fixed: the listing card covered the home headline between 820 and 1060 px (#115); the header menu was transparent between 961 and 1100 px (#116).
 
 ## Warm architectural redesign (2026-12-14, #105)
 - New direction for the web app: warm ivory and walnut panels, a photographic home hero, hairline search bar, photo cards, a dark concierge panel and light display type. See `docs/product/design-system.md`.
