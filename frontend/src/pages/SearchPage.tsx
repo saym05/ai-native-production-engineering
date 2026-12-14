@@ -13,6 +13,7 @@ import {
 } from "../components/states";
 import { track } from "../funnel";
 import { formatKzt } from "../format";
+import { useMediaQuery } from "../useMediaQuery";
 import { apiError } from "../i18n/errors";
 import { plural, useI18n } from "../i18n/i18n";
 import { buildingPhoto, HERO } from "../photos";
@@ -56,6 +57,7 @@ export function SearchPage() {
   const query = params.toString();
   // Without a search in the URL this is the home page; with one it is the catalogue.
   const home = query === "";
+  const phone = useMediaQuery("(max-width: 600px)");
   usePageTitle(t("app.title"));
 
   useEffect(() => {
@@ -110,6 +112,10 @@ export function SearchPage() {
   // The default order is by monthly total, so the first item is the lowest one.
   const cheapest = result.state === "ok" ? (result.items[0] ?? null) : null;
   const total = result.state === "ok" ? result.total : 0;
+
+  const story = (
+    <Story sample={result.state === "ok" ? (result.items[0] ?? null) : null} />
+  );
 
   return (
     <>
@@ -245,11 +251,7 @@ export function SearchPage() {
         <button type="submit">{t("search.submit")}</button>
       </form>
 
-      {home ? (
-        <Story
-          sample={result.state === "ok" ? (result.items[0] ?? null) : null}
-        />
-      ) : null}
+      {home && !phone ? story : null}
 
       <section
         className={home ? "listing-feed featured" : "listing-feed"}
@@ -330,6 +332,7 @@ export function SearchPage() {
           </>
         ) : null}
       </section>
+      {home && phone ? story : null}
       {home && result.state === "ok" ? (
         <Districts listings={result.items} />
       ) : null}

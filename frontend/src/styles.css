@@ -786,13 +786,6 @@ button:disabled {
   .detail h1 {
     font-size: 1.75rem;
   }
-  .facts .fact-total {
-    flex-basis: 100%;
-  }
-  .facts .fact-total + div {
-    border-inline-start: 0;
-    padding-inline-start: 0;
-  }
 }
 .page-head .lead {
   margin-bottom: 0;
@@ -864,12 +857,12 @@ button:disabled {
 }
 @media (min-width: 1100px) {
   .filters {
-    grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.6fr) minmax(0, 1.2fr) auto;
+    grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr)) minmax(0, 1.6fr) minmax(0, 1fr) auto;
   }
   .filters > button[type="submit"] {
     grid-row: 1;
     grid-column: 7;
-    padding-inline: var(--space-7);
+    padding-inline: var(--space-5);
   }
   .filters label.checkbox {
     font-size: 0.8125rem;
@@ -1039,32 +1032,32 @@ main.container {
   font-weight: 600;
 }
 
-/* Home: one large lead listing where the photograph dominates, four beside it. */
+/* Home: one lead listing across the row, photograph dominant, four beside each other under it. */
 .featured .results .card:first-child {
   grid-column: 1 / -1;
 }
 .featured .results .card:first-child .art {
-  aspect-ratio: 16 / 9;
+  height: auto;
+  aspect-ratio: 16 / 10;
+}
+.featured .results .card:first-child .art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 @media (min-width: 1100px) {
   .featured .results .card:first-child {
-    grid-column: span 2;
-    grid-row: span 2;
+    flex-direction: row;
+    align-items: stretch;
+    gap: var(--space-5);
   }
   .featured .results .card:first-child .art {
-    flex: 1 1 24rem;
-    position: relative;
-    aspect-ratio: auto;
-  }
-  .featured .results .card:first-child .art img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+    flex: 2 1 0;
+    aspect-ratio: 16 / 9;
+    align-self: flex-start;
   }
   .featured .results .card:first-child .card-body {
-    flex: 0 0 auto;
+    flex: 1 1 0;
   }
 }
 @media (max-width: 600px) {
@@ -1900,6 +1893,19 @@ button.shot-button:focus-visible {
   font-size: 1.5rem;
   font-weight: 300;
 }
+@media (max-width: 600px) {
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .facts .fact-total {
+    grid-column: 1 / -1;
+  }
+  .facts > div:nth-child(2n) {
+    border-inline-start: 0;
+    padding-inline-start: 0;
+  }
+}
 .detail .mosaic {
   gap: var(--gap);
   border-radius: var(--radius-l);
@@ -2134,3 +2140,10 @@ button.shot-button:focus-visible {
   }
 }
 
+
+/* Signed in, the navigation needs the room the tagline takes. */
+@media (max-width: 1360px) {
+  .brand-tag {
+    display: none;
+  }
+}

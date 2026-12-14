@@ -34,7 +34,7 @@ export function ListingCard({
             srcSet={cover.srcSet}
             sizes={
               lead
-                ? "(max-width: 700px) 100vw, 720px"
+                ? "(max-width: 700px) 100vw, 960px"
                 : "(max-width: 700px) 100vw, 420px"
             }
             alt=""
