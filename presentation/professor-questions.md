@@ -50,30 +50,31 @@ Q&A is 3 minutes and checks each person's own contribution. These answers descri
 38. **What is missing from the Airbnb core?** Real money: the escrow is a sandbox with no payment provider. The suggested rent follows a stated rule on demand and days listed, not a fitted model, and never changes a price by itself. There is no requested state, no admin to settle disputes and no price history in the UI.
 39. **Does the product use AI?** No. AI is how it was built.
 40. **What did the security audit find?** Nine issues fixed first, three of them High, then nine more. The one open High, agents running unsandboxed, is now closed for model calls and tests, with a Medium risk left. An AI agent did the audit.
+41. **Does the product use AI?** A rental advisor on the listing page sends the renter's question and the listing's public figures to the OpenAI Responses API and labels the answer as AI-written. It is off until a key is set, it limits questions per account and per hour, and we have never run it against the real API, so we can make no claim about answer quality or cost.
 
 ## Infrastructure and load (Platform, SRE & Load)
 
-41. **Where is it deployed?** Only on a local kind cluster. No domain, public certificate or cloud account.
-42. **Why not the cloud?** Nothing was bought. Terraform for the AWS target is validated but was never planned or applied.
-43. **Is your TLS rated A+?** No rating exists. The certificate is self-signed.
-44. **What happens if an API pod dies?** In the drill, 70 of 70 requests were answered and a new pod was ready after 15.4 s.
-45. **And the database?** One pod. Losing it failed 29 of 51 requests at first and 2 of 51 after a fix. It is not highly available.
-46. **Are backups safe?** A daily dump and a tested restore, 20.2 s for 8 tables, but the backup sits on the same node.
-47. **How fast is an alert?** 110 seconds to a mock phone service. No real phone has received one.
-48. **Does the on-call helper use an LLM?** Not in any run. It collects evidence with rules and has read-only access.
-49. **Do you have RED and USE dashboards?** Rate, errors, duration and database pool, yes. A node USE dashboard, no.
-50. **How do you get 100K users from a laptop?** Little's Law: 10% of users in the peak hour with 300 s sessions gives 833 concurrent virtual users. That is an assumption about traffic, not 100K real users.
-51. **What passed?** Up to 10K cleanly. 25K passed once in three runs, and the final code missed it once (p95 2.3 s, 1.6% errors). 50K, 75K and 100K fail the 2 s p95 limit, at 5.1, 8.1 and 11.1 s, with errors under 1%, on the code before pricing and escrow.
-52. **What is the bottleneck now?** Probably API CPU: the pods sit at their 1 CPU limit with the autoscaler at its maximum of 3. We have not tested it by raising either, and k6 competes for the same CPU.
-53. **What did the tests find?** Password-hash memory, a geo query loading all rows, allocator memory, database connection exhaustion and too many requests in flight.
-54. **Are your numbers repeatable?** Only partly: one run per tier on one laptop. 25K varied between runs, and the final code has one clean check, at 25K only.
-55. **Did you measure the browser under load?** Cleanly at 5K only: LCP p95 896 ms, INP p95 56 ms. We later ran browsers at every tier, but the script had no think time, host CPU hit 97% at 1K, and we marked that run as contaminated.
-56. **What would you do first with a budget?** Buy the domain, apply Terraform, get public TLS and rerun the load tiers from a separate machine.
+42. **Where is it deployed?** Only on a local kind cluster. No domain, public certificate or cloud account.
+43. **Why not the cloud?** Nothing was bought. Terraform for the AWS target is validated but was never planned or applied.
+44. **Is your TLS rated A+?** No rating exists. The certificate is self-signed.
+45. **What happens if an API pod dies?** In the drill, 70 of 70 requests were answered and a new pod was ready after 15.4 s.
+46. **And the database?** One pod. Losing it failed 29 of 51 requests at first and 2 of 51 after a fix. It is not highly available.
+47. **Are backups safe?** A daily dump and a tested restore, 20.2 s for 8 tables, but the backup sits on the same node.
+48. **How fast is an alert?** 110 seconds to a mock phone service. No real phone has received one.
+49. **Does the on-call helper use an LLM?** Not in any run. It collects evidence with rules and has read-only access.
+50. **Do you have RED and USE dashboards?** Rate, errors, duration and database pool, yes. A node USE dashboard, no.
+51. **How do you get 100K users from a laptop?** Little's Law: 10% of users in the peak hour with 300 s sessions gives 833 concurrent virtual users. That is an assumption about traffic, not 100K real users.
+52. **What passed?** Up to 10K cleanly. 25K passed once in three runs, and the final code missed it once (p95 2.3 s, 1.6% errors). 50K, 75K and 100K fail the 2 s p95 limit, at 5.1, 8.1 and 11.1 s, with errors under 1%, on the code before pricing and escrow.
+53. **What is the bottleneck now?** Probably API CPU: the pods sit at their 1 CPU limit with the autoscaler at its maximum of 3. We have not tested it by raising either, and k6 competes for the same CPU.
+54. **What did the tests find?** Password-hash memory, a geo query loading all rows, allocator memory, database connection exhaustion and too many requests in flight.
+55. **Are your numbers repeatable?** Only partly: one run per tier on one laptop. 25K varied between runs, and the final code has one clean check, at 25K only.
+56. **Did you measure the browser under load?** Cleanly at 5K only: LCP p95 896 ms, INP p95 56 ms. We later ran browsers at every tier, but the script had no think time, host CPU hit 97% at 1K, and we marked that run as contaminated.
+57. **What would you do first with a budget?** Buy the domain, apply Terraform, get public TLS and rerun the load tiers from a separate machine.
 
 ## Deadline and submission
 
-57. **Is the repository public?** Not yet. It has to be public before submission.
-58. **What is the weakest part of the project?** Validation. No interviews and no users, so we built something whose demand we have not shown.
-59. **What did the sandbox escrow prove?** Only the state machine: allowed transitions, idempotency keys, row locks and an append-only log. No money moves and no payment provider is connected, and every response says so.
-60. **How is the price advice calculated?** Median and quartiles of active listings with the same city and room count, the district first, nothing below 5 comparables. Then: +5% if viewing requests are over 1.5 times the comparable average, -5% if none, -3% or -6% after 30 or 60 days, capped at 10%. No model.
-61. **Why are reviews hidden at first?** So one side cannot answer the other's rating. They show when both are in, or after 14 days.
+58. **Is the repository public?** Not yet. It has to be public before submission.
+59. **What is the weakest part of the project?** Validation. No interviews and no users, so we built something whose demand we have not shown.
+60. **What did the sandbox escrow prove?** Only the state machine: allowed transitions, idempotency keys, row locks and an append-only log. No money moves and no payment provider is connected, and every response says so.
+61. **How is the price advice calculated?** Median and quartiles of active listings with the same city and room count, the district first, nothing below 5 comparables. Then: +5% if viewing requests are over 1.5 times the comparable average, -5% if none, -3% or -6% after 30 or 60 days, capped at 10%. No model.
+62. **Why are reviews hidden at first?** So one side cannot answer the other's rating. They show when both are in, or after 14 days.

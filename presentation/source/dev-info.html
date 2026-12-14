@@ -9,7 +9,7 @@ em{color:#4a505c;font-size:8.5pt;font-style:normal}</style><h1>Turaq: developmen
 <p>Part 2 of the rubric, 40%. State on 2026-12-13. Not part of the 7 minute talk.</p>
 <h2>Application architecture</h2>
 <p><img alt="Application architecture" src="../assets/diagrams/app.png" /></p>
-<p>React 19 web app in Russian, Kazakh and English; FastAPI; PostgreSQL 17 behind PgBouncer. No cache or message broker. Price alerts go into an outbox table that a separate worker process delivers. The product has no AI feature.</p>
+<p>React 19 web app in Russian, Kazakh and English; FastAPI; PostgreSQL 17 behind PgBouncer. No cache or message broker. Price alerts go into an outbox table that a separate worker process delivers. One optional AI feature: a rental advisor on a listing, off until an OpenAI key is set.</p>
 <h2>The four pillars</h2>
 <table>
 <thead>
@@ -38,7 +38,7 @@ em{color:#4a505c;font-size:8.5pt;font-style:normal}</style><h1>Turaq: developmen
 </tbody>
 </table>
 <h2>How the repository was actually built</h2>
-<p>Interactive Claude Code sessions, each following labelled Issue, branch, proof, pull request. The orchestrator did not build it. 48 Issues, all labelled; 44 merged pull requests, each naming an Issue. Every commit on main comes from one GitHub account.</p>
+<p>Interactive Claude Code sessions, each following labelled Issue, branch, proof, pull request. The orchestrator did not build it. 52 Issues, all labelled; 50 merged pull requests, each naming an Issue. Every commit on main comes from one GitHub account.</p>
 <table>
 <thead>
 <tr>
@@ -49,7 +49,7 @@ em{color:#4a505c;font-size:8.5pt;font-style:normal}</style><h1>Turaq: developmen
 <tbody>
 <tr>
 <td>Backend</td>
-<td>114</td>
+<td>123</td>
 </tr>
 <tr>
 <td>Orchestrator</td>
@@ -57,7 +57,7 @@ em{color:#4a505c;font-size:8.5pt;font-style:normal}</style><h1>Turaq: developmen
 </tr>
 <tr>
 <td>Web unit</td>
-<td>31</td>
+<td>35</td>
 </tr>
 <tr>
 <td>Browser end to end</td>
@@ -135,9 +135,14 @@ em{color:#4a505c;font-size:8.5pt;font-style:normal}</style><h1>Turaq: developmen
 <td>Sign-in (code flow with PKCE, verified ID token)</td>
 <td>Same client; shown only when a client id is configured</td>
 </tr>
+<tr>
+<td>OpenAI Responses API</td>
+<td>Rental advisor</td>
+<td>Same client, 20 s timeout, 2 attempts; login, hourly quota; off without a key</td>
+</tr>
 </tbody>
 </table>
-<p>Three providers: OpenStreetMap, Telegram, Google. Tests use fixtures and fakes. Live on 2026-12-13: Nominatim answered; Overpass returned 502 and the app degraded. Telegram and Google have never run live.</p>
+<p>Four providers: OpenStreetMap, Telegram, Google, OpenAI. Tests use fixtures and fakes. Live on 2026-12-13: Nominatim answered; Overpass returned 502 and the app degraded. Telegram, Google and OpenAI have never run live.</p>
 <h2>Skills</h2>
 <p>12 open-source skills with a source URL and recorded use, plus 3 custom ones: <code>turaq-cost-invariants</code>, <code>openapi-drift-auditor</code>, <code>otel-incident-triage</code>. List and evidence: <code>docs/agents/SKILLS_INVENTORY.md</code>.</p>
 <h2>Load testing</h2>

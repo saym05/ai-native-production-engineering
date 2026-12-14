@@ -22,6 +22,7 @@ Hypothesis: students and newcomers cannot compare flats, because utilities, depo
 |---|---|---|
 | Geospatial search | Distance filter, sort and paging in SQL over OpenStreetMap coordinates | Built |
 | No double booking | One confirmed booking per viewing slot, enforced by a unique index | Built |
+| Help deciding (beyond row 12) | AI rental advisor on a listing, through OpenAI; off until a key is set | Built, never run against the real API |
 | Dynamic pricing | Suggested rent from similar listings, adjusted by viewing requests in the last 14 days and days on market, capped at 10% each way. A stated rule, not a fitted model; no automatic repricing | Built |
 | Escrow and review state machine | Viewing lifecycle (completed, no-show, cancelled), two-sided reviews, deposit escrow as a sandbox: no money moves | Built as a sandbox |
 

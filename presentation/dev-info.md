@@ -6,7 +6,7 @@ Part 2 of the rubric, 40%. State on 2026-12-13. Not part of the 7 minute talk.
 
 ![Application architecture](assets/diagrams/app.png)
 
-React 19 web app in Russian, Kazakh and English; FastAPI; PostgreSQL 17 behind PgBouncer. No cache or message broker. Price alerts go into an outbox table that a separate worker process delivers. The product has no AI feature.
+React 19 web app in Russian, Kazakh and English; FastAPI; PostgreSQL 17 behind PgBouncer. No cache or message broker. Price alerts go into an outbox table that a separate worker process delivers. One optional AI feature: a rental advisor on a listing, off until an OpenAI key is set.
 
 ## The four pillars
 
@@ -19,13 +19,13 @@ React 19 web app in Russian, Kazakh and English; FastAPI; PostgreSQL 17 behind P
 
 ## How the repository was actually built
 
-Interactive Claude Code sessions, each following labelled Issue, branch, proof, pull request. The orchestrator did not build it. 48 Issues, all labelled; 44 merged pull requests, each naming an Issue. Every commit on main comes from one GitHub account.
+Interactive Claude Code sessions, each following labelled Issue, branch, proof, pull request. The orchestrator did not build it. 52 Issues, all labelled; 50 merged pull requests, each naming an Issue. Every commit on main comes from one GitHub account.
 
 | Tests | Count |
 |---|---|
-| Backend | 114 |
+| Backend | 123 |
 | Orchestrator | 72 |
-| Web unit | 31 |
+| Web unit | 35 |
 | Browser end to end | 10 |
 | On-call helper | 12 |
 
@@ -57,8 +57,9 @@ Alerts reach a mock phone service in a drill (110 s). The on-call helper is read
 | Overpass | Nearby places | Same client |
 | Telegram Bot API | Notifications to renters and listers | Same client; webhook secret check; idempotency key per notification; English text only |
 | Google OAuth 2.0 | Sign-in (code flow with PKCE, verified ID token) | Same client; shown only when a client id is configured |
+| OpenAI Responses API | Rental advisor | Same client, 20 s timeout, 2 attempts; login, hourly quota; off without a key |
 
-Three providers: OpenStreetMap, Telegram, Google. Tests use fixtures and fakes. Live on 2026-12-13: Nominatim answered; Overpass returned 502 and the app degraded. Telegram and Google have never run live.
+Four providers: OpenStreetMap, Telegram, Google, OpenAI. Tests use fixtures and fakes. Live on 2026-12-13: Nominatim answered; Overpass returned 502 and the app degraded. Telegram, Google and OpenAI have never run live.
 
 ## Skills
 
