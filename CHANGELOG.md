@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Rental advisor (2026-12-14, #100)
+- An AI advisor on the listing page, answering from the listing's figures through the OpenAI API. Off until the operator sets `TURAQ_OPENAI_API_KEY`. See `docs/adr/0005-rental-advisor.md`.
+- New: `GET /api/v1/advisor`, `POST /api/v1/listings/{listing_id}/advisor`.
+
 ## Web redesign with photography (2026-12-14, #99)
 - Licensed photographs, a photo gallery with a full-screen viewer, a new home page, search, cards and listing page, and a new mark. Photographs are labelled as illustrative: they do not show the listed flats.
 - Page-change and scroll motion in CSS, off under reduced motion.

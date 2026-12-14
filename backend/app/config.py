@@ -32,6 +32,12 @@ class Settings(BaseSettings):
     google_keys_url: str = "https://www.googleapis.com/oauth2/v3/certs"
     public_url: str = "http://localhost:5173"
     external_apis_enabled: bool = True
+    # Rental advisor (OpenAI); off until a key is set. Every question costs money, hence the caps.
+    openai_api_key: str = ""
+    openai_url: str = "https://api.openai.com/v1"
+    openai_model: str = "gpt-6-luna"
+    advisor_questions_per_user_hour: int = 10
+    advisor_questions_per_hour: int = 100
     # Funnel events accepted per minute and per process (the endpoint is anonymous)
     funnel_events_per_minute: int = 600
     # Database pool per process, and how many requests may use it at once. The difference is

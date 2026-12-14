@@ -1573,6 +1573,45 @@ button.shot-button:focus-visible {
   }
 }
 
+/* Advisor */
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0 0 var(--space-4);
+  padding: 0;
+}
+.suggestions button {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.advisor form {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+.advisor label {
+  width: 100%;
+}
+.advisor textarea {
+  resize: vertical;
+}
+.advisor-answer {
+  margin-top: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  background: var(--sunken);
+  border-radius: var(--radius);
+  animation: rise var(--slow) var(--ease) backwards;
+}
+.advisor-answer p:last-child {
+  margin-bottom: 0;
+}
+.advisor-answer .muted,
+.advisor-privacy {
+  font-size: 0.75rem;
+}
+
 /* Motion. Text moves but never fades in, so it is readable from the first frame. One entrance per
    container; only photographs and layers opened by the user fade. */
 @keyframes rise {

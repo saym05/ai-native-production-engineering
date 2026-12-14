@@ -13,6 +13,7 @@ from app.admission import AdmissionMiddleware
 from app.config import get_settings
 from app.db import get_engine
 from app.routers import (
+    advisor,
     auth,
     bookings,
     deposits,
@@ -84,6 +85,7 @@ async def access_log(
 
 
 for r in (
+    advisor.router,
     auth.router,
     oauth.router,
     listings.router,
