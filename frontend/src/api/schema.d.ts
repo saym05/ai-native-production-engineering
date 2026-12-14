@@ -472,6 +472,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Locations */
+        get: operations["listLocations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/telegram/webhook": {
         parameters: {
             query?: never;
@@ -578,6 +595,15 @@ export interface components {
              */
             created_at: string;
         };
+        /** AreaOut */
+        AreaOut: {
+            /** Key */
+            key: string;
+            /** Ru */
+            ru: string;
+            /** Kk */
+            kk: string;
+        };
         /** AuthProvidersOut */
         AuthProvidersOut: {
             /** Google */
@@ -622,6 +648,26 @@ export interface components {
          * @enum {string}
          */
         BookingStatus: "confirmed" | "cancelled" | "completed" | "no_show";
+        /** CityOut */
+        CityOut: {
+            /**
+             * Key
+             * @description Also the English name, and the value stored on listings
+             */
+            key: string;
+            /** Ru */
+            ru: string;
+            /** Kk */
+            kk: string;
+            /**
+             * Area Kind
+             * @description district: administrative; area: a local neighbourhood
+             * @enum {string}
+             */
+            area_kind: "district" | "area";
+            /** Areas */
+            areas: components["schemas"]["AreaOut"][];
+        };
         /** CostBreakdown */
         CostBreakdown: {
             /** Rent Kzt */
@@ -2433,6 +2479,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listLocations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CityOut"][];
                 };
             };
         };

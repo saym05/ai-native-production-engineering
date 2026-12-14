@@ -19,6 +19,7 @@ from app.routers import (
     deposits,
     events,
     listings,
+    locations,
     oauth,
     reviews,
     telegram,
@@ -93,6 +94,7 @@ for r in (
     reviews.router,
     deposits.router,
     events.router,
+    locations.router,
     telegram.router,
 ):
     app.include_router(r)

@@ -5,6 +5,7 @@ import { api, type Listing, type SearchQuery } from "../api/client";
 import { Districts, Story, Why } from "../components/HomeSections";
 import { Icon } from "../components/icons";
 import { ListingCard } from "../components/ListingCard";
+import { PlaceFields } from "../components/PlaceFields";
 import {
   EmptyState,
   ErrorState,
@@ -16,6 +17,7 @@ import { formatKzt } from "../format";
 import { useMediaQuery } from "../useMediaQuery";
 import { apiError } from "../i18n/errors";
 import { plural, useI18n } from "../i18n/i18n";
+import { areaKey, nameIn, useLocations } from "../locations";
 import { lastSearch, rememberSearch, type Found } from "../motion/cache";
 import { buildingPhoto, HERO } from "../photos";
 
@@ -56,6 +58,7 @@ type Result =
 export function SearchPage() {
   const [params, setParams] = useSearchParams();
   const { lang, t } = useI18n();
+  const cities = useLocations();
   const [attempt, setAttempt] = useState(0);
   const [moreFilters, setMoreFilters] = useState(false);
   const query = params.toString();
@@ -112,6 +115,8 @@ export function SearchPage() {
       if (typeof value === "string" && value.trim() !== "")
         next.set(key, value.trim());
     }
+    const district = next.get("district");
+    if (district) next.set("district", areaKey(cities, next.get("city") ?? "", district));
     if (form.get("complete_only") === "on") next.set("complete_only", "true");
     track("search");
     setParams(next);
@@ -152,12 +157,11 @@ export function SearchPage() {
           <div className="hero-intro">
             <p>{t("search.lead")}</p>
             <ul>
-              <li>
-                <Link to="/?city=Almaty">{t("city.Almaty")}</Link>
-              </li>
-              <li>
-                <Link to="/?city=Astana">{t("city.Astana")}</Link>
-              </li>
+              {cities.map((c) => (
+                <li key={c.key}>
+                  <Link to={`/?city=${c.key}`}>{nameIn(c, lang)}</Link>
+                </li>
+              ))}
               <li>
                 <Link to="/?rooms=0">{t("home.studios")}</Link>
               </li>
@@ -205,18 +209,11 @@ export function SearchPage() {
         aria-label={t("search.filters")}
         key={query}
       >
-        <label>
-          {t("search.city")}
-          <select name="city" defaultValue={params.get("city") ?? ""}>
-            <option value="">{t("search.anyCity")}</option>
-            <option value="Almaty">{t("city.Almaty")}</option>
-            <option value="Astana">{t("city.Astana")}</option>
-          </select>
-        </label>
-        <label>
-          {t("search.district")}
-          <input name="district" defaultValue={params.get("district") ?? ""} />
-        </label>
+        <PlaceFields
+          anyCity
+          city={params.get("city") ?? ""}
+          district={params.get("district") ?? ""}
+        />
         <label>
           {t("search.maxTotal")}
           <input

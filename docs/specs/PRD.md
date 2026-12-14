@@ -6,6 +6,8 @@ Version 0.2, 2026-12-12. Issues #11, #77. Status: draft built on hypotheses. Eac
 
 Students and newcomers renting long term in Almaty and Astana compare listings whose advertised price leaves out utilities, deposit and agent commission. Arranging viewings takes many messages, and the same flat is often already taken. Status: hypothesis, not validated by interviews yet.
 
+Coverage, changed on 2026-12-15 after client feedback (#119): the catalogue now takes seven cities (Almaty, Astana, Shymkent, Karaganda, Aktobe, Pavlodar, Kaskelen). The research hypothesis above is still about Almaty and Astana.
+
 ## Users
 
 | Persona | Job to be done |

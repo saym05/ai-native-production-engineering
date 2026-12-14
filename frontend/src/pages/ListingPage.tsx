@@ -12,7 +12,7 @@ import { Advisor } from "../components/Advisor";
 import { CostBreakdown } from "../components/CostBreakdown";
 import { Gallery } from "../components/Gallery";
 import { PriceInsightPanel } from "../components/PriceInsight";
-import { cityName } from "../components/ListingCard";
+import { cityName, districtName, useLocations } from "../locations";
 import { ShareButton } from "../components/ShareButton";
 import { SlotList, type SlotMessage } from "../components/SlotList";
 import { ErrorState, Skeleton, usePageTitle } from "../components/states";
@@ -113,6 +113,7 @@ export function ListingPage() {
   const backTo = `/${state?.from ?? ""}`;
   const { user } = useAuth();
   const { lang, t } = useI18n();
+  const cities = useLocations();
   // Seen on the search page already: draw it at once, then refresh it below.
   const [listing, setListing] = useState<Listing | null | "missing" | "failed">(
     () => seenListing(listingId) ?? null,
@@ -230,7 +231,11 @@ export function ListingPage() {
       </p>
       <h1>{listing.title}</h1>
       <p className="meta">
-        {[cityName(listing.city, t), listing.district, listing.address]
+        {[
+          cityName(cities, listing.city, lang),
+          listing.district && districtName(cities, listing.city, listing.district, lang),
+          listing.address,
+        ]
           .filter(Boolean)
           .join(", ")}
       </p>

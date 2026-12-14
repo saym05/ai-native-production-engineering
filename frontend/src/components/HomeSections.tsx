@@ -2,17 +2,18 @@ import { Link } from "react-router-dom";
 import type { Listing } from "../api/client";
 import { formatKzt } from "../format";
 import { useI18n } from "../i18n/i18n";
+import { cityName, districtName, useLocations } from "../locations";
 import { at, reveal } from "../motion/reveal";
 import { AERIAL, buildingPhoto, CITY } from "../photos";
 import { Icon } from "./icons";
-import { cityName } from "./ListingCard";
 
 const STEPS = ["search", "compare", "book"] as const;
 const PROMISES = ["unknown", "slot", "review", "deposit"] as const;
 
 /** Only districts that the loaded listings actually contain. */
 export function Districts({ listings }: { listings: Listing[] }) {
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
+  const cities = useLocations();
   const groups = new Map<
     string,
     { city: string; district: string; ids: number[] }
@@ -54,8 +55,8 @@ export function Districts({ listings }: { listings: Listing[] }) {
                 />
                 <span className="district-label">
                   <span>
-                    <strong>{d.district}</strong>
-                    {cityName(d.city, t)}
+                    <strong>{districtName(cities, d.city, d.district, lang)}</strong>
+                    {cityName(cities, d.city, lang)}
                   </span>
                   <span className="round">
                     <Icon name="arrow" />
