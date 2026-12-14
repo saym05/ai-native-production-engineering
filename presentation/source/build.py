@@ -118,7 +118,7 @@ def body_scoreboard(s):
 def body_architecture(s):
     return f"""
     <figure class="graph-wrap" data-anim="lead">
-      {svg(D.APP, 'app', 'Application architecture: browser, ingress, web and API, PgBouncer, PostgreSQL, a resilient client to OpenStreetMap and Telegram, and OpenTelemetry to Grafana. The OpenAPI contract generates the web client.')}
+      {svg(D.APP, 'app', 'Application architecture: browser, ingress, web and API, PgBouncer, PostgreSQL, a worker, a resilient client to OpenStreetMap, Telegram and Google, and OpenTelemetry to Grafana. The OpenAPI contract generates the web client.')}
       <figcaption>{e(s['caption'])}</figcaption>
     </figure>"""
 
@@ -137,7 +137,7 @@ def body_orchestrator(s):
     facts = "".join(
         f"<div class='fact'><h3>{e(a)} {chip(st)}</h3><p>{e(b)}</p></div>" for a, b, st in s["facts"])
     return f"""
-    <figure class="graph-wrap" data-anim="lead">{svg(D.AGENT_GRAPH, 'agent', 'Orchestrator graph: intake, PM and spec, engineering review, dev agent, QA and security with retry back to dev or escalation, open a pull request, human approval gate, production approval record.')}</figure>
+    <figure class="graph-wrap" data-anim="lead">{svg(D.AGENT_GRAPH, 'agent', 'Orchestrator graph: intake, PM and spec, engineering review, dev agent, QA and security with retry back to dev or escalation, deploy to DEV and open a pull request, human approval gate, promotion to PROD.')}</figure>
     <div class="facts" data-anim="support">{facts}</div>"""
 
 

@@ -97,6 +97,7 @@ def chip(slide, x, y, status):
     fill, line, dash, color = {
         "measured": (ACCENT, None, False, WHITE),
         "calculated": (None, ACCENT, False, ACCENT),
+        "tested": (None, ACCENT, False, ACCENT),
         "missing": (WARN_SOFT, WARN, True, WARN),
         "notbuilt": (WARN_SOFT, WARN, True, WARN),
         "required": (None, INK3, False, INK2),
@@ -306,11 +307,11 @@ def s_problem(prs, s, i):
         text(sl, x, 356, 990, 44, formula, size=20, bold=True)
         text(sl, x, 406, 700, 28, note, size=12, color=INK2)
     data = [list(s["competitors_head"])] + [list(r) for r in s["competitors"]]
-    table(sl, 96, 468, data, [200, 870], 68, name="Alternatives")
+    table(sl, 96, 468, data, [200, 870], 60, name="Alternatives")
     box(sl, 1210, 468, 614, 230, fill=WHITE, line=LINE2)
     text(sl, 1238, 492, 558, 34, s["prompt_title"], size=13, bold=True)
     text(sl, 1238, 538, 558, 150, s["prompt_text"], size=12, color=INK2)
-    text(sl, 96, 780, 1728, 30, s["origin"], size=11, color=INK3)
+    text(sl, 96, 872, 1728, 30, s["origin"], size=11, color=INK3)
 
 
 def s_scoreboard(prs, s, i):

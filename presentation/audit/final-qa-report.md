@@ -1,6 +1,6 @@
 # Final QA report
 
-Date: 2026-12-12. Scope: the presentation files under `presentation/`, built from `source/`. This report says nothing about the quality of the product beyond what `requirements-matrix.md` records.
+Date: 2026-12-13, rebuilt after the sandbox, deploy drill, pricing and unit economics work. In this last rebuild the checks re-run were: build lint, evidence check, overflow at 1920x1136, PDF page counts, and a visual pass over all 9 slides in both the deck PDF and a LibreOffice render of the PPTX. Other rows below are from the earlier rebuild the same day. Scope: the presentation files under `presentation/`, built from `source/`. This report says nothing about the quality of the product beyond what `requirements-matrix.md` records.
 
 ## Checks performed
 
@@ -9,7 +9,7 @@ Date: 2026-12-12. Scope: the presentation files under `presentation/`, built fro
 | Section order (Product, Architecture and AI process, one demo, Infrastructure and load) | slide list in `source/deck_content.py` | Pass |
 | Time budget | `build.py` sums per-slide seconds and fails above 420 s | 6:25 planned. Not rehearsed by people |
 | One feature demo only | slide 7 is the only demo slide | Pass |
-| Claims have sources | `source/evidence.py` fails on a slide ID without a row or a missing file | Pass, 38 rows. The check proves a source exists, not that each sentence matches it; that was a manual reading |
+| Claims have sources | `source/evidence.py` fails on a slide ID without a row or a missing file | Pass, 40 rows. The check proves a source exists, not that each sentence matches it; that was a manual reading |
 | HTML overflow and clipping | `shots.mjs` at 1920x1136, 1920x1080, 1366x768, 1280x720, 2560x1440 | Pass, no overflow reported |
 | Keyboard, reduced motion, offline | Playwright from `file://` with the network off: ArrowRight, PageDown, ArrowLeft, End, Home | Pass: navigation works, 0 running animations with reduced motion, 0 network requests, 0 script errors |
 | Deck PDF | Playwright print, every page rendered with PyMuPDF and viewed | Pass, 9 pages |

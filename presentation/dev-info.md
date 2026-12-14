@@ -1,12 +1,12 @@
 # Turaq: development summary
 
-Part 2 of the rubric, 40%. State of main on 2026-12-12. Not part of the 7 minute talk.
+Part 2 of the rubric, 40%. State on 2026-12-13. Not part of the 7 minute talk.
 
 ## Application architecture
 
 ![Application architecture](assets/diagrams/app.png)
 
-React 19 web app in Russian, Kazakh and English; FastAPI; PostgreSQL 17 behind PgBouncer. No cache or queue service. Price alerts go through an outbox table. The product has no AI feature.
+React 19 web app in Russian, Kazakh and English; FastAPI; PostgreSQL 17 behind PgBouncer. No cache or message broker. Price alerts go into an outbox table that a separate worker process delivers. The product has no AI feature.
 
 ## The four pillars
 
@@ -19,14 +19,15 @@ React 19 web app in Russian, Kazakh and English; FastAPI; PostgreSQL 17 behind P
 
 ## How the repository was actually built
 
-Interactive Claude Code sessions, each following labelled Issue, branch, proof, pull request. The orchestrator did not build it. 39 Issues, all labelled; 35 merged pull requests, each naming an Issue. All 101 commits on main come from one GitHub account.
+Interactive Claude Code sessions, each following labelled Issue, branch, proof, pull request. The orchestrator did not build it. 48 Issues, all labelled; 44 merged pull requests, each naming an Issue. Every commit on main comes from one GitHub account.
 
-| Tests on main | Count |
+| Tests | Count |
 |---|---|
-| Backend | 66 |
-| Orchestrator | 60 |
-| Web unit | 24 |
-| Browser end to end | 7 |
+| Backend | 114 |
+| Orchestrator | 72 |
+| Web unit | 31 |
+| Browser end to end | 10 |
+| On-call helper | 12 |
 
 ## Orchestrator
 
@@ -36,17 +37,17 @@ Interactive Claude Code sessions, each following labelled Issue, branch, proof, 
 |---|---|
 | Durable run state and trace | JSON per run in `docs/agents/runs/`; 1 real run |
 | Budgets | 3 USD per run, per-node turn and cost caps, at most 2 QA retries |
-| Isolation | Own git worktree and branch; never pushes to main. It is not a sandbox: open High risk in the security audit |
-| Deploy step | Opens a pull request only. Nothing is deployed. Its default base branch is stale |
+| Isolation | Model calls and QA run in a container: no capabilities, read-only filesystem, only the worktree mounted, no network except the Anthropic API for model calls. Escape attempts were blocked (`docs/security/evidence/sandbox-check.json`) |
+| Deploy and promote | DEV rollout with migration, smoke check and automatic rollback, then a pull request. PROD promotion of the same images after human approval. Drilled by hand on the local cluster: 64 s rollout, broken commit rolled back. PROD promotion tested with fakes only |
 | Cost per feature | No figure: no run has completed |
 
-The one real run (2026-12-11, issue #35) stopped at intake because the headless login had expired: 0.00 USD, no branch, no pull request.
+The one real run (2026-12-11, issue #35, before the sandbox) stopped at intake because the headless login had expired: 0.00 USD, no branch, no pull request. No model has run through the current version.
 
 ## Phone to DEV
 
-A Telegram text bot puts the message into the orchestrator. It is tested against fakes only. There is no bot token, no voice input, no DEV domain, no run log, no `phone-triggered` result and no chat screenshot. This requirement is not met.
+A Telegram bot puts a text or voice message into the orchestrator (voice through Whisper when a speech key is set), reports each stage, returns the Issue, pull request, tests, cost and DEV address, and accepts `/approve`. It is tested against fakes only. There is no bot token, no public DEV domain, no run log, no `phone-triggered` result and no chat screenshot. This requirement is not met.
 
-Production alerts reach a mock phone service in a drill (110 s). The on-call helper is read-only and rule-based: it collects logs, metrics, traces and recent commits. No language model has been run in it.
+Alerts reach a mock phone service in a drill (110 s). The on-call helper is read-only and rule-based: logs, metrics, traces, rollouts, and the commit and changed files recorded at deploy; its message names the suspected cause, the failing endpoint and that commit. No language model has been run in it.
 
 ## External APIs
 
@@ -55,8 +56,9 @@ Production alerts reach a mock phone service in a drill (110 s). The on-call hel
 | Nominatim | Address to coordinates | 4 to 8 s timeouts, 3 attempts with jitter, breaker after 5 failures for 30 s |
 | Overpass | Nearby places | Same client |
 | Telegram Bot API | Notifications to renters and listers | Same client; webhook secret check; idempotency key per notification; English text only |
+| Google OAuth 2.0 | Sign-in (code flow with PKCE, verified ID token) | Same client; shown only when a client id is configured |
 
-Tests use fixtures and fakes. No live call is recorded.
+Three providers: OpenStreetMap, Telegram, Google. Tests use fixtures and fakes. Live on 2026-12-13: Nominatim answered; Overpass returned 502 and the app degraded. Telegram and Google have never run live.
 
 ## Skills
 
@@ -86,4 +88,4 @@ Browser users ran at the 5K tier only (2 Chromium users): LCP p95 896 ms, INP p9
 
 ## Security
 
-One AI-run audit (issue #66): 9 findings fixed at once (3 High, 6 Medium), then 9 more the same day. Open: 1 High (the orchestrator is not a sandbox); a few Medium and Low items partly fixed or accepted. No subagent probes every pull request.
+One AI-run audit (issue #66): 9 findings fixed at once (3 High, 6 Medium), then 9 more the same day. Its open High finding, the unsandboxed orchestrator, is closed for model calls and QA since 2026-12-13 with a Medium residual risk. A few Medium and Low items are partly fixed or accepted. No subagent probes every pull request.

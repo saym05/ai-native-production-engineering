@@ -8,13 +8,13 @@ Names are not known to the repository. Put them into `TEAM` in `presentation/sou
 |---|---|---|---|
 | 0:00 to 0:10 | 1. Turaq (title) | Product & Growth | name: fill in |
 | 0:10 to 0:50 | 2. The listed rent is not what a renter pays | Product & Growth | name: fill in |
-| 0:50 to 1:45 | 3. Validation: documents are ready, interviews are not done | Product & Growth | name: fill in |
+| 0:50 to 1:45 | 3. Validation: the cost is modelled, the demand is not tested | Product & Growth | name: fill in |
 | 1:45 to 2:25 | 4. Application architecture | Full-Stack & API | name: fill in |
 | 2:25 to 3:10 | 5. How every change was built | AI & Agent Systems | name: fill in |
-| 3:10 to 3:45 | 6. Orchestrator: coded and tested, not yet run for real | AI & Agent Systems | name: fill in |
+| 3:10 to 3:45 | 6. Orchestrator: sandboxed, not yet run with a real model | AI & Agent Systems | name: fill in |
 | 3:45 to 4:45 | 7. Demo: compare flats by what they cost | Full-Stack & API | name: fill in |
 | 4:45 to 5:25 | 8. Production-shaped on one laptop, not in the cloud | Platform, SRE & Load | name: fill in |
-| 5:25 to 6:25 | 9. Load test: errors under 1%, latency fails from 50K | Platform, SRE & Load | name: fill in |
+| 5:25 to 6:25 | 9. Load test: passes to 10K, unstable at 25K, fails from 50K | Platform, SRE & Load | name: fill in |
 
 | Role | Speaker | Talk time |
 |---|---|---|

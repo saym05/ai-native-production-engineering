@@ -1,6 +1,6 @@
 # Missing materials
 
-What the repository cannot supply. Each item needs a person, money or an account. Updated 2026-12-12.
+What the repository cannot supply. Each item needs a person, money or an account. Updated 2026-12-13.
 
 ## Fill in before the defense
 
@@ -10,7 +10,7 @@ What the repository cannot supply. Each item needs a person, money or an account
 | Name, role AI & Agent Systems | same | team |
 | Name, role Full-Stack & API | same | team |
 | Name, role Platform, SRE & Load | same | team |
-| What each person did, with their own commits, Issues or reviews | Q&A preparation; all 101 commits on main come from one account | each member |
+| What each person did, with their own commits, Issues or reviews | Q&A preparation; all commits on main come from one GitHub account | each member |
 
 The name fields are also editable text boxes on slide 1 of the PPTX (named `Team name - <role>`), but the HTML and PDF are built from `TEAM`.
 
@@ -19,6 +19,7 @@ The name fields are also editable text boxes on slide 1 of the PPTX (named `Team
 | Item | Why it matters | Who |
 |---|---|---|
 | Make the GitHub repository public | The brief requires a public URL | owner |
+| Decide whether old commits may publish a personal email address and local paths | Publication cannot be undone | owner |
 | Decide about old commits that contain local file paths with a Windows username (PRs #44 and #59) | They become public with the repository; rewriting history breaks commit references | owner |
 | Upload the `.txt` file with the repository URL to Moodle | Comments are not accepted | team |
 | Close or explain the open Issues | The grader reads Issues and PRs | team |

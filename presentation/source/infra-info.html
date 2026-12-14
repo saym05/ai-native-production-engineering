@@ -6,7 +6,7 @@ th,td{border-bottom:1px solid #e0e3e8;padding:3pt 5pt;text-align:left;vertical-a
 th{border-bottom:1.5px solid #15171c;font-weight:600}code{font-size:8.5pt}img{display:block;max-width:100%;margin:4pt 0 2pt;border:1px solid #d6dae1;break-inside:avoid}
 h2,h3{break-after:avoid}h3{font-size:10.5pt;margin:8pt 0 2pt}ul{margin:3pt 0;padding-left:14pt}
 em{color:#4a505c;font-size:8.5pt;font-style:normal}</style><h1>Turaq: infrastructure summary</h1>
-<p>Part 3 of the rubric, 30%. State of main on 2026-12-12. Not part of the 7 minute talk.</p>
+<p>Part 3 of the rubric, 30%. State on 2026-12-13. Not part of the 7 minute talk.</p>
 <p>Everything runs on one Windows laptop in a kind cluster. There is no domain, public certificate or cloud account, and nothing has been bought.</p>
 <p><img alt="Infrastructure diagram: built parts and parts that do not exist" src="../assets/diagrams/infra.png" /></p>
 <h2>Running locally</h2>
@@ -46,12 +46,13 @@ em{color:#4a505c;font-size:8.5pt;font-style:normal}</style><h1>Turaq: infrastruc
 </tr>
 <tr>
 <td>Alerts</td>
-<td>4 Prometheus rules, Alertmanager, read-only on-call helper</td>
+<td>4 Prometheus rules, Alertmanager, read-only on-call helper whose message names cause, endpoint and deployed commit</td>
 <td>Mock phone, not Telegram; one rule fired on purpose</td>
 </tr>
 </tbody>
 </table>
 <h2>Dashboards under load</h2>
+<p>A later run on the final code with browser users at every tier is contaminated by the load generator (host CPU 97% at 1K); a 25K check without browsers gave p95 2.3 s and 1.6% errors. Both are in <code>docs/load-testing/REPORT.md</code>.</p>
 <p><img alt="Grafana panels over the seven final load runs: request rate, p95 latency, 5xx share, database pool" src="../assets/screens/grafana-final-run.png" />
 <em>Grafana Explore with the dashboard queries, namespace turaq-dev, 2026-12-12 14:52 to 15:12 UTC. Rate, errors, duration and database pool. A USE dashboard for the node does not exist.</em></p>
 <h2>Drills</h2>
@@ -78,6 +79,10 @@ em{color:#4a505c;font-size:8.5pt;font-style:normal}</style><h1>Turaq: infrastruc
 <tr>
 <td>API down alert</td>
 <td>Message on the mock phone 110 s after the outage started</td>
+</tr>
+<tr>
+<td>Deploy a broken release</td>
+<td>Readiness failed, previous images restored; the healthy rollout took 64 s</td>
 </tr>
 </tbody>
 </table>
@@ -108,9 +113,9 @@ em{color:#4a505c;font-size:8.5pt;font-style:normal}</style><h1>Turaq: infrastruc
 <td>Cloud account and budget</td>
 </tr>
 <tr>
-<td>Managed database, Redis or queue</td>
-<td>Not done</td>
-<td>Budget; a queue also needs a design change</td>
+<td>Managed database, Redis</td>
+<td>Not done; an outbox worker delivers alerts without a broker</td>
+<td>Budget</td>
 </tr>
 <tr>
 <td>Secrets manager, GitHub OIDC</td>
@@ -118,8 +123,8 @@ em{color:#4a505c;font-size:8.5pt;font-style:normal}</style><h1>Turaq: infrastruc
 <td>Cloud account</td>
 </tr>
 <tr>
-<td>Zero-downtime deploy with automatic rollback</td>
-<td>Rolling updates only</td>
+<td>Zero-downtime CI/CD with automatic rollback</td>
+<td>The orchestrator's deployer rolls back on the local cluster; CI does not deploy</td>
 <td>A real environment</td>
 </tr>
 <tr>
@@ -130,4 +135,4 @@ em{color:#4a505c;font-size:8.5pt;font-style:normal}</style><h1>Turaq: infrastruc
 </tbody>
 </table>
 <h2>Cost</h2>
-<p>Spent: 0. Estimate for the planned AWS setup in eu-central-1: about 223 USD per month idle and about 0.40 USD per hour at peak, from list prices. Detail and spot options: <code>docs/infra/finops.md</code>.</p>
+<p>Spent: 0. A <code>.kz</code> name must point at servers in Kazakhstan, so the public plan is Yandex Cloud Kazakhstan: about 125,600 ₸ (268 USD) a month from published prices. The AWS Terraform (about 223 USD a month in eu-central-1) could not serve a <code>.kz</code> domain and has not been ported. Activation checklist: <code>docs/infra/finops.md</code>.</p>
