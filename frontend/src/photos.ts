@@ -42,13 +42,12 @@ function pick(list: Photo[], n: number): Photo {
 const SETS = [LIVING, BEDROOMS, KITCHENS, BUILDINGS];
 
 /**
- * The same listing always gets the same pictures. Stepping by 5 through the twelve covers keeps
- * listings whose ids are close from sharing one; the rest of the set adds the other three rooms.
+ * The same listing always gets the same pictures. The shift by id / 4 keeps every fourth id (one
+ * district in the demo data) from landing on the same room; the set adds the other three rooms.
  */
 export function photosFor(id: number): Photo[] {
-  const slot = (id * 5) % 12;
-  const set = slot % SETS.length;
-  const variant = Math.floor(slot / SETS.length);
+  const set = (id + Math.floor(id / 4)) % SETS.length;
+  const variant = id % 3;
   const at = (i: number) => pick(SETS[i % SETS.length] ?? LIVING, variant);
   return [at(set), at(set + 1), at(set + 2), at(set + 3)];
 }

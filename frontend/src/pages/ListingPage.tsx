@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { api, fetchSlots, type Listing, type Nearby, type Slot } from "../api/client";
 import { useAuth } from "../auth";
 import { CostBreakdown } from "../components/CostBreakdown";
@@ -93,6 +93,8 @@ function AlertButton({ listingId }: { listingId: number }) {
 export function ListingPage() {
   const { id } = useParams();
   const listingId = Number(id);
+  const state = useLocation().state as { from?: string } | null;
+  const backTo = `/${state?.from ?? ""}`;
   const { user } = useAuth();
   const { lang, t } = useI18n();
   const [listing, setListing] = useState<Listing | null | "missing" | "failed">(null);
@@ -190,17 +192,30 @@ export function ListingPage() {
   return (
     <article className="detail">
       <p>
-        <Link to="/">{t("common.back")}</Link>
+        <Link to={backTo}>{t("common.back")}</Link>
       </p>
       <h1>{listing.title}</h1>
       <p className="meta">
-        {[cityName(listing.city, t), listing.district, listing.address].filter(Boolean).join(", ")}{" "}
-        · {formatRooms(listing.rooms, lang)}
-        {listing.area_m2 !== null ? ` · ${listing.area_m2} m²` : ""}
-        {listing.available_from
-          ? ` · ${t("listing.availableFrom", { date: formatDate(listing.available_from, lang) })}`
-          : ""}
+        {[cityName(listing.city, t), listing.district, listing.address].filter(Boolean).join(", ")}
       </p>
+      <dl className="facts">
+        <div>
+          <dt>{t("search.rooms")}</dt>
+          <dd>{formatRooms(listing.rooms, lang)}</dd>
+        </div>
+        {listing.area_m2 !== null ? (
+          <div>
+            <dt>{t("detail.area")}</dt>
+            <dd>{listing.area_m2} m²</dd>
+          </div>
+        ) : null}
+        {listing.available_from ? (
+          <div>
+            <dt>{t("detail.from")}</dt>
+            <dd>{formatDate(listing.available_from, lang)}</dd>
+          </div>
+        ) : null}
+      </dl>
       {archived ? <p className="flag">{t("detail.archived")}</p> : null}
 
       <Gallery listingId={listing.id} />
@@ -262,7 +277,7 @@ export function ListingPage() {
           </section>
         </div>
       </div>
-      {archived ? null : (
+      {archived || !Array.isArray(slots) || slots.length === 0 ? null : (
         <div className="book-bar">
           <p>
             <span>{t("cost.total")}</span>

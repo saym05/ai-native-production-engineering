@@ -66,7 +66,9 @@ export function PriceInsightView({ insight }: { insight: PriceInsight }) {
       <p>
         {percentile === null
           ? t("insight.noPercentile")
-          : t("insight.percentile", { pct: percentile })}
+          : percentile === 0
+              ? t("insight.cheapest")
+              : t("insight.percentile", { pct: percentile })}
       </p>
       <p className="muted">{t("insight.note")}</p>
       {insight.dynamic ? <DynamicRentView dynamic={insight.dynamic} /> : null}

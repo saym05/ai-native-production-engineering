@@ -22,8 +22,8 @@ export function Districts({ listings }: { listings: Listing[] }) {
   const top = [...groups.values()].sort((a, b) => b.ids.length - a.ids.length).slice(0, 3);
   if (top.length < 2) return null;
   return (
-    <section className="home-section" aria-labelledby="districts-title">
-      <h2 id="districts-title">{t("home.districts.title")}</h2>
+    <section className="home-section">
+      <h2>{t("home.districts.title")}</h2>
       <ul className="districts">
         {top.map((d, i) => {
           const picture = buildingPhoto(i);

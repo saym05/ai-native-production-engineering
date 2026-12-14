@@ -94,7 +94,7 @@ export function SearchPage() {
     <>
       <div className={home ? "hero" : "page-head"}>
         <div className="hero-copy">
-          <h1>{t("search.title")}</h1>
+          <h1>{t(home ? "home.title" : "search.title")}</h1>
           <p className="lead">{t("search.lead")}</p>
         </div>
         {home ? (
@@ -179,7 +179,7 @@ export function SearchPage() {
             setMoreFilters((open) => !open);
           }}
         >
-          {t("search.more")}
+          {t(moreFilters ? "search.fewer" : "search.more")}
         </button>
         <button type="submit">{t("search.submit")}</button>
       </form>
