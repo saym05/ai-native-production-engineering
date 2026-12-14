@@ -2,17 +2,12 @@ import { ViewTransition } from "react";
 import { Link, useLocation } from "react-router-dom";
 import type { Listing } from "../api/client";
 import { formatDate, formatRooms } from "../format";
-import { useI18n, type Translate } from "../i18n/i18n";
+import { useI18n } from "../i18n/i18n";
+import { cityName, districtName, useLocations } from "../locations";
 import { at, reveal } from "../motion/reveal";
 import { photosFor } from "../photos";
 import { CostBreakdown } from "./CostBreakdown";
 import { Icon } from "./icons";
-
-export function cityName(city: string, t: Translate): string {
-  if (city === "Almaty") return t("city.Almaty");
-  if (city === "Astana") return t("city.Astana");
-  return city;
-}
 
 export function ListingCard({
   listing,
@@ -25,7 +20,11 @@ export function ListingCard({
 }) {
   const { lang, t } = useI18n();
   const { search } = useLocation();
-  const place = [cityName(listing.city, t), listing.district]
+  const cities = useLocations();
+  const place = [
+    cityName(cities, listing.city, lang),
+    listing.district && districtName(cities, listing.city, listing.district, lang),
+  ]
     .filter(Boolean)
     .join(", ");
   const cover = photosFor(listing.id)[0];

@@ -13,6 +13,7 @@ from pydantic import (
 
 from app.escrow import DepositAction
 from app.lifecycle import BookingAction
+from app.locations import AreaKind, area_key, find_city
 from app.models import BookingStatus, DepositState, ListingStatus, Role, Side
 
 KZT = Annotated[int, Field(ge=0, le=100_000_000, description="Amount in Kazakhstani tenge")]
@@ -20,6 +21,20 @@ KZT = Annotated[int, Field(ge=0, le=100_000_000, description="Amount in Kazakhst
 
 class Problem(BaseModel):
     detail: str
+
+
+class AreaOut(BaseModel):
+    key: str
+    ru: str
+    kk: str
+
+
+class CityOut(BaseModel):
+    key: str = Field(description="Also the English name, and the value stored on listings")
+    ru: str
+    kk: str
+    area_kind: AreaKind = Field(description="district: administrative; area: a local neighbourhood")
+    areas: list[AreaOut]
 
 
 class RegisterIn(BaseModel):
@@ -70,6 +85,21 @@ class ListingIn(BaseModel):
     deposit_kzt: KZT = 0
     commission_pct: float = Field(default=0, ge=0, le=100)
     available_from: date | None = None
+
+    @field_validator("city")
+    @classmethod
+    def known_city(cls, value: str) -> str:
+        city = find_city(value)
+        if city is None:
+            raise ValueError("Turaq does not cover this city yet")
+        return city.key
+
+    @model_validator(mode="after")
+    def known_district(self) -> "ListingIn":
+        city = find_city(self.city)
+        if city and self.district:
+            self.district = area_key(city, self.district)
+        return self
 
 
 class ListingPatch(BaseModel):

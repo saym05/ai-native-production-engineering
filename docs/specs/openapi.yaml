@@ -1204,6 +1204,22 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/locations:
+    get:
+      tags:
+      - locations
+      summary: List Locations
+      operationId: listLocations
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/CityOut'
+                type: array
+                title: Response Listlocations
   /api/v1/telegram/webhook:
     post:
       tags:
@@ -1354,6 +1370,23 @@ components:
       - listing_id
       - created_at
       title: AlertOut
+    AreaOut:
+      properties:
+        key:
+          type: string
+          title: Key
+        ru:
+          type: string
+          title: Ru
+        kk:
+          type: string
+          title: Kk
+      type: object
+      required:
+      - key
+      - ru
+      - kk
+      title: AreaOut
     AuthProvidersOut:
       properties:
         google:
@@ -1426,6 +1459,38 @@ components:
       - completed
       - no_show
       title: BookingStatus
+    CityOut:
+      properties:
+        key:
+          type: string
+          title: Key
+          description: Also the English name, and the value stored on listings
+        ru:
+          type: string
+          title: Ru
+        kk:
+          type: string
+          title: Kk
+        area_kind:
+          type: string
+          enum:
+          - district
+          - area
+          title: Area Kind
+          description: 'district: administrative; area: a local neighbourhood'
+        areas:
+          items:
+            $ref: '#/components/schemas/AreaOut'
+          type: array
+          title: Areas
+      type: object
+      required:
+      - key
+      - ru
+      - kk
+      - area_kind
+      - areas
+      title: CityOut
     CostBreakdown:
       properties:
         rent_kzt:

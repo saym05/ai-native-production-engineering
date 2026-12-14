@@ -121,6 +121,8 @@ test("search and navigation work with the keyboard only", async ({ page }) => {
   await page.getByLabel("District").focus();
   await page.keyboard.type(data.district);
   await page.keyboard.press("Enter");
+  // The home page can show the same count, so wait until the results page has replaced it.
+  await expect(page.getByRole("heading", { level: 1, name: "Find a long‑term rental" })).toBeVisible();
   await expect(page.getByText("3 listings found")).toBeVisible();
 
   const first = page.getByRole("article").first().getByRole("link");

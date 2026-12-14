@@ -14,6 +14,7 @@ from app.costs import monthly_cost
 from app.insight import MIN_SAMPLE, price_insight
 from app.integrations import geo
 from app.integrations.resilience import ExternalUnavailable
+from app.locations import area_key, find_city
 from app.models import (
     Booking,
     BookingStatus,
@@ -137,10 +138,12 @@ def search(
     page_size: Annotated[int, Query(ge=1, le=50)] = 20,
 ) -> ListingPage:
     q: Select[tuple[Listing]] = select(Listing).where(Listing.status == ListingStatus.active)
+    known = find_city(city) if city else None
     if city:
-        q = q.where(func.lower(Listing.city) == city.lower())
+        q = q.where(func.lower(Listing.city) == (known.key if known else city).lower())
     if district:
-        q = q.where(func.lower(Listing.district) == district.lower())
+        wanted = area_key(known, district) if known else district
+        q = q.where(func.lower(Listing.district) == wanted.lower())
     if min_total is not None:
         q = q.where(Listing.monthly_total_kzt >= min_total)
     if max_total is not None:

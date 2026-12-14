@@ -6,6 +6,7 @@ import { AuthProvider } from "./auth";
 import { captureUtm, trackLanding } from "./funnel";
 import { consumeGoogleRedirect } from "./google";
 import { I18nProvider } from "./i18n/i18n";
+import { loadLocations } from "./locations";
 import "./styles.css";
 import "./motion/motion.css";
 
@@ -16,6 +17,7 @@ if (root === null) throw new Error("#root element missing");
 consumeGoogleRedirect();
 captureUtm();
 trackLanding();
+loadLocations();
 
 createRoot(root).render(
   <StrictMode>

@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { api, fetchSlots, type Listing, type ListingIn, type Slot } from "../api/client";
 import { useAuth } from "../auth";
 import { CostBreakdown } from "../components/CostBreakdown";
+import { PlaceFields } from "../components/PlaceFields";
 import { SlotList } from "../components/SlotList";
 import { ErrorState, Skeleton, usePageTitle } from "../components/states";
 import { apiError, invalidField } from "../i18n/errors";
@@ -169,17 +170,7 @@ export function NewListingPage() {
           {t("form.title")}
           <input name="title" required minLength={3} maxLength={140} />
         </label>
-        <label>
-          {t("form.city")}
-          <select name="city" required defaultValue="Almaty">
-            <option value="Almaty">{t("city.Almaty")}</option>
-            <option value="Astana">{t("city.Astana")}</option>
-          </select>
-        </label>
-        <label>
-          {t("form.district")}
-          <input name="district" maxLength={80} />
-        </label>
+        <PlaceFields />
         <label>
           {t("form.address")}
           <input name="address" required minLength={3} maxLength={200} />

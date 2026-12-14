@@ -687,19 +687,11 @@ button:disabled {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  /* Gaps, not dots: seven cities wrap, and a dot would open the next line. */
+  column-gap: var(--space-4);
   margin: 0 0 var(--space-5);
   padding: 0;
   list-style: none;
-}
-.hero-intro li + li::before {
-  content: "";
-  display: inline-block;
-  width: 3px;
-  height: 3px;
-  margin-inline: var(--space-3);
-  border-radius: 50%;
-  background: currentColor;
-  vertical-align: middle;
 }
 .hero-intro li a {
   display: inline-flex;

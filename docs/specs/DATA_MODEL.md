@@ -16,6 +16,8 @@ Version 0.2, 2026-12-12. Source of truth: `backend/app/models.py` and Alembic mi
 | notifications | user_id, kind, payload, idempotency_key, sent_at, attempts, next_attempt_at | idempotency_key unique; at most 5 delivery attempts, with exponential backoff |
 | funnel_counts | day, event, source, medium, campaign, count | primary key on the first five; aggregate counters only, no visitor, user or listing id |
 
+`city` is one of the keys in `backend/app/locations.py` (checked on create). `district` is the key of a known district or local area of that city, or the lister's own text. Sources for the names are listed in that module.
+
 Indexes: `ix_listings_search (city, status, monthly_total_kzt)` for the main search; `ix_listings_geo (lat, lng)` for the bounding-box prefilter.
 
 Migrations are forward-only and run as a pre-deploy job (`alembic upgrade head`).
