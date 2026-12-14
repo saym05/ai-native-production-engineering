@@ -22,9 +22,9 @@ An agent ran the four gstack reviews, and they moved our headline from price ale
 
 ## Slide 4. Application architecture
 
-1:45 to 2:25 (40 s), Full-Stack & API. 100 words.
+1:45 to 2:25 (40 s), Full-Stack & API. 101 words.
 
-The browser loads a React app in Russian, Kazakh or English and calls a FastAPI service through ingress. The types in the web client are generated from the OpenAPI 3.1 contract, and CI fails if either drifts. The API reaches PostgreSQL through PgBouncer. A unique index allows one confirmed booking per slot. Viewings then get reviews from both sides, a sandbox deposit that moves no money, and a price comparison with similar listings. Calls to OpenStreetMap, Telegram and Google go through one client with timeouts, retries and a circuit breaker. They are tested against fakes. Live, only geocoding has worked.
+The browser loads a React app in Russian, Kazakh or English and calls a FastAPI service through ingress. The types in the web client are generated from the OpenAPI 3.1 contract, and CI fails if either drifts. The API reaches PostgreSQL through PgBouncer. A unique index allows one confirmed booking per slot. Viewings then get reviews from both sides, a sandbox deposit that moves no money, and a price comparison with similar listings. Calls to OpenStreetMap, Telegram, Google and OpenAI go through one client with timeouts, retries and a circuit breaker. They are tested against fakes. Live, only geocoding has worked.
 
 ## Slide 5. How every change was built
 

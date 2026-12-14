@@ -33,6 +33,14 @@ test("capture the main screens", async ({ browser, playwright, baseURL }) => {
     await prepare(page, lang, token[who]);
     await page.goto(path);
     await settled(page);
+    // A full-page capture can run before a large photograph is decoded and show it blank.
+    await page.evaluate(async () => {
+      for (const image of document.images) {
+        image.loading = "eager";
+        image.decoding = "sync";
+        await image.decode().catch(() => {});
+      }
+    });
     await page.screenshot({ path: `${OUT}/${name}-${size}-${lang}.png`, fullPage: true });
     await context.close();
   }

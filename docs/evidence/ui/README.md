@@ -1,11 +1,12 @@
 # UI evidence (issue #47)
 
-Captured on 2026-12-12 from the real app: production build served by `vite preview`, the FastAPI
+Captured on 2026-12-14 from the real app: production build served by `vite preview`, the FastAPI
 backend and PostgreSQL 17 on one Windows 11 developer machine, Playwright 1.66.0 Chromium.
 External APIs were disabled, so "nearby places" shows its unavailable state.
 
 **All listings and people on these screens are demo data**, created by `frontend/e2e/seed.ts`; the
-banner and the titles say so. Russian and Kazakh text still needs native-speaker review.
+banner and the titles say so. The photographs are licensed stock images, not of any listed flat.
+The PNG files are reduced to 256 colours to keep the repository small. Russian and Kazakh text still needs native-speaker review.
 
 ## Accessibility result
 

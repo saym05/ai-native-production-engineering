@@ -9,7 +9,7 @@ One feature: compare flats by what they cost. 60 seconds on slide 7. All listing
 3. Do not pass `-SeedDemo` again on the same database. A second seed duplicates every card. After the first time use `.\start-turaq.ps1`.
 4. Open http://localhost:5173, switch the language to English, stay signed out.
 5. Rehearse the search once. With one seed on an empty database it returns exactly three cards. An older database returns more; the three below still appear.
-6. Zoom the browser so all three cards are visible on the projector. Close chat and mail windows.
+6. Set the browser zoom to 80% (Ctrl and minus, twice). Cards now start with a photograph, so after Search scroll down until the three cards fill the screen. The photographs are illustrative, not of these flats. Close chat and mail windows.
 
 ## The 60 seconds
 
@@ -21,7 +21,7 @@ One feature: compare flats by what they cost. 60 seconds on slide 7. All listing
 | 0:40 | Point at its move-in line | "Rent 225 000, but 562 500 on the first day: month, deposit and commission." |
 | 0:52 | Stop | "That is the feature. Everything else exists to keep these numbers honest." |
 
-Expected numbers: totals 190 000, 225 000 plus utilities, 310 000; move-in 437 500, 562 500, 737 500 KZT.
+Expected numbers, first to third card: totals 190 000, 220 000, 225 000 plus utilities; move-in 437 500, 512 500, 562 500 KZT.
 
 Do not open sign-up, booking or the lister form. The brief asks for one feature.
 
@@ -33,7 +33,7 @@ Do not open sign-up, booking or the lister form. The brief asks for one feature.
 | Wrong or extra cards | Use the screenshot; do not debug on stage | 10 s |
 | Laptop or projector fails | Present `final_presentation.pdf` from another laptop; slide 7 has the screenshot | |
 
-Say plainly that you are showing a screenshot taken on 2026-12-12 from the local app with invented data.
+Say plainly that you are showing a screenshot taken on 2026-12-14 from the local app with invented data.
 
 ## After
 

@@ -13,6 +13,10 @@ If PowerShell refuses to run a script, start it as `powershell -ExecutionPolicy 
 
 Use `-SeedDemo` once. Demo listings are invented and their titles start with "DEMO".
 
+## AI rental advisor (optional, paid)
+
+The advisor on a listing page is off by default. To turn it on, set your own OpenAI key in the same PowerShell window before starting (stop the app first if it is running): `$env:TURAQ_OPENAI_API_KEY = "your-key"`. Each question is then a paid call. Never write the key into a file in the repository. It has not been run against the real API yet.
+
 ## Whole app in Docker
 
 ```powershell
