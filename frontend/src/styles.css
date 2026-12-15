@@ -1846,6 +1846,10 @@ button.shot-button:focus-visible {
   .facts .fact-total {
     grid-column: 1 / -1;
   }
+  /* The date is long: left alone on its row, it takes the whole row. */
+  .facts > div:last-child:nth-child(even) {
+    grid-column: 1 / -1;
+  }
   .facts > div:nth-child(2n) {
     border-inline-start: 0;
     padding-inline-start: 0;
