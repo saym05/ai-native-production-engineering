@@ -87,6 +87,42 @@ spec:
                   name: turaq-secrets
                   key: google-client-secret
                   optional: true
+            - name: TURAQ_SMTP_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: turaq-secrets
+                  key: smtp-host
+                  optional: true
+            - name: TURAQ_SMTP_PORT
+              valueFrom:
+                secretKeyRef:
+                  name: turaq-secrets
+                  key: smtp-port
+                  optional: true
+            - name: TURAQ_SMTP_SECURITY
+              valueFrom:
+                secretKeyRef:
+                  name: turaq-secrets
+                  key: smtp-security
+                  optional: true
+            - name: TURAQ_SMTP_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: turaq-secrets
+                  key: smtp-username
+                  optional: true
+            - name: TURAQ_SMTP_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: turaq-secrets
+                  key: smtp-password
+                  optional: true
+            - name: TURAQ_MAIL_FROM
+              valueFrom:
+                secretKeyRef:
+                  name: turaq-secrets
+                  key: mail-from
+                  optional: true
             - name: TURAQ_PUBLIC_URL
               valueFrom:
                 secretKeyRef:

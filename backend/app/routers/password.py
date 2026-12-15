@@ -18,6 +18,7 @@ from app.config import get_settings
 from app.db import get_engine
 from app.funnel import RateLimiter
 from app.integrations import mail
+from app.mail_templates import reset_mail
 from app.models import PasswordReset, User
 from app.schemas import PasswordResetConfirmIn, PasswordResetRequestIn, Problem
 from app.security import DB, hash_password
@@ -27,26 +28,6 @@ router = APIRouter(prefix="/api/v1/auth/password-reset", tags=["auth"])
 
 LINKS_PER_ACCOUNT_HOUR = 3
 limiter = RateLimiter(per_minute=30)
-
-MAIL = {
-    "ru": (
-        "Turaq: новый пароль",
-        "Чтобы задать новый пароль, откройте ссылку:\n\n{link}\n\n"
-        "Она действует {minutes} минут и только один раз. Если вы не просили менять пароль, "
-        "ничего делать не нужно.\n",
-    ),
-    "kk": (
-        "Turaq: жаңа құпия сөз",
-        "Жаңа құпия сөз орнату үшін сілтемені ашыңыз:\n\n{link}\n\n"
-        "Ол {minutes} минут бойы және бір рет қана жұмыс істейді. Құпия сөзді өзгертуді "
-        "сұрамаған болсаңыз, ештеңе істеудің қажеті жоқ.\n",
-    ),
-    "en": (
-        "Turaq: a new password",
-        "Open this link to set a new password:\n\n{link}\n\n"
-        "It works once, for {minutes} minutes. If you did not ask for this, you can ignore it.\n",
-    ),
-}
 
 
 def _digest(token: str) -> str:
@@ -87,11 +68,12 @@ def send_link(email: str, lang: str) -> None:
         )
         user_id = user.id
         db.commit()
-    subject, body = MAIL[lang]
+    site = s.public_url.rstrip("/")
     # In the fragment, which browsers never send to a server or in a Referer header.
-    link = f"{s.public_url.rstrip('/')}/reset-password#token={token}"
+    link = f"{site}/reset-password#token={token}"
+    subject, text, html = reset_mail(lang, link, s.password_reset_minutes, site)
     try:
-        mail.send(email, subject, body.format(link=link, minutes=s.password_reset_minutes))
+        mail.send(email, subject, text, html)
     except mail.MailUnavailable as exc:
         log.warning("reset mail for user %d not sent: %s", user_id, exc)
 
