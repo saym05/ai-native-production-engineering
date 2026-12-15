@@ -18,7 +18,7 @@ One Windows 11 laptop, the app running locally. All listings are invented.
 | Summaries | product 3, development 3, infrastructure 2 pages |
 | PPTX validity and rendering | `validate.py` passed; LibreOffice render, all 9 slides viewed |
 
-Not re-run for this rebuild: the pattern scan of PDF text, PDF metadata and PPTX XML for personal data (only text files were searched). The design review of the client changes was done by the agent that wrote them; Gstack design review was not run.
+Not re-run for this rebuild: the pattern scan of PDF text, PDF metadata and PPTX XML for personal data (only text files were searched). The design review of the client changes was done by the agent that wrote them. Gstack design review was run afterwards and its four fixes are in `docs/product/design-audit-2026-12-15.md`; the deck screenshots were taken before those fixes.
 
 The sections below are from 2026-12-13.
 

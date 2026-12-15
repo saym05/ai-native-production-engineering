@@ -591,9 +591,22 @@ button:disabled {
   gap: var(--space-2);
   margin-top: var(--space-4);
 }
+/* "+ utilities" goes to the next line as one piece. */
+.keep {
+  white-space: nowrap;
+}
 .narrow {
   max-width: 30rem;
   margin-inline: auto;
+}
+/* The column is narrow, and a long word such as "Восстановление" must stay whole in it. */
+.narrow h1 {
+  font-size: clamp(2.25rem, 1.2rem + 2vw, 3rem);
+}
+@media (max-width: 360px) {
+  .home-section.districts-section h2 {
+    font-size: 1.5rem;
+  }
 }
 
 /* Photographs: illustrative, and always tagged as such */
@@ -742,9 +755,6 @@ button:disabled {
 }
 .page-head {
   padding: var(--space-4) var(--space-2) 0;
-}
-.fact-total dd {
-  white-space: nowrap;
 }
 @media (max-width: 600px) {
   .detail h1 {
@@ -2074,6 +2084,18 @@ button.shot-button:focus-visible {
   justify-self: end;
   align-self: flex-end;
   font-size: 0.875rem;
+}
+
+/* A link on its own line is a tap target on a touch screen: taller, without moving anything. */
+@media (pointer: coarse) {
+  .narrow p a,
+  .detail > p a {
+    padding-block: 0.625rem;
+  }
+  .forgot {
+    padding-block: 0.625rem;
+    margin-block: -0.625rem;
+  }
 }
 
 /* A winter hat on the roof of the mark: decoration only, it takes no space and drops in once. */

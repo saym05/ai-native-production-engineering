@@ -75,8 +75,8 @@ The review was done by the same agent that wrote the code. No independent person
 | Playwright with axe | the browser tests; 63 page views at 1440, 768 and 375 px in EN, RU and KK | See findings |
 
 The Humanizer rules (loaded earlier in the session) were applied by hand to the new strings.
-Gstack design review was not run as a tool; its approach of judging rendered screenshots was
-followed by hand. Frontend Design, Design Taste, High-End Visual Design, Brandkit, Animate,
+Gstack design review was run later the same day, after the site was approved: see
+`design-audit-2026-12-15.md`. Frontend Design, Design Taste, High-End Visual Design, Brandkit, Animate,
 Choreograph and Animation Performance were not run again in this round.
 
 ### Found and fixed

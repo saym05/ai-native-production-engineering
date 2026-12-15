@@ -244,9 +244,12 @@ export function ListingPage() {
           <dt>{t("cost.total")}</dt>
           <dd>
             {formatKzt(listing.cost.monthly_total_kzt)}
-            {listing.cost.monthly_total_complete
-              ? ""
-              : ` ${t("cost.plusUtilities")}`}
+            {!listing.cost.monthly_total_complete && (
+              <>
+                {" "}
+                <span className="keep">{t("cost.plusUtilities").trim()}</span>
+              </>
+            )}
           </dd>
         </div>
         <div>
@@ -339,9 +342,12 @@ export function ListingPage() {
             <span>{t("cost.total")}</span>
             <strong>
               {formatKzt(listing.cost.monthly_total_kzt)}
-              {listing.cost.monthly_total_complete
-                ? ""
-                : ` ${t("cost.plusUtilities")}`}
+              {!listing.cost.monthly_total_complete && (
+                <>
+                  {" "}
+                  <span className="keep">{t("cost.plusUtilities").trim()}</span>
+                </>
+              )}
             </strong>
           </p>
           <a className="button-link primary" href="#viewings">
