@@ -1,10 +1,10 @@
 # Likely questions and honest answers
 
-Q&A is 3 minutes and checks each person's own contribution. These answers describe the repository on 2026-12-12. Before the defense each person reads the files behind their block and can explain them without this page. Do not claim work you did not do.
+Q&A is 3 minutes and checks each person's own contribution. These answers describe the repository on 2026-12-15. Before the defense each person reads the files behind their block and can explain them without this page. Do not claim work you did not do.
 
 ## Product (Product & Growth)
 
-1. **What is the product in one sentence?** Long-term rentals in Almaty where the full monthly cost in tenge is visible before you contact anyone.
+1. **What is the product in one sentence?** Long-term rentals in Kazakhstan, seven cities, where the full monthly cost in tenge is visible before you contact anyone.
 2. **Which track?** Track B, row 12, Airbnb, narrowed to long-term rentals.
 3. **Where did the idea come from?** The monthly-cost idea came from an earlier rental-comparison assignment. No code from it was reused (ADR-0001).
 4. **How many customer interviews did you do?** None of the required 15. We have the script, the log template and kill criteria.
@@ -13,7 +13,7 @@ Q&A is 3 minutes and checks each person's own contribution. These answers descri
 7. **Which demand proofs do you have?** Only the written anti-wrapper argument. It is not a demand measurement. No fake door was launched, no concierge pilot ran, and no 100 complaints were collected.
 8. **Why not collect complaints automatically?** The attempt was stopped by robots rules and a permission refusal, and we did not work around them.
 9. **What are your kill criteria?** Five hypotheses with thresholds in `docs/product/kill-criteria.md`, set before any interview. For example, if 2 of 10 renters or fewer were surprised by the total cost, the wedge is dead.
-10. **What did the gstack reviews change?** The headline moved from price alerts to total monthly cost, and payments, chat, dynamic pricing and Astana were cut. Sandbox escrow and a pricing rule came back later because Track B requires them. An AI agent ran the reviews without a founder answering live.
+10. **What did the gstack reviews change?** The headline moved from price alerts to total monthly cost, and payments, chat, dynamic pricing and Astana were cut. Client feedback on 15 December brought Astana back with five more cities. Sandbox escrow and a pricing rule came back later because Track B requires them. An AI agent ran the reviews without a founder answering live.
 11. **Why can't ChatGPT do this?** It can add numbers. It does not hold today's listings, cannot lock a slot two renters want, and cannot send an alert next week. That shows Turaq is not a prompt wrapper, not that people want it.
 12. **Who are the competitors?** krisha.kz, OLX.kz and Airbnb monthly stays. krisha.kz pages refused our automated request, so several of its cells say Unknown.
 13. **How would you make money?** Undecided. The unit-economics file has a model with open inputs: no price, no acquisition cost.
@@ -48,9 +48,9 @@ Q&A is 3 minutes and checks each person's own contribution. These answers descri
 36. **How is login secured?** Argon2id password hashes and JWT access tokens, with stricter rate limits on auth routes.
 37. **Is the Kazakh interface checked?** No native speaker has reviewed the Kazakh or Russian strings. Telegram messages are English only.
 38. **What is missing from the Airbnb core?** Real money: the escrow is a sandbox with no payment provider. The suggested rent follows a stated rule on demand and days listed, not a fitted model, and never changes a price by itself. There is no requested state, no admin to settle disputes and no price history in the UI.
-39. **Does the product use AI?** No. AI is how it was built.
+39. **How does password recovery work?** The answer is the same whether or not an address has an account. The link carries a random token that works once, for a limited time; only its hash is stored, and a reset ends earlier sessions. Mail has been caught by a local test inbox, never delivered by a real provider.
 40. **What did the security audit find?** Nine issues fixed first, three of them High, then nine more. The one open High, agents running unsandboxed, is now closed for model calls and tests, with a Medium risk left. An AI agent did the audit.
-41. **Does the product use AI?** A rental advisor on the listing page sends the renter's question and the listing's public figures to the OpenAI Responses API and labels the answer as AI-written. It is off until a key is set, it limits questions per account and per hour, and we have never run it against the real API, so we can make no claim about answer quality or cost.
+41. **Does the product use AI?** Yes, one feature. A rental advisor on the listing page and over search results sends the renter's question and public listing figures to the OpenAI Responses API and labels the answer as AI-written. It is off until a key is set, it limits questions per account and per hour, and we have never run it against the real API, so we can make no claim about answer quality or cost.
 
 ## Infrastructure and load (Platform, SRE & Load)
 

@@ -19,14 +19,14 @@ React 19 web app in Russian, Kazakh and English; FastAPI; PostgreSQL 17 behind P
 
 ## How the repository was actually built
 
-Interactive Claude Code sessions, each following labelled Issue, branch, proof, pull request. The orchestrator did not build it. 52 Issues, all labelled; 50 merged pull requests, each naming an Issue. Every commit on main comes from one GitHub account.
+Interactive Claude Code sessions, each following labelled Issue, branch, proof, pull request. The orchestrator did not build it. 68 Issues, all labelled; 64 merged pull requests, each naming an Issue. Every commit on main comes from one GitHub account.
 
 | Tests | Count |
 |---|---|
-| Backend | 123 |
+| Backend | 155 |
 | Orchestrator | 72 |
-| Web unit | 35 |
-| Browser end to end | 10 |
+| Web unit | 53 |
+| Browser end to end | 12 |
 | On-call helper | 12 |
 
 ## Orchestrator
@@ -57,9 +57,10 @@ Alerts reach a mock phone service in a drill (110 s). The on-call helper is read
 | Overpass | Nearby places | Same client |
 | Telegram Bot API | Notifications to renters and listers | Same client; webhook secret check; idempotency key per notification; English text only |
 | Google OAuth 2.0 | Sign-in (code flow with PKCE, verified ID token) | Same client; shown only when a client id is configured |
+| SMTP (any provider) | Password recovery mail | 10 s timeout, retries, breaker; address never logged |
 | OpenAI Responses API | Rental advisor | Same client, 20 s timeout, 2 attempts; login, hourly quota; off without a key |
 
-Four providers: OpenStreetMap, Telegram, Google, OpenAI. Tests use fixtures and fakes. Live on 2026-12-13: Nominatim answered; Overpass returned 502 and the app degraded. Telegram, Google and OpenAI have never run live.
+Four providers: OpenStreetMap, Telegram, Google, OpenAI. Tests use fixtures and fakes. Live on 2026-12-13: Nominatim answered; Overpass returned 502 and the app degraded. Telegram, Google and OpenAI have never run live; recovery mail has only reached a local test inbox.
 
 ## Skills
 

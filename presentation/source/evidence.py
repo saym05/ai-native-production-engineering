@@ -16,7 +16,7 @@ import deck_content as C  # noqa: E402
 
 # (id, claim as shown, status, sources, note)
 EVIDENCE = [
-    ("P1", "Turaq: long-term rentals in Almaty with the full monthly cost in KZT; Track B row 12",
+    ("P1", "Turaq: long-term rentals in Kazakhstan (seven cities) with the full monthly cost in KZT; Track B row 12",
      "measured", ["docs/specs/PRD.md", "README.md"], "Product definition, not market proof."),
     ("P2", "Monthly total = rent + utilities; move-in = monthly total + deposit + commission; unknown utilities flagged",
      "measured", ["backend/app/costs.py", "docs/specs/ACCEPTANCE.md"], "Covered by backend tests."),
@@ -34,7 +34,7 @@ EVIDENCE = [
      "missing", ["docs/product/cusdev-log.md", "docs/product/validation/loi-template.md", "CHANGELOG.md"], "Changelog has one Unreleased section."),
     ("P9", "1 of 3 AI-era proofs, and it is the anti-wrapper argument; fake door not launched, concierge 0 of 5, pain mining 0 of 100",
      "missing", ["docs/product/anti-wrapper.md", "docs/product/validation/fake-door.md", "docs/product/validation/concierge-pilot.md", "docs/product/validation/pain-mining.md"], ""),
-    ("P10", "Reviews moved the headline to total cost and cut payments, chat and a second city; unit economics is a model with assumed price, conversion and CAC",
+    ("P10", "Reviews moved the headline to total cost and cut payments, chat and a second city (cities came back on 2026-12-15 after client feedback, #119); unit economics is a model with assumed price, conversion and CAC",
      "calculated", ["docs/product/unit-economics.md", "docs/product/ceo-review.md"], ""),
     ("P11", "Cost per active user 126, 15, 8 KZT at 1K, 10K, 100K; with 3 000 KZT per paying lister, 5% paying, CAC 600 KZT the gross margin is 16%, 90%, 95%",
      "calculated", ["docs/product/unit-economics.md", "docs/product/unit_economics.py"], "Published cloud prices; price, conversion, CAC and cluster shapes are assumptions."),
@@ -44,19 +44,19 @@ EVIDENCE = [
      "measured", ["docs/specs/openapi.yaml", ".github/workflows/ci.yml"], ""),
     ("A3", "At most one confirmed booking per viewing slot",
      "measured", ["docs/adr/0004-booking-lock.md", "backend/app/models.py"], "Partial unique index."),
-    ("A4", "External calls use one client with timeout, retry and circuit breaker; OpenStreetMap, Telegram, Google, OpenAI; only Nominatim recorded live, Overpass failed with 502",
-     "measured", ["backend/app/integrations/resilience.py", "backend/app/integrations/google.py", "backend/app/integrations/openai.py", "docs/evidence/external-apis/README.md", "docs/evidence/external-apis/osm-live.txt"], "Nominatim and Overpass count as one provider."),
-    ("A5", "No Redis or cache; a worker delivers price alerts from an outbox table; one optional AI feature, a rental advisor, off without a key",
+    ("A4", "External calls have a timeout, retry and circuit breaker; OpenStreetMap, Telegram, Google and OpenAI through one client, password mail (SMTP) by the same rules; only Nominatim recorded live, Overpass failed with 502",
+     "measured", ["backend/app/integrations/resilience.py", "backend/app/integrations/google.py", "backend/app/integrations/openai.py", "backend/app/integrations/mail.py", "docs/evidence/external-apis/README.md", "docs/evidence/external-apis/osm-live.txt"], "Nominatim and Overpass count as one provider."),
+    ("A5", "No Redis or cache; a worker delivers price alerts from an outbox table; one optional AI feature, a rental advisor on a listing and over search results, off without a key",
      "measured", ["backend/app/notifications.py", "backend/app/worker.py", "docs/adr/0005-rental-advisor.md"], ""),
-    ("B1", "52 Issues, all labelled", "measured", ["AGENTS.md"], "GitHub API, counted 2026-12-14."),
+    ("B1", "68 Issues, all labelled", "measured", ["AGENTS.md"], "GitHub API, main at 289392c, 2026-12-15."),
     ("B2", "PRD, architecture, data model, acceptance criteria, OpenAPI 3.1, AGENTS.md, 5 ADRs",
      "measured", ["docs/specs/PRD.md", "docs/specs/DATA_MODEL.md", "AGENTS.md", "docs/adr/0003-auth.md"], ""),
     ("B3", "12 open-source and 3 custom skills with recorded use",
      "measured", ["docs/agents/SKILLS_INVENTORY.md", ".agents/skills/turaq-cost-invariants/SKILL.md"], "Some uses are copy and design passes, see the inventory."),
-    ("B4", "123 backend, 72 orchestrator, 35 web unit and 10 browser tests",
-     "measured", [".github/workflows/ci.yml", ".github/workflows/e2e.yml"], "Collected with pytest, vitest and playwright --list on 2026-12-14."),
-    ("B5", "50 merged pull requests, each naming an Issue; CI: lint, strict types, tests, E2E, drift, gitleaks, Semgrep, Trivy",
-     "measured", [".github/workflows/ci.yml", ".github/workflows/containers.yml", ".github/workflows/secret-scan.yml"], "GitHub API, counted 2026-12-14."),
+    ("B4", "155 backend, 72 orchestrator, 53 web unit and 12 browser tests",
+     "measured", [".github/workflows/ci.yml", ".github/workflows/e2e.yml"], "pytest, vitest and playwright --list on 2026-12-15; the listed 13th browser test only captures screenshots and is not counted."),
+    ("B5", "64 merged pull requests, each naming an Issue; CI: lint, strict types, tests, E2E, drift, gitleaks, Semgrep, Trivy",
+     "measured", [".github/workflows/ci.yml", ".github/workflows/containers.yml", ".github/workflows/secret-scan.yml"], "GitHub API, main at 289392c, 2026-12-15."),
     ("B6", "Audit led to 18 fixes; its High finding R1 is closed for model calls and QA with residual Medium; every commit on main comes from one GitHub account",
      "measured", ["docs/security/AUDIT.md", "docs/security/evidence/sandbox-check.json"], "GitHub API author logins, 2026-12-13."),
     ("B7", "Deterministic graph; 3 USD per run, 10 USD per day, 2 QA retries, run state in JSON",
@@ -67,10 +67,10 @@ EVIDENCE = [
      "missing", ["orchestrator/telegram_bot.py", "docs/agents/PHONE.md"], ""),
     ("B10", "Model and QA run in a container; escape attempts blocked. DEV deploy took 64 s and a broken commit was rolled back, run by hand. PROD promotion tested with fakes only",
      "measured", ["docs/security/evidence/sandbox-check.json", "docs/infra/evidence/deploy-rollback-drill.txt", "orchestrator/tests/test_sandbox_deploy.py"], "No real model run; no cost per feature."),
-    ("D1", "Demo listing card: 225 000 KZT plus unknown utilities, move-in 562 500 KZT",
-     "demo", ["presentation/assets/screens/demo-card-flagged.png", "presentation/assets/PROVENANCE.md"], "Invented listing in the real local app."),
-    ("D2", "District Almaly, 2 rooms, up to 320 000 KZT: totals 190 000, 220 000, 225 000 plus utilities",
-     "demo", ["presentation/assets/screens/demo-search-cards.png", "scripts/seed_demo.py"], "Captured 2026-12-15."),
+    ("D1", "Demo listing card: 275 000 KZT plus unknown utilities, move-in 687 500 KZT",
+     "demo", ["presentation/assets/screens/demo-card-flagged.png", "presentation/assets/PROVENANCE.md"], "Invented listing in the real local app; stock photograph, not of this flat."),
+    ("D2", "Almaty, up to 320 000 KZT: first totals 249 000, 255 000, 275 000 plus utilities",
+     "demo", ["presentation/assets/screens/demo-search-cards.png", "backend/app/demo_seed.py"], "Captured 2026-12-15."),
     ("I1", "Local kind cluster: ingress with self-signed TLS, web and API with HPA (prod API 2 to 6), PgBouncer, one PostgreSQL pod",
      "measured", ["docs/infra/README.md", "infra/k8s/overlays/prod/kustomization.yaml", "docs/infra/evidence/ingress-curl.txt"], "One laptop."),
     ("I2", "70 of 70 requests answered while an API pod was killed", "measured", ["docs/infra/chaos-drill.md", "docs/infra/evidence/chaos-pod-kill.txt"], ""),
@@ -135,7 +135,7 @@ REQS = {
         ("V11", "Preserved phone-triggered run logs, Issue, PR and chat screenshots in dev-info.md", M, D, D, "#23", D, "dev-info.md", "No such run happened", "6"),
         ("V12", "Outage and SLO alerts to team phones", P, "infra/observability/alerts.yaml", "alert drill", "#25", "#60 219800a", "docs/infra/alerting.md", "Mock phone only; needs a bot token", "8"),
         ("V13", "Read-only AI on-call responder attaching a diagnostic packet", P, "scripts/ops/oncall/responder.py", "test_responder.py", "#25, #93", "#60, #94", "docs/infra/evidence/oncall-change-packet.txt", "Packet names cause, endpoint and deployed commit; rule-based; no language model was run", "8"),
-        ("V14", "At least 3 real external APIs central to the product", P, "backend/app/integrations/", "fixtures and fakes", "#16", "#31, #88", "docs/evidence/external-apis/README.md", "OpenStreetMap, Telegram and Google integrated; only Nominatim recorded live. An OpenAI advisor was added on 2026-12-14, off without a key and never run live", "4"),
+        ("V14", "At least 3 real external APIs central to the product", P, "backend/app/integrations/", "fixtures and fakes", "#16", "#31, #88", "docs/evidence/external-apis/README.md", "OpenStreetMap, Telegram and Google integrated; only Nominatim recorded live. An OpenAI advisor (on a listing and over search results) is off without a key and never run live; password mail over SMTP has only been caught locally", "4"),
         ("V15", "Timeouts, backoff with jitter, circuit breaker, webhook verification, idempotency", V, "backend/app/integrations/resilience.py", "backend/tests", "#16", "#31 6e02565", "AGENTS.md", D, "4"),
         ("V16", "Deterministic mocks in CI, no live network", V, "backend/tests", "ci.yml", "#17", "#31 6e02565", "AGENTS.md", D, "4"),
         ("V17", "Load tiers 1K to 100K on the deployed system, not /healthz", P, "load-testing/k6/", "run-tier.sh", "#24", "#69 41e009f", "docs/load-testing/REPORT.md", "All 7 run on a local cluster; p95 fails from 50K, and the final code missed 25K once; nothing public", "9"),
@@ -177,7 +177,7 @@ REQS = {
     ],
     "Repository deliverables checklist": [
         ("C1", "Public repository URL with source, .env.example only", N, ".env.example", D, "#50", D, D, "Private repository", D),
-        ("C2", "Issues and linked PRs finished by the deadline", P, D, D, "all", D, D, "9 Issues open on 2026-12-13", "5"),
+        ("C2", "Issues and linked PRs finished by the deadline", P, D, D, "all", D, D, "8 Issues open after the 2026-12-15 client round", "5"),
         ("C3", "README with overview, live URLs, diagram, quickstart", P, D, D, "#50", "#65 7da681e", "README.md", "No live URL exists", D),
         ("C4", "AGENTS.md or CLAUDE.md harness", V, D, D, "#12", "#34 5d6fcae", "AGENTS.md", D, "5"),
         ("C5", "docs/product: gstack, interviews, validation, unit economics, CHANGELOG.md", P, D, D, "#8, #9", "#28, #32", "docs/product/", "Interview results empty; CHANGELOG.md sits at the root", "3"),
@@ -221,7 +221,7 @@ def register():
     rows = [(i, claim, C.STATUS_LABEL[st], "<br>".join(f"`{p}`" for p in src), note or "-", ", ".join(slides.get(i, ["-"])))
             for i, claim, st, src, note in EVIDENCE]
     return ("# Evidence register\n\nEvery number, claim and screenshot in the deck has a row here. "
-            "Repository state: main at `177ecaa` plus pull request #94, read on 2026-12-13. Generated by `presentation/source/evidence.py`.\n\n"
+            "Repository state: main at `177ecaa` plus pull request #94, read on 2026-12-13; rows P1, P10, A4, A5, B1, B4, B5, D1 and D2 rechecked at `289392c` on 2026-12-15. Generated by `presentation/source/evidence.py`.\n\n"
             "Status words: Measured means a repository artifact records an observed result. Hypothesis, Estimate, "
             "Calculated, Demo data, Missing and Not built mean what the chips on the slides say.\n\n"
             + md_table(["ID", "Claim", "Status", "Source", "Limits", "Slide"], rows) + "\n")
@@ -234,7 +234,7 @@ def matrix():
         c = Counter(r[2] for r in rows)
         totals.append([name, len(rows)] + [c[s] for s in STATUSES])
     out = ["# Requirements matrix", "",
-           "Source: `presentation/source/final-project-requirements.md`. Checked against main at `177ecaa` plus pull request #94 on 2026-12-13. "
+           "Source: `presentation/source/final-project-requirements.md`. Checked against main at `177ecaa` plus pull request #94 on 2026-12-13; rows V14, C2 and C10 rechecked at `289392c` on 2026-12-15. "
            "Generated by `presentation/source/evidence.py`. Paths under `presentation/` are written without that prefix in the Doc column.", "",
            "- VERIFIED: the artifact was inspected and meets the requirement within the stated limit.",
            "- PARTIALLY VERIFIED: meets part of it.",

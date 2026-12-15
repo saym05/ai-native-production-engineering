@@ -82,7 +82,7 @@ def body_title(s):
         <ul class="team" data-anim="support">{team}</ul>
       </div>
       <figure class="shot title-shot" data-anim="support">
-        <img src="{s['shot']}" alt="Demo listing card: monthly total 225 000 KZT plus unknown utilities, move-in cost 562 500 KZT">
+        <img src="{s['shot']}" alt="Demo listing card: monthly total 275 000 KZT plus unknown utilities, move-in cost 687 500 KZT">
         <figcaption>{e(s['shot_caption'])} {chip('demo')}</figcaption></figure>
     </div>"""
 
@@ -148,7 +148,7 @@ def body_demo(s):
     return f"""
     <ol class="demo-steps" data-anim="support">{steps}</ol>
     <figure class="shot demo-shot" data-anim="lead">
-      <img src="{s['shot']}" alt="Three demo two-room listings in Almaly sorted by monthly total: 190 000 KZT, 220 000 KZT, 225 000 KZT plus unknown utilities, each with its move-in cost">
+      <img src="{s['shot']}" alt="Three demo listings in Almaty sorted by monthly total: 249 000 KZT, 255 000 KZT, 275 000 KZT plus unknown utilities, each with its move-in cost">
       <figcaption>{chip('demo')} {e(s['shot_caption'])}</figcaption></figure>"""
 
 

@@ -6,7 +6,7 @@ The same text is in the PPTX notes pane. Numbers and their sources are in `audit
 
 0:00 to 0:10 (10 s), Product & Growth. 19 words.
 
-This is Turaq: long-term rentals in Almaty with the full monthly cost in tenge. Product, process, one feature, infrastructure.
+This is Turaq: long-term rentals in Kazakhstan with the full monthly cost in tenge. Product, process, one feature, infrastructure.
 
 ## Slide 2. The listed rent is not what a renter pays
 
@@ -40,9 +40,9 @@ The orchestrator follows the course graph: intake, spec, review, dev, QA, deploy
 
 ## Slide 7. Demo: compare flats by what they cost
 
-3:45 to 4:45 (60 s), Full-Stack & API. 73 words.
+3:45 to 4:45 (60 s), Full-Stack & API. 69 words.
 
-Demo, no login. I choose district Almaly and two rooms, set the monthly total to at most 320 000 tenge and search. First card: rent is 165 000, but you pay 190 000 a month. Third card: the owner did not state utilities, so the price is marked as incomplete and not shown as cheap. Move-in cash for it is 562 500, two and a half times the rent. All listings are invented.
+Demo, no login. I choose Almaty, set the monthly total to at most 320 000 tenge and search. First card: rent is 230 000, but you pay 249 000 a month. Third card: the owner did not state utilities, so the price is marked as incomplete and not shown as cheap. Move-in cash for it is 687 500, two and a half times the rent. All listings are invented.
 
 ## Slide 8. Production-shaped on one laptop, not in the cloud
 

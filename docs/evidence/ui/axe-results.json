@@ -6,24 +6,22 @@
     "wcag21aa",
     "wcag22aa"
   ],
-  "scans": 90,
+  "scans": 102,
   "blocking": [],
   "results": [
     {
       "page": "search-results",
       "viewport": "desktop",
       "lang": "ru",
-      "rulesPassed": 29,
-      "incomplete": [
-        "color-contrast"
-      ],
+      "rulesPassed": 30,
+      "incomplete": [],
       "violations": []
     },
     {
       "page": "search-empty",
       "viewport": "desktop",
       "lang": "ru",
-      "rulesPassed": 26,
+      "rulesPassed": 27,
       "incomplete": [],
       "violations": []
     },
@@ -31,7 +29,7 @@
       "page": "search-error",
       "viewport": "desktop",
       "lang": "ru",
-      "rulesPassed": 29,
+      "rulesPassed": 30,
       "incomplete": [
         "color-contrast"
       ],
@@ -74,6 +72,22 @@
       "viewport": "desktop",
       "lang": "ru",
       "rulesPassed": 27,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "forgot-password",
+      "viewport": "desktop",
+      "lang": "ru",
+      "rulesPassed": 26,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "reset-password",
+      "viewport": "desktop",
+      "lang": "ru",
+      "rulesPassed": 26,
       "incomplete": [],
       "violations": []
     },
@@ -121,7 +135,7 @@
       "page": "lister-new",
       "viewport": "desktop",
       "lang": "ru",
-      "rulesPassed": 26,
+      "rulesPassed": 27,
       "incomplete": [],
       "violations": []
     },
@@ -137,17 +151,15 @@
       "page": "search-results",
       "viewport": "desktop",
       "lang": "kk",
-      "rulesPassed": 29,
-      "incomplete": [
-        "color-contrast"
-      ],
+      "rulesPassed": 30,
+      "incomplete": [],
       "violations": []
     },
     {
       "page": "search-empty",
       "viewport": "desktop",
       "lang": "kk",
-      "rulesPassed": 26,
+      "rulesPassed": 27,
       "incomplete": [],
       "violations": []
     },
@@ -155,7 +167,7 @@
       "page": "search-error",
       "viewport": "desktop",
       "lang": "kk",
-      "rulesPassed": 29,
+      "rulesPassed": 30,
       "incomplete": [
         "color-contrast"
       ],
@@ -198,6 +210,22 @@
       "viewport": "desktop",
       "lang": "kk",
       "rulesPassed": 27,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "forgot-password",
+      "viewport": "desktop",
+      "lang": "kk",
+      "rulesPassed": 26,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "reset-password",
+      "viewport": "desktop",
+      "lang": "kk",
+      "rulesPassed": 26,
       "incomplete": [],
       "violations": []
     },
@@ -245,7 +273,7 @@
       "page": "lister-new",
       "viewport": "desktop",
       "lang": "kk",
-      "rulesPassed": 26,
+      "rulesPassed": 27,
       "incomplete": [],
       "violations": []
     },
@@ -261,17 +289,15 @@
       "page": "search-results",
       "viewport": "desktop",
       "lang": "en",
-      "rulesPassed": 29,
-      "incomplete": [
-        "color-contrast"
-      ],
+      "rulesPassed": 30,
+      "incomplete": [],
       "violations": []
     },
     {
       "page": "search-empty",
       "viewport": "desktop",
       "lang": "en",
-      "rulesPassed": 26,
+      "rulesPassed": 27,
       "incomplete": [],
       "violations": []
     },
@@ -279,7 +305,7 @@
       "page": "search-error",
       "viewport": "desktop",
       "lang": "en",
-      "rulesPassed": 29,
+      "rulesPassed": 30,
       "incomplete": [
         "color-contrast"
       ],
@@ -322,6 +348,22 @@
       "viewport": "desktop",
       "lang": "en",
       "rulesPassed": 27,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "forgot-password",
+      "viewport": "desktop",
+      "lang": "en",
+      "rulesPassed": 26,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "reset-password",
+      "viewport": "desktop",
+      "lang": "en",
+      "rulesPassed": 26,
       "incomplete": [],
       "violations": []
     },
@@ -369,7 +411,7 @@
       "page": "lister-new",
       "viewport": "desktop",
       "lang": "en",
-      "rulesPassed": 26,
+      "rulesPassed": 27,
       "incomplete": [],
       "violations": []
     },
@@ -385,17 +427,15 @@
       "page": "search-results",
       "viewport": "mobile",
       "lang": "ru",
-      "rulesPassed": 28,
-      "incomplete": [
-        "color-contrast"
-      ],
+      "rulesPassed": 29,
+      "incomplete": [],
       "violations": []
     },
     {
       "page": "search-empty",
       "viewport": "mobile",
       "lang": "ru",
-      "rulesPassed": 22,
+      "rulesPassed": 23,
       "incomplete": [],
       "violations": []
     },
@@ -403,7 +443,7 @@
       "page": "search-error",
       "viewport": "mobile",
       "lang": "ru",
-      "rulesPassed": 28,
+      "rulesPassed": 29,
       "incomplete": [
         "color-contrast"
       ],
@@ -454,6 +494,22 @@
       "violations": []
     },
     {
+      "page": "forgot-password",
+      "viewport": "mobile",
+      "lang": "ru",
+      "rulesPassed": 22,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "reset-password",
+      "viewport": "mobile",
+      "lang": "ru",
+      "rulesPassed": 22,
+      "incomplete": [],
+      "violations": []
+    },
+    {
       "page": "bookings",
       "viewport": "mobile",
       "lang": "ru",
@@ -497,7 +553,7 @@
       "page": "lister-new",
       "viewport": "mobile",
       "lang": "ru",
-      "rulesPassed": 22,
+      "rulesPassed": 23,
       "incomplete": [],
       "violations": []
     },
@@ -513,17 +569,15 @@
       "page": "search-results",
       "viewport": "mobile",
       "lang": "kk",
-      "rulesPassed": 28,
-      "incomplete": [
-        "color-contrast"
-      ],
+      "rulesPassed": 29,
+      "incomplete": [],
       "violations": []
     },
     {
       "page": "search-empty",
       "viewport": "mobile",
       "lang": "kk",
-      "rulesPassed": 22,
+      "rulesPassed": 23,
       "incomplete": [],
       "violations": []
     },
@@ -531,7 +585,7 @@
       "page": "search-error",
       "viewport": "mobile",
       "lang": "kk",
-      "rulesPassed": 28,
+      "rulesPassed": 29,
       "incomplete": [
         "color-contrast"
       ],
@@ -582,6 +636,22 @@
       "violations": []
     },
     {
+      "page": "forgot-password",
+      "viewport": "mobile",
+      "lang": "kk",
+      "rulesPassed": 22,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "reset-password",
+      "viewport": "mobile",
+      "lang": "kk",
+      "rulesPassed": 22,
+      "incomplete": [],
+      "violations": []
+    },
+    {
       "page": "bookings",
       "viewport": "mobile",
       "lang": "kk",
@@ -625,7 +695,7 @@
       "page": "lister-new",
       "viewport": "mobile",
       "lang": "kk",
-      "rulesPassed": 22,
+      "rulesPassed": 23,
       "incomplete": [],
       "violations": []
     },
@@ -641,17 +711,15 @@
       "page": "search-results",
       "viewport": "mobile",
       "lang": "en",
-      "rulesPassed": 28,
-      "incomplete": [
-        "color-contrast"
-      ],
+      "rulesPassed": 29,
+      "incomplete": [],
       "violations": []
     },
     {
       "page": "search-empty",
       "viewport": "mobile",
       "lang": "en",
-      "rulesPassed": 22,
+      "rulesPassed": 23,
       "incomplete": [],
       "violations": []
     },
@@ -659,7 +727,7 @@
       "page": "search-error",
       "viewport": "mobile",
       "lang": "en",
-      "rulesPassed": 28,
+      "rulesPassed": 29,
       "incomplete": [
         "color-contrast"
       ],
@@ -710,6 +778,22 @@
       "violations": []
     },
     {
+      "page": "forgot-password",
+      "viewport": "mobile",
+      "lang": "en",
+      "rulesPassed": 22,
+      "incomplete": [],
+      "violations": []
+    },
+    {
+      "page": "reset-password",
+      "viewport": "mobile",
+      "lang": "en",
+      "rulesPassed": 22,
+      "incomplete": [],
+      "violations": []
+    },
+    {
       "page": "bookings",
       "viewport": "mobile",
       "lang": "en",
@@ -753,7 +837,7 @@
       "page": "lister-new",
       "viewport": "mobile",
       "lang": "en",
-      "rulesPassed": 22,
+      "rulesPassed": 23,
       "incomplete": [],
       "violations": []
     },

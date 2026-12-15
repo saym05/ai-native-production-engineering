@@ -2,7 +2,7 @@
 
 Part 1 of the rubric, 30%. State on 2026-12-13. Not part of the 7 minute talk.
 
-Turaq is long-term rentals in Almaty with the full monthly cost in KZT. It is Track B, row 12 (Airbnb), narrowed to long-term rentals. The product is built and runs locally. No person outside the team has used it, and no market claim on this page is proven.
+Turaq is long-term rentals in Kazakhstan with the full monthly cost in KZT, in seven cities. It is Track B, row 12 (Airbnb), narrowed to long-term rentals. The product is built and runs locally. No person outside the team has used it, and no market claim on this page is proven.
 
 ## The problem we assume
 
@@ -14,7 +14,7 @@ Turaq is long-term rentals in Almaty with the full monthly cost in KZT. It is Tr
 Hypothesis: students and newcomers cannot compare flats, because utilities, deposit and commission come up on the phone or at the viewing. It has not been tested.
 
 ![Demo listing cards with monthly total and move-in cost](assets/screens/demo-search-cards.png)
-*Real app running locally, invented listings, captured 2026-12-15.*
+*Real app running locally, invented listings, captured 2026-12-15 after the client changes.*
 
 ## Core complexity of the reference product
 
@@ -44,7 +44,7 @@ Four reviews (office-hours, CEO, design, engineering) were run by an AI agent, w
 | Change | Reason recorded |
 |---|---|
 | Headline moved from price alerts to total monthly cost | OLX already sends price-drop notices |
-| Cut payments and escrow, in-app chat, dynamic pricing, Astana, importing other sites' listings | Scope for one team and a short deadline. Sandbox escrow and dynamic pricing came back later because Track B requires them |
+| Cut payments and escrow, in-app chat, dynamic pricing, Astana, importing other sites' listings | Scope for one team and a short deadline. The cities came back on 2026-12-15 after client feedback (#119). Sandbox escrow and dynamic pricing came back later because Track B requires them |
 | Cut a separate search service and a message broker | PostgreSQL and an outbox table are enough for V1 |
 | Kazakh interface deferred in design review | Added later under issue #47; strings not reviewed by a native speaker |
 
