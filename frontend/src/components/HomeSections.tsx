@@ -8,7 +8,7 @@ import { AERIAL, buildingPhoto, CITY } from "../photos";
 import { Icon } from "./icons";
 
 const STEPS = ["search", "compare", "book"] as const;
-const PROMISES = ["unknown", "slot", "review", "deposit"] as const;
+const CHECKS = ["unknown", "monthly", "moveIn", "times", "slot"] as const;
 
 /** Only districts that the loaded listings actually contain. */
 export function Districts({ listings }: { listings: Listing[] }) {
@@ -128,9 +128,7 @@ export function Story({ sample }: { sample: Listing | null }) {
         <section className="home-section story" aria-labelledby="formula-title" ref={reveal}>
           <div>
             <h2 id="formula-title">{t("home.sample.title")}</h2>
-            <p className="lead">
-              {t("home.cost.body")} {t("home.sample.body")}
-            </p>
+            <p className="lead">{t("home.cost.body")}</p>
           </div>
           <Sample listing={sample} />
         </section>
@@ -178,13 +176,14 @@ export function Why() {
       <section className="home-section trust" aria-labelledby="trust-title" ref={reveal}>
         <h2 id="trust-title">{t("home.trust.title")}</h2>
         <ul>
-          {PROMISES.map((key, i) => (
+          {CHECKS.map((key, i) => (
             <li key={key} ref={reveal} style={at(i)}>
               <Icon name={key} />
               {t(`home.trust.${key}`)}
             </li>
           ))}
         </ul>
+        <p className="trust-limit">{t("home.trust.limit")}</p>
       </section>
       <section
         className="home-section lister grows"

@@ -13,7 +13,9 @@ RUN npm ci --no-audit --no-fund
 COPY . .
 # "1" makes the site say that its listings are invented.
 ARG VITE_DEMO_DATA=""
-RUN VITE_DEMO_DATA="$VITE_DEMO_DATA" npm run build
+# "0" takes the winter hat off the logo.
+ARG VITE_HOLIDAY="1"
+RUN VITE_DEMO_DATA="$VITE_DEMO_DATA" VITE_HOLIDAY="$VITE_HOLIDAY" npm run build
 
 # ---------- runtime stage ----------
 FROM ${NGINX_IMAGE} AS runtime

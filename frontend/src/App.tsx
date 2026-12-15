@@ -4,6 +4,7 @@ import { Link, NavLink, Navigate, Route, Routes, useLocation } from "react-route
 import type { Role } from "./api/client";
 import mark from "./assets/favicon.svg";
 import { useAuth } from "./auth";
+import { Brand } from "./components/Brand";
 import { LanguageSwitcher } from "./components/LanguageSwitcher";
 import { usePageTitle } from "./components/states";
 import { useI18n } from "./i18n/i18n";
@@ -46,10 +47,7 @@ function Header() {
       }}
     >
       <div className="container header-inner">
-        <Link to="/" className="brand">
-          <img src={mark} alt="" width="30" height="30" />
-          Turaq
-        </Link>
+        <Brand />
         <span className="brand-tag" aria-hidden="true">
           {t("brand.tagline")}
         </span>
