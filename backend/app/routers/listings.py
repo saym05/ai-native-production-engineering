@@ -121,6 +121,33 @@ def get_owned(db: DB, listing_id: int, user: User) -> Listing:
     return item
 
 
+def matching(
+    city: str | None = None,
+    district: str | None = None,
+    min_total: int | None = None,
+    max_total: int | None = None,
+    rooms: int | None = None,
+    complete_only: bool = False,
+) -> Select[tuple[Listing]]:
+    """Active listings that pass the search filters; the advisor searches with the same ones."""
+    q: Select[tuple[Listing]] = select(Listing).where(Listing.status == ListingStatus.active)
+    known = find_city(city) if city else None
+    if city:
+        q = q.where(func.lower(Listing.city) == (known.key if known else city).lower())
+    if district:
+        wanted = area_key(known, district) if known else district
+        q = q.where(func.lower(Listing.district) == wanted.lower())
+    if min_total is not None:
+        q = q.where(Listing.monthly_total_kzt >= min_total)
+    if max_total is not None:
+        q = q.where(Listing.monthly_total_kzt <= max_total)
+    if rooms is not None:
+        q = q.where(Listing.rooms == rooms)
+    if complete_only:
+        q = q.where(Listing.monthly_total_complete.is_(True))
+    return q
+
+
 @router.get("/listings", response_model=ListingPage, operation_id="searchListings")
 def search(
     db: DB,
@@ -137,21 +164,7 @@ def search(
     page: Annotated[int, Query(ge=1, le=1000)] = 1,
     page_size: Annotated[int, Query(ge=1, le=50)] = 20,
 ) -> ListingPage:
-    q: Select[tuple[Listing]] = select(Listing).where(Listing.status == ListingStatus.active)
-    known = find_city(city) if city else None
-    if city:
-        q = q.where(func.lower(Listing.city) == (known.key if known else city).lower())
-    if district:
-        wanted = area_key(known, district) if known else district
-        q = q.where(func.lower(Listing.district) == wanted.lower())
-    if min_total is not None:
-        q = q.where(Listing.monthly_total_kzt >= min_total)
-    if max_total is not None:
-        q = q.where(Listing.monthly_total_kzt <= max_total)
-    if rooms is not None:
-        q = q.where(Listing.rooms == rooms)
-    if complete_only:
-        q = q.where(Listing.monthly_total_complete.is_(True))
+    q = matching(city, district, min_total, max_total, rooms, complete_only)
     geo_mode = near_lat is not None and near_lng is not None
     if geo_mode:
         assert near_lat is not None and near_lng is not None

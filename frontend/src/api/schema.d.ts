@@ -38,6 +38,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/advisor/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask About Search */
+        post: operations["askAdvisorAboutSearch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/register": {
         parameters: {
             query?: never;
@@ -611,6 +628,60 @@ export interface components {
              * @enum {string}
              */
             language: "en" | "ru" | "kk";
+        };
+        /** AdvisorSearchAnswer */
+        AdvisorSearchAnswer: {
+            /**
+             * Answer
+             * @description Null when nothing matches: the model is not asked
+             */
+            answer: string | null;
+            /** Model */
+            model: string | null;
+            /** Ai Generated */
+            ai_generated: boolean;
+            /**
+             * Total
+             * @description Listings matching the filters
+             */
+            total: number;
+            /**
+             * Listings
+             * @description The ones the answer is based on
+             */
+            listings: components["schemas"]["ListingOut"][];
+            /**
+             * Demo
+             * @description Whether any of them is a made-up demonstration listing
+             */
+            demo: boolean;
+        };
+        /**
+         * AdvisorSearchQuestion
+         * @description A question about the catalogue, with the search filters it is asked under.
+         */
+        AdvisorSearchQuestion: {
+            /** Question */
+            question: string;
+            /**
+             * Language
+             * @default en
+             * @enum {string}
+             */
+            language: "en" | "ru" | "kk";
+            /** City */
+            city?: string | null;
+            /** District */
+            district?: string | null;
+            /** Rooms */
+            rooms?: number | null;
+            /** Max Total */
+            max_total?: number | null;
+            /**
+             * Complete Only
+             * @default false
+             */
+            complete_only: boolean;
         };
         /** AdvisorStatus */
         AdvisorStatus: {
@@ -1256,6 +1327,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    askAdvisorAboutSearch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdvisorSearchQuestion"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdvisorSearchAnswer"];
                 };
             };
             /** @description Validation Error */

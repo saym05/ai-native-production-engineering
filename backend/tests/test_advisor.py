@@ -3,13 +3,17 @@ it was written by hand, because no paid call has been made."""
 
 import json
 from collections.abc import Iterator
+from datetime import UTC, datetime
 from pathlib import Path
 
 import httpx
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
 
+from app import demo_seed
 from app.config import get_settings
+from app.db import get_engine
 from app.integrations import openai
 from app.integrations.resilience import ResilientClient, RetryPolicy
 from app.routers.advisor import quota
@@ -153,3 +157,106 @@ def test_provider_failure_is_reported_not_invented(
     r = ask(client, listing_id, renter_headers)
     assert r.status_code == 503
     assert "unavailable" in r.json()["detail"]
+
+
+SEARCH = "/api/v1/advisor/search"
+
+
+def search(client: TestClient, headers: dict[str, str], **filters: object) -> httpx.Response:
+    return client.post(
+        SEARCH,
+        json={"question": "Which one is cheapest?", "language": "en", **filters},
+        headers=headers,
+    )
+
+
+def sent_prompt(provider: Provider) -> str:
+    return str(json.loads(provider.requests[0].content)["input"])
+
+
+def add(client: TestClient, lister: dict[str, str], **changes: object) -> int:
+    r = client.post("/api/v1/listings", json={**LISTING, **changes}, headers=lister)
+    assert r.status_code == 201, r.text
+    return int(r.json()["id"])
+
+
+def test_search_sends_and_returns_only_the_listings_that_match(
+    client: TestClient,
+    lister: dict[str, str],
+    renter_headers: dict[str, str],
+    provider: Provider,
+) -> None:
+    wanted = add(client, lister, title="Wanted flat")
+    add(client, lister, title="Too dear", rent_kzt=900_000)
+    add(client, lister, title="Other city", city="Astana", district="Esil")
+    add(client, lister, title="Other size", rooms=3)
+
+    r = search(client, renter_headers, city="Almaty", rooms=2, max_total=300_000)
+
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert [item["id"] for item in body["listings"]] == [wanted]
+    assert body["total"] == 1 and body["answer"] and body["ai_generated"] is True
+    assert body["demo"] is False
+    prompt = sent_prompt(provider)
+    assert "Wanted flat" in prompt and '"monthly_total_complete": false' in prompt
+    for absent in ("Too dear", "Other city", "Other size", "Secret street", "asker@example.com"):
+        assert absent not in prompt
+
+
+def test_search_with_no_match_says_so_without_asking_the_model(
+    client: TestClient, listing_id: int, renter_headers: dict[str, str], provider: Provider
+) -> None:
+    r = search(client, renter_headers, city="Pavlodar")
+    assert r.status_code == 200
+    assert r.json() == {
+        "answer": None,
+        "model": None,
+        "ai_generated": False,
+        "total": 0,
+        "listings": [],
+        "demo": False,
+    }
+    assert provider.requests == []
+
+
+def test_search_marks_demonstration_listings(
+    client: TestClient, renter_headers: dict[str, str], provider: Provider
+) -> None:
+    with Session(get_engine()) as db:
+        demo_seed.seed(db, datetime.now(UTC))
+    r = search(client, renter_headers, city="Kaskelen")
+    body = r.json()
+    assert body["demo"] is True and body["total"] == 6 and len(body["listings"]) == 6
+    assert '"demonstration_listing": true' in sent_prompt(provider)
+
+
+def test_search_sends_at_most_eight_listings_but_counts_all(
+    client: TestClient, renter_headers: dict[str, str], provider: Provider
+) -> None:
+    with Session(get_engine()) as db:
+        demo_seed.seed(db, datetime.now(UTC))
+    body = search(client, renter_headers).json()
+    assert len(body["listings"]) == 8 and body["total"] == 70
+    totals = [item["cost"]["monthly_total_kzt"] for item in body["listings"]]
+    assert totals == sorted(totals)
+
+
+def test_search_needs_a_login_and_a_switched_on_advisor(
+    client: TestClient, renter_headers: dict[str, str]
+) -> None:
+    assert search(client, {}).status_code == 401
+    assert search(client, renter_headers).status_code == 503
+
+
+def test_search_counts_against_the_same_quota(
+    client: TestClient,
+    listing_id: int,
+    renter_headers: dict[str, str],
+    provider: Provider,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(get_settings(), "advisor_questions_per_user_hour", 1)
+    assert search(client, renter_headers).status_code == 200
+    assert search(client, renter_headers).status_code == 429
+    assert ask(client, listing_id, renter_headers).status_code == 429

@@ -365,3 +365,22 @@ class AdvisorAnswer(BaseModel):
     answer: str
     model: str
     ai_generated: Literal[True] = True
+
+
+class AdvisorSearchQuestion(AdvisorQuestion):
+    """A question about the catalogue, with the search filters it is asked under."""
+
+    city: str | None = Field(default=None, max_length=80)
+    district: str | None = Field(default=None, max_length=80)
+    rooms: int | None = Field(default=None, ge=0, le=20)
+    max_total: int | None = Field(default=None, ge=0)
+    complete_only: bool = False
+
+
+class AdvisorSearchAnswer(BaseModel):
+    answer: str | None = Field(description="Null when nothing matches: the model is not asked")
+    model: str | None
+    ai_generated: bool
+    total: int = Field(description="Listings matching the filters")
+    listings: list["ListingOut"] = Field(description="The ones the answer is based on")
+    demo: bool = Field(description="Whether any of them is a made-up demonstration listing")
