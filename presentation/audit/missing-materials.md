@@ -1,6 +1,6 @@
 # Missing materials
 
-What the repository cannot supply. Each item needs a person, money or an account. Updated 2026-12-13.
+What the repository cannot supply. Each item needs a person, money or an account. Updated 2026-12-15.
 
 ## Fill in before the defense
 
@@ -37,5 +37,8 @@ The name fields are also editable text boxes on slide 1 of the PPTX (named `Team
 | Phone-triggered Issue, run log, DEV URL, chat screenshots | a Telegram bot token, the run above and a DEV environment |
 | Alert received on a real phone | a bot token |
 | Load results from a separate load machine and a public system | hardware or cloud budget |
-| Kazakh and Russian text review | a native speaker |
+| Kazakh and Russian text review, including the text added on 2026-12-15 | a native speaker |
+| Password mail delivered to a real inbox | a mail provider's SMTP settings |
+| A live answer from the AI advisor | an OpenAI key and approval to spend |
+| Independent design review of the client changes (Gstack design review not run) | a person, or running the tool |
 | Timed rehearsal with the team | the team |

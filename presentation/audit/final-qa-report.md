@@ -1,5 +1,27 @@
 # Final QA report
 
+## 2026-12-15, after the client changes
+
+One Windows 11 laptop, the app running locally. All listings are invented.
+
+| Check | Result |
+|---|---|
+| Backend tests, strict types, lint, migration check | 155 passed, clean |
+| Web unit tests, lint, build | 53 passed, clean |
+| Browser tests | 12 passed in one run |
+| Accessibility (axe, 102 scans, 17 page states, 3 languages, 2 sizes) | 0 violations; 12 colour-contrast results it could not measure, not checked by hand |
+| Filters and sorts against the 70 listings | 49 checks passed |
+| Page review at three widths and three languages | 63 page views: no sideways scroll, console errors or broken images |
+| Deck slides at 1920x1136, 1920x1080, 1366x768, 1280x720, 2560x1440 | No overflow |
+| Deck keys, reduced motion, offline (`file://`, network off) | Navigation works, 0 running animations, 0 network requests, 0 script errors |
+| Demo script search, run through the form on the running app | Totals and move-in costs as written; utilities flag on the third card |
+| Summaries | product 3, development 3, infrastructure 2 pages |
+| PPTX validity and rendering | `validate.py` passed; LibreOffice render, all 9 slides viewed |
+
+Not re-run for this rebuild: the pattern scan of PDF text, PDF metadata and PPTX XML for personal data (only text files were searched). The design review of the client changes was done by the agent that wrote them; Gstack design review was not run.
+
+The sections below are from 2026-12-13.
+
 Date: 2026-12-13, rebuilt after the sandbox, deploy drill, pricing and unit economics work. In this last rebuild the checks re-run were: build lint, evidence check, overflow at 1920x1136, PDF page counts, and a visual pass over all 9 slides in both the deck PDF and a LibreOffice render of the PPTX. Other rows below are from the earlier rebuild the same day. Scope: the presentation files under `presentation/`, built from `source/`. This report says nothing about the quality of the product beyond what `requirements-matrix.md` records.
 
 ## Checks performed
