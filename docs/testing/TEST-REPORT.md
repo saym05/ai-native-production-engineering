@@ -1,15 +1,22 @@
 # Turaq test report · 15 December 2026
 
-[Issue #144](https://github.com/saym05/ai-native-production-engineering/issues/144) · Tested commit [a2c523a](https://github.com/saym05/ai-native-production-engineering/commit/a2c523a7828466684e58d2be0241369fc0f6a4b1) · Windows, local PostgreSQL and Chromium
+[Issue #144](https://github.com/saym05/ai-native-production-engineering/issues/144) · [Pull request #145](https://github.com/saym05/ai-native-production-engineering/pull/145) · Windows, local PostgreSQL and Chromium
 
-**309 tests passed, 0 failed, 1 skipped.** All eight gates passed and the script exited with code 0. The complete run took 8 minutes 1 second, from 20:28:04 to 20:36:05 (UTC+05:00). Playwright reported 5.7 minutes for its browser suite.
+Both runs took place on 15 December 2026. The second run repeated the non-browser suites on a newer revision. Count each run separately.
 
-| Suite | Previous run | This run | What changed |
+| Run | Commit | PowerShell command | Passed | Failed | Skipped | Gates |
+|---|---|---|---:|---:|---:|---|
+| Baseline | [1636eca](https://github.com/saym05/ai-native-production-engineering/commit/1636eca5f0230c7ef24177ca59e658cae9f16c90) | `.\run-tests.ps1` | 280 | 0 | 0 reported | 7/7 |
+| With Chromium | [a2c523a](https://github.com/saym05/ai-native-production-engineering/commit/a2c523a7828466684e58d2be0241369fc0f6a4b1) | `.\run-tests.ps1 -E2E` | 309 | 0 | 1 | 8/8 |
+
+Both commands exited with code 0. The baseline omitted browser tests. The second run took 8 minutes 1 second, from 20:28:04 to 20:36:05 (UTC+05:00). Playwright reported 5.7 minutes for its browser suite.
+
+| Suite | Baseline passes | Second run passes | Coverage |
 |---|---:|---:|---|
 | Backend pytest | 155 | 170 | The tested revision includes the password email tests from PR #142. |
 | Orchestrator pytest | 72 | 72 | All passed. |
 | Frontend Vitest | 53 | 53 | All 15 files passed. |
-| Non-browser subtotal | 280 | 295 | The original suites still pass. |
+| Non-browser subtotal | 280 | 295 | All three suites passed on both revisions. |
 | Playwright Chromium | Not run | 14 | One additional screenshot task skipped by design. |
 
 Ruff, mypy (40 source files), ESLint and TypeScript passed. No test files, assertions, skip conditions or application code changed for this run.
@@ -26,10 +33,14 @@ The existing [screenshot generator](../../frontend/e2e/screenshots.spec.ts) requ
 ## Warnings and corrective action
 
 - The first launch stopped at backend lint when the outer PowerShell logger resolved a relative output path inside `backend/`. Using an absolute path for `Tee-Object` fixed capture. The full script then ran from the beginning. No application test failed.
-- Starlette's test client uses the deprecated AnyIO alias `anyio.abc.BlockingPortal`. Check for the switch to `anyio.from_thread.BlockingPortal` on the next dependency update.
+- Both runs emitted one pytest warning. Starlette's test client uses the deprecated AnyIO alias `anyio.abc.BlockingPortal`. Check for the switch to `anyio.from_thread.BlockingPortal` on the next dependency update.
 - Node reported that `FORCE_COLOR` overrides `NO_COLOR`. This affects console formatting. Vitest also reported that jsdom setup accounted for 61% of tracked time. Test isolation stayed enabled.
 
 ## Evidence
+
+[Terminal output for both runs](test-output.txt) · [Codex execution log](../agents/testing-agent-log.md)
+
+The baseline evidence consists of excerpts from the recorded terminal session. No standalone baseline transcript or individual pytest and Vitest case lists were saved. The second run includes the complete saved gate capture and the names of all Playwright cases. The quiet test runners report suite totals, so the evidence supports counts rather than a case-by-case comparison across revisions.
 
 [Service checks and tool versions](evidence/144-preflight.txt) · [Complete gate results and browser output](evidence/144-gates.txt) · [Accessibility scan counts](evidence/144-axe.txt)
 

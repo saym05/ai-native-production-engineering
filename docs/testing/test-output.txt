@@ -1,0 +1,143 @@
+[15 December 2026 | 1636eca | .\run-tests.ps1]
+[Terminal excerpts from the Codex session. Omitted sections are marked.
+ No independent baseline log file was saved. Local checkout paths use <repo>.]
+
+== backend lint
+All checks passed!
+== backend types
+Success: no issues found in 39 source files
+== backend tests
+[pytest progress omitted]
+============================== warnings summary ===============================
+.venv\Lib\site-packages\starlette\testclient.py:45
+  <repo>\backend\.venv\Lib\site-packages\starlette\testclient.py:45: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+155 passed, 1 warning in 35.59s
+== orchestrator tests
+........................................................................ [100%]
+72 passed in 3.06s
+== frontend lint
+
+> turaq-frontend@0.1.0 lint
+> eslint . --max-warnings 0
+
+== frontend types
+
+> turaq-frontend@0.1.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+== frontend tests
+
+> turaq-frontend@0.1.0 test
+> vitest run
+
+ RUN  v5.1.2 <repo>/frontend
+
+ Test Files  15 passed (15)
+      Tests  53 passed (53)
+   Start at  20:19:40
+[Vitest duration line omitted]
+
+Environment  jsdom was created 15 times · 76.87s total, 65% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+Gate               Result
+----               ------
+backend lint       PASS
+backend types      PASS
+backend tests      PASS
+orchestrator tests PASS
+frontend lint      PASS
+frontend types     PASS
+frontend tests     PASS
+
+[15 December 2026 | a2c523a | .\run-tests.ps1 -E2E]
+[Saved PowerShell output from evidence/144-gates.txt. Local checkout paths use <repo>.]
+2026-12-15T20:28:04.4152804+05:00
+All checks passed!
+Success: no issues found in 40 source files
+........................................................................ [ 42%]
+........................................................................ [ 84%]
+..........................                                               [100%]
+============================== warnings summary ===============================
+.venv\Lib\site-packages\starlette\testclient.py:45
+  <repo>\backend\.venv\Lib\site-packages\starlette\testclient.py:45: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+170 passed, 1 warning in 34.46s
+........................................................................ [100%]
+72 passed in 3.44s
+
+> turaq-frontend@0.1.0 lint
+> eslint . --max-warnings 0
+
+
+> turaq-frontend@0.1.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+
+> turaq-frontend@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 <repo>/frontend
+
+
+ Test Files  15 passed (15)
+      Tests  53 passed (53)
+   Start at  20:30:01
+   Duration  21.67s (environment 61%, setup 16%, transform 10%, tests 7%, import 5%)
+
+Environment  jsdom was created 15 times · 117.91s total, 61% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+
+> turaq-frontend@0.1.0 e2e
+> playwright test
+
+[WebServer] (node:4508) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:26104) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 15 tests using 1 worker
+
+(node:30872) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 [chromium] › e2e\a11y.spec.ts:58:1 › no serious or critical axe violations on the main pages (3.6m)
+  ok  2 [chromium] › e2e\a11y.spec.ts:118:1 › search and navigation work with the keyboard only (3.9s)
+  ok  3 [chromium] › e2e\a11y.spec.ts:149:1 › the chosen language survives a reload (2.3s)
+  ok  4 [chromium] › e2e\a11y.spec.ts:182:1 › a narrow 320px screen never scrolls sideways (16.4s)
+  ok  5 [chromium] › e2e\core-journey.spec.ts:63:1 › lister publishes, renter books by monthly total, second renter sees the slot taken (14.7s)
+  ok  6 [chromium] › e2e\growth.spec.ts:30:1 › a shared link lands on the listing and is counted through to a booking (1.6s)
+  ok  7 [chromium] › e2e\growth.spec.ts:61:1 › Do Not Track sends nothing (1.2s)
+  ok  8 [chromium] › e2e\layout.spec.ts:6:1 › the home headline is never covered by the listing card (11.8s)
+  ok  9 [chromium] › e2e\layout.spec.ts:53:1 › the header navigation can be seen at every width (2.2s)
+  ok 10 [chromium] › e2e\layout.spec.ts:92:1 › headings never break in the middle of a word (18.0s)
+  ok 11 [chromium] › e2e\layout.spec.ts:135:1 › a monthly total with unknown utilities fits a 320px screen (7.8s)
+  ok 12 [chromium] › e2e\lifecycle.spec.ts:14:1 › both sides review and settle the sandbox deposit (4.7s)
+  ok 13 [chromium] › e2e\lifecycle.spec.ts:44:1 › the listing page shows a price insight or says there is not enough data (1.7s)
+  ok 14 [chromium] › e2e\password.spec.ts:8:1 › a forgotten password is replaced through the mailed link (5.2s)
+  -  15 [chromium] › e2e\screenshots.spec.ts:17:1 › capture the main screens
+
+  1 skipped
+  14 passed (5.7m)
+
+Gate                              Result
+----                              ------
+backend lint                      PASS
+backend types                     PASS
+backend tests                     PASS
+orchestrator tests                PASS
+frontend lint                     PASS
+frontend types                    PASS
+frontend tests                    PASS
+browser E2E (API must be running) PASS
+
+2026-12-15T20:36:05.5377295+05:00
+Exit code: 0
