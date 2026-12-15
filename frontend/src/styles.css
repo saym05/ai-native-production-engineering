@@ -752,9 +752,6 @@ button:disabled {
 .page-head {
   padding: var(--space-4) var(--space-2) 0;
 }
-.fact-total dd {
-  white-space: nowrap;
-}
 @media (max-width: 600px) {
   .detail h1 {
     font-size: 1.75rem;
