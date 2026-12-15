@@ -2111,3 +2111,8 @@ button.shot-button:focus-visible {
 .advisor-found span {
   color: var(--muted);
 }
+
+/* A card still waiting to arrive sits --rise below its place: keep that room clear. */
+.listing-feed > .advisor {
+  margin-block-start: calc(var(--rise) + var(--space-3));
+}
