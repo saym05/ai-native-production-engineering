@@ -40,5 +40,5 @@ The name fields are also editable text boxes on slide 1 of the PPTX (named `Team
 | Kazakh and Russian text review, including the text added on 2026-12-15 | a native speaker |
 | Password mail delivered to a real inbox | a mail provider's SMTP settings |
 | A live answer from the AI advisor | an OpenAI key and approval to spend |
-| Independent design review of the client changes (Gstack design review not run) | a person, or running the tool |
+| Independent design review of the client changes (the Gstack run was a self-review) | a person |
 | Timed rehearsal with the team | the team |
