@@ -468,7 +468,7 @@ export const ru: Record<Key, string> = {
   "search.anyCity": "Любой город",
   "place.district": "Район",
   "place.area": "Микрорайон",
-  "search.maxTotal": "Бюджет в месяц, не более, KZT",
+  "search.maxTotal": "Бюджет в месяц до, KZT",
   "search.rooms": "Комнат",
   "search.anyRooms": "Любое",
   "search.sort": "Сортировка",
