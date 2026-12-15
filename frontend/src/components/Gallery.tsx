@@ -65,7 +65,7 @@ export function Gallery({ listing }: { listing: Listing }) {
           </li>
         ))}
       </ul>
-      <Disclosure photos={t("gallery.note")} />
+      <Disclosure show={listing.demo} />
       <dialog
         ref={dialog}
         className="viewer"
@@ -78,9 +78,9 @@ export function Gallery({ listing }: { listing: Listing }) {
       >
         {current ? (
           <figure key={current.name}>
-            <img src={current.src} alt={`${t("art.tag")}: ${t(`gallery.${current.room}`)}`} />
+            <img src={current.src} alt={t(`gallery.${current.room}`)} />
             <figcaption aria-live="polite">
-              {t(`gallery.${current.room}`)} ({index + 1}/{photos.length}). {t("art.tag")}.
+              {t(`gallery.${current.room}`)} ({index + 1}/{photos.length})
             </figcaption>
           </figure>
         ) : null}

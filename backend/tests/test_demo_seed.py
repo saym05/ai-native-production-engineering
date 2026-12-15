@@ -1,12 +1,14 @@
 from datetime import timedelta
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.config import get_settings
 from app.db import get_engine
-from app.demo_seed import COUNTS, OWNER_EMAIL, catalogue, seed
-from app.models import Listing, ViewingSlot, now
+from app.demo_seed import COUNTS, OWNER_EMAIL, catalogue, purge, seed
+from app.models import Listing, User, ViewingSlot, now
 
 
 def run(days_later: int = 0) -> tuple[int, int]:
@@ -33,7 +35,8 @@ def test_the_catalogue_has_70_varied_listings_across_the_seven_cities(client: Te
     assert by_city == COUNTS
     assert {i["rooms"] for i in items} == {0, 1, 2, 3, 4}
     assert len({i["created_at"] for i in items}) > 60
-    assert all("вымышлены" in str(i["description"]) for i in items)
+    assert all(i["demo"] is True for i in items)
+    assert all("вымышлены" not in str(i["description"]) for i in items)
 
 
 def test_monthly_total_is_rent_plus_utilities_and_unknown_is_never_zero(
@@ -103,3 +106,106 @@ def test_nobody_can_register_as_the_demo_catalogue(client: TestClient) -> None:
         "role": "lister",
     }
     assert client.post("/api/v1/auth/register", json=body).status_code == 422
+
+
+def test_descriptions_read_like_listings_and_differ_from_each_other() -> None:
+    texts = [d.description for d in catalogue()]
+    assert len(set(texts)) == 70
+    for demo, text in zip(catalogue(), texts, strict=True):
+        assert f"{int(demo.area_m2)} м²" in text
+        assert "этаж" in text
+        assert "Залог" in text
+    # No stock lines that mark every flat the same way.
+    assert not any("Демонстрационное" in t or "вымышлен" in t.lower() for t in texts)
+    assert len({d.address for d in catalogue()}) >= 12
+    keys = [(d.city, d.address) for d in catalogue()]
+    assert len(set(keys)) == len(keys), "a city and address must identify one demo flat"
+
+
+def test_genuine_listings_are_marked_as_such(client: TestClient, lister: dict[str, str]) -> None:
+    mine = {
+        "title": "Mine",
+        "city": "Almaty",
+        "address": "Street 1",
+        "rent_kzt": 100_000,
+        "rooms": 1,
+    }
+    body = client.post("/api/v1/listings", json=mine, headers=lister).json()
+    assert body["demo"] is False
+    run()
+    demos = [i for i in everything(client) if i["demo"]]
+    assert len(demos) == 70
+
+
+def test_in_production_demonstration_listings_are_invisible_everywhere(
+    client: TestClient, lister: dict[str, str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mine = {
+        "title": "Mine",
+        "city": "Almaty",
+        "address": "Street 1",
+        "rent_kzt": 100_000,
+        "rooms": 1,
+    }
+    own = client.post("/api/v1/listings", json=mine, headers=lister).json()["id"]
+    run()
+    demo_id = next(i["id"] for i in everything(client) if i["demo"])
+    monkeypatch.setenv("TURAQ_ENV", "prod")
+    get_settings.cache_clear()
+    try:
+        assert not get_settings().demo_visible
+        found = everything(client)
+        assert [i["id"] for i in found] == [own]
+        assert client.get(f"/api/v1/listings/{demo_id}").status_code == 404
+        assert client.get(f"/api/v1/listings/{demo_id}/price-insight").status_code == 404
+        assert client.get(f"/api/v1/listings/{own}").status_code == 200
+    finally:
+        monkeypatch.undo()
+        get_settings.cache_clear()
+
+
+def test_the_flag_can_override_the_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("TURAQ_ENV", "prod")
+    monkeypatch.setenv("TURAQ_DEMO_CATALOGUE", "true")
+    get_settings.cache_clear()
+    try:
+        assert get_settings().demo_visible
+    finally:
+        monkeypatch.undo()
+        get_settings.cache_clear()
+
+
+def test_demo_prices_never_set_the_benchmark_of_genuine_listings(
+    client: TestClient, lister: dict[str, str]
+) -> None:
+    run()
+    mine = {
+        "title": "Mine",
+        "city": "Almaty",
+        "district": "Medeu",
+        "address": "Street 1",
+        "rent_kzt": 200_000,
+        "rooms": 1,
+        "utilities_included": True,
+    }
+    own = client.post("/api/v1/listings", json=mine, headers=lister).json()["id"]
+    insight = client.get(f"/api/v1/listings/{own}/price-insight").json()
+    assert insight["sample_size"] == 0
+
+
+def test_purge_removes_the_made_up_catalogue_and_keeps_genuine_listings(
+    client: TestClient, lister: dict[str, str]
+) -> None:
+    mine = {
+        "title": "Mine",
+        "city": "Almaty",
+        "address": "Street 1",
+        "rent_kzt": 100_000,
+        "rooms": 1,
+    }
+    client.post("/api/v1/listings", json=mine, headers=lister)
+    run()
+    with Session(get_engine()) as db:
+        assert purge(db) == (70, 0)
+        assert db.scalar(select(func.count()).select_from(Listing)) == 1
+        assert db.scalar(select(func.count()).where(User.email == OWNER_EMAIL)) == 0

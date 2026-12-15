@@ -60,7 +60,7 @@ On Windows, from the repository root:
 .\start-turaq.ps1
 ```
 
-It starts PostgreSQL in Docker, applies migrations, and runs the API, the notification worker and the web app in the background. It also adds 70 demo listings across seven cities (`python -m app.demo_seed`); they are made up, each description says so, and running it again adds nothing. `-NoSeed` skips them. If PowerShell blocks the script, run it with `powershell -ExecutionPolicy Bypass -File .\start-turaq.ps1`, which changes nothing permanently.
+It starts PostgreSQL in Docker, applies migrations, and runs the API, the notification worker and the web app in the background. It also adds 70 demo listings across seven cities (`python -m app.demo_seed`); they are made up, the site says so once in a single line while they are on screen, and running it again adds nothing. `-NoSeed` skips them. If PowerShell blocks the script, run it with `powershell -ExecutionPolicy Bypass -File .\start-turaq.ps1`, which changes nothing permanently.
 
 | What | Local URL |
 |---|---|

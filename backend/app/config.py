@@ -40,6 +40,9 @@ class Settings(BaseSettings):
     smtp_password: str = ""
     mail_from: str = "Turaq <no-reply@turaq.invalid>"
     password_reset_minutes: int = 30
+    # Whether the made-up demonstration catalogue is shown. Unset: shown on a developer machine
+    # (local, compose) and hidden everywhere else, so real listings never sit beside invented ones.
+    demo_catalogue: bool | None = None
     # Rental advisor (OpenAI); off until a key is set. Every question costs money, hence the caps.
     openai_api_key: str = ""
     openai_url: str = "https://api.openai.com/v1"
@@ -59,6 +62,12 @@ class Settings(BaseSettings):
     otel_enabled: bool = False
     otel_endpoint: str = "http://localhost:4318"
     service_name: str = "turaq-api"
+
+    @property
+    def demo_visible(self) -> bool:
+        if self.demo_catalogue is not None:
+            return self.demo_catalogue
+        return self.env in ("local", "compose")
 
     @model_validator(mode="after")
     def refuse_public_secret(self) -> Self:

@@ -1,10 +1,8 @@
 import { useState } from "react";
-import { useI18n } from "../i18n/i18n";
 import { cityPhoto, type CityPhoto } from "../photos";
 
 /** The city's photograph behind a heading; a new city fades in over the old one. */
 export function CityBackdrop({ city }: { city: string }) {
-  const { t } = useI18n();
   const wanted = cityPhoto(city);
   // Each change adds a layer with a new number, so going back to a city fades in again. Two older
   // layers stay underneath in case the newest of them has not loaded yet.
@@ -35,11 +33,6 @@ export function CityBackdrop({ city }: { city: string }) {
           }}
         />
       ))}
-      {wanted.credit ? (
-        <a className="photo-credit" href={wanted.credit.page} target="_blank" rel="noreferrer">
-          {t("photo.by", { author: wanted.credit.author, license: wanted.credit.license })}
-        </a>
-      ) : null}
     </>
   );
 }

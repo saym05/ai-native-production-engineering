@@ -71,6 +71,11 @@ const CITY_CREDITS: Record<string, Credit> = {
   kaskelen: { author: "Almatrkh", license: "CC BY 4.0", page: "https://commons.wikimedia.org/wiki/File:Kaskelen_pointer.jpg" },
 };
 
+/** The authors the licences require to be named, one per city photograph. */
+export function cityCredits(): { city: string; credit: Credit }[] {
+  return Object.entries(CITY_CREDITS).map(([city, credit]) => ({ city, credit }));
+}
+
 /** The photograph behind a city's name; without a known city, a general residential building. */
 export function cityPhoto(city: string): CityPhoto {
   const key = city.toLowerCase();

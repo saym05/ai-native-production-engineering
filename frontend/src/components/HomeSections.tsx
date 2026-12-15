@@ -67,7 +67,6 @@ export function Districts({ listings }: { listings: Listing[] }) {
           );
         })}
       </ul>
-      <p className="gallery-note">{t("home.districts.art")}</p>
     </section>
   );
 }

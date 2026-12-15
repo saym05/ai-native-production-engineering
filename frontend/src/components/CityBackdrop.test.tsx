@@ -12,12 +12,12 @@ function view(city: string) {
 }
 
 describe("CityBackdrop", () => {
-  it("credits the city's photograph and shows none for the general one", () => {
-    const { rerender } = render(view(""));
+  it("puts nothing on top of the photograph; the credit lives on the credits page", () => {
+    const { container, rerender } = render(view("Astana"));
     expect(screen.queryByRole("link")).toBeNull();
-    rerender(view("Astana"));
-    expect(screen.getByRole("link").textContent).toContain("Matti Blume");
-    expect(screen.getByRole("link").textContent).toContain("CC BY-SA 4.0");
+    expect(container.querySelector(".photo-credit")).toBeNull();
+    rerender(view(""));
+    expect(screen.queryByRole("link")).toBeNull();
   });
 
   it("fades the new city in over the old one once it has loaded", () => {

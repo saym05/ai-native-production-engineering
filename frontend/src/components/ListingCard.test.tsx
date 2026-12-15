@@ -18,6 +18,7 @@ const listing: Listing = {
   area_m2: 38,
   available_from: null,
   status: "active",
+  demo: false,
   distance_km: null,
   created_at: "2026-12-01T00:00:00Z",
   updated_at: "2026-12-01T00:00:00Z",

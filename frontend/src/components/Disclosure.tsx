@@ -1,12 +1,8 @@
 import { useI18n } from "../i18n/i18n";
 
-/** Said quietly, but always: what is invented and what the photographs are not. */
-export function Disclosure({ photos }: { photos: string }) {
+/** One quiet line, and only while invented listings are on the screen. */
+export function Disclosure({ show }: { show: boolean }) {
   const { t } = useI18n();
-  return (
-    <p className="disclosure">
-      {import.meta.env.VITE_DEMO_DATA === "1" ? `${t("app.demo")} ` : null}
-      {photos}
-    </p>
-  );
+  if (!show) return null;
+  return <p className="disclosure">{t("app.demo")}</p>;
 }

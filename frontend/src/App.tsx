@@ -12,6 +12,7 @@ import { AlertsPage } from "./pages/AlertsPage";
 import { LoginPage, RegisterPage } from "./pages/AuthPages";
 import { BookingPage } from "./pages/BookingPage";
 import { BookingsPage } from "./pages/BookingsPage";
+import { CreditsPage } from "./pages/CreditsPage";
 import { ListingPage } from "./pages/ListingPage";
 import { ManageListingPage, NewListingPage } from "./pages/ListerPages";
 import { ForgotPasswordPage, ResetPasswordPage } from "./pages/PasswordPages";
@@ -188,6 +189,7 @@ export function App() {
               </RequireRole>
             }
           />
+          <Route path="/credits" element={<CreditsPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
         </div>
@@ -200,7 +202,9 @@ export function App() {
             Turaq
           </p>
           <p>{t("app.footer")}</p>
-          <p>{t("footer.art")}</p>
+          <p>
+            {t("footer.art")} <Link to="/credits">{t("footer.credits")}</Link>
+          </p>
         </div>
       </footer>
     </>
