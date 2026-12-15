@@ -115,6 +115,8 @@ class Listing(Base):
     deposit_kzt: Mapped[int] = mapped_column(Integer, default=0)
     commission_pct: Mapped[float] = mapped_column(Numeric(5, 2), default=0)
     monthly_total_kzt: Mapped[int] = mapped_column(Integer)
+    # Invented demonstration listing, marked so that it can be shown as such or hidden.
+    is_demo: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     monthly_total_complete: Mapped[bool] = mapped_column(Boolean)
     available_from: Mapped[date | None] = mapped_column(Date, nullable=True)
     status: Mapped[ListingStatus] = mapped_column(

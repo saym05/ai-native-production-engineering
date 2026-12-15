@@ -10,6 +10,7 @@ from sqlalchemy import ColumnElement, Float, Select, cast, func, null, select, t
 from sqlalchemy.exc import IntegrityError
 
 from app import notifications
+from app.config import get_settings
 from app.costs import monthly_cost
 from app.insight import MIN_SAMPLE, price_insight
 from app.integrations import geo
@@ -94,6 +95,7 @@ def to_out(item: Listing, distance_km: float | None = None) -> ListingOut:
         created_at=item.created_at,
         updated_at=item.updated_at,
         distance_km=distance_km,
+        demo=item.is_demo,
         cost=CostBreakdown(
             rent_kzt=item.rent_kzt,
             utilities_included=item.utilities_included,
@@ -121,6 +123,11 @@ def get_owned(db: DB, listing_id: int, user: User) -> Listing:
     return item
 
 
+def hidden(item: Listing) -> bool:
+    """A demonstration listing while the demonstration catalogue is switched off."""
+    return item.is_demo and not get_settings().demo_visible
+
+
 def matching(
     city: str | None = None,
     district: str | None = None,
@@ -131,6 +138,8 @@ def matching(
 ) -> Select[tuple[Listing]]:
     """Active listings that pass the search filters; the advisor searches with the same ones."""
     q: Select[tuple[Listing]] = select(Listing).where(Listing.status == ListingStatus.active)
+    if not get_settings().demo_visible:
+        q = q.where(Listing.is_demo.is_(False))
     known = find_city(city) if city else None
     if city:
         q = q.where(func.lower(Listing.city) == (known.key if known else city).lower())
@@ -231,7 +240,7 @@ def create(body: ListingIn, user: Lister, db: DB) -> ListingOut:
 )
 def get_one(listing_id: int, db: DB) -> ListingOut:
     item = db.get(Listing, listing_id)
-    if item is None:
+    if item is None or hidden(item):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Listing not found")
     return to_out(item)
 
@@ -244,7 +253,7 @@ def get_one(listing_id: int, db: DB) -> ListingOut:
 )
 def get_price_insight(listing_id: int, db: DB) -> PriceInsightOut:
     item = db.get(Listing, listing_id)
-    if item is None:
+    if item is None or hidden(item):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Listing not found")
     rows = db.execute(
         select(Listing.id, Listing.monthly_total_kzt, func.lower(Listing.district)).where(
@@ -253,6 +262,7 @@ def get_price_insight(listing_id: int, db: DB) -> PriceInsightOut:
             func.lower(Listing.city) == func.lower(item.city),
             Listing.rooms == item.rooms,
             Listing.monthly_total_complete.is_(True),
+            Listing.is_demo.is_(item.is_demo),  # invented flats never set the price of real ones
         )
     ).all()
     district = item.district.lower()

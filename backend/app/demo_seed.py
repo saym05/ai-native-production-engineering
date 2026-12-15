@@ -1,11 +1,13 @@
 """The demonstration catalogue: 70 invented listings in the seven covered cities.
 
 `python -m app.demo_seed` adds whatever is missing and leaves everything else alone, so it is safe
-to run on every start. The flats, prices and addresses are made up and each description says so.
+to run on every start. The flats, prices and streets are made up. Every row is marked `is_demo`,
+and the site says so once, in one line.
 Pins are approximate: district positions from OpenStreetMap (Nominatim, 2026-12-15, ODbL), pulled
 toward the city centre, or a point near the centre where OpenStreetMap had no match.
 """
 
+import argparse
 import random
 import secrets
 from dataclasses import dataclass
@@ -14,15 +16,15 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.config import get_settings
 from app.db import get_engine
 from app.locations import CITIES, City
-from app.models import Listing, Role, User, ViewingSlot, now
+from app.models import Booking, Listing, Role, User, ViewingSlot, now
 from app.routers.listings import apply_cost
 from app.security import hash_password
 
 # The .invalid domain is refused at registration and sign-in, so this account cannot be taken.
 OWNER_EMAIL = "demo-catalogue@turaq.invalid"
-DISCLOSURE = "Демонстрационное объявление: квартира, цены и адрес вымышлены."
 
 COUNTS = {
     "Almaty": 16,
@@ -79,25 +81,52 @@ PINS: dict[tuple[str, str], tuple[float, float]] = {
     ("Kaskelen", "Yuzhny"): (43.188, 76.625),
 }
 
-_ADJECTIVES = (
-    "Светлая",
-    "Уютная",
-    "Тихая",
-    "Просторная",
-    "Обновлённая",
-    "Тёплая",
-    "Аккуратная",
-    "Современная",
+STREETS = (
+    "ул. Абая", "ул. Сатпаева", "ул. Гагарина", "ул. Мира", "ул. Толе би", "ул. Жамбыла",
+    "ул. Байтурсынова", "ул. Достык", "ул. Победы", "ул. Школьная", "ул. Новая", "ул. Центральная",
+    "ул. Молодёжная", "ул. Строителей", "ул. Тауке хана", "ул. Курмангазы",
+)  # fmt: skip
+_ROOM_WORD = {1: "Однокомнатная", 2: "Двухкомнатная", 3: "Трёхкомнатная", 4: "Четырёхкомнатная"}
+_BUILDINGS = (
+    ("Кирпичный дом", 1988, 2008),
+    ("Панельный дом", 1976, 1995),
+    ("Монолитный дом", 2012, 2023),
+    ("Новостройка, жилой комплекс с закрытым двором", 2018, 2024),
+    ("Дом после капитального ремонта", 1978, 1992),
 )
-_COMFORTS = (
-    "Есть стиральная машина.",
-    "Кухонный гарнитур и холодильник остаются.",
-    "Балкон застеклён.",
-    "Окна выходят во двор.",
-    "Рядом остановка общественного транспорта.",
-    "Подключён интернет.",
-    "Спальное место и шкаф уже есть.",
+_CONDITION = (
+    "Свежий косметический ремонт.",
+    "Евроремонт, окна заменены на пластиковые.",
+    "Ремонт сделан два года назад, всё в хорошем состоянии.",
+    "Дизайнерский ремонт, тёплые полы в санузле.",
+    "Аккуратная квартира в жилом состоянии, стены обновлены.",
 )
+_FURNITURE = (
+    "Есть кухонный гарнитур, холодильник, стиральная машина, шкаф и спальное место.",
+    "Меблирована полностью: диван, кровать, шкаф-купе, кухня с техникой.",
+    "Остаются кухня с техникой и встроенный шкаф; остальную мебель можно привезти свою.",
+    "Из техники: холодильник, стиральная машина, телевизор и кондиционер.",
+)
+_OUTDOORS = (
+    "Застеклённый балкон.",
+    "Лоджия, окна во двор.",
+    "Окна выходят в тихий двор.",
+    "Просторный балкон с видом на двор.",
+)
+_BUILDING_PERKS = (
+    "Подключён оптоволоконный интернет.",
+    "Во дворе есть парковка.",
+    "Домофон, чистый подъезд.",
+    "Консьерж и видеонаблюдение во дворе.",
+)
+_AROUND = (
+    "Рядом школа, детский сад и продуктовые магазины.",
+    "Остановка общественного транспорта в пяти минутах пешком.",
+    "В шаговой доступности парк, аптека и кофейни.",
+    "Рядом торговый центр и поликлиника.",
+    "Тихая улица, магазины и остановка у дома.",
+)
+_FLOORS = (5, 9, 12, 16)
 
 
 @dataclass(frozen=True)
@@ -107,6 +136,7 @@ class DemoListing:
     city: str
     district: str
     address: str
+    legacy_address: str
     lat: float
     lng: float
     rooms: int
@@ -127,6 +157,64 @@ def _place(city: City, area_ru: str) -> str:
     return f"{area_ru} район" if area_ru.endswith("ский") else f"район {area_ru}"
 
 
+def _money(n: int) -> str:
+    return f"{n:,}".replace(",", "\u00a0") + "\u00a0₸"
+
+
+def _description(
+    rng: random.Random,
+    rooms: int,
+    area: int,
+    floor: int,
+    floors: int,
+    utilities: tuple[bool, int | None],
+    deposit_months: float,
+    commission: int,
+) -> str:
+    building, low, high = rng.choice(_BUILDINGS)
+    year = rng.randint(low, high)
+    if rooms == 0:
+        layout = f"Студия {area} м², этаж {floor} из {floors}. Кухня-ниша, санузел раздельный."
+    else:
+        layout = (
+            f"{_ROOM_WORD[rooms]} квартира, {area} м², этаж {floor} из {floors}. "
+            f"{'Комнаты изолированные' if rooms > 1 else 'Кухня отдельная'}, "
+            f"{'два санузла' if rooms >= 4 else 'санузел раздельный'}."
+        )
+    included, utilities_kzt = utilities
+    if included:
+        bills = "Коммунальные услуги входят в стоимость аренды."
+    elif utilities_kzt is None:
+        bills = "Сумму коммунальных платежей уточняйте у владельца."
+    else:
+        bills = (
+            f"Коммунальные услуги оплачиваются по счётчикам, около {_money(utilities_kzt)} в месяц."
+        )
+    deposit = (
+        "Залог не нужен."
+        if deposit_months == 0
+        else "Залог — половина месячной аренды."
+        if deposit_months == 0.5
+        else "Залог — одна месячная аренда."
+    )
+    fee = (
+        "Без комиссии."
+        if commission == 0
+        else "Комиссия агента — половина месячной аренды."
+        if commission == 50
+        else "Комиссия агента — одна месячная аренда."
+    )
+    parts = [
+        layout,
+        f"{building}, {year} года постройки. {rng.choice(_CONDITION)}",
+        rng.choice(_FURNITURE),
+        f"{rng.choice(_OUTDOORS)} {rng.choice(_BUILDING_PERKS)}",
+        rng.choice(_AROUND),
+        f"{bills} {deposit} {fee} Сдаётся на длительный срок.",
+    ]
+    return "\n\n".join(parts)
+
+
 def catalogue() -> list[DemoListing]:
     """The same 70 listings on every run."""
     rng = random.Random(2026)  # noqa: S311  (repeatable demo data, not a secret)
@@ -138,48 +226,51 @@ def catalogue() -> list[DemoListing]:
             area = city.areas[i % len(city.areas)]
             rooms = ROOMS[i % len(ROOMS)]
             place = _place(city, area.ru)
-            kind = "студия" if rooms == 0 else f"{rooms}-комнатная квартира"
             low, high = RENT[city.key][rooms]
-            rent = rng.randrange(low, high + 1, 5) * 1000
+            lo_m2, hi_m2 = AREA_M2[rooms]
+            m2 = rng.randint(lo_m2, hi_m2)
+            # The bigger the flat, the higher the rent within its range, with some scatter.
+            share = (m2 - lo_m2) / max(1, hi_m2 - lo_m2) + rng.uniform(-0.18, 0.18)
+            rent = round((low + (high - low) * min(1.0, max(0.0, share))) / 5) * 5 * 1000
             unknown = n % 7 in (2, 5)  # 20 of 70
             included = not unknown and n % 9 == 0
             utilities = None if unknown or included else rng.randint(*UTILITIES[rooms]) * 1000
-            floors = rng.choice((5, 9, 12, 16))
-            terms = (
-                "Коммунальные услуги включены в аренду."
-                if included
-                else "Сумму коммунальных услуг владелец пока не указал."
-                if unknown
-                else "Коммунальные услуги оплачиваются отдельно, сумма указана в объявлении."
-            )
-            comforts = " ".join(rng.sample(_COMFORTS, 2))
+            floors = rng.choice(_FLOORS)
+            floor = rng.randint(2, floors)
+            deposit_months = rng.choice((0, 0.5, 1, 1))
+            commission = rng.choice((0, 0, 50, 100))
             lat, lng = PINS[(city.key, area.key)]
-            # The first adjective, from a rotating start, that makes a title nobody has yet.
-            title = next(
-                t
-                for k in range(len(_ADJECTIVES))
-                if (t := f"{_ADJECTIVES[(i + k) % len(_ADJECTIVES)]} {kind}, {place}") not in titles
-            )
+            kind = "Студия" if rooms == 0 else f"{rooms}-комнатная квартира"
+            title = f"{kind}, {m2} м², {place}"
+            if title in titles:
+                title = f"{kind}, {m2} м², {floor}/{floors} этаж, {place}"
             titles.add(title)
             listings.append(
                 DemoListing(
                     title=title,
-                    description=(
-                        f"Этаж {rng.randint(2, floors)} из {floors}. {comforts} {terms} "
-                        f"{DISCLOSURE}"
+                    description=_description(
+                        rng,
+                        rooms,
+                        m2,
+                        floor,
+                        floors,
+                        (included, utilities),
+                        deposit_months,
+                        commission,
                     ),
                     city=city.key,
                     district=area.key,
-                    address=f"Демо-адрес {i + 1}, дом не указан",
+                    address=f"{STREETS[i % len(STREETS)]}, {5 + i * 2}",
+                    legacy_address=f"Демо-адрес {i + 1}, дом не указан",
                     lat=round(lat + rng.uniform(-0.006, 0.006), 5),
                     lng=round(lng + rng.uniform(-0.008, 0.008), 5),
                     rooms=rooms,
-                    area_m2=float(rng.randint(*AREA_M2[rooms])),
+                    area_m2=float(m2),
                     rent_kzt=rent,
                     utilities_included=included,
                     utilities_kzt=utilities,
-                    deposit_kzt=rng.choice((0, rent // 2, rent, rent)),
-                    commission_pct=rng.choice((0, 0, 50, 100)),
+                    deposit_kzt=int(rent * deposit_months),
+                    commission_pct=commission,
                     available_in_days=rng.randint(0, 45),
                     age_hours=rng.randint(2, 24 * 60),
                 )
@@ -225,50 +316,97 @@ def _add_slots(db: Session, listing: Listing, moment: datetime) -> int:
 
 
 def seed(db: Session, moment: datetime | None = None) -> tuple[int, int]:
-    """Add missing demo listings and viewing times. Returns how many of each were added."""
+    """Add missing demo listings and viewing times, and keep the wording of existing ones current.
+
+    Returns how many listings and viewing times were added.
+    """
     moment = moment or now()
     # One seeder at a time: two containers starting together must not both insert.
     db.execute(select(func.pg_advisory_xact_lock(1_413_829_169)))
     owner = _owner(db)
-    # City and demo address identify a demo flat; its title may be reworded later.
+    # City and street identify a demo flat; the first version used a numbered placeholder address.
     mine = db.scalars(select(Listing).where(Listing.owner_id == owner.id))
     have = {(row.city, row.address): row for row in mine}
     added = slots = 0
     for demo in catalogue():
-        listing = have.get((demo.city, demo.address))
+        listing = have.get((demo.city, demo.address)) or have.get((demo.city, demo.legacy_address))
+        fields = {
+            "title": demo.title,
+            "description": demo.description,
+            "address": demo.address,
+            "district": demo.district,
+            "lat": demo.lat,
+            "lng": demo.lng,
+            "rooms": demo.rooms,
+            "area_m2": demo.area_m2,
+            "rent_kzt": demo.rent_kzt,
+            "utilities_included": demo.utilities_included,
+            "utilities_kzt": demo.utilities_kzt,
+            "deposit_kzt": demo.deposit_kzt,
+            "commission_pct": demo.commission_pct,
+            "is_demo": True,
+        }
         if listing is None:
             created = moment - timedelta(hours=demo.age_hours)
             listing = Listing(
                 owner_id=owner.id,
-                title=demo.title,
-                description=demo.description,
                 city=demo.city,
-                district=demo.district,
-                address=demo.address,
-                lat=demo.lat,
-                lng=demo.lng,
-                rooms=demo.rooms,
-                area_m2=demo.area_m2,
-                rent_kzt=demo.rent_kzt,
-                utilities_included=demo.utilities_included,
-                utilities_kzt=demo.utilities_kzt,
-                deposit_kzt=demo.deposit_kzt,
-                commission_pct=demo.commission_pct,
                 available_from=(moment + timedelta(days=demo.available_in_days)).date(),
                 created_at=created,
                 updated_at=created,
+                **fields,
             )
             apply_cost(listing)
             db.add(listing)
             db.flush()
             added += 1
+        else:
+            for name, value in fields.items():
+                setattr(listing, name, value)
+            apply_cost(listing)
         slots += _add_slots(db, listing, moment)
     db.commit()
     return added, slots
 
 
+def purge(db: Session) -> tuple[int, int]:
+    """Remove the demonstration listings. Returns (removed, kept).
+
+    A demonstration listing that someone has booked a viewing of stays, with the booking.
+    """
+    db.execute(select(func.pg_advisory_xact_lock(1_413_829_169)))
+    booked = select(ViewingSlot.listing_id).join(Booking, Booking.slot_id == ViewingSlot.id)
+    demo = db.scalars(select(Listing).where(Listing.is_demo.is_(True))).all()
+    keep = set(db.scalars(booked.where(ViewingSlot.listing_id.in_([x.id for x in demo]))))
+    removed = 0
+    for listing in demo:
+        if listing.id not in keep:
+            db.delete(listing)
+            removed += 1
+    db.flush()
+    owner = db.scalar(select(User).where(User.email == OWNER_EMAIL))
+    if owner and not db.scalar(
+        select(func.count()).select_from(Listing).where(Listing.owner_id == owner.id)
+    ):
+        db.delete(owner)
+    db.commit()
+    return removed, len(keep)
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description="The made-up demonstration catalogue")
+    parser.add_argument("--purge", action="store_true", help="remove it instead of adding it")
+    args = parser.parse_args()
     with Session(get_engine(), expire_on_commit=False) as db:
+        if args.purge:
+            removed, kept = purge(db)
+            print(f"demo catalogue: {removed} listings removed, {kept} kept because of bookings")
+            return
+        if not get_settings().demo_visible:
+            raise SystemExit(
+                "demo catalogue: refused. This environment shows genuine listings only; "
+                "set TURAQ_DEMO_CATALOGUE=true to add the made-up ones."
+            )
         added, slots = seed(db)
     print(f"demo catalogue: {added} listings and {slots} viewing times added (made-up data)")
 

@@ -999,6 +999,12 @@ export interface components {
             /** Distance Km */
             distance_km?: number | null;
             /**
+             * Demo
+             * @description An invented demonstration listing
+             * @default false
+             */
+            demo: boolean;
+            /**
              * Created At
              * Format: date-time
              */

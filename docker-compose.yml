@@ -23,6 +23,8 @@ x-api-env: &api-env
   TURAQ_OPENAI_API_KEY: ${TURAQ_OPENAI_API_KEY:-}
   TURAQ_GOOGLE_CLIENT_SECRET: ${TURAQ_GOOGLE_CLIENT_SECRET:-}
   TURAQ_PUBLIC_URL: ${TURAQ_PUBLIC_URL:-http://localhost:8080}
+  # The made-up demonstration catalogue. Set to false for a stack that shows genuine listings only.
+  TURAQ_DEMO_CATALOGUE: ${TURAQ_DEMO_CATALOGUE:-true}
   # Password recovery mail. By default it is caught by the local mailpit (http://localhost:8025)
   # and leaves the machine only if a real SMTP server is configured.
   TURAQ_SMTP_HOST: ${TURAQ_SMTP_HOST:-mailpit}

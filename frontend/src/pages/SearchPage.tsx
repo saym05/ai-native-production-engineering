@@ -299,7 +299,7 @@ export function SearchPage() {
               {home ? <h2>{t("home.featured")}</h2> : null}
               <p className="count">{plural(lang, "found", result.total)}</p>
             </div>
-            <Disclosure photos={t("photo.catalogue")} />
+            <Disclosure show={result.items.some((i) => i.demo)} />
             {result.items.length === 0 ? (
               <EmptyState title={t("search.empty.title")}>
                 <p>{t("search.empty.body")}</p>

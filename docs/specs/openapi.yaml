@@ -2084,6 +2084,11 @@ components:
           - type: number
           - type: 'null'
           title: Distance Km
+        demo:
+          type: boolean
+          title: Demo
+          description: An invented demonstration listing
+          default: false
         created_at:
           type: string
           format: date-time

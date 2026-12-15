@@ -169,6 +169,7 @@ class ListingOut(BaseModel):
     status: ListingStatus
     cost: CostBreakdown
     distance_km: float | None = None
+    demo: bool = Field(default=False, description="An invented demonstration listing")
     created_at: datetime
     updated_at: datetime
 

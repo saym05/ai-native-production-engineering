@@ -13,7 +13,7 @@ from app.demo_seed import OWNER_EMAIL
 from app.integrations import openai
 from app.integrations.resilience import ExternalUnavailable
 from app.models import Listing, ListingStatus, User
-from app.routers.listings import get_price_insight, matching, to_out
+from app.routers.listings import get_price_insight, hidden, matching, to_out
 from app.schemas import (
     AdvisorAnswer,
     AdvisorQuestion,
@@ -99,7 +99,7 @@ def advisor_status() -> AdvisorStatus:
 )
 def ask(listing_id: int, body: AdvisorQuestion, user: CurrentUser, db: DB) -> AdvisorAnswer:
     item = db.get(Listing, listing_id)
-    if item is None or item.status != ListingStatus.active:
+    if item is None or item.status != ListingStatus.active or hidden(item):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Listing not found")
     if not openai.enabled():
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "The advisor is switched off")
