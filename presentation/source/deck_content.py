@@ -116,7 +116,7 @@ SLIDES = [
     {
         "id": "s4", "section": "arch", "seconds": 40, "layout": "architecture",
         "title": "Application architecture",
-        "lead": "One OpenAPI contract sits between web and API. Every external call goes through one resilient client.",
+        "lead": "One OpenAPI contract sits between web and API. Every external call has a timeout, retries and a circuit breaker.",
         "caption": "Four providers: OpenStreetMap, Telegram, Google, OpenAI. Only Nominatim has run live; Overpass answered 502 and the page degraded. The AI advisor is off without a key. Escrow moves no money.",
         "ev": ["A1", "A2", "A3", "A4", "A5"],
         "notes": "The browser loads a React app in Russian, Kazakh or English and calls a FastAPI service through ingress. The types in the web client are generated from the OpenAPI 3.1 contract, and CI fails if either drifts. The API reaches PostgreSQL through PgBouncer. A unique index allows one confirmed booking per slot. Viewings then get reviews from both sides, a sandbox deposit that moves no money, and a price comparison with similar listings. Calls to OpenStreetMap, Telegram, Google and OpenAI go through one client with timeouts, retries and a circuit breaker. They are tested against fakes. Live, only geocoding has worked.",

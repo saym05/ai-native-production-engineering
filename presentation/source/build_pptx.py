@@ -291,7 +291,7 @@ def s_title(prs, s, i):
         text(sl, x, y + 12, 440, 28, t["role"], size=11, color=INK3)
         text(sl, x, y + 44, 440, 34, t["name"] or C.NAME_BLANK, size=14, color=INK if t["name"] else INK3,
              name=f"Team name - {t['role']}")
-    picture(sl, s["shot"], 1280, 176, 544,
+    picture(sl, s["shot"], 1384, 170, 440,
             "Demo listing card: monthly total 275 000 KZT plus unknown utilities, move-in cost 687 500 KZT")
     w = chip_width("demo")
     text(sl, 1100, 850, 724 - w - 14, 30, s["shot_caption"], size=11, color=INK3, align=PP_ALIGN.RIGHT)

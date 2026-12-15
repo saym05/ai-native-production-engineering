@@ -44,7 +44,7 @@ EVIDENCE = [
      "measured", ["docs/specs/openapi.yaml", ".github/workflows/ci.yml"], ""),
     ("A3", "At most one confirmed booking per viewing slot",
      "measured", ["docs/adr/0004-booking-lock.md", "backend/app/models.py"], "Partial unique index."),
-    ("A4", "External calls use one client with timeout, retry and circuit breaker; OpenStreetMap, Telegram, Google, OpenAI, plus SMTP mail for password recovery; only Nominatim recorded live, Overpass failed with 502",
+    ("A4", "External calls have a timeout, retry and circuit breaker; OpenStreetMap, Telegram, Google and OpenAI through one client, password mail (SMTP) by the same rules; only Nominatim recorded live, Overpass failed with 502",
      "measured", ["backend/app/integrations/resilience.py", "backend/app/integrations/google.py", "backend/app/integrations/openai.py", "backend/app/integrations/mail.py", "docs/evidence/external-apis/README.md", "docs/evidence/external-apis/osm-live.txt"], "Nominatim and Overpass count as one provider."),
     ("A5", "No Redis or cache; a worker delivers price alerts from an outbox table; one optional AI feature, a rental advisor on a listing and over search results, off without a key",
      "measured", ["backend/app/notifications.py", "backend/app/worker.py", "docs/adr/0005-rental-advisor.md"], ""),
