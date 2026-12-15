@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "../api/client";
@@ -14,8 +14,8 @@ const item = {
   cost: { monthly_total_kzt: 210000, monthly_total_complete: false, move_in_kzt: 400000 },
 };
 
-function show(found: unknown) {
-  vi.spyOn(api, "GET").mockResolvedValue({ data: { enabled: true } });
+function show(found: unknown, enabled = true) {
+  vi.spyOn(api, "GET").mockResolvedValue({ data: { enabled } });
   const post = vi.spyOn(api, "POST").mockResolvedValue({ data: found, response: new Response() });
   render(
     <I18nProvider>
@@ -56,6 +56,13 @@ describe("CatalogAdvisor", () => {
     show({ answer: null, listings: [], total: 0, demo: false });
     await ask();
     expect(await screen.findByText(/Nothing in the catalogue matches/)).toBeTruthy();
+  });
+
+  it("leaves no panel behind when the advisor is switched off", async () => {
+    show({}, false);
+    // Let the status answer arrive and be rendered.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+    expect(screen.queryByRole("heading")).toBeNull();
   });
 
   it("asks an anonymous visitor to log in", async () => {

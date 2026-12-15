@@ -72,10 +72,10 @@ export function CatalogAdvisor({ filters }: { filters: Filters }) {
     }
   }
 
-  if (enabled === null) return null;
+  // Switched off, it would be a dead block under every search; the listing page still says so.
+  if (!enabled) return null;
   let body;
-  if (!enabled) body = <p className="muted">{t("advisor.off")}</p>;
-  else if (!user) {
+  if (!user) {
     body = (
       <p className="muted">
         <Link to="/login">{t("nav.login")}</Link> {t("catalog.loginRest")}
