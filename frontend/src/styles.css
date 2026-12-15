@@ -130,6 +130,9 @@ main.container {
   white-space: nowrap;
 }
 /* Typography */
+p {
+  text-wrap: pretty; /* no single word left on a paragraph's last line */
+}
 h1,
 h2,
 h3 {
