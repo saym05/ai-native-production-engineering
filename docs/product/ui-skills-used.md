@@ -61,3 +61,44 @@ advice: `design-review.md` and the repository rules won every conflict.
 - Known gap: the archive confirmation uses the browser dialog, so its buttons cannot restate the
   action as the skill recommends.
 - Evidence: `frontend/src/i18n/messages.ts`, `docs/evidence/ui/search-empty-mobile-ru.png`
+
+## Client feedback round (issues #118 to #125), 15 December 2026
+
+The review was done by the same agent that wrote the code. No independent person has reviewed it.
+
+### Run in this round
+
+| Tool | What it was run on | Result |
+|---|---|---|
+| Impeccable detector (`impeccable detect`) | `frontend/src`; the rendered home, Astana results and forgot-password pages | Findings triaged below |
+| ui-ux-pro-max `search.py`, four `ux` queries | sticky bar, touch targets, empty results, reset feedback | One suggestion not taken: a show/hide button on password fields |
+| Playwright with axe | the browser tests; 63 page views at 1440, 768 and 375 px in EN, RU and KK | See findings |
+
+The Humanizer rules (loaded earlier in the session) were applied by hand to the new strings.
+Gstack design review was not run as a tool; its approach of judging rendered screenshots was
+followed by hand. Frontend Design, Design Taste, High-End Visual Design, Brandkit, Animate,
+Choreograph and Animation Performance were not run again in this round.
+
+### Found and fixed
+
+| Finding | Found by | Fix |
+|---|---|---|
+| Nine studios shared three to five cover photographs | screenshots | covers also draw on living room and bedroom photos of the same price tier |
+| "Available from" broke into two large lines at 375 px | screenshots | the date takes the whole row |
+| A single word alone under a paragraph | Impeccable | `text-wrap: pretty` on paragraphs |
+| The last card slid under the advisor panel before it arrived | axe (contrast) | room for the reveal offset |
+| A switched-off advisor left a dead panel under every search | review of this round | no panel while switched off |
+| The budget text promised more than the filter does when utilities are unknown | review of this round | reworded in three languages |
+
+### Found and left
+
+| Finding | Why |
+|---|---|
+| Geist and a warm cream background are common choices (Impeccable) | they are the approved direction |
+| Spring easing on some entrances (Impeccable) | existing motion tokens |
+| Striped segment in the cost bar (Impeccable) | it marks unknown utilities |
+| The skip link changes size on focus (Impeccable) | it is off screen until focused |
+| Some headings end on a short line (Impeccable) | `text-wrap: balance` is already set |
+
+Not verified: Russian and Kazakh wording by a native speaker; real devices; delivery of password
+mail by a real provider; a live model answer from the advisor.
