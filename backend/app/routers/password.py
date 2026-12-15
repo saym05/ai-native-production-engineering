@@ -93,7 +93,7 @@ def send_link(email: str, lang: str) -> None:
     try:
         mail.send(email, subject, body.format(link=link, minutes=s.password_reset_minutes))
     except mail.MailUnavailable as exc:
-        log.warning("password reset mail for user %d not sent: %s", user_id, exc)
+        log.warning("reset mail for user %d not sent: %s", user_id, exc)
 
 
 @router.post(
