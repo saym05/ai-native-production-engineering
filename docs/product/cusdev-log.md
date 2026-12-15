@@ -3,7 +3,7 @@
 - Issue: #9 (template). Rows are added only by the interviewer, after a real interview, each through a labelled Issue or PR.
 - Requirement: 1.3, at least 15 qualifying interviews.
 - Script: `cusdev-script.md`. Thresholds: `kill-criteria.md`.
-- Status on 2026-12-11: **0 interviews conducted. 0 rows.** Nothing below is filled in on anyone's behalf.
+- Status on 2026-12-15: **1 interviews conducted. 1 rows.** Nothing below is filled in on anyone's behalf.
 
 ## Consent rules
 
@@ -44,6 +44,7 @@
 
 | ID | Date | Persona | Screener | Channel | Anonymized quotes | Current workaround | Money spent | Time spent | Commitment obtained | Kill-criteria signals | Interviewer |
 |---|---|---|---|---|---|---|---|---|---|---|---|
+| R-01 | 2026-12-15 | Renter (student) | Pass | WhatsApp | "language barier"; "utilities not included"; "looked smaller than expected" | Used Krisha.kz to search for apartments and translation tools to overcome the language barrier | 350,000 KZT, excluding utilities | Approx. 3 hours; 5 apartments | Agreed to introduce friends who also rent apartments | H1: Positive evidence — utility costs were disclosed only after contacting the landlord | AD |
 
 Target: at least 15 rows with Screener = Pass (at least 10 renters and 5 listers).
 
@@ -51,8 +52,8 @@ Target: at least 15 rows with Screener = Pass (at least 10 renters and 5 listers
 
 | Measure | Count |
 |---|---|
-| Qualifying interviews | 0 |
-| Renters | 0 |
+| Qualifying interviews | 1 |
+| Renters | 1 |
 | Listers | 0 |
 | Excluded by screener | 0 |
-| Commitments obtained | 0 |
+| Commitments obtained | 1 |
