@@ -17,17 +17,23 @@ and the lister pages were outside the scope.
 | Finding | Impact | Fix | Checked by |
 |---|---|---|---|
 | 001: "Восстановление" broke in the middle on the password page at 1440 px, and a Kazakh district heading broke at 320 px | High | smaller heading in the narrow column; smaller district heading under 360 px | `frontend/e2e/layout.spec.ts`, seen failing first |
-| 002: on a 320 px screen a listing with unknown utilities scrolled sideways by up to 31 px | High | the utilities note may wrap; the amount itself cannot | `frontend/e2e/layout.spec.ts`, seen failing first |
+| 002: on a 320 px screen a listing with unknown utilities scrolled sideways by up to 31 px | High | the "+ utilities" note moves to the next line in one piece; the amount cannot break | `frontend/e2e/layout.spec.ts`, seen failing first |
 | 003: links on their own line were about 21 px tall on phones | Medium | padding on touch screens, layout unchanged | stylesheet only, not measured on a real phone |
-| 004: the Russian budget label wrapped and lifted one field of the filter bar | Polish | shorter label, needs a native speaker | screenshot |
 
 ## Left as they are
 
 | Finding | Impact | Why |
 |---|---|---|
+| 004: the Russian budget label wraps and lifts one field of the filter bar | Polish | a shorter label I tried read badly; needs a native speaker |
 | 005: two listings in one result list can show the same stock photograph | Medium | 70 invented listings share a few dozen licensed pictures. Choosing per list would give a card and its own page different covers |
 | 006: the city links on the home photograph wrap to two rows | Polish | a wider row would put white text over the bright part of the photograph |
 | 007: the 404 page offers only a link back to search | Polish | nothing else to offer on that page |
+
+## Test runs
+
+After the fixes the browser suite passed 14 of 14 on a fresh database with a local mail catcher.
+An earlier run failed 2 of 14 because of the local setup: a reused database matched one test's
+field lookup, and the test API had no mail server.
 
 ## Grades
 
