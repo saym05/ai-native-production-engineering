@@ -8,6 +8,7 @@ import smtplib
 import ssl
 import time
 from email.message import EmailMessage
+from email.utils import formatdate, make_msgid, parseaddr
 
 from app.config import get_settings
 from app.integrations.resilience import CircuitBreaker, ExternalUnavailable, RetryPolicy
@@ -41,7 +42,8 @@ def _deliver(message: EmailMessage) -> None:
         server.send_message(message)
 
 
-def send(to: str, subject: str, body: str) -> None:
+def send(to: str, subject: str, body: str, html: str | None = None) -> None:
+    """Send one message: plain text, and an HTML twin when `html` is given."""
     s = get_settings()
     if not s.smtp_host:
         raise MailUnavailable("smtp: not configured")
@@ -51,7 +53,12 @@ def send(to: str, subject: str, body: str) -> None:
     message["From"] = s.mail_from
     message["To"] = to
     message["Subject"] = subject
+    message["Date"] = formatdate(localtime=False)
+    # A message id on the sender's own domain, which spam filters like better than a random host.
+    message["Message-ID"] = make_msgid(domain=parseaddr(s.mail_from)[1].rpartition("@")[2] or None)
     message.set_content(body)
+    if html is not None:
+        message.add_alternative(html, subtype="html")
     for attempt in range(retry.attempts):
         try:
             _deliver(message)

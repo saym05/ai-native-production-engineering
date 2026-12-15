@@ -8,6 +8,7 @@ from sqlalchemy import select, text
 
 from app.db import get_engine
 from app.integrations import mail
+from app.mail_templates import WORDS
 from app.models import PasswordReset
 from app.routers import password
 from tests.conftest import auth_headers
@@ -20,9 +21,11 @@ EMAIL = "forgetful@example.com"
 class Outbox:
     def __init__(self) -> None:
         self.sent: list[tuple[str, str, str]] = []
+        self.html: list[str] = []
 
-    def send(self, to: str, subject: str, body: str) -> None:
+    def send(self, to: str, subject: str, body: str, html: str | None = None) -> None:
         self.sent.append((to, subject, body))
+        self.html.append(html or "")
 
     def token(self, index: int = -1) -> str:
         match = re.search(r"/reset-password#token=([\w-]+)", self.sent[index][2])
@@ -138,7 +141,8 @@ def test_the_mail_is_in_the_readers_language(client: TestClient, outbox: Outbox,
     auth_headers(client, EMAIL, "renter")
     ask(client, lang=lang)
     subject = outbox.sent[0][1]
-    assert subject == password.MAIL[lang][0]
+    assert subject == WORDS[lang].subject
+    assert "<html" in outbox.html[0]
 
 
 def test_a_mail_failure_is_not_shown_and_logs_no_address_or_token(
@@ -149,7 +153,7 @@ def test_a_mail_failure_is_not_shown_and_logs_no_address_or_token(
     password.limiter.reset()
     sent: list[str] = []
 
-    def broken(to: str, subject: str, body: str) -> None:
+    def broken(to: str, subject: str, body: str, html: str | None = None) -> None:
         sent.append(body)
         raise mail.MailUnavailable("smtp: ConnectionRefusedError")
 

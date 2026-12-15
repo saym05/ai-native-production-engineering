@@ -68,6 +68,24 @@ class Settings(BaseSettings):
         return self
 
 
+def mail_problems(s: Settings) -> list[str]:
+    """What stops a password-reset mail from reaching a real inbox. Empty when nothing does."""
+    problems: list[str] = []
+    if not s.smtp_host:
+        problems.append("TURAQ_SMTP_HOST is not set: no mail leaves the server")
+    elif s.smtp_host in ("mailpit", "localhost", "127.0.0.1"):
+        problems.append(f"TURAQ_SMTP_HOST={s.smtp_host} is a local test inbox, not a mail provider")
+    sender = s.mail_from.rpartition("<")[2].rstrip(">").strip()
+    if "@" not in sender or sender.endswith((".invalid", ".example", ".test", ".localhost")):
+        problems.append("TURAQ_MAIL_FROM is not a real sender address on a domain you control")
+    if s.smtp_security == "none" and s.smtp_host not in ("", "mailpit", "localhost", "127.0.0.1"):
+        problems.append("TURAQ_SMTP_SECURITY=none sends the password in the clear")
+    host = s.public_url.split("://", 1)[-1].split("/", 1)[0].split(":", 1)[0]
+    if not s.public_url.startswith("https://") or host in ("localhost", "127.0.0.1"):
+        problems.append("TURAQ_PUBLIC_URL must be the public https address, or links point nowhere")
+    return problems
+
+
 @lru_cache
 def get_settings() -> Settings:
     return Settings()

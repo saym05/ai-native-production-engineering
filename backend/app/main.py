@@ -10,7 +10,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import DataError
 
 from app.admission import AdmissionMiddleware
-from app.config import get_settings
+from app.config import get_settings, mail_problems
 from app.db import get_engine
 from app.routers import (
     advisor,
@@ -30,6 +30,10 @@ from app.telemetry import setup_logging, setup_otel
 
 setup_logging()
 log = logging.getLogger("turaq.http")
+
+if get_settings().env not in ("local", "compose", "test"):
+    for _problem in mail_problems(get_settings()):
+        log.warning("mail setup: %s", _problem)
 
 _public_docs = get_settings().env != "prod"
 app = FastAPI(
