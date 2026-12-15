@@ -206,7 +206,6 @@ export function Why() {
             <Icon name="arrow" />
           </span>
         </Link>
-        <span className="art-tag">{t("art.tag")}</span>
       </section>
     </div>
   );

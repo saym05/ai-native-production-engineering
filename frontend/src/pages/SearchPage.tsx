@@ -2,6 +2,8 @@ import { addTransitionType, startTransition, useEffect, useState, ViewTransition
 import type { SubmitEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { api, type Listing, type SearchQuery } from "../api/client";
+import { CityBackdrop } from "../components/CityBackdrop";
+import { Disclosure } from "../components/Disclosure";
 import { Districts, Story, Why } from "../components/HomeSections";
 import { Icon } from "../components/icons";
 import { ListingCard } from "../components/ListingCard";
@@ -19,7 +21,7 @@ import { apiError } from "../i18n/errors";
 import { plural, useI18n } from "../i18n/i18n";
 import { areaKey, nameIn, useLocations } from "../locations";
 import { lastSearch, rememberSearch, type Found } from "../motion/cache";
-import { buildingPhoto, HERO } from "../photos";
+import { buildingPhoto, preloadCities } from "../photos";
 
 // The first-screen sequence plays once per visit; coming back to the home page must be quick.
 let introPlayed = false;
@@ -62,6 +64,8 @@ export function SearchPage() {
   const [attempt, setAttempt] = useState(0);
   const [moreFilters, setMoreFilters] = useState(false);
   const query = params.toString();
+  // The home hero follows the city picked in the form, before any search is made.
+  const [picked, setPicked] = useState("");
   const [stored, setResult] = useState<Result>(() => {
     const known = lastSearch(query);
     return known ? { state: "ok", query, ...known } : { state: "loading" };
@@ -144,16 +148,7 @@ export function SearchPage() {
       <ViewTransition key={home ? "home" : "catalogue"} default="none" enter="page-in" exit="page-out">
       {home ? (
         <div className={intro ? "hero intro" : "hero"}>
-          <img
-            className="hero-photo"
-            src={HERO.src}
-            srcSet={HERO.srcSet}
-            sizes="100vw"
-            alt=""
-            width="1400"
-            height="933"
-            fetchPriority="high"
-          />
+          <CityBackdrop city={picked} />
           <div className="hero-intro">
             <p>{t("search.lead")}</p>
             <ul>
@@ -194,10 +189,10 @@ export function SearchPage() {
               </span>
             </Link>
           ) : null}
-          <span className="art-tag">{t("art.tag")}</span>
         </div>
       ) : (
-        <div className="page-head">
+        <div className={params.get("city") ? "page-head city-head" : "page-head"}>
+          {params.get("city") ? <CityBackdrop city={params.get("city") ?? ""} /> : null}
           <h1>{t("search.title")}</h1>
           <p className="lead">{t("search.lead")}</p>
         </div>
@@ -207,12 +202,15 @@ export function SearchPage() {
         className={`filters${moreFilters ? " open" : ""}${home ? " docked" : ""}${home && intro ? " intro" : ""}`}
         onSubmit={onSubmit}
         aria-label={t("search.filters")}
+        onFocus={preloadCities}
+        onPointerEnter={preloadCities}
         key={query}
       >
         <PlaceFields
           anyCity
           city={params.get("city") ?? ""}
           district={params.get("district") ?? ""}
+          onCityChange={setPicked}
         />
         <label>
           {t("search.maxTotal")}
@@ -294,6 +292,7 @@ export function SearchPage() {
               {home ? <h2>{t("home.featured")}</h2> : null}
               <p className="count">{plural(lang, "found", result.total)}</p>
             </div>
+            <Disclosure photos={t("photo.catalogue")} />
             {result.items.length === 0 ? (
               <EmptyState title={t("search.empty.title")}>
                 <p>{t("search.empty.body")}</p>

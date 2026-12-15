@@ -27,7 +27,7 @@ export function ListingCard({
   ]
     .filter(Boolean)
     .join(", ");
-  const cover = photosFor(listing.id)[0];
+  const cover = photosFor(listing)[0];
   return (
     <article
       className="card"
@@ -55,7 +55,6 @@ export function ListingCard({
           />
           </ViewTransition>
         ) : null}
-        <span className="art-tag">{t("art.tag")}</span>
       </div>
       <div className="card-body">
         <h2 id={`listing-${listing.id}-title`} className="card-title">
