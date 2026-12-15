@@ -126,10 +126,18 @@ export function photosFor(listing: {
   const room = (kind: keyof typeof SETS, n: number) =>
     photo(`${kind}-${String(pick(SETS[kind][tier], n))}`, kind);
   const turn = Math.floor(id / 3);
-  const cover = listing.rooms === 0 ? "studio" : pick(ROOMS, id);
+  // A studio is one room: its cover may also be a living room or bedroom of the same price tier,
+  // so a list of studios does not repeat three pictures.
+  const single = (["studio", "living", "bedroom"] as const).flatMap((kind) =>
+    SETS[kind][tier].map((n) => ({ kind, n })),
+  );
+  const { kind: cover, n } =
+    listing.rooms === 0
+      ? pick(single, id)
+      : { kind: pick(ROOMS, id), n: pick(SETS[pick(ROOMS, id)][tier], turn) };
   const rest = ROOMS.filter((kind) => kind !== cover).slice(0, 2);
   return [
-    room(cover, cover === "studio" ? id : turn),
+    photo(`${cover}-${String(n)}`, cover),
     ...rest.map((kind, i) => room(kind, id + i)),
     pick(BUILDINGS, id),
   ];
