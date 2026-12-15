@@ -3,7 +3,7 @@
 - Issue: #9 (template). Rows are added only by the interviewer, after a real interview, each through a labelled Issue or PR.
 - Requirement: 1.3, at least 15 qualifying interviews.
 - Script: `cusdev-script.md`. Thresholds: `kill-criteria.md`.
-- Status on 2026-12-15: **1 interviews conducted. 1 rows.** Nothing below is filled in on anyone's behalf.
+- Status on 2026-12-15: **2 interviews conducted. 2 rows.** Nothing below is filled in on anyone's behalf.
 
 ## Consent rules
 
@@ -45,6 +45,7 @@
 | ID | Date | Persona | Screener | Channel | Anonymized quotes | Current workaround | Money spent | Time spent | Commitment obtained | Kill-criteria signals | Interviewer |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | R-01 | 2026-12-15 | Renter (student) | Pass | WhatsApp | "language barier"; "utilities not included"; "looked smaller than expected" | Used Krisha.kz to search for apartments and translation tools to overcome the language barrier | 350,000 KZT, excluding utilities | Approx. 3 hours; 5 apartments | Agreed to introduce friends who also rent apartments | H1: Positive evidence — utility costs were disclosed only after contacting the landlord | AD |
+| R-02 | 2026-12-15 | Renter (student) | Pass | Telegram | "missleading photos"; "apartments already rented even if it was posted for rent"; "roommate disagreements and high price" | Used Krisha.kz, OLX.kz and Telegram groups; contacted landlords before visiting; compared prices and proximity to university | Approx. 45,000 KZT per person per month (40,000 rent + 5,000 utilities) | 3–4 months; 10 listings reviewed; 4 apartments visited | None | H1: Negative; H3: Positive; H5: Negative | AD |
 
 Target: at least 15 rows with Screener = Pass (at least 10 renters and 5 listers).
 
@@ -52,8 +53,8 @@ Target: at least 15 rows with Screener = Pass (at least 10 renters and 5 listers
 
 | Measure | Count |
 |---|---|
-| Qualifying interviews | 1 |
-| Renters | 1 |
+| Qualifying interviews | 2 |
+| Renters | 2 |
 | Listers | 0 |
 | Excluded by screener | 0 |
 | Commitments obtained | 1 |
