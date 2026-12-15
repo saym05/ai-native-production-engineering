@@ -68,3 +68,79 @@ test("the header navigation can be seen at every width", async ({ page }) => {
     );
   }
 });
+
+/** Words in headings that the browser had to cut in two because the line was too short. */
+function splitWords(page: import("@playwright/test").Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const split: string[] = [];
+    for (const heading of document.querySelectorAll("main h1, main h2")) {
+      const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
+      for (let node; (node = walker.nextNode()); ) {
+        for (const word of (node.textContent ?? "").matchAll(/\p{L}{3,}/gu)) {
+          const range = document.createRange();
+          range.setStart(node, word.index);
+          range.setEnd(node, word.index + word[0].length);
+          const lines = new Set([...range.getClientRects()].map((r) => Math.round(r.top)));
+          if (lines.size > 1) split.push(word[0]);
+        }
+      }
+    }
+    return split;
+  });
+}
+
+test("headings never break in the middle of a word", async ({ browser }) => {
+  for (const lang of ["en", "ru", "kk"]) {
+    const context = await browser.newContext({ reducedMotion: "reduce" });
+    const page = await context.newPage();
+    await prepare(page, lang);
+    for (const path of ["/", "/login", "/forgot-password", "/reset-password", "/register"]) {
+      await page.goto(path);
+      await settled(page);
+      for (const width of [320, 390, 768, 1440]) {
+        await page.setViewportSize({ width, height: 800 });
+        expect(await splitWords(page), `${lang} ${path} at ${width}px`).toEqual([]);
+      }
+    }
+    await context.close();
+  }
+});
+
+test("a monthly total with unknown utilities fits a 320px screen", async ({
+  page,
+  playwright,
+  baseURL,
+}) => {
+  const request = await playwright.request.newContext({ baseURL });
+  const data = await seed(request, "Demo district");
+  const created = await request.post("/api/v1/listings", {
+    headers: { Authorization: `Bearer ${data.listerToken}` },
+    data: {
+      title: "Demo listing: 2-room flat, utilities not stated",
+      rooms: 2,
+      area_m2: 54,
+      rent_kzt: 215_000,
+      utilities_kzt: null,
+      description: "Demo data for testing. This flat does not exist.",
+      city: "Almaty",
+      district: "Demo district",
+      address: "Demo street 1 (not a real address)",
+      deposit_kzt: 215_000,
+      commission_pct: 50,
+    },
+  });
+  expect(created.status()).toBe(201);
+  const { id } = (await created.json()) as { id: number };
+  await request.dispose();
+
+  await page.setViewportSize({ width: 320, height: 700 });
+  for (const lang of ["en", "ru", "kk"]) {
+    await prepare(page, lang);
+    await page.goto(`/listings/${id}`);
+    await settled(page);
+    const extra = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(extra, lang).toBeLessThanOrEqual(0);
+  }
+});
