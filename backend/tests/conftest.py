@@ -14,8 +14,12 @@ from alembic.config import Config
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
+from app.config import get_settings
 from app.db import get_engine
 from app.main import app
+from tests.isolation import require_test_database
+
+require_test_database(get_settings().database_url)
 
 TABLES = (
     "funnel_counts, deposit_events, deposits, reviews, notifications, price_alerts, price_changes, "
