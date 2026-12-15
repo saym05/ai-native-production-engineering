@@ -591,6 +591,10 @@ button:disabled {
   gap: var(--space-2);
   margin-top: var(--space-4);
 }
+/* "+ utilities" goes to the next line as one piece. */
+.keep {
+  white-space: nowrap;
+}
 .narrow {
   max-width: 30rem;
   margin-inline: auto;

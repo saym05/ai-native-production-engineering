@@ -168,5 +168,22 @@ test("a monthly total with unknown utilities fits a 320px screen", async ({
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(extra, lang).toBeLessThanOrEqual(0);
+    // The "+ utilities" note moves to the next line as a whole, never leaving the plus behind.
+    const noteLines = await page.evaluate(() => {
+      const node = [...document.querySelectorAll(".fact-total dd")]
+        .flatMap((dd) => {
+          const walker = document.createTreeWalker(dd, NodeFilter.SHOW_TEXT);
+          const texts: Node[] = [];
+          for (let text; (text = walker.nextNode()); ) texts.push(text);
+          return texts;
+        })
+        .find((text) => text.textContent?.includes("+"));
+      if (!node?.textContent) return 0;
+      const range = document.createRange();
+      range.setStart(node, node.textContent.indexOf("+"));
+      range.setEnd(node, node.textContent.length);
+      return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+    });
+    expect(noteLines, lang).toBe(1);
   }
 });
