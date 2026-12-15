@@ -23,6 +23,14 @@ x-api-env: &api-env
   TURAQ_OPENAI_API_KEY: ${TURAQ_OPENAI_API_KEY:-}
   TURAQ_GOOGLE_CLIENT_SECRET: ${TURAQ_GOOGLE_CLIENT_SECRET:-}
   TURAQ_PUBLIC_URL: ${TURAQ_PUBLIC_URL:-http://localhost:8080}
+  # Password recovery mail. By default it is caught by the local mailpit (http://localhost:8025)
+  # and leaves the machine only if a real SMTP server is configured.
+  TURAQ_SMTP_HOST: ${TURAQ_SMTP_HOST:-mailpit}
+  TURAQ_SMTP_PORT: ${TURAQ_SMTP_PORT:-1025}
+  TURAQ_SMTP_SECURITY: ${TURAQ_SMTP_SECURITY:-none}
+  TURAQ_SMTP_USERNAME: ${TURAQ_SMTP_USERNAME:-}
+  TURAQ_SMTP_PASSWORD: ${TURAQ_SMTP_PASSWORD:-}
+  TURAQ_MAIL_FROM: ${TURAQ_MAIL_FROM:-Turaq <no-reply@turaq.invalid>}
   TURAQ_OTEL_ENABLED: ${TURAQ_OTEL_ENABLED:-true}
   TURAQ_OTEL_ENDPOINT: http://otel-lgtm:4318
   TURAQ_SERVICE_NAME: turaq-api
@@ -72,6 +80,8 @@ services:
       migrate:
         condition: service_completed_successfully
       otel-lgtm:
+        condition: service_started
+      mailpit:
         condition: service_started
 
   # Adds the made-up demo catalogue once the schema is ready; a rerun adds nothing.
@@ -136,6 +146,12 @@ services:
     cap_drop: [ALL]
     depends_on:
       - api
+
+  # Catches the mail of the local stack; nothing is delivered anywhere.
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - "127.0.0.1:8025:8025"
 
   otel-lgtm:
     image: grafana/otel-lgtm:0.43.0

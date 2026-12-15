@@ -4,6 +4,8 @@ import type { Key } from "./messages";
 // The API answers in English; the UI maps the answers it knows and never shows raw server text.
 const KNOWN_DETAILS: Partial<Record<string, Key>> = {
   "Invalid email or password": "error.invalidCredentials",
+  "This link is invalid or has expired": "reset.invalid",
+  "Too many requests": "error.tooMany",
   "Email already registered": "error.emailTaken",
   "Slot already exists": "error.slotExists",
   "Slot must be in the future and end after it starts": "error.slotTime",

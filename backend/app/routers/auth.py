@@ -55,7 +55,7 @@ def login(body: LoginIn, db: DB) -> TokenOut:
     db.commit()  # give the connection back before waiting for a hashing slot
     if user is None or not verify_password(user.password_hash, body.password):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid email or password")
-    token, ttl = issue_token(user.id)
+    token, ttl = issue_token(user)
     return TokenOut(access_token=token, expires_in=ttl)
 
 

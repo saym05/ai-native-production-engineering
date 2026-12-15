@@ -24,10 +24,17 @@ jobs:
         ports: ["5432:5432"]
         options: >-
           --health-cmd "pg_isready -U turaq" --health-interval 5s --health-timeout 5s --health-retries 10
+      mailpit:
+        image: axllent/mailpit:v1.35.1
+        ports: ["1025:1025", "8025:8025"]
     env:
       TURAQ_DATABASE_URL: postgresql+psycopg://turaq:ci-only-password@localhost:5432/turaq_e2e
       TURAQ_EXTERNAL_APIS_ENABLED: "false"
       TURAQ_ENV: e2e
+      TURAQ_SMTP_HOST: 127.0.0.1
+      TURAQ_SMTP_PORT: "1025"
+      TURAQ_SMTP_SECURITY: none
+      TURAQ_PUBLIC_URL: http://localhost:4173
       # vite preview proxies /api here; IPv4 literal avoids localhost resolving to ::1
       TURAQ_API_PROXY_TARGET: http://127.0.0.1:8000
     steps:

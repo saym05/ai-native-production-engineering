@@ -132,5 +132,5 @@ def callback(
         except IntegrityError:
             db.rollback()
             return _finish("google_error=refused")
-    token, _ttl = issue_token(user.id)
+    token, _ttl = issue_token(user)
     return _finish(f"google_token={token}")
