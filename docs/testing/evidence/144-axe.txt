@@ -1,0 +1,9 @@
+Axe scans: 102
+Blocking findings: 0
+Language, viewport, scans
+ru, desktop, 17
+kk, desktop, 17
+en, desktop, 17
+ru, mobile, 17
+kk, mobile, 17
+en, mobile, 17
