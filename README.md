@@ -1,6 +1,6 @@
 # Turaq
 
-Long-term rentals in Almaty that show the full monthly cost in tenge before you call anyone.
+Long-term rentals in Kazakhstan that show the full monthly cost in tenge before you call anyone.
 
 Course final project for AI-Native Production Engineering. The official brief is in [`presentation/source/final-project-requirements.md`](presentation/source/final-project-requirements.md).
 
@@ -14,7 +14,9 @@ This is a hypothesis. No customer interviews have been recorded yet (see [Projec
 
 Every listing has a `monthly_total_kzt` computed from rent, utilities, deposit and commission, and search sorts and filters on that total. A listing with unknown utilities is flagged as incomplete instead of being presented as cheap. The maths is pure code in [`backend/app/costs.py`](backend/app/costs.py).
 
-Around it: listing creation for owners, search by city, budget, rooms and distance, viewing slots with booking (no double booking), price-change alerts over Telegram, nearby places from OpenStreetMap, a viewing lifecycle with two-sided reviews, a deposit escrow that is a sandbox only (no money moves), and a price comparison with similar listings. The interface is in Russian, Kazakh and English (the Russian and Kazakh text still needs [native-speaker review](docs/product/localisation.md)), and a listing can be shared with its full monthly cost.
+It covers Almaty, Astana, Shymkent, Karaganda, Aktobe, Pavlodar and Kaskelen.
+
+Around it: listing creation for owners, search by city, budget, rooms and distance, password recovery by e-mail, an optional AI advisor on a listing and over search results (off without an OpenAI key, never run against the real API), viewing slots with booking (no double booking), price-change alerts over Telegram, nearby places from OpenStreetMap, a viewing lifecycle with two-sided reviews, a deposit escrow that is a sandbox only (no money moves), and a price comparison with similar listings. The interface is in Russian, Kazakh and English (the Russian and Kazakh text still needs [native-speaker review](docs/product/localisation.md)), and a listing can be shared with its full monthly cost.
 
 ## Architecture
 
@@ -122,7 +124,9 @@ k6 run -e TIER=1K -e BASE_URL=http://localhost:8000 load-testing/k6/protocol.js
 docker compose up -d --build
 ```
 
-Starts PostgreSQL, migrations, the API on port 8000 and Grafana on port 3000 (`admin`/`admin`, local only). Add `--profile web` for the whole application on http://localhost:8080, where nginx proxies `/api` to the API.
+Starts PostgreSQL, migrations, the demo catalogue, the API on port 8000, a local mail catcher on http://localhost:8025 and Grafana on port 3000 (`admin`/`admin`, local only). Add `--profile web` for the whole application on http://localhost:8080, where nginx proxies `/api` to the API.
+
+Password recovery links go to the mail catcher unless you name a real SMTP server in `.env` (see [`.env.example`](.env.example)). The start script above names no mail server, so it sends no mail. The winter hat on the logo is turned off with `VITE_HOLIDAY=0` when building the web image.
 
 ## Kubernetes
 

@@ -24,7 +24,7 @@ After editing run, from the repository root:
 COURSE = "AI-Native Production Engineering"
 DECK_TITLE = "Final defense"
 PRODUCT_NAME = "Turaq"
-VALUE_PROP = "Long-term rentals in Almaty with the full monthly cost in tenge, before you call anyone."
+VALUE_PROP = "Long-term rentals in Kazakhstan with the full monthly cost in tenge, before you call anyone."
 TRACK = "Track B, row 12 (Airbnb), narrowed to long-term rentals"
 
 # FILL IN: team member names. Put a string in "name" and rebuild. Leave None if unknown.
@@ -60,10 +60,10 @@ SLIDES = [
         "id": "s1", "section": "product", "seconds": 10, "layout": "title",
         "title": None,
         "shot": "assets/screens/demo-card-flagged.png",
-        "shot_caption": "One listing card from the real app",
+        "shot_caption": "A card from the real app: invented listing, stock photo",
         "ev": ["P1", "D1"],
-        "notes": "This is Turaq: long-term rentals in Almaty with the full monthly cost in tenge. Product, process, one feature, infrastructure.",
-        "notes_ru": "Это Turaq: долгосрочная аренда в Алматы с полной стоимостью в месяц в тенге. Продукт, процесс, одна функция, инфраструктура.",
+        "notes": "This is Turaq: long-term rentals in Kazakhstan with the full monthly cost in tenge. Product, process, one feature, infrastructure.",
+        "notes_ru": "Это Turaq: долгосрочная аренда в Казахстане с полной стоимостью в месяц в тенге. Продукт, процесс, одна функция, инфраструктура.",
     },
     {
         "id": "s2", "section": "product", "seconds": 40, "layout": "problem",
@@ -127,22 +127,22 @@ SLIDES = [
         "title": "How every change was built",
         "lead": "Claude Code sessions did the work: labelled Issue, branch, proof, pull request.",
         "steps": [
-            ("1. Issue", "52 Issues, all labelled"),
+            ("1. Issue", "68 Issues, all labelled"),
             ("2. Spec", "PRD, data model, acceptance, OpenAPI 3.1"),
             ("3. Context", "AGENTS.md and 5 ADRs"),
             ("4. Skills", "12 open-source and 3 custom"),
             ("5. Proof", "A bug fix starts with a failing test"),
             ("6. CI gates", "Lint, strict types, tests, E2E, drift, gitleaks, Semgrep, Trivy"),
-            ("7. Pull request", "50 merged, each names an Issue"),
+            ("7. Pull request", "64 merged, each names an Issue"),
         ],
         "stats": [
-            ("123", "backend tests"),
+            ("155", "backend tests"),
             ("72", "orchestrator tests"),
-            ("35 + 10", "web unit and browser tests"),
+            ("53 + 12", "web unit and browser tests"),
             ("18 fixed", "audit findings; the open High now Medium"),
         ],
         "skills_line": "Custom skills: turaq-cost-invariants, openapi-drift-auditor, otel-incident-triage.",
-        "caption": "Counts as of 2026-12-14. Every commit on main comes from one GitHub account.",
+        "caption": "Counts as of 2026-12-15. Every commit on main comes from one GitHub account.",
         "ev": ["B1", "B2", "B3", "B4", "B5", "B6"],
         "notes": "Each change started as a labelled Issue. The specs and AGENTS.md tell the agent the boundaries and commands. A bug fix starts with a failing test. CI checks lint, types, tests, browser tests, contract drift, secrets and images before a pull request merges. An AI security audit led to eighteen fixes. Its open High finding, the unsandboxed agents, is now closed for model calls and tests, with a medium risk left. All commits come from one account, which we have to explain as a team.",
         "notes_ru": "Каждое изменение начиналось с Issue с метками. Спецификации и AGENTS.md задают агенту границы и команды. Исправление бага начинается с падающего теста. Перед слиянием CI проверяет линт, типы, тесты, браузерные тесты, расхождение контракта, секреты и образы. По итогам ИИ-аудита безопасности сделано восемнадцать исправлений. Открытый риск High, агенты без песочницы, закрыт для вызовов модели и тестов, остался средний. Все коммиты с одного аккаунта, и это команде придётся объяснить.",
@@ -166,18 +166,18 @@ SLIDES = [
     {
         "id": "s7", "section": "demo", "seconds": 60, "layout": "demo",
         "title": "Demo: compare flats by what they cost",
-        "lead": "District Almaly, 2 rooms, monthly total up to 320 000 KZT, lowest first. No login.",
+        "lead": "City Almaty, monthly total up to 320 000 KZT, lowest first. No login.",
         "lead_status": "demo",
         "steps": [
-            ("Search by monthly total", "Rent 165 000 shows as 190 000"),
-            ("Unknown utilities", "225 000 is flagged, plus utilities"),
-            ("Move-in cash", "Rent 225 000 needs 562 500"),
+            ("Search by monthly total", "Rent 230 000 shows as 249 000"),
+            ("Unknown utilities", "275 000 is flagged, plus utilities"),
+            ("Move-in cash", "Rent 275 000 needs 687 500"),
         ],
         "shot": "assets/screens/demo-search-cards.png",
         "shot_caption": "Screenshot of the real app running locally with invented listings (captured 2026-12-15). It is also the fallback if the live demo fails.",
         "ev": ["D1", "D2"],
-        "notes": "Demo, no login. I choose district Almaly and two rooms, set the monthly total to at most 320 000 tenge and search. First card: rent is 165 000, but you pay 190 000 a month. Third card: the owner did not state utilities, so the price is marked as incomplete and not shown as cheap. Move-in cash for it is 562 500, two and a half times the rent. All listings are invented.",
-        "notes_ru": "Демо без входа в аккаунт. Выбираю район Almaly и две комнаты, ставлю максимум 320 000 тенге в месяц и ищу. Первая карточка: аренда 165 000, а платить 190 000 в месяц. Третья: хозяин не указал коммуналку, поэтому цена помечена как неполная и не выглядит дешёвой. Для заезда нужно 562 500, это в два с половиной раза больше аренды. Все объявления выдуманные.",
+        "notes": "Demo, no login. I choose Almaty, set the monthly total to at most 320 000 tenge and search. First card: rent is 230 000, but you pay 249 000 a month. Third card: the owner did not state utilities, so the price is marked as incomplete and not shown as cheap. Move-in cash for it is 687 500, two and a half times the rent. All listings are invented.",
+        "notes_ru": "Демо без входа в аккаунт. Выбираю город Almaty, ставлю максимум 320 000 тенге в месяц и ищу. Первая карточка: аренда 230 000, а платить 249 000 в месяц. Третья: хозяин не указал коммуналку, поэтому цена помечена как неполная и не выглядит дешёвой. Для заезда нужно 687 500, это в два с половиной раза больше аренды. Все объявления выдуманные.",
     },
     {
         "id": "s8", "section": "infra", "seconds": 40, "layout": "infra",

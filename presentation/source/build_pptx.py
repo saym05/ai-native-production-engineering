@@ -292,7 +292,7 @@ def s_title(prs, s, i):
         text(sl, x, y + 44, 440, 34, t["name"] or C.NAME_BLANK, size=14, color=INK if t["name"] else INK3,
              name=f"Team name - {t['role']}")
     picture(sl, s["shot"], 1280, 176, 544,
-            "Demo listing card: monthly total 225 000 KZT plus unknown utilities, move-in cost 562 500 KZT")
+            "Demo listing card: monthly total 275 000 KZT plus unknown utilities, move-in cost 687 500 KZT")
     w = chip_width("demo")
     text(sl, 1100, 850, 724 - w - 14, 30, s["shot_caption"], size=11, color=INK3, align=PP_ALIGN.RIGHT)
     chip(sl, 1824 - w, 847, "demo")
@@ -375,7 +375,7 @@ def s_demo(prs, s, i):
         text(sl, x + 44, 288, 512, 30, a, size=13, bold=True)
         text(sl, x + 44, 322, 512, 30, b, size=12, color=INK2)
     picture(sl, s["shot"], 264, 374, 1392,
-            "Three demo two-room listings in Almaly sorted by monthly total, each with its move-in cost")
+            "Three demo listings in Almaty sorted by monthly total, each with its move-in cost")
     w = chip_width("demo")
     chip(sl, 96, 935, "demo")
     text(sl, 96 + w + 14, 938, 1600, 30, s["shot_caption"], size=11, color=INK3)

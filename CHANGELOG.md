@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Client changes (2026-12-15, #118 to #125)
+- Seven cities and 70 invented demo listings (`python -m app.demo_seed`); districts depend on the city.
+- City photographs on the search page, more varied interior photographs, one quiet demo notice.
+- Password recovery by e-mail; a reset ends earlier sessions. New tables and settings, see `.env.example`.
+- The advisor can also be asked about the listings a search found. Off without a key.
+- Plainer homepage wording in three languages, one icon set, a winter hat behind `VITE_HOLIDAY`.
+- These came from the client, not from outside users.
+
 ## Motion (2026-12-15, #107)
 - Page transitions, a photograph that travels from card to listing, cards that move when search results change, scroll arrivals, gallery, menu, loading and concierge states. Movement is off under reduced motion. See `docs/product/motion.md`.
 - No new dependency, API or database changes.

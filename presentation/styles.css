@@ -169,7 +169,7 @@ p { margin: 0; }
 .demo-steps h3 { font-size: 26px; margin-bottom: 4px; }
 .demo-steps p { font-size: 23px; color: var(--ink-2); }
 .demo-shot { align-items: center; }
-.demo-shot img { width: 1400px; }
+.demo-shot img { width: 1320px; }
 .demo-shot figcaption { align-self: center; }
 
 /* infra */
