@@ -71,6 +71,19 @@ class User(Base):
     role: Mapped[Role] = mapped_column(Enum(Role, name="user_role"))
     telegram_chat_id: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
     telegram_link_code: Mapped[str | None] = mapped_column(String(32), unique=True, nullable=True)
+    # Raised by a password reset, which ends every session issued before it.
+    session_version: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class PasswordReset(Base):
+    __tablename__ = "password_resets"
+    __table_args__ = (UniqueConstraint("token_hash", name="uq_password_resets_token_hash"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    token_hash: Mapped[str] = mapped_column(String(64))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 

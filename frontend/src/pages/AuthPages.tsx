@@ -91,6 +91,9 @@ export function LoginPage() {
           {t("auth.password")}
           <input name="password" type="password" autoComplete="current-password" required />
         </label>
+        <Link className="forgot" to="/forgot-password">
+          {t("auth.forgot")}
+        </Link>
         {failure !== null ? (
           <p className="notice notice-error" role="alert">
             {failure === "offline"

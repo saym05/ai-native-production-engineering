@@ -32,6 +32,12 @@ const SCANS: Scan[] = [
   { name: "detail-missing", path: () => "/listings/999999999", as: "anonymous" },
   { name: "login", path: () => "/login", as: "anonymous" },
   { name: "register", path: () => "/register", as: "anonymous" },
+  { name: "forgot-password", path: () => "/forgot-password", as: "anonymous" },
+  {
+    name: "reset-password",
+    path: () => `/reset-password#token=${"x".repeat(43)}`,
+    as: "anonymous",
+  },
   { name: "bookings", path: () => "/bookings", as: "renter" },
   { name: "bookings-lister", path: () => "/bookings", as: "lister" },
   { name: "viewing-renter", path: (s) => `/bookings/${s.completedBookingId}`, as: "renter" },
@@ -50,7 +56,7 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 });
 
 test("no serious or critical axe violations on the main pages", async ({ browser }) => {
-  test.setTimeout(300_000);
+  test.setTimeout(420_000);
   const results: object[] = [];
   const blocking: string[] = [];
 

@@ -253,6 +253,69 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/auth/password-reset/request:
+    post:
+      tags:
+      - auth
+      summary: Request Reset
+      operationId: requestPasswordReset
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetRequestIn'
+        required: true
+      responses:
+        '202':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '429':
+          description: Too Many Requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/auth/password-reset/confirm:
+    post:
+      tags:
+      - auth
+      summary: Confirm Reset
+      operationId: confirmPasswordReset
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordResetConfirmIn'
+        required: true
+      responses:
+        '204':
+          description: Successful Response
+        '400':
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Too Many Requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /api/v1/listings:
     get:
       tags:
@@ -2043,6 +2106,41 @@ components:
       - available
       - places
       title: NearbyOut
+    PasswordResetConfirmIn:
+      properties:
+        token:
+          type: string
+          maxLength: 200
+          minLength: 20
+          title: Token
+        password:
+          type: string
+          maxLength: 128
+          minLength: 10
+          title: Password
+      type: object
+      required:
+      - token
+      - password
+      title: PasswordResetConfirmIn
+    PasswordResetRequestIn:
+      properties:
+        email:
+          type: string
+          format: email
+          title: Email
+        lang:
+          type: string
+          enum:
+          - ru
+          - kk
+          - en
+          title: Lang
+          default: ru
+      type: object
+      required:
+      - email
+      title: PasswordResetRequestIn
     PlaceNearby:
       properties:
         name:

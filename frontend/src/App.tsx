@@ -13,6 +13,7 @@ import { BookingPage } from "./pages/BookingPage";
 import { BookingsPage } from "./pages/BookingsPage";
 import { ListingPage } from "./pages/ListingPage";
 import { ManageListingPage, NewListingPage } from "./pages/ListerPages";
+import { ForgotPasswordPage, ResetPasswordPage } from "./pages/PasswordPages";
 import { SearchPage } from "./pages/SearchPage";
 
 function RequireRole({ role, children }: { role?: Role; children: ReactNode }) {
@@ -146,6 +147,8 @@ export function App() {
           <Route path="/" element={<SearchPage />} />
           <Route path="/listings/:id" element={<ListingPage />} />
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route
             path="/bookings"

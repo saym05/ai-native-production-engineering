@@ -37,6 +37,16 @@ class CityOut(BaseModel):
     areas: list[AreaOut]
 
 
+class PasswordResetRequestIn(BaseModel):
+    email: EmailStr
+    lang: Literal["ru", "kk", "en"] = "ru"
+
+
+class PasswordResetConfirmIn(BaseModel):
+    token: str = Field(min_length=20, max_length=200)
+    password: str = Field(min_length=10, max_length=128)
+
+
 class RegisterIn(BaseModel):
     email: EmailStr
     password: str = Field(min_length=10, max_length=128)

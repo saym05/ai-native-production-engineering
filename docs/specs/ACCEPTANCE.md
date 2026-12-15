@@ -21,6 +21,9 @@ Each criterion is checked by the test named next to it (`backend/tests/`).
 | F5.1 | The rent advice rises with viewing requests above the comparables and ignores requests older than 14 days | test_pricing::test_api_suggestion_follows_viewing_requests |
 | F5.2 | Google sign-in never takes over an existing password account | test_google_oauth::test_an_existing_password_account_is_not_taken_over |
 | F5.3 | A forged state or a missing flow cookie is refused before Google is called | test_google_oauth::test_forged_state_and_missing_cookie_are_refused_without_calling_google |
+| F6.1 | A mailed link sets a new password, ends older sessions and works only once | test_password_reset::test_reset_changes_the_password_and_ends_old_sessions, ::test_a_link_works_once_and_an_older_one_dies_with_it; e2e/password.spec.ts |
+| F6.2 | The request says the same for known and unknown addresses | test_password_reset::test_an_unknown_address_gets_the_same_answer_and_no_mail |
+| F6.3 | Tokens expire, are stored only as hashes, and requests are rate limited | test_password_reset::test_an_expired_or_made_up_link_is_refused, ::test_only_the_hash_of_a_token_is_stored, ::test_one_account_gets_at_most_three_links_an_hour |
 | F4.3 | Removing the utilities amount is not announced as a price drop | test_api::test_removing_utilities_amount_is_not_a_price_drop |
 | F6.3 | An explicit null for a required field in an update is rejected (422) | test_api::test_patch_rejects_null_for_required_fields |
 | G1 | The funnel stores counters only and rejects unknown values | tests in backend/tests/test_funnel.py |

@@ -21,6 +21,7 @@ from app.routers import (
     listings,
     locations,
     oauth,
+    password,
     reviews,
     telegram,
 )
@@ -89,6 +90,7 @@ for r in (
     advisor.router,
     auth.router,
     oauth.router,
+    password.router,
     listings.router,
     bookings.router,
     reviews.router,

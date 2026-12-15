@@ -1,7 +1,7 @@
 """Runtime settings. Every value comes from the environment; nothing secret has a real default."""
 
 from functools import lru_cache
-from typing import Self
+from typing import Literal, Self
 
 from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -32,6 +32,14 @@ class Settings(BaseSettings):
     google_keys_url: str = "https://www.googleapis.com/oauth2/v3/certs"
     public_url: str = "http://localhost:5173"
     external_apis_enabled: bool = True
+    # Outgoing mail (password recovery); off until a server is named. Any SMTP provider works.
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_security: Literal["starttls", "tls", "none"] = "starttls"
+    smtp_username: str = ""
+    smtp_password: str = ""
+    mail_from: str = "Turaq <no-reply@turaq.invalid>"
+    password_reset_minutes: int = 30
     # Rental advisor (OpenAI); off until a key is set. Every question costs money, hence the caps.
     openai_api_key: str = ""
     openai_url: str = "https://api.openai.com/v1"

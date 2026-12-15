@@ -36,10 +36,14 @@ def verify_password(password_hash: str, password: str) -> bool:
         return False
 
 
-def issue_token(user_id: int) -> tuple[str, int]:
+def issue_token(user: User) -> tuple[str, int]:
     s = get_settings()
     ttl = s.jwt_ttl_minutes * 60
-    payload = {"sub": str(user_id), "exp": datetime.now(UTC) + timedelta(seconds=ttl)}
+    payload = {
+        "sub": str(user.id),
+        "ver": user.session_version,
+        "exp": datetime.now(UTC) + timedelta(seconds=ttl),
+    }
     return jwt.encode(payload, s.jwt_secret, algorithm=ALGO), ttl
 
 
@@ -55,7 +59,7 @@ def current_user(
         user = db.get(User, int(payload["sub"]))
     except (jwt.PyJWTError, KeyError, ValueError):
         raise unauthorized from None
-    if user is None:
+    if user is None or payload.get("ver", 0) != user.session_version:
         raise unauthorized
     return user
 
