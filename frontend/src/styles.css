@@ -2094,3 +2094,25 @@ button.shot-button:focus-visible {
     transform: translateY(-10px);
   }
 }
+
+.advisor-found {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-3) 0;
+}
+.advisor-found li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) 0;
+  border-block-start: 1px solid var(--line);
+}
+.advisor-found span {
+  color: var(--muted);
+}
+
+/* A card still waiting to arrive sits --rise below its place: keep that room clear. */
+.listing-feed > .advisor {
+  margin-block-start: calc(var(--rise) + var(--space-3));
+}

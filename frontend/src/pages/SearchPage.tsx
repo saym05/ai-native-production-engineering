@@ -2,6 +2,7 @@ import { addTransitionType, startTransition, useEffect, useState, ViewTransition
 import type { SubmitEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { api, type Listing, type SearchQuery } from "../api/client";
+import { CatalogAdvisor } from "../components/CatalogAdvisor";
 import { CityBackdrop } from "../components/CityBackdrop";
 import { Disclosure } from "../components/Disclosure";
 import { Districts, Story, Why } from "../components/HomeSections";
@@ -56,6 +57,12 @@ type Result =
   | { state: "loading" }
   | { state: "error"; query: string; error: unknown; offline: boolean }
   | ({ state: "ok"; query: string } & Found);
+
+/** The search the advisor is asked about, in the shape its endpoint takes. */
+function advisorFilters(params: URLSearchParams) {
+  const { city, district, rooms, max_total, complete_only } = toQuery(params);
+  return { city, district, rooms, max_total, complete_only };
+}
 
 export function SearchPage() {
   const [params, setParams] = useSearchParams();
@@ -353,6 +360,7 @@ export function SearchPage() {
                 </button>
               </nav>
             ) : null}
+            <CatalogAdvisor key={query} filters={advisorFilters(params)} />
           </>
         ) : null}
       </section>

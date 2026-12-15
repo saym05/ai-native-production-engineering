@@ -72,6 +72,45 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/advisor/search:
+    post:
+      tags:
+      - advisor
+      summary: Ask About Search
+      operationId: askAdvisorAboutSearch
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdvisorSearchQuestion'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdvisorSearchAnswer'
+        '429':
+          description: Too Many Requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Service Unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
   /api/v1/auth/register:
     post:
       tags:
@@ -1406,6 +1445,94 @@ components:
       required:
       - question
       title: AdvisorQuestion
+    AdvisorSearchAnswer:
+      properties:
+        answer:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Answer
+          description: 'Null when nothing matches: the model is not asked'
+        model:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Model
+        ai_generated:
+          type: boolean
+          title: Ai Generated
+        total:
+          type: integer
+          title: Total
+          description: Listings matching the filters
+        listings:
+          items:
+            $ref: '#/components/schemas/ListingOut'
+          type: array
+          title: Listings
+          description: The ones the answer is based on
+        demo:
+          type: boolean
+          title: Demo
+          description: Whether any of them is a made-up demonstration listing
+      type: object
+      required:
+      - answer
+      - model
+      - ai_generated
+      - total
+      - listings
+      - demo
+      title: AdvisorSearchAnswer
+    AdvisorSearchQuestion:
+      properties:
+        question:
+          type: string
+          maxLength: 500
+          minLength: 3
+          title: Question
+        language:
+          type: string
+          enum:
+          - en
+          - ru
+          - kk
+          title: Language
+          default: en
+        city:
+          anyOf:
+          - type: string
+            maxLength: 80
+          - type: 'null'
+          title: City
+        district:
+          anyOf:
+          - type: string
+            maxLength: 80
+          - type: 'null'
+          title: District
+        rooms:
+          anyOf:
+          - type: integer
+            maximum: 20.0
+            minimum: 0.0
+          - type: 'null'
+          title: Rooms
+        max_total:
+          anyOf:
+          - type: integer
+            minimum: 0.0
+          - type: 'null'
+          title: Max Total
+        complete_only:
+          type: boolean
+          title: Complete Only
+          default: false
+      type: object
+      required:
+      - question
+      title: AdvisorSearchQuestion
+      description: A question about the catalogue, with the search filters it is asked under.
     AdvisorStatus:
       properties:
         enabled:
