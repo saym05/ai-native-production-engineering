@@ -1,0 +1,13 @@
+2026-12-15T20:27:22.4270815+05:00
+a2c523a7828466684e58d2be0241369fc0f6a4b1
+v24.15.0
+uv 0.13.15 (4beab0863 2026-12-12 x86_64-pc-windows-msvc)
+Python 3.12.16
+Version 1.66.0
+/run/postgresql:5432 - accepting connections
+<container-id>
+http://127.0.0.1:8125/api/v1/info HTTP 200
+http://127.0.0.1:8103/readyz HTTP 200
+http://127.0.0.1:8103/api/v1/listings HTTP 200
+SMTP connected: True
+Vite preview port 4173 available
