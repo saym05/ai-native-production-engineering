@@ -2082,6 +2082,18 @@ button.shot-button:focus-visible {
   font-size: 0.875rem;
 }
 
+/* A link on its own line is a tap target on a touch screen: taller, without moving anything. */
+@media (pointer: coarse) {
+  .narrow p a,
+  .detail > p a {
+    padding-block: 0.625rem;
+  }
+  .forgot {
+    padding-block: 0.625rem;
+    margin-block: -0.625rem;
+  }
+}
+
 /* A winter hat on the roof of the mark: decoration only, it takes no space and drops in once. */
 .brand-mark {
   position: relative;
