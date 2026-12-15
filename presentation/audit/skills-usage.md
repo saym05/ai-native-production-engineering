@@ -1,5 +1,9 @@
 # Skills, Plugins, Agents and MCP Inventory
 
+## Client changes, 2026-12-15
+
+Which design tools ran, what they found and what did not run: `docs/product/ui-skills-used.md` in the repository. The deck rebuild used the existing build scripts and the pptx skill's `validate.py`.
+
 ## Presentation rebuild, 2026-12-12 (issue #26)
 
 | Skill or tool | How it was used | What changed |
