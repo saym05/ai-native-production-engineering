@@ -19,7 +19,7 @@ React 19 web app in Russian, Kazakh and English; FastAPI; PostgreSQL 17 behind P
 
 ## How the repository was actually built
 
-Interactive Claude Code sessions, each following labelled Issue, branch, proof, pull request. The orchestrator did not build it. 68 Issues, all labelled; 64 merged pull requests, each naming an Issue. Every commit on main comes from one GitHub account.
+Interactive Claude Code sessions, each following labelled Issue, branch, proof, pull request. The orchestrator did not build it. 70 Issues, all labelled; 67 merged pull requests, each naming an Issue. Every commit on main comes from one GitHub account.
 
 | Tests | Count |
 |---|---|
