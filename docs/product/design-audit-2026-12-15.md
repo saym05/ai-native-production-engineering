@@ -35,6 +35,10 @@ After the fixes the browser suite passed 14 of 14 on a fresh database with a loc
 An earlier run failed 2 of 14 because of the local setup: a reused database matched one test's
 field lookup, and the test API had no mail server.
 
+A screen recording of the fixed site, desktop and phone, with demo listings and no console errors,
+is kept with the submission files and not in git. It does not show registration or booking; those
+are covered by the browser tests.
+
 ## Grades
 
 The reviewer's judgement, not a measurement. Design score B before the fixes, A- after. AI slop
