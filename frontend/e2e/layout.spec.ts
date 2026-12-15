@@ -89,7 +89,33 @@ function splitWords(page: import("@playwright/test").Page): Promise<string[]> {
   });
 }
 
-test("headings never break in the middle of a word", async ({ browser }) => {
+test("headings never break in the middle of a word", async ({
+  browser,
+  playwright,
+  baseURL,
+}) => {
+  // The home page names its districts only when the listings cover at least two.
+  const request = await playwright.request.newContext({ baseURL });
+  const data = await seed(request, "Demo district");
+  const second = await request.post("/api/v1/listings", {
+    headers: { Authorization: `Bearer ${data.listerToken}` },
+    data: {
+      title: "Demo listing: studio in a second district",
+      rooms: 0,
+      area_m2: 26,
+      rent_kzt: 150_000,
+      utilities_kzt: 15_000,
+      description: "Demo data for testing. This flat does not exist.",
+      city: "Almaty",
+      district: "Second demo district",
+      address: "Demo street 2 (not a real address)",
+      deposit_kzt: 150_000,
+      commission_pct: 0,
+    },
+  });
+  expect(second.status()).toBe(201);
+  await request.dispose();
+
   for (const lang of ["en", "ru", "kk"]) {
     const context = await browser.newContext({ reducedMotion: "reduce" });
     const page = await context.newPage();
