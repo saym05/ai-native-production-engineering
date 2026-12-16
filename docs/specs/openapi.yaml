@@ -480,11 +480,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ListingPage'
         '422':
-          description: Validation Error
+          description: Invalid query parameters or min_total greater than max_total
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/HTTPValidationError'
+                oneOf:
+                - $ref: '#/components/schemas/Problem'
+                - $ref: '#/components/schemas/HTTPValidationError'
     post:
       tags:
       - listings

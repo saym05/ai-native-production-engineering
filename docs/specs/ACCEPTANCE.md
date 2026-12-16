@@ -9,6 +9,8 @@ Each criterion is checked by the test named next to it (`backend/tests/`).
 | F1.3 | Move-in cost = monthly total + deposit + rent × commission %, rounded half up | test_costs::test_known_utilities_added_and_commission_rounded |
 | F2.1 | Budget filter uses the monthly total, not the rent | test_api::test_search_filters_by_total_not_rent |
 | F2.2 | Distance search returns only listings inside the radius, with distance | test_api::test_geo_search_radius_and_distance |
+| F2.3 | `GET /api/v1/listings` rejects `min_total > max_total` (422) | test_api::test_search_rejects_inverted_total_range |
+| F2.4 | `GET /api/v1/listings` accepts `min_total = max_total` (200) and returns only listings with that exact monthly total | test_api::test_search_equal_total_bounds_match_exact_total |
 | F3.1 | A second renter cannot book a booked slot (409) | test_api::test_booking_flow_and_double_booking |
 | F3.2 | Eight concurrent attempts on one slot produce exactly one booking | test_api::test_concurrent_bookings_only_one_wins |
 | F3.3 | A cancelled slot can be booked again | test_api::test_booking_flow_and_double_booking |

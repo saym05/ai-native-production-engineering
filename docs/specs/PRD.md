@@ -39,6 +39,14 @@ In scope: public `GET /api/v1/listings/{id}/price-history` with the same visibil
 
 Out of scope for #35: a price history chart, changes to how price changes are recorded, and changes to price-drop alerts (F4).
 
+### F2: Budget range validation (#151)
+
+As a renter, I want to know when my minimum monthly budget exceeds my maximum so I can correct the search, and I want to search for an exact monthly total.
+
+In scope: `GET /api/v1/listings` returns 422 when both bounds are supplied and `min_total > max_total`. Equal bounds are valid and match only listings with that monthly total in KZT.
+
+Out of scope: changes to one-sided budget filters, monthly cost calculations or other search filters.
+
 ## Out of scope (cut, see docs/product/*-review.md)
 
 Real payments and real escrow (F9 only records states), an arbiter for disputes, public reviews or ratings on listings, machine-learned or automatically applied prices, in-app chat, scraping other listing sites, native mobile apps. Russian, Kazakh and English interface text was added on 2026-12-12; the Russian and Kazakh strings still need native-speaker review (docs/product/localisation.md).

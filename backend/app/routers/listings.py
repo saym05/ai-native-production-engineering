@@ -158,7 +158,26 @@ def matching(
     return q
 
 
-@router.get("/listings", response_model=ListingPage, operation_id="searchListings")
+@router.get(
+    "/listings",
+    response_model=ListingPage,
+    operation_id="searchListings",
+    responses={
+        422: {
+            "description": "Invalid query parameters or min_total greater than max_total",
+            "content": {
+                "application/json": {
+                    "schema": {
+                        "oneOf": [
+                            {"$ref": "#/components/schemas/Problem"},
+                            {"$ref": "#/components/schemas/HTTPValidationError"},
+                        ]
+                    }
+                }
+            },
+        }
+    },
+)
 def search(
     db: DB,
     city: str | None = None,
@@ -174,6 +193,10 @@ def search(
     page: Annotated[int, Query(ge=1, le=1000)] = 1,
     page_size: Annotated[int, Query(ge=1, le=50)] = 20,
 ) -> ListingPage:
+    if min_total is not None and max_total is not None and min_total > max_total:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, "min_total must not exceed max_total"
+        )
     q = matching(city, district, min_total, max_total, rooms, complete_only)
     geo_mode = near_lat is not None and near_lng is not None
     if geo_mode:
