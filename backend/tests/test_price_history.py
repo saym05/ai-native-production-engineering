@@ -1,12 +1,13 @@
 from datetime import datetime
+from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import update
 
-from app.config import get_settings
 from app.db import get_engine
 from app.models import Listing
+from app.routers import listings
 from tests.helpers import Headers, make_listing
 
 
@@ -56,7 +57,7 @@ def test_price_history_hidden_demo_returns_404(
     listing = make_listing(client, lister)
     with get_engine().begin() as conn:
         conn.execute(update(Listing).where(Listing.id == listing).values(is_demo=True))
-    monkeypatch.setattr(get_settings(), "demo_visible", False)
+    monkeypatch.setattr(listings, "get_settings", lambda: SimpleNamespace(demo_visible=False))
     response = client.get(f"/api/v1/listings/{listing}/price-history")
     assert response.status_code == 404
     assert response.json()["detail"] == "Listing not found"
