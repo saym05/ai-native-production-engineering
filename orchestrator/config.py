@@ -28,6 +28,8 @@ class NodeBudget:
 
 @dataclass(frozen=True)
 class Budgets:
+    max_tokens: int = 400_000
+    max_iterations: int = 30
     max_retries: int = 2  # QA -> dev loops after the first dev attempt
     max_total_usd: float = 3.00  # whole run, all nodes, all retries
     nodes: dict[str, NodeBudget] = field(
@@ -46,6 +48,8 @@ class Budgets:
     def from_dict(cls, data: dict[str, Any]) -> Budgets:
         nodes = {k: NodeBudget(**v) for k, v in data["nodes"].items()}
         return cls(
+            max_tokens=int(data.get("max_tokens", 400_000)),
+            max_iterations=int(data.get("max_iterations", 30)),
             max_retries=int(data["max_retries"]),
             max_total_usd=float(data["max_total_usd"]),
             nodes=nodes,
@@ -103,6 +107,9 @@ ALLOWED_TOOLS: dict[str, list[str]] = {
 }
 
 QA_BACKEND_CMD = (
+    'test -n "$TURAQ_TEST_DATABASE_URL" && '
+    'test "${TURAQ_DATABASE_URL:-$TURAQ_TEST_DATABASE_URL}" = "$TURAQ_TEST_DATABASE_URL" && '
+    'export TURAQ_DATABASE_URL="$TURAQ_TEST_DATABASE_URL" && '
     "uv run ruff check . && uv run mypy app && uv run pytest -q"
     " && uv run alembic upgrade head && uv run alembic check"
     " && uv run python -m scripts.export_openapi"

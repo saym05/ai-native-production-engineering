@@ -122,3 +122,7 @@ Never put these values in a file in the repository.
 The run JSON is in `docs/agents/runs/<run_id>.json`. The `phone-triggered` Issue and the PR
 links come from the bot's final reply. Take chat screenshots (request, intake reply, final
 reply) and add them to `presentation/dev-info.md`.
+
+## Bug requests and interrupted conversations
+
+Use `/bug <description>`, `Bug: ...` or `Ошибка: ...` for a backend bug. The bot applies the bug label and the runner requires a failing regression before implementation. For clarification after a restart, use `/resume <run_id>` from the original private chat with the original driver, then answer the restored question. The development result includes the defensive suite count and local browser evidence reference. Install the browser prerequisites in ORCHESTRATOR.md first. A local preview link is reachable only on the host unless separately routed.

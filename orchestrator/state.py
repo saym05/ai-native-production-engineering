@@ -78,6 +78,13 @@ class RunState:
         return Budgets.from_dict(self.budgets)
 
     @property
+    def tokens(self) -> int:
+        total = self.totals.input_tokens + self.totals.output_tokens
+        if self.driver == "real":
+            total += self.totals.cache_read_input_tokens + self.totals.cache_creation_input_tokens
+        return total
+
+    @property
     def remaining_usd(self) -> float:
         return round(self.budget.max_total_usd - self.totals.cost_usd, 6)
 
@@ -116,8 +123,13 @@ class RunStore:
         target = self.path(state.run_id)
         tmp = target.with_suffix(".json.tmp")
         text = json.dumps(state.to_dict(), indent=2, ensure_ascii=False) + "\n"
-        tmp.write_text(text, encoding="utf-8", newline="\n")
+        with tmp.open("w", encoding="utf-8", newline="\n") as stream:
+            os.chmod(tmp, 0o600)
+            stream.write(text)
         os.replace(tmp, target)
+        from orchestrator.audit_trace import export
+
+        export(self.runs_dir / "traces", state)
         return target
 
     def load(self, run_id: str) -> RunState:

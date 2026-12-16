@@ -7,16 +7,17 @@ EDGES (`python -m orchestrator mermaid`) and a test asserts the two match.
 
 from __future__ import annotations
 
+import subprocess
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from orchestrator import prompts
+from orchestrator import gates, prompts
 from orchestrator.config import BASE_BRANCH, QA_BACKEND_CMD
 from orchestrator.deploy import Deployer, DeployError
-from orchestrator.llm import LLMDriver, LLMResult, extract_json_object
+from orchestrator.llm import FakeDriver, LLMDriver, LLMResult, extract_json_object
 from orchestrator.state import RunState, RunStore, slugify, utcnow
 from orchestrator.tools import CO_AUTHOR, Git, GitHub, QARunner, SecurityScanner
 
@@ -51,7 +52,11 @@ EDGES: tuple[Edge, ...] = (
     Edge("qa", "fail_retry", "dev", "fail and retries left"),
     Edge("qa", "retries_exhausted", "escalate", "retries exhausted"),
     Edge("qa", "budget_exhausted", "escalate", BUDGET),
-    Edge("qa", "pass", "deploy_dev", "all checks pass"),
+    Edge("qa", "pass", "red_team", "tests and scan pass"),
+    Edge("red_team", "pass", "browser", "defensive checks pass"),
+    Edge("red_team", "blocked", "escalate", "regression or security failure"),
+    Edge("browser", "pass", "deploy_dev", "Chromium verified"),
+    Edge("browser", "blocked", "escalate", "missing browser evidence"),
     Edge("deploy_dev", "pr_opened", "human_gate", "PR opened"),
     Edge("deploy_dev", "deploy_error", "escalate", "push, PR or DEV rollout failed"),
     Edge("human_gate", "human_approved", "deploy_prod", "human approval"),
@@ -64,6 +69,8 @@ TITLES = {
     "eng_review": "3. Eng review",
     "dev": "4. Dev agent, isolated worktree",
     "qa": "5. QA and security",
+    "red_team": "5a. Adversarial QA agent",
+    "browser": "5b. Browser E2E",
     "escalate": "Escalate to human",
     "deploy_dev": "6. Deploy to DEV and open PR with evidence",
     "human_gate": "Human approval gate",
@@ -120,6 +127,8 @@ def _llm(ctx: Context, state: RunState, stage: dict[str, Any], node: str, prompt
     ('ok', 'driver_error' or 'budget_exhausted') and records metrics on the stage."""
     budget = state.budget.nodes[node]
     remaining = state.remaining_usd
+    if state.tokens >= state.budget.max_tokens:
+        return "budget_exhausted"
     if remaining < 0.01:
         stage["detail"] = f"remaining ${remaining:.4f} < $0.01"
         return "budget_exhausted"
@@ -128,6 +137,8 @@ def _llm(ctx: Context, state: RunState, stage: dict[str, Any], node: str, prompt
     result: LLMResult = ctx.driver.call(node, prompt, cwd, budget.max_turns, cap)
     stage["llm"] = result.metrics() | {"max_turns": budget.max_turns, "max_budget_usd": cap}
     state.totals.add(stage["llm"])
+    if state.tokens > state.budget.max_tokens or result.num_turns > budget.max_turns:
+        return "budget_exhausted"
     stage["text"] = result.text[-4000:]
     if not result.ok and result.raw_meta.get("quota"):
         state.status = "quota_paused"
@@ -212,11 +223,43 @@ def node_eng_review(ctx: Context, state: RunState, stage: dict[str, Any]) -> str
     return outcome
 
 
+def reproduce(ctx: Context, state: RunState, stage: dict[str, Any]) -> str:
+    issue = int(state.issue["number"])
+    path = gates.regression_path(Path(state.worktree), issue)
+    prompt = (
+        f"Only create backend/tests/{path.name}. Write a failing assertion for the reported "
+        f"bug. No other edits. {state.request['body']}"
+    )
+    red: dict[str, Any] = {}
+    stage["regression"] = red
+    outcome = _llm(ctx, state, red, "dev", prompt)
+    if outcome != "ok":
+        return outcome
+    proof = gates.regression(Path(state.worktree), issue)
+    if not proof:
+        stage["detail"] = "No isolated failing assertion before the fix"
+        return "driver_error"
+    if not ctx.git.commit_all(
+        Path(state.worktree), f"test: reproduce bug before fix\n\nRefs #{issue}"
+    ):
+        return "driver_error"
+    state.artifacts["regression"] = proof
+    red["sha256"] = proof
+    ctx.store.save(state)
+    return "ok"
+
+
 def node_dev(ctx: Context, state: RunState, stage: dict[str, Any]) -> str:
     issue = int(state.issue["number"])
     feedback = ""
+    if "bug" in state.request.get("labels", []):
+        if not state.artifacts.get("regression"):
+            outcome = reproduce(ctx, state, stage)
+            if outcome != "ok":
+                return outcome
+        feedback = f"Keep backend/tests/test_regression_{issue}.py unchanged. Fix the cause."
     if state.retries:
-        feedback = prompts.render(
+        feedback += prompts.render(
             prompts.RETRY_FEEDBACK,
             attempt=state.retries,
             tail=state.artifacts.get("qa_failure", "")[-2500:],
@@ -273,6 +316,30 @@ def node_qa(ctx: Context, state: RunState, stage: dict[str, Any]) -> str:
     return "fail_retry"
 
 
+def node_red_team(ctx: Context, state: RunState, stage: dict[str, Any]) -> str:
+    tree = Path(state.worktree)
+    proof = state.artifacts.get("regression")
+    if proof and not gates.regression(tree, int(state.issue["number"]), proof):
+        stage["detail"] = "Regression changed or still failing"
+        return "blocked"
+    result = gates.red_team(tree, isinstance(ctx.driver, FakeDriver))
+    state.result["red_team"] = stage["evidence"] = result
+    return "pass" if result.get("ok") else "blocked"
+
+
+def node_browser(ctx: Context, state: RunState, stage: dict[str, Any]) -> str:
+    result = gates.browser(Path(state.worktree), isinstance(ctx.driver, FakeDriver))
+    state.result["browser"] = stage["evidence"] = result
+    return (
+        "pass"
+        if result.get("ok")
+        and (
+            result.get("sha256") or (result.get("simulated") and isinstance(ctx.driver, FakeDriver))
+        )
+        else "blocked"
+    )
+
+
 def dev_line(state: RunState) -> str:
     dev = state.result.get("dev")
     if not dev:
@@ -288,6 +355,9 @@ def pr_body(state: RunState, spec_diff: str) -> str:
         f"| {'n/a' if state.driver == 'codex' else s.get('llm', {}).get('total_cost_usd', '')} |"
         for s in state.stages
     )
+    browser = state.result.get("browser", {})
+    red = state.result.get("red_team", {})
+    proof = state.artifacts.get("regression", "not a bug run")
     sec = state.result.get("security", {})
     return f"""Closes #{state.issue["number"]}
 
@@ -302,6 +372,13 @@ Not merged automatically: the human approval gate decides.
 
 ## Test report
 **{state.result.get("test_summary", "")}**
+
+Contract and cost skills: {red.get("skills", "simulated or unavailable")}.
+Red-Team regression suite passed tests: {red.get("passed", "simulated or unavailable")}.
+Chromium registration and listings. Local screenshot: {browser.get("file", "unavailable")}.
+SHA256: {browser.get("sha256", "unavailable")}.
+Regression red/green test SHA256: {proof}.
+Run ceilings: {state.budget.max_tokens} tokens and {state.budget.max_iterations} steps.
 
 ## Security
 {sec.get("tool")}: {sec.get("files_scanned")} changed files scanned, \
@@ -322,6 +399,12 @@ DEV: {dev_line(state)}
 
 def node_deploy_dev(ctx: Context, state: RunState, stage: dict[str, Any]) -> str:
     worktree = Path(state.worktree)
+    if not isinstance(ctx.driver, FakeDriver) and (
+        not state.result.get("browser", {}).get("sha256")
+        or not state.result.get("red_team", {}).get("passed")
+    ):
+        stage["detail"] = "Missing verification evidence"
+        return "deploy_error"
     try:
         ctx.git.push(worktree, state.branch)
         spec_diff = ctx.git.diff(worktree, "docs/specs/PRD.md", "docs/specs/ACCEPTANCE.md")
@@ -329,7 +412,7 @@ def node_deploy_dev(ctx: Context, state: RunState, stage: dict[str, Any]) -> str
         if ctx.deployer is not None:
             tag = state.run_id.split("-")[0].lower()
             state.result["dev"] = ctx.deployer.deploy_dev(worktree, tag)
-        labels = ["ai-agent", "feature"]
+        labels = ["ai-agent", "bug" if "bug" in state.request.get("labels", []) else "feature"]
         if state.request.get("source") == "phone":
             labels.append("phone-triggered")
         pr = ctx.github.create_pr(
@@ -400,6 +483,8 @@ NODES: dict[str, NodeFn] = {
     "eng_review": node_eng_review,
     "dev": node_dev,
     "qa": node_qa,
+    "red_team": node_red_team,
+    "browser": node_browser,
     "deploy_dev": node_deploy_dev,
     "human_gate": node_human_gate,
     "deploy_prod": node_deploy_prod,
@@ -423,7 +508,8 @@ class Runner:
     def ensure_issue(self, state: RunState) -> None:
         if state.issue:
             return
-        labels = ["feature", "ai-agent", *state.request.get("labels", [])]
+        kind = "bug" if "bug" in state.request.get("labels", []) else "feature"
+        labels = [kind, "ai-agent", *state.request.get("labels", [])]
         if state.request.get("source") == "phone":
             labels.append("phone-triggered")
         labels = list(dict.fromkeys(labels))
@@ -440,10 +526,22 @@ class Runner:
         if node not in ("user_reply", "human_gate"):
             self.report(state.run_id, node)
         started = time.monotonic()
-        outcome = NODES[node](self.ctx, state, stage)
+        try:
+            outcome = NODES[node](self.ctx, state, stage)
+        except (OSError, RuntimeError, subprocess.SubprocessError) as exc:
+            stage["detail"] = type(exc).__name__
+            outcome = {
+                "deploy_dev": "deploy_error",
+                "red_team": "blocked",
+                "browser": "blocked",
+            }.get(node, "driver_error")
+            if node in PAUSE_NODES or node == "qa":
+                state.status = "escalated"
+                state.result["escalation"] = f"{node}: {type(exc).__name__}"
+                outcome = "paused"
         stage.update(outcome=outcome, ended_at=utcnow())
         stage["duration_s"] = round(time.monotonic() - started, 3)
-        if node in PAUSE_NODES or outcome == "quota_paused":
+        if node in PAUSE_NODES or outcome in ("quota_paused", "paused"):
             self.ctx.store.save(state)
             return
         self.transition(state, node, outcome)
@@ -464,6 +562,20 @@ class Runner:
     def run(self, state: RunState) -> RunState:
         self.ensure_issue(state)
         while not state.done:
+            if (
+                len(state.stages) >= state.budget.max_iterations
+                and state.current_node != "escalate"
+            ):
+                state.result["escalation"] = "Run iteration budget exhausted"
+                state.transitions.append(
+                    {
+                        "from": state.current_node,
+                        "to": "escalate",
+                        "outcome": "iteration_limit",
+                        "at": utcnow(),
+                    }
+                )
+                state.current_node = "escalate"
             self.step(state)
         return state
 

@@ -77,6 +77,7 @@ def parse_claude_json(stdout: str) -> LLMResult:
         duration_ms=int(data.get("duration_ms", 0) or 0),
         error=text if is_error else "",
         raw_meta={
+            "model": data.get("model"),
             "session_id": data.get("session_id", ""),
             "subtype": data.get("subtype", ""),
             "terminal_reason": data.get("terminal_reason", ""),

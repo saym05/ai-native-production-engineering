@@ -69,3 +69,6 @@ load-testing/results/
 
 # --- local run state (start-turaq.ps1) ---
 .run/
+
+# Private resumable checkpoints may contain prompts. Export only allow-listed traces.
+docs/agents/runs/*.json

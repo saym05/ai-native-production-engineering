@@ -157,6 +157,8 @@ def format_result(state: RunState) -> str:
     return (
         f"Ready for review (not merged).\nIssue: {issue}\nPR: {pr}\n"
         f"Tests: {state.result.get('test_summary', '')}\n"
+        f"Red-Team tests: {state.result.get('red_team', {}).get('passed', 'n/a')}\n"
+        f"Browser evidence: {state.result.get('browser', {}).get('file', 'n/a')}\n"
         f"Secret scan: {state.result.get('security', {}).get('files_with_leaks', '?')} leaks\n"
         f"{cost}\nDEV preview: {preview}{approve}"
     )
@@ -241,18 +243,23 @@ class Bot:
                 return
             if (
                 state.request.get("owner_hash") != owner
-                or state.status != "quota_paused"
+                or state.status not in ("quota_paused", "awaiting_user")
                 or state.run_id != match[1]
                 or state.driver != self.make_state("", "").driver
                 or chat_id in self.pending
             ):
                 self.reply(chat_id, "No resumable run.")
                 return
+            if state.status == "awaiting_user":
+                self.pending[chat_id] = state
+                self.reply(chat_id, format_result(state))
+                return
             state = self.runner.resume(state)
         else:
             state = self.start_or_answer(chat_id, text, owner)
         if state.status == "awaiting_user":
             self.pending[chat_id] = state
+            self.reply(chat_id, f"After a restart use /resume {state.run_id}")
         self.reply(chat_id, format_result(state))
 
     def start_or_answer(self, chat_id: int, text: str, owner: str) -> RunState:
@@ -264,6 +271,8 @@ class Bot:
             title = text.strip().splitlines()[0][:80]
             self.reply(chat_id, f"Got it: {title}. Running intake (necessity check) first.")
             state = self.make_state(title, text)
+            if text.lower().startswith(("/bug ", "bug:", "ошибка:")):
+                state.request["labels"] = ["bug"]
             state.request["owner_hash"] = owner
             state = self.runner.run(state)
         return state
