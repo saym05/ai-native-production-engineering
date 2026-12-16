@@ -37,6 +37,7 @@ from app.schemas import (
     ListingPatch,
     NearbyOut,
     PlaceNearby,
+    PriceChangeOut,
     PriceInsightOut,
     Problem,
     SlotIn,
@@ -243,6 +244,25 @@ def get_one(listing_id: int, db: DB) -> ListingOut:
     if item is None or hidden(item):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Listing not found")
     return to_out(item)
+
+
+@router.get(
+    "/listings/{listing_id}/price-history",
+    response_model=list[PriceChangeOut],
+    responses=NOT_FOUND,
+    operation_id="getPriceHistory",
+)
+def get_price_history(listing_id: int, db: DB) -> list[PriceChangeOut]:
+    """Return recorded monthly total changes, oldest first."""
+    item = db.get(Listing, listing_id)
+    if item is None or hidden(item):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Listing not found")
+    rows = db.scalars(
+        select(PriceChange)
+        .where(PriceChange.listing_id == listing_id)
+        .order_by(PriceChange.changed_at.asc(), PriceChange.id.asc())
+    )
+    return [PriceChangeOut.model_validate(row) for row in rows]
 
 
 @router.get(

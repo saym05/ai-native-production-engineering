@@ -204,6 +204,13 @@ class AuthProvidersOut(BaseModel):
     google: bool
 
 
+class PriceChangeOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    old_total_kzt: int
+    new_total_kzt: int
+    changed_at: datetime
+
+
 class PriceInsightOut(BaseModel):
     """Computed from other active listings; not a valuation and not a model."""
 

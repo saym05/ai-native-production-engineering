@@ -250,6 +250,26 @@ export interface paths {
         patch: operations["updateListing"];
         trace?: never;
     };
+    "/api/v1/listings/{listing_id}/price-history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Price History
+         * @description Return recorded monthly total changes, oldest first.
+         */
+        get: operations["getPriceHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/listings/{listing_id}/price-insight": {
         parameters: {
             query?: never;
@@ -1101,6 +1121,18 @@ export interface components {
             /** Distance M */
             distance_m: number;
         };
+        /** PriceChangeOut */
+        PriceChangeOut: {
+            /** Old Total Kzt */
+            old_total_kzt: number;
+            /** New Total Kzt */
+            new_total_kzt: number;
+            /**
+             * Changed At
+             * Format: date-time
+             */
+            changed_at: string;
+        };
         /**
          * PriceInsightOut
          * @description Computed from other active listings; not a valuation and not a model.
@@ -1884,6 +1916,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    getPriceHistory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                listing_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PriceChangeOut"][];
                 };
             };
             /** @description Not Found */
