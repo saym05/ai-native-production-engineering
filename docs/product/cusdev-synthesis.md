@@ -9,7 +9,7 @@
 
 Turaq is a long-term rental marketplace focused on transparent rental costs and reliable coordination between renters and listers. The initial target market is Almaty and Astana. The research examines past rental searches and letting experiences, existing workarounds, time and money spent, and concrete commitments rather than hypothetical interest.
 
-The supplied interview notes contain 20 respondent records: 10 student renters (R-01–R-10) and 10 listers (L-01–L-10). The renter segment includes students who searched for or rented accommodation. Reported interview channels include messaging apps, telephone and in-person conversations. The lister sample includes apartment owners from several cities.
+The supplied interview notes contain 15 respondent records: 10 student renters (R-01–R-10) and 5 listers (L-01–L-05). The renter segment includes students who searched for or rented accommodation. Reported interview channels include messaging apps, telephone and in-person conversations. The lister sample includes apartment owners from several cities.
 
 | Measure | Recorded | Target |
 |---|---:|---:|
@@ -18,28 +18,28 @@ The supplied interview notes contain 20 respondent records: 10 student renters (
 | Total interview records | 15 | 15 qualifying interviews |
 | Renter commitments | 7 (6 clear + 1 conditional) | — |
 | Lister commitments | 3 provisional; 1 additional action pending classification | — |
-| Potential qualifying commitments | 10 | 5 |
+| Recorded commitments, including conditional and geographically ineligible records | 10 | 5 eligible respondents |
 
-The totals above count records, not independently verified qualifying interviews. L-06–L-10 lack screening and interview metadata; the geography of L-01–L-04 must be checked against the original screener. Confirm unique respondent IDs, consent, interview dates, recruitment sources and quote accuracy against the interview log before finalizing the qualifying sample. No paid commitment or completed pilot is established by these notes.
+The totals count records, not independently verified qualifying interviews. The original screener requires Almaty or Astana. L-01 (Pavlodar), L-02 (Shymkent), L-03 (Karaganda) and L-04 (Kaskelen) are outside that scope on the information recorded. L-05 is in Almaty; its remaining screener answers must also be satisfied. Thus, at most 11 of these 15 records qualify under the original criteria, assuming all ten renters qualify. The four out-of-scope records are supplementary research, not eligible signals. No paid commitment or completed pilot is established by these notes.
 
 ## 2. Hypothesis evaluation
 
-The original thresholds are retained. A missing answer is not a negative signal; a positive signal requires evidence that matches the original criterion. H1–H3 are evaluated on the 10 renter records; H4 requires a defined cohort of five qualifying listers; H5 counts distinct qualifying respondents with concrete commitments, not the number of commitments per respondent.
+The original thresholds are retained. A missing answer is not a negative signal; a positive signal requires evidence that matches the original criterion. H1–H3 are provisionally evaluated on the 10 renter records, subject to eligibility; H4 requires a defined cohort of five qualifying listers; H5 counts distinct qualifying respondents with concrete commitments, not the number of commitments per respondent.
 
 | ID | Original hypothesis / criterion | Continue | Kill | Evidence from supplied notes | Decision |
 |---|---|---|---|---|---|
 | H1 | Unexpected or late-disclosed rental costs | ≥5/10 | ≤2/10 | 6 positive: R-01, R-03, R-04, R-05, R-06, R-10; R-08 pending | Continue, subject to screening |
-| H2 | Deposit or commission strained the renter's budget or caused a deal to be dropped | ≥4/10 | ≤1/10 | 1 clear: R-08; 4 pending: R-03, R-04, R-06, R-09 | Pending — do not classify as Kill or Continue yet |
+| H2 | Deposit or commission strained the renter's budget or caused a deal to be dropped | ≥4/10 | ≤1/10 | 1 clear: R-08; 2 pending: R-03, R-04; 2 older-tenancy losses outside the last-search criterion: R-06, R-09 | Pending — do not classify as Kill or Continue yet |
 | H3 | At least 3 contacted listings or at least 1 wasted viewing trip | ≥5/10 | ≤2/10 | 8 positive: R-02, R-03, R-04, R-05, R-06, R-07, R-08, R-10 | Continue, subject to screening |
 | H4 | Lister explains current cost communication and agrees to publish a real listing with all cost fields | ≥3/5 | ≤1/5 | 0 confirmed; preview reviews and bill-sharing are not real listing commitments | Pending — direct follow-up and eligible cohort required |
-| H5 | Concrete follow-up, introduction, pilot participation or LOI | ≥5/15 | ≤1/15 | 6 clear renter commitments, 1 conditional renter commitment and 3 provisional lister commitments | Continue provisionally; finalize against qualifying cohort |
+| H5 | Concrete follow-up, introduction, pilot participation or LOI | ≥5/15 | ≤1/15 | 6 clear renter commitments and 1 conditional renter commitment; 3 out-of-scope lister commitments excluded | Continue threshold met provisionally; qualifying cohort incomplete |
 
 ### Interpretation and evidence boundaries
 
 - H1: R-03 learned of a 100,000 KZT deposit and a 30% agency fee after contacting a lister. R-06 reported a late-disclosed 70,000 KZT deposit. R-10 reported approximately 18,000 KZT in additional winter heating costs. R-08 rejected an upfront fee, but whether it was unexpected or omitted from the advertisement is not established.
-- H2: R-08 declined an offer because of a 50,000 KZT upfront agency fee. R-03 and R-04 reported additional charges, but budget strain or a rejected deal must be confirmed. R-06 and R-09 reported actual deposit losses of 70,000 and 20,000 KZT respectively during previous tenancies and ended contact with their former landlords. These are direct evidence of deposit-refund disputes, but the original H2 budget-impact condition still needs confirmation. Do not change the original criterion retroactively.
+- H2: R-08 declined an offer because of a 50,000 KZT upfront agency fee. R-03 and R-04 reported additional charges, but budget strain or a rejected deal must be confirmed. R-06 and R-09 reported actual deposit losses of 70,000 and 20,000 KZT respectively during previous tenancies and ended contact with their former landlords. These are direct evidence of deposit-refund disputes, but the original H2 criterion refers to the last rental search and cannot automatically include earlier tenancies. Do not change the original criterion retroactively.
 - H3: Eight renters meet the stated contact-count or wasted-trip rule. This is evidence of search friction, not proof that all eight experienced a missed viewing. R-03 reported two wasted visits to already-rented apartments; R-08 reported two landlord no-shows. R-01's five apartment options cannot be treated as five contacted listers without clarification.
-- H4: Listers describe how they communicate costs and rental conditions. However, none of the supplied notes explicitly records agreement to publish a real apartment with every required cost field. The question remains open until asked directly of an eligible cohort.
+- H4: L-05 describes repeated cost explanations, but no real listing commitment is documented. The other four lister records are out of scope and cannot count toward H4. The question remains open until five eligible listers have answered it directly.
 - H5: Commitments indicate willingness to spend time or make an introduction. They do not establish paid demand, completed onboarding, retention or successful pilot delivery.
 
 ## 3. Top three evidence-backed customer pains
@@ -56,7 +56,7 @@ The original thresholds are retained. A missing answer is not a negative signal;
 
 ### Pain 2 — Search friction and unreliable viewing coordination (H3)
 
-**Evidence:** 8 of 10 renter records meet the original H3 rule. R-03 and R-08 report wasted visits or no-shows. L-03 and L-07 describe last-minute viewing cancellations. The five additional lister records (L-06–L-10) report approximately 102 contacts and 41 viewings in total, an indicative 40.2% contact-to-viewing ratio; these lister records still require screening.
+**Evidence:** 8 of 10 renter records meet the original H3 rule. R-03 and R-08 report wasted visits or no-shows. L-03 also describes last-minute viewing cancellations, but this is supplementary, out-of-scope evidence.
 
 **Representative quote (R-08):** “two owners never showed up at the entrance”.
 
@@ -81,7 +81,7 @@ The original thresholds are retained. A missing answer is not a negative signal;
 | The advertised monthly rent is sufficient to compare apartments. | R-01, R-03, R-04, R-05, R-06 and R-10 report excluded or unexpected costs. | Invalidated for these respondents. Compare recurring and upfront costs separately. |
 | Deposit problems occur only when moving in. | R-06 and R-09 reported deposit losses after previous tenancies. | Invalidated. Deposit-return conditions are a distinct emerging requirement. |
 | Listed apartments remain available and scheduled visits reliably happen. | R-03 and R-08 reported wasted visits or landlord no-shows. | Invalidated for these respondents. Provide availability and viewing-status information. |
-| Listers will necessarily provide every structured cost field themselves. | Listers describe repetitive cost questions and some agreed to review previews, but no real structured listing commitment is documented. | Unvalidated. Test actual listing submission before relying on self-service supply. |
+| Listers will necessarily provide every structured cost field themselves. | L-05 describes repetitive cost questions; supplementary lister notes mention preview reviews, but no eligible real structured listing commitment is documented. | Unvalidated. Test actual listing submission before relying on self-service supply. |
 | Positive feedback implies actual product usage or willingness to pay. | Some respondents agreed to follow-ups or pilots; others made no commitment. No payment or completed pilot is documented. | Unvalidated. Measure activation and payment intent separately. |
 | The findings generalize to all renters in the initial market. | All ten renter records are students; the lister sample spans several cities. | Unvalidated. Restrict conclusions to the interviewed segment and validate geography before aggregating. |
 
@@ -111,20 +111,20 @@ The following changes are evidence-driven PRD proposals. They are not claims of 
 | R-06 | 15-minute follow-up call on 2026-12-20 | Scheduled follow-up |
 | R-08 | Pilot testing and introduction to one roommate | Pilot / introduction |
 | R-10 | Cost calculator test on 2026-12-21 | Scheduled test |
-| L-01 | Review a sample listing with full move-in cost breakdown | Provisional; confirm eligibility and specific follow-up |
-| L-03 | Test a listing preview | Provisional; confirm eligibility and pilot arrangement |
-| L-04 | Review a listing with a clear availability date | Provisional; confirm eligibility and specific follow-up |
-| L-02 | Share an anonymized utility bill | Additional advancement; excluded from H5 total until qualifying follow-up is confirmed |
+| L-01 | Review a sample listing with full move-in cost breakdown | Out of scope; excluded from H5 |
+| L-03 | Test a listing preview | Out of scope; excluded from H5 |
+| L-04 | Review a listing with a clear availability date | Out of scope; excluded from H5 |
+| L-02 | Share an anonymized utility bill | Out of scope; not a qualifying H5 commitment |
 
-Count each respondent once even if multiple commitments are recorded. No commitments were recorded for R-02, R-07, R-09 or L-05. Commitment information for L-06–L-10 was not supplied. Scheduled tests on December 18–21 fall after the December 17 submission deadline and must not be reported as completed tests in this submission. Keep contact information private and obtain consent for introductions.
+Count each respondent once even if multiple commitments are recorded. No commitments were recorded for R-02, R-07, R-09 or L-05. Scheduled tests on December 18–21 fall after the December 17 submission deadline and must not be reported as completed tests in this submission. Keep contact information private and obtain consent for introductions.
 
 ## 7. Kill-gate decision and next steps
 
-**Decision: retain the cost-transparency wedge and basic viewing workflow provisionally. No full pivot is justified by the current evidence.** H1 and H3 reach their Continue thresholds in the supplied renter notes. H2 and H4 require targeted follow-ups. H5 has sufficient potential signals but still requires screening and confirmation.
+**Decision: retain the cost-transparency wedge and basic viewing workflow provisionally. No full pivot is justified by the current evidence.** H1 and H3 reach their Continue thresholds in the supplied renter notes. H2 and H4 require targeted follow-ups. H5 reaches the numerical threshold provisionally through six clear renter commitments; the full qualifying cohort is still incomplete.
 
-- H2: ask R-03, R-04, R-06 and R-09 about actual budget impact or a rejected rental transaction. Record the answer rather than assuming it.
-- H4: ask five eligible listers how they communicate all costs and whether they will publish a real listing with every cost field. If no more than one agrees, apply the existing kill rule and test a concierge supply process or agency partnership. Two positive responses are inconclusive; three or more meet Continue.
-- H5: confirm the conditional and provisional commitments. If the original qualifying cohort meets the threshold, proceed with pilot onboarding. Track completed actions separately.
+- H2: ask R-03 and R-04 about budget impact or a rejected rental transaction. R-06 and R-09 describe older tenancies, so their losses remain an emerging finding unless a qualifying last-search case is documented. If the final score falls between the fixed thresholds, run five more interviews for that hypothesis as required by the original kill criteria.
+- H4: recruit at least four more eligible listers in Almaty or Astana (five if L-05 fails another screener question), then ask five eligible listers how they communicate all costs and whether they will publish a real listing with every cost field. If no more than one agrees, apply the existing kill rule and test a concierge supply process or agency partnership. Two positive responses are inconclusive; three or more meet Continue.
+- H5: confirm the conditional renter commitment and the eligibility of the six clear renter commitments. Exclude out-of-scope listers. Track completed actions separately.
 - If later evidence triggers the original kill criteria, record the decision and any required pivot in an ADR before related new implementation.
 
 ## 8. Validation Limitations and Next Steps
