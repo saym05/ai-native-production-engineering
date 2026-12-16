@@ -2,7 +2,7 @@
 
 - Issue: #9 (method), #45 (collection)
 - Requirement: 1.4, method 4 (100+ real user complaints, 1 to 3 star reviews)
-- Status on 2026-12-12: **0 complaints collected, 0 coded. The requirement is not met.**
+- Update on 2026-12-16: [Krisha.kz archive analysis](krisha-findings.md) covers **158 complaints**. Only **3** meet the original 24-month window after deduplication. The archive is a separate exploratory sample. Independent coding and the recent sample remain open.
 
 ## Collection attempt, 2026-12-12 (Issue #45)
 
@@ -32,7 +32,7 @@ App Store ids found through Apple's iTunes Search API, for whoever collects (the
 | Locals | 1003769301 | Russia, rent without agents |
 | Airbnb | 401626263 | Track B reference, mostly short stays; not evidence about long-term renting in Almaty |
 
-## How to finish
+## Original collection plan (12 December)
 
 A team member decides between these:
 
@@ -48,7 +48,7 @@ A team member decides between these:
 
 ## Findings and spec changes
 
-None. There are no coded complaints, so pain mining neither supports nor weakens any hypothesis, and it suggests no change to the specs.
+See the [16 December findings](krisha-findings.md) for design implications and limits. The tables below preserve the original protocol. No spec changes have been made.
 
 ## Sources
 
