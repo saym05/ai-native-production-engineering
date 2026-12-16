@@ -29,7 +29,6 @@ Coverage, changed on 2026-12-15 after client feedback (#119): the catalogue now 
 | F8 | Two-sided reviews of a completed viewing (rating 1-5 and short text), hidden until both are in or 14 days pass | Trust (hypothesis; added for course row 12) |
 | F9 | Deposit escrow as a SANDBOX record: no money moves, no payment provider, stated on every screen and response | Deposit disputes (hypothesis; added for course row 12) |
 | F10 | Price insight: median, percentile and typical rent range from comparable active listings, or "not enough data" below 5 | Hidden costs (hypothesis; added for course row 12) |
-
 | F11 | Listing price history: changes to the full monthly cost in KZT, oldest first (#35) | Hidden costs (hypothesis) |
 
 ### F11: Listing price history (#35)
