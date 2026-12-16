@@ -19,6 +19,15 @@ from orchestrator.tools import GitCli
 MakeCtx = Callable[..., Context]
 
 
+def test_frontend_qa_can_write_vite_temp_on_read_only_image(tmp_path: Path) -> None:
+    args = sandbox.run_args(tmp_path, ["npm", "test"], workdir="/work/frontend")
+    assert "--read-only" in args
+    assert "--tmpfs=/node_modules/.vite-temp:rw,mode=1777,size=32m" in args
+    assert not any(
+        arg.startswith("--tmpfs=/node_modules/") for arg in sandbox.run_args(tmp_path, ["pytest"])
+    )
+
+
 def test_a_sandboxed_process_gets_the_worktree_and_nothing_else(tmp_path: Path) -> None:
     (tmp_path / ".git").write_text("gitdir: elsewhere", encoding="utf-8")
     args = sandbox.run_args(tmp_path, ["pytest"])
