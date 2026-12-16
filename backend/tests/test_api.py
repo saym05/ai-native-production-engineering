@@ -78,7 +78,9 @@ def _assert_listing_area_rejected(client: TestClient, lister: dict[str, str], ar
     }
     r = client.post("/api/v1/listings", json=body, headers=lister)
     assert r.status_code == 422, r.text
-    assert any(error["loc"] == ["body", "area_m2"] for error in r.json()["detail"])
+    errors = r.json()["detail"]
+    assert [error["loc"] for error in errors] == [["body", "area_m2"]]
+    assert errors[0]["input"] == area_m2
 
 
 def test_create_listing_rejects_negative_area(client: TestClient, lister: dict[str, str]) -> None:
