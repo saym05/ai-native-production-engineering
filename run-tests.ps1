@@ -11,10 +11,9 @@ function Invoke-Gate($dir, $title, $exe, $arguments) {
     try { & $exe @arguments; $ok = ($LASTEXITCODE -eq 0) } finally { Pop-Location }
     $script:results += [pscustomobject]@{ Gate = $title; Result = $(if ($ok) { 'PASS' } else { 'FAIL' }) }
 }
-cmd /c "docker start turaq-pg >nul 2>&1"
-if ($LASTEXITCODE -ne 0) { throw 'Database container turaq-pg not found. Run .\start-turaq.ps1 once first.' }
-foreach ($i in 1..30) { cmd /c "docker exec turaq-pg pg_isready -U turaq >nul 2>&1"; if ($LASTEXITCODE -eq 0) { break }; Start-Sleep 1 }
-cmd /c "docker exec turaq-pg psql -U turaq -c ""CREATE DATABASE turaq_test"" >nul 2>&1"   # fails harmlessly if it exists
+if (-not $env:TURAQ_TEST_DATABASE_URL) {
+    throw 'Set TURAQ_TEST_DATABASE_URL for a disposable turaq_test database first. See README.md.'
+}
 
 # Our own temp folder: the shared %TEMP%\pytest-of-<user> can end up unreadable.
 $temp = Join-Path $root '.run\pytest'

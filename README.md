@@ -100,6 +100,21 @@ The password above is for a local throwaway container. Migrations are forward on
 
 ## Testing
 
+Backend pytest migrates and truncates its database. Provision a disposable PostgreSQL database
+named `turaq_test` and set `TURAQ_TEST_DATABASE_URL` explicitly in the test process. Use
+`postgresql+psycopg`, role `turaq`, an explicit password (percent-encode reserved characters),
+and `127.0.0.1` or `localhost` on port 5432, 55432 or 55433. The orchestrator uses its private
+`turaq-sbx-pg:5432` service. Keep credentials out of source control and logs.
+
+Leave `TURAQ_DATABASE_URL` unset in the test shell or set it to the identical URL. Remove
+libpq routing overrides such as `PGHOST`, `PGSERVICE` and `PGDATABASE`. Use a separate
+test-only instance with restricted credentials. Never forward a local test port to a shared
+or production server. The PowerShell runner expects the database to be ready.
+
+From `backend/`, run the guard tests offline with
+`uv run pytest --noconftest -q tests/test_isolation.py`. Run the full backend suite with
+`uv run pytest -q` only after configuring the disposable database.
+
 ```powershell
 .\run-tests.ps1
 ```

@@ -50,6 +50,8 @@ jobs:
         run: uv run alembic upgrade head && uv run alembic check
       - name: Tests (unit, integration, contract)
         if: steps.detect.outputs.present == 'true'
+        env:
+          TURAQ_TEST_DATABASE_URL: ${{ env.TURAQ_DATABASE_URL }}
         run: uv run pytest -q --junitxml=../test-results/backend.xml
       - name: OpenAPI 3.1 drift gate
         if: steps.detect.outputs.present == 'true'
