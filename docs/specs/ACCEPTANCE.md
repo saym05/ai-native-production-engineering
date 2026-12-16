@@ -41,6 +41,9 @@ Each criterion is checked by the test named next to it (`backend/tests/`).
 | F10.1 | Median, percentile and range are deterministic | test_insight::test_median_percentile_and_rent_range |
 | F10.2 | Below 5 comparables the answer is not enough data | test_insight::test_not_enough_data_below_the_threshold |
 | F10.3 | Only active listings with the same city and rooms and a known total are compared | test_insight::test_endpoint_compares_only_like_active_listings |
+| F11.1 | An unauthenticated GET to `/api/v1/listings/{id}/price-history` for a public listing whose monthly total never changed returns 200 and `[]` | test_price_history.py::test_price_history_empty_for_unchanged_listing |
+| F11.2 | After two PATCH requests that change the monthly total, the public history returns exactly that listing's two changes, oldest first by `changed_at`, with the correct `old_total_kzt` and `new_total_kzt` for each | test_price_history.py::test_price_history_returns_two_changes_oldest_first |
+| F11.3 | Price history for an unknown listing id returns 404 | test_price_history.py::test_price_history_unknown_listing_returns_404 |
 | Q1 | A price change only writes the outbox; the worker sends it | test_worker::test_a_price_change_request_only_writes_the_outbox |
 | Q2 | Failures back off (30, 60, 120, 240 s) and stop after 5 attempts | test_worker::test_failures_back_off_and_stop_at_the_attempt_limit |
 | Q3 | Two workers send every message exactly once | test_worker::test_two_workers_send_every_message_exactly_once |
