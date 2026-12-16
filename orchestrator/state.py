@@ -13,6 +13,7 @@ from typing import Any
 from orchestrator.config import Budgets
 
 TERMINAL = {
+    "quota_paused",
     "rejected",
     "awaiting_user",
     "escalated",
@@ -83,6 +84,12 @@ class RunState:
     @property
     def done(self) -> bool:
         return self.status in TERMINAL
+
+    @property
+    def cost_label(self) -> str:
+        if self.driver == "codex":
+            return "ChatGPT subscription (USD unavailable)"
+        return f"${self.totals.cost_usd:.4f}"
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)

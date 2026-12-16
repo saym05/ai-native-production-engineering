@@ -129,6 +129,9 @@ def _llm(ctx: Context, state: RunState, stage: dict[str, Any], node: str, prompt
     stage["llm"] = result.metrics() | {"max_turns": budget.max_turns, "max_budget_usd": cap}
     state.totals.add(stage["llm"])
     stage["text"] = result.text[-4000:]
+    if not result.ok and result.raw_meta.get("quota"):
+        state.status = "quota_paused"
+        return "quota_paused"
     if not result.ok:
         stage["detail"] = result.error
         return "driver_error"
@@ -169,12 +172,19 @@ def node_user_reply(ctx: Context, state: RunState, stage: dict[str, Any]) -> str
     return "paused"
 
 
+def co_author(state: RunState) -> str:
+    if state.driver == "codex":
+        return "Co-Authored-By: Codex <codex@localhost.invalid>"
+    return CO_AUTHOR
+
+
 def node_pm(ctx: Context, state: RunState, stage: dict[str, Any]) -> str:
     issue = int(state.issue["number"])
     slug = slugify(str(state.artifacts.get("intake", {}).get("slug") or state.request["title"]))
     state.branch = state.branch or f"agent/{issue}-{slug}"
     path = ctx.worktrees_dir / state.run_id
-    ctx.git.create_worktree(path, state.branch)
+    if not state.worktree:
+        ctx.git.create_worktree(path, state.branch)
     state.worktree = str(path)
     ctx.store.save(state)
     prompt = prompts.render(
@@ -187,7 +197,7 @@ def node_pm(ctx: Context, state: RunState, stage: dict[str, Any]) -> str:
     outcome = _llm(ctx, state, stage, "pm", prompt)
     if outcome != "ok":
         return outcome
-    msg = f"docs(spec): {state.request['title']}\n\nRefs #{issue}\n\n{CO_AUTHOR}"
+    msg = f"docs(spec): {state.request['title']}\n\nRefs #{issue}\n\n{co_author(state)}"
     stage["committed"] = ctx.git.commit_all(path, msg)
     return "ok"
 
@@ -225,7 +235,10 @@ def node_dev(ctx: Context, state: RunState, stage: dict[str, Any]) -> str:
     if outcome != "ok":
         return outcome
     attempt = state.retries + 1
-    msg = f"feat: {state.request['title']} (attempt {attempt})\n\nCloses #{issue}\n\n{CO_AUTHOR}"
+    msg = (
+        f"feat: {state.request['title']} (attempt {attempt})\n\n"
+        f"Closes #{issue}\n\n{co_author(state)}"
+    )
     committed = ctx.git.commit_all(Path(state.worktree), msg)
     stage["committed"] = committed
     state.artifacts["dev_commits"] = int(state.artifacts.get("dev_commits", 0)) + int(committed)
@@ -272,14 +285,14 @@ def pr_body(state: RunState, spec_diff: str) -> str:
     t = state.totals
     stages = "\n".join(
         f"| {s['node']} | {s.get('outcome', '')} | {s.get('duration_s', '')} "
-        f"| {s.get('llm', {}).get('total_cost_usd', '')} |"
+        f"| {'n/a' if state.driver == 'codex' else s.get('llm', {}).get('total_cost_usd', '')} |"
         for s in state.stages
     )
     sec = state.result.get("security", {})
     return f"""Closes #{state.issue["number"]}
 
 Opened by the Turaq orchestrator, run `{state.run_id}` \
-(trace: `docs/agents/runs/{state.run_id}.json`). Base: `{BASE_BRANCH}`. \
+(local trace: `{state.run_id}.json`). Base: `{BASE_BRANCH}`. \
 Not merged automatically: the human approval gate decides.
 
 ## Spec diff
@@ -288,14 +301,14 @@ Not merged automatically: the human approval gate decides.
 ```
 
 ## Test report
-`cd backend && {QA_BACKEND_CMD}` -> **{state.result.get("test_summary", "")}**
+**{state.result.get("test_summary", "")}**
 
 ## Security
 {sec.get("tool")}: {sec.get("files_scanned")} changed files scanned, \
 {sec.get("files_with_leaks")} with leaks.
 
 ## Run cost
-Total ${t.cost_usd:.4f}, {t.input_tokens} input / {t.output_tokens} output tokens, \
+Total {state.cost_label}, {t.input_tokens} input / {t.output_tokens} output tokens, \
 {t.cache_read_input_tokens} cache-read tokens, {t.num_turns} turns, \
 retries {state.retries}/{state.budget.max_retries}.
 
@@ -430,7 +443,7 @@ class Runner:
         outcome = NODES[node](self.ctx, state, stage)
         stage.update(outcome=outcome, ended_at=utcnow())
         stage["duration_s"] = round(time.monotonic() - started, 3)
-        if node in PAUSE_NODES:
+        if node in PAUSE_NODES or outcome == "quota_paused":
             self.ctx.store.save(state)
             return
         self.transition(state, node, outcome)
@@ -440,6 +453,13 @@ class Runner:
         state.transitions.append({"from": src, "to": dst, "outcome": outcome, "at": utcnow()})
         state.current_node = dst
         self.ctx.store.save(state)
+
+    def resume(self, state: RunState) -> RunState:
+        if state.status == "quota_paused":
+            if state.current_node not in state.budget.nodes or not state.issue:
+                raise ValueError("Invalid checkpoint")
+            state.status = "running"
+        return self.run(state)
 
     def run(self, state: RunState) -> RunState:
         self.ensure_issue(state)

@@ -13,6 +13,7 @@ from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
+from orchestrator.codex_driver import CodexDriver, signed_in
 from orchestrator.config import (
     GITHUB_REPO,
     REPO_ROOT,
@@ -29,6 +30,7 @@ from orchestrator.sandbox import (
     SandboxQA,
     build_image,
     check,
+    ensure_services,
     has_credential,
 )
 from orchestrator.state import RunState, RunStore, slugify
@@ -44,6 +46,31 @@ from orchestrator.tools import (
 )
 
 
+def check_provider(driver: str) -> bool:
+    if driver not in ("real", "codex"):
+        raise SystemExit("Unknown orchestrator driver")
+    missing = missing_tools()
+    # "none" runs model output on the host with the user's rights: for debugging only.
+    sandboxed = os.environ.get("TURAQ_ORCH_SANDBOX", "docker") != "none"
+    if driver == "codex":
+        if not sandboxed:
+            raise SystemExit("Codex requires Docker QA")
+        missing = [m for m in missing if m not in ("uv", "claude")]
+        if not signed_in():
+            missing.append("codex login via ChatGPT")
+        if not shutil.which("docker"):
+            missing.append("docker")
+    elif sandboxed:
+        missing = [m for m in missing if m != "claude"]  # claude runs inside the image
+        if shutil.which("docker") is None:
+            missing.append("docker")
+        if not has_credential():
+            missing.append("CLAUDE_CODE_OAUTH_TOKEN (from `claude setup-token`)")
+    if missing:
+        raise SystemExit(f"preflight failed, missing: {', '.join(missing)}")
+    return sandboxed
+
+
 def build_context(driver: str, runs_dir: Path | None = None) -> Context:
     if driver == "fake":
         tmp = Path(tempfile.mkdtemp(prefix="turaq-orch-"))
@@ -57,19 +84,13 @@ def build_context(driver: str, runs_dir: Path | None = None) -> Context:
             repo_root=REPO_ROOT,
             worktrees_dir=tmp / "worktrees",
         )
-    missing = missing_tools()
-    # "none" runs model output on the host with the user's rights: for debugging only.
-    sandboxed = os.environ.get("TURAQ_ORCH_SANDBOX", "docker") != "none"
-    if sandboxed:
-        missing = [m for m in missing if m != "claude"]  # claude runs inside the image
-        if shutil.which("docker") is None:
-            missing.append("docker")
-        if not has_credential():
-            missing.append("CLAUDE_CODE_OAUTH_TOKEN (from `claude setup-token`)")
-    if missing:
-        raise SystemExit(f"preflight failed, missing: {', '.join(missing)}")
+    sandboxed = check_provider(driver)
+    if driver == "codex":
+        ensure_services()
     return Context(
-        driver=SandboxedClaudeDriver() if sandboxed else ClaudeCliDriver(),
+        driver=CodexDriver()
+        if driver == "codex"
+        else (SandboxedClaudeDriver() if sandboxed else ClaudeCliDriver()),
         github=GhCli(cwd=REPO_ROOT),
         git=GitCli(REPO_ROOT),
         qa=SandboxQA() if sandboxed else ShellQA(),
@@ -90,7 +111,7 @@ def new_state(
     max_total_usd: float,
     issue: int | None = None,
 ) -> RunState:
-    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%fZ")
     budgets = replace(Budgets(), max_total_usd=max_total_usd)
     state = RunState(
         run_id=f"{stamp}-{slugify(title, 30)}",
@@ -111,7 +132,7 @@ def summary(state: RunState) -> dict[str, object]:
         "issue": state.issue.get("url"),
         "pr": state.result.get("pr", {}).get("url"),
         "tests": state.result.get("test_summary"),
-        "cost_usd": state.totals.cost_usd,
+        "cost_usd": None if state.driver == "codex" else state.totals.cost_usd,
         "tokens_in_out": [state.totals.input_tokens, state.totals.output_tokens],
         "retries": state.retries,
         "reply": state.result.get("user_reply") or state.result.get("escalation"),
@@ -132,7 +153,7 @@ def parser() -> argparse.ArgumentParser:
         target = run if name == "run" else sub.add_parser(name)
         if name != "run":
             target.add_argument("run_id")
-        target.add_argument("--driver", choices=["real", "fake"], default="real")
+        target.add_argument("--driver", choices=["real", "fake", "codex"], default="real")
         target.add_argument("--runs-dir", type=Path)
     sub.choices["answer"].add_argument("--text", required=True)
     sub.choices["approve"].add_argument("--by", required=True)
@@ -171,8 +192,10 @@ def main(argv: list[str] | None = None) -> int:
         state = runner.run(state)
     else:
         state = ctx.store.load(args.run_id)
+        if state.driver != args.driver:
+            raise SystemExit("Use the original --driver to resume a run")
         if args.cmd == "resume":
-            state = runner.run(state)
+            state = runner.resume(state)
         elif args.cmd == "answer":
             state = runner.answer(state, args.text)
         elif args.cmd == "approve":

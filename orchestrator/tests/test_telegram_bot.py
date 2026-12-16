@@ -170,3 +170,27 @@ def test_make_bot_with_fake_driver_and_fake_transport() -> None:
     transport.queued.append(text_update(1, "Show price history on a listing"))
     bot.poll_once()
     assert "Ready for review" in transport.sent[-1][1]
+
+
+def test_resume_quota_after_restart(make_ctx: MakeCtx) -> None:
+    def script(node: str, prompt: str, n: int) -> LLMResult:
+        if node == "pm" and n == 2:
+            return LLMResult(False, "", error="limit", raw_meta={"quota": True})
+        return default_fake(node, 0.01)
+
+    ctx = make_ctx(script=script)
+    bot, t = make(ctx)
+    bot.handle(text_update(1, "Test"))
+    assert "/resume " in t.sent[-1][1]
+    rid = t.sent[-1][1].split("/resume ")[1].split()[0]
+    assert ctx.store.load(rid).current_node == "pm"
+    bot, t = make(ctx)
+    bot.allowed.add(222)
+    bot.handle(text_update(2, "/resume " + rid, 222))
+    assert ctx.store.load(rid).status == "quota_paused"
+    bot.handle(text_update(3, "/resume " + rid))
+    assert "Ready for review" in t.sent[-1][1]
+    bot.handle(text_update(4, "/resume " + rid))
+    bot.handle(text_update(5, "/resume ../bad"))
+    assert isinstance(ctx.github, FakeGitHub)
+    assert len(ctx.github.issues) == len(ctx.github.prs) == 1

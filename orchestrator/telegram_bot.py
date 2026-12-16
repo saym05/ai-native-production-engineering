@@ -12,6 +12,7 @@ Run: uv run --project orchestrator python -m orchestrator.telegram_bot
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -34,7 +35,7 @@ API = "https://api.telegram.org"
 HELP = (
     "Send a feature request or bug as text (voice works when STT is configured). "
     "First line = title. I validate it, then run PM, eng review, dev and QA, open a PR "
-    "and reply with the Issue, PR, test summary and cost."
+    "and reply with the Issue, PR, test summary and cost. After quota reset: /resume <run_id>."
 )
 
 
@@ -130,9 +131,14 @@ def parse_allowed(raw: str) -> set[int]:
 def format_result(state: RunState) -> str:
     issue = state.issue.get("url", "")
     cost = (
-        f"Cost ${state.totals.cost_usd:.4f}, tokens in/out "
+        f"Cost {state.cost_label}, tokens in/out "
         f"{state.totals.input_tokens}/{state.totals.output_tokens}, retries {state.retries}."
     )
+    if state.status == "quota_paused":
+        return (
+            f"Лимит Codex. Этап {state.current_node} приостановлен. "
+            f"После сброса лимита отправьте /resume {state.run_id}\nIssue: {issue}\n{cost}"
+        )
     if state.status in ("rejected", "awaiting_user"):
         return f"{state.result.get('user_reply', '')}\nIssue: {issue}\n{cost}"
     if state.status == "escalated":
@@ -207,7 +213,7 @@ class Bot:
             self.reply(chat_id, "This chat is not on the allow-list.")
             return
         text = self.message_text(chat_id, msg)
-        if not text:
+        if not text or not text.strip():
             return
         if text.strip() in ("/start", "/help"):
             self.reply(chat_id, HELP)
@@ -219,6 +225,37 @@ class Bot:
             self.reply(chat_id, f"Daily budget of {DAILY_MAX_USD:.2f} USD is spent. Try tomorrow.")
             return
         self.runner.progress = lambda note: self.reply(chat_id, note)
+        self.dispatch(chat_id, text.strip())
+
+    def dispatch(self, chat_id: int, text: str) -> None:
+        owner = hashlib.sha256(str(chat_id).encode()).hexdigest()
+        if text.startswith("/resume"):
+            match = re.fullmatch(r"/resume\s+([0-9A-Za-z_-]{1,90})", text)
+            if not match:
+                self.reply(chat_id, "Usage: /resume <run_id>")
+                return
+            try:
+                state = self.runner.ctx.store.load(match[1])
+            except (ValueError, OSError, TypeError):
+                self.reply(chat_id, "No resumable run.")
+                return
+            if (
+                state.request.get("owner_hash") != owner
+                or state.status != "quota_paused"
+                or state.run_id != match[1]
+                or state.driver != self.make_state("", "").driver
+                or chat_id in self.pending
+            ):
+                self.reply(chat_id, "No resumable run.")
+                return
+            state = self.runner.resume(state)
+        else:
+            state = self.start_or_answer(chat_id, text, owner)
+        if state.status == "awaiting_user":
+            self.pending[chat_id] = state
+        self.reply(chat_id, format_result(state))
+
+    def start_or_answer(self, chat_id: int, text: str, owner: str) -> RunState:
         waiting = self.pending.pop(chat_id, None)
         if waiting is not None:
             self.reply(chat_id, "Thanks, re-running intake with your answer.")
@@ -226,10 +263,10 @@ class Bot:
         else:
             title = text.strip().splitlines()[0][:80]
             self.reply(chat_id, f"Got it: {title}. Running intake (necessity check) first.")
-            state = self.runner.run(self.make_state(title, text))
-        if state.status == "awaiting_user":
-            self.pending[chat_id] = state
-        self.reply(chat_id, format_result(state))
+            state = self.make_state(title, text)
+            state.request["owner_hash"] = owner
+            state = self.runner.run(state)
+        return state
 
     def approve(self, chat_id: int, run_id: str) -> None:
         """The human gate from the phone. Only an allow-listed private chat reaches this."""
