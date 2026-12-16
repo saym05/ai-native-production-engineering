@@ -22,6 +22,7 @@ import re
 import ssl
 import sys
 import threading
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -107,6 +108,7 @@ class Config:
     telegram_token: str
     telegram_chat_id: str
     llm_api_key: str
+    model: str = LLM_MODEL
 
     @classmethod
     def from_env(cls, env: Mapping[str, str]) -> Config:
@@ -118,6 +120,7 @@ class Config:
             telegram_url=env.get("TELEGRAM_API_URL", "https://api.telegram.org"),
             telegram_token=env.get("TELEGRAM_TOKEN", ""),
             telegram_chat_id=env.get("TELEGRAM_CHAT_ID", ""),
+            model=env.get("ONCALL_MODEL", LLM_MODEL),
             llm_api_key=env.get("ANTHROPIC_API_KEY", ""),
         )
 
@@ -125,12 +128,16 @@ class Config:
 class Evidence:
     """Read-only access to the four evidence sources. Has no method that writes."""
 
-    def __init__(self, config: Config, transport: Transport, timeout: float = 5.0) -> None:
+    def __init__(
+        self, config: Config, transport: Transport, timeout: float = 5.0
+    ) -> None:
         self.config = config
         self.transport = transport
         self.timeout = timeout
 
-    def _get(self, base: str, path: str, params: Mapping[str, str] | None = None) -> Any:
+    def _get(
+        self, base: str, path: str, params: Mapping[str, str] | None = None
+    ) -> Any:
         if not base:
             raise ValueError("not configured")
         url = f"{base}{path}"
@@ -148,7 +155,9 @@ class Evidence:
         data = self._get(self.config.prometheus, "/api/v1/query", {"query": query})
         return list(data["data"]["result"])
 
-    def loki_lines(self, query: str, minutes: int = 15) -> list[tuple[str, dict[str, str]]]:
+    def loki_lines(
+        self, query: str, minutes: int = 15
+    ) -> list[tuple[str, dict[str, str]]]:
         end = int(datetime.now(UTC).timestamp() * 1e9)
         data = self._get(
             self.config.loki,
@@ -183,7 +192,7 @@ def _safe(title: str, collect: Callable[[], list[str]]) -> list[str]:
     try:
         lines = collect() or ["- nothing found"]
     except Exception as exc:  # noqa: BLE001
-        lines = [f"- unavailable ({type(exc).__name__}: {exc})"]
+        lines = [f"- unavailable ({type(exc).__name__})"]
     return ["", f"## {title}", *lines]
 
 
@@ -225,7 +234,9 @@ def kube_findings(evidence: Evidence, ns: str) -> tuple[list[str], list[str]]:
             if not (waiting or last or restarts):
                 continue
             name = pod["metadata"]["name"]
-            lines.append(f"- pod {name}: restarts {restarts}, waiting {waiting}, last exit {last}")
+            lines.append(
+                f"- pod {name}: restarts {restarts}, waiting {waiting}, last exit {last}"
+            )
             if last == "OOMKilled":
                 causes.append(f"pod {name} was OOMKilled")
     rollouts = sorted(
@@ -235,8 +246,12 @@ def kube_findings(evidence: Evidence, ns: str) -> tuple[list[str], list[str]]:
     )
     for rs in rollouts[:3]:
         meta = rs["metadata"]
-        revision = meta.get("annotations", {}).get("deployment.kubernetes.io/revision", "?")
-        lines.append(f"- rollout {meta['name']} revision {revision}, {meta['creationTimestamp']}")
+        revision = meta.get("annotations", {}).get(
+            "deployment.kubernetes.io/revision", "?"
+        )
+        lines.append(
+            f"- rollout {meta['name']} revision {revision}, {meta['creationTimestamp']}"
+        )
     return lines, causes
 
 
@@ -248,7 +263,11 @@ def deployed_change(evidence: Evidence, ns: str) -> str:
     for dep in evidence.kube(f"/apis/apps/v1/namespaces/{ns}/deployments"):
         if dep["metadata"]["name"] == "api":
             meta = dep["spec"].get("template", {}).get("metadata", {})
-            return str(meta.get("annotations", {}).get(CHANGE_ANNOTATION, ""))
+            annotations = meta.get("annotations", {})
+            return str(
+                annotations.get(CHANGE_ANNOTATION)
+                or annotations.get("turaq.kz/revision", "")
+            )
     return ""
 
 
@@ -269,7 +288,7 @@ def log_findings(evidence: Evidence, env: str) -> tuple[list[str], list[str]]:
         '| severity_text=~"ERROR|CRITICAL|WARN|WARNING"'
     )
     entries = evidence.loki_lines(query)
-    kinds = Counter(meta.get("exc_type") or line[:80] for line, meta in entries)
+    kinds = Counter(meta.get("exc_type") or "unclassified" for _, meta in entries)
     lines = [f"- {count} x {kind}" for kind, count in kinds.most_common(5)]
     traces = [meta["trace_id"] for _, meta in entries if meta.get("trace_id")]
     if traces:
@@ -341,7 +360,22 @@ def build_packet(alert: Mapping[str, Any], evidence: Evidence) -> tuple[str, str
         f"- runbook: {RUNBOOK_URL}, section {runbook.section}",
         f"- proposed step (a human runs it): {step}",
     ]
+    ids = list(
+        dict.fromkeys(
+            re.findall(
+                r"\b[0-9a-f]{6,32}\b",
+                " ".join(line for line in body if line.startswith("- trace ids:")),
+            )
+        )
+    )
+    ids.extend(
+        str(t["traceID"])
+        for t in traces
+        if re.fullmatch(r"[0-9a-f]{6,32}", str(t.get("traceID", "")))
+    )
     message = (
+        f"Service: turaq-api ({env})\n"
+        f"Traces: {', '.join(ids[:3]) or 'unavailable'}\n"
         f"[{labels.get('severity', '?')}] {summary}\n"
         f"Suspected: {cause}\n"
         f"Endpoint: {endpoint}\n"
@@ -349,7 +383,15 @@ def build_packet(alert: Mapping[str, Any], evidence: Evidence) -> tuple[str, str
         f"Runbook {runbook.section}\n"
         f"Proposed (not executed): {step}"
     )
-    return "\n".join(head + body) + "\n", message
+    return scrub("\n".join(head + body) + "\n"), scrub(message)
+
+
+def scrub(value: str) -> str:
+    return re.sub(
+        r"(?i)\S+@\S+|https?://\S+|(?:bearer|token|password|secret|api[_-]?key)[ :=]+\S+|\b\d+:[\w-]{20,}|\b[\w-]{44,}\b",
+        "[redacted]",
+        value,
+    )
 
 
 def model_assessment(packet: str, config: Config, transport: Transport) -> str:
@@ -357,8 +399,8 @@ def model_assessment(packet: str, config: Config, transport: Transport) -> str:
     if not config.llm_api_key:
         return "not run: no API key configured"
     body = {
-        "model": LLM_MODEL,
-        "max_tokens": 16000,
+        "model": config.model,
+        "max_tokens": 1024,
         "output_config": {"effort": "low"},
         "fallbacks": "default",
         "system": LLM_SYSTEM,
@@ -376,7 +418,7 @@ def model_assessment(packet: str, config: Config, transport: Transport) -> str:
         method="POST",
     )
     try:
-        reply = transport(req, 60.0)
+        reply = transport(req, 12.0)
         if reply.get("stop_reason") == "refusal":
             return "not available: the model declined"
         text = "".join(b["text"] for b in reply["content"] if b.get("type") == "text")
@@ -391,29 +433,61 @@ def send_phone(message: str, config: Config, transport: Transport) -> bool:
         return False
     req = urllib.request.Request(
         f"{config.telegram_url}/bot{config.telegram_token}/sendMessage",
-        data=json.dumps({"chat_id": config.telegram_chat_id, "text": message[:4000]}).encode(),
+        data=json.dumps(
+            {"chat_id": config.telegram_chat_id, "text": message[:4000]}
+        ).encode(),
         headers={"content-type": "application/json"},
         method="POST",
     )
-    try:
-        return bool(transport(req, 10.0).get("ok"))
-    except Exception as exc:  # noqa: BLE001  the URL holds the token: log the type only
-        print(f"phone: send failed ({type(exc).__name__})", flush=True)
-        return False
+    for attempt in range(3):
+        retry_after = 0
+        try:
+            reply = transport(req, 5.0)
+            if reply.get("ok") is True:
+                return True
+            status = reply.get("error_code", 0)
+            retry_after = reply.get("parameters", {}).get("retry_after", 0)
+        except urllib.error.HTTPError as exc:
+            status = exc.code
+            if status == 429:
+                try:
+                    retry_after = json.loads(exc.read(4096))["parameters"][
+                        "retry_after"
+                    ]
+                except (OSError, ValueError, KeyError, TypeError):
+                    retry_after = 5
+        except OSError:
+            status = 503
+        except Exception:
+            return False
+        if not isinstance(status, int) or (status != 429 and not 500 <= status <= 599):
+            return False
+        if (
+            not isinstance(retry_after, int)
+            or not 0 <= retry_after <= 10
+            or attempt == 2
+        ):
+            return False
+        time.sleep(max(2**attempt, retry_after))
+    return False
 
 
-def handle_webhook(payload: Mapping[str, Any], config: Config, transport: Transport) -> list[str]:
+def handle_webhook(
+    payload: Mapping[str, Any], config: Config, transport: Transport
+) -> list[str]:
     packets = []
     for alert in payload.get("alerts", []):
         if alert.get("status") != "firing":
             continue
         packet, message = build_packet(alert, Evidence(config, transport))
-        # The phone message goes first: a slow model call must not delay the page.
-        sent = send_phone(message, config, transport)
+        assessment = scrub(model_assessment(packet, config, transport))[:1200]
+        sent = send_phone(
+            message[:2700] + "\nAI assessment: " + assessment, config, transport
+        )
         now = datetime.now(UTC).isoformat(timespec="seconds")
         packet += f"\n## Delivery\n- phone message sent: {sent} at {now}\n"
-        packet += f"\n## Model assessment\n{model_assessment(packet, config, transport)}\n"
-        print(packet, flush=True)
+        packet += f"\n## Model assessment\n{assessment}\n"
+        print(f"incident handled, delivered={sent}", flush=True)
         packets.append(packet)
     return packets
 
@@ -469,9 +543,14 @@ def mock_telegram(port: int = 8081) -> None:
 
     class Handler(BaseHTTPRequestHandler):
         def do_POST(self) -> None:  # noqa: N802
-            body = json.loads(self.rfile.read(int(self.headers.get("content-length", 0))))
+            body = json.loads(
+                self.rfile.read(int(self.headers.get("content-length", 0)))
+            )
             now = datetime.now(UTC).isoformat(timespec="seconds")
-            print(f"MOCK PHONE {now} chat={body.get('chat_id')}\n{body.get('text')}\n", flush=True)
+            print(
+                f"MOCK PHONE {now} chat={body.get('chat_id')}\n{body.get('text')}\n",
+                flush=True,
+            )
             data = b'{"ok": true}'
             self.send_response(200)
             self.send_header("content-type", "application/json")

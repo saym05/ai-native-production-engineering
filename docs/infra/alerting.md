@@ -61,7 +61,7 @@ It cannot change anything:
 
 The suspected cause comes from fixed rules (scaled to zero, no ready pod, `OOMKilled`,
 `OperationalError`). **No language model has been run.** If `ANTHROPIC_API_KEY` is set, one request
-adds a short model assessment to the packet after the phone message has gone out; it gets no tools.
+adds a short model assessment to the packet and phone message before delivery; it gets no tools.
 That path is tested with a fake transport only.
 
 The `otel-incident-triage` skill remains the interactive version for a developer's machine.
@@ -90,14 +90,19 @@ scripts/ops/alert-drill.sh        # scales turaq-dev api to 0 and back
 
 ## Phone
 
-**The phone is a mock.** There is no Telegram bot token (the same blocker as in
-[../agents/PHONE.md](../agents/PHONE.md)). The helper uses the real `sendMessage` request shape
-against an in-cluster stand-in. To use Telegram, create the Secret below (values from your shell,
-never from a file in the repository) and restart the helper. This has not been tried.
+The recorded drill used a mock. Real delivery is unverified. For an approved dev drill create a dedicated bot via BotFather, start its private chat and verify the destination ID. Use different credentials for the development bot. Supply the token and chat ID from the vault as mode 0600 files in a private tmpfs directory, without trailing newlines. Never use shell tracing. For an authorized assessment include a scoped Anthropic credential and an available model ID. Confirm the provider permits the sanitized diagnostic data. The responder sends only the deterministic findings and an explicit status if model access fails.
+
+On a fresh, authorized kind installation, use these commands. The URL override prevents the mock endpoint from receiving real credentials. The VPS uses the same Secret name with the public API as its default. Reconcile existing Secrets via the vault before restarting.
 
 ```bash
 kubectl --context kind-turaq -n observability create secret generic oncall-telegram \
   --from-literal=TELEGRAM_API_URL=https://api.telegram.org \
-  --from-literal=TELEGRAM_TOKEN="$TOKEN" --from-literal=TELEGRAM_CHAT_ID="$CHAT_ID"
+  --from-file=TELEGRAM_TOKEN=/run/turaq/obs/bot \
+  --from-file=TELEGRAM_CHAT_ID=/run/turaq/obs/chat \
+  --from-file=ANTHROPIC_API_KEY=/run/turaq/obs/model-key \
+  --from-file=ONCALL_MODEL=/run/turaq/obs/model-id
 kubectl --context kind-turaq -n observability rollout restart deploy/oncall
+kubectl --context kind-turaq -n observability rollout status deploy/oncall
 ```
+
+Trigger one approved synthetic dev alert through Alertmanager. Verify the phone receives the service, suspected cause, route, trace references, revision, runbook and assessment. Record UTC firing and arrival times and a redacted screenshot only after receipt. Three send attempts are allowed for network errors, 429 and 5xx. Permanent failures stop immediately. Timeouts can result in duplicate delivery. A Telegram API acknowledgement alone cannot prove phone receipt.
