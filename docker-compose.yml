@@ -71,7 +71,13 @@ services:
     image: turaq-api:local
     environment: *api-env
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:${TURAQ_API_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/readyz', timeout=2).close()"]
+      interval: 5s
+      timeout: 3s
+      start_period: 30s
+      retries: 12
     read_only: true
     tmpfs:
       - /tmp
@@ -148,7 +154,8 @@ services:
       - no-new-privileges:true
     cap_drop: [ALL]
     depends_on:
-      - api
+      api:
+        condition: service_healthy
 
   # Catches the mail of the local stack; nothing is delivered anywhere.
   mailpit:
