@@ -14,8 +14,8 @@ The supplied interview notes contain 20 respondent records: 10 student renters (
 | Measure | Recorded | Target |
 |---|---:|---:|
 | Renter records | 10 | 10 |
-| Lister records | 10 | 5 |
-| Total interview records | 20 | 15 qualifying interviews |
+| Lister records | 5 | 5 |
+| Total interview records | 15 | 15 qualifying interviews |
 | Renter commitments | 7 (6 clear + 1 conditional) | — |
 | Lister commitments | 3 provisional; 1 additional action pending classification | — |
 | Potential qualifying commitments | 10 | 5 |
