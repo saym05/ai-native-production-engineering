@@ -1,0 +1,119 @@
+name: Gated VPS release
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type RELEASE to authorize publishing and development rollout
+        required: true
+        type: string
+      promote:
+        description: Request human approval after development passes
+        type: boolean
+        default: false
+
+permissions: {}
+concurrency:
+  group: turaq-vps-release
+  cancel-in-progress: false
+
+jobs:
+  images:
+    if: >-
+      github.repository == 'saym05/ai-native-production-engineering' &&
+      github.ref == 'refs/heads/main' && inputs.confirm == 'RELEASE' &&
+      vars.TURAQ_RELEASE_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      release: ${{ steps.publish.outputs.release }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Require reviewed platform and current main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -f infra/vps/render.py
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+      - name: Build all three images, scan, publish and verify digests
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/release/publish.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: scans-and-digests-${{ github.run_attempt }}
+          path: evidence/
+          retention-days: 14
+
+  dev:
+    needs: images
+    environment: turaq-dev
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Migrate, roll out, verify and recover on failure
+        env:
+          TARGET: dev
+          RELEASE: ${{ needs.images.outputs.release }}
+          VPS_HOST: ${{ vars.VPS_HOST }}
+          VPS_KEY: ${{ secrets.VPS_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: bash scripts/release/send.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: dev-rollout-${{ github.run_attempt }}
+          path: evidence/
+          retention-days: 14
+
+  prod:
+    needs: [images, dev]
+    if: inputs.promote && vars.TURAQ_PROD_ENABLED == 'true'
+    environment: turaq-prod
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    permissions:
+      contents: read
+      id-token: write
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Require recorded approval by someone other than the initiator
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTER: ${{ github.triggering_actor }}
+        run: |
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/approvals" |
+            jq -e --arg actor "$GITHUB_ACTOR" --arg requester "$REQUESTER" '
+              any(.[]; .state == "approved" and .user.login != null and
+                .user.login != $actor and .user.login != $requester and
+                any(.environments[]; .name == "turaq-prod"))' >/dev/null
+      - name: Migrate, roll out, verify and recover on failure
+        env:
+          TARGET: prod
+          RELEASE: ${{ needs.images.outputs.release }}
+          VPS_HOST: ${{ vars.VPS_HOST }}
+          VPS_KEY: ${{ secrets.VPS_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: bash scripts/release/send.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: prod-rollout-${{ github.run_attempt }}
+          path: evidence/
+          retention-days: 14
