@@ -95,9 +95,7 @@ def test_search_filters_by_total_not_rent(client: TestClient, lister: dict[str, 
 
 def test_search_rejects_inverted_total_range(client: TestClient) -> None:
     for minimum, maximum in ((250_000, 200_000), (1, 0)):
-        r = client.get(
-            "/api/v1/listings", params={"min_total": minimum, "max_total": maximum}
-        )
+        r = client.get("/api/v1/listings", params={"min_total": minimum, "max_total": maximum})
         assert r.status_code == 422
         assert r.json() == {"detail": "min_total must not exceed max_total"}
 
