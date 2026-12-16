@@ -477,6 +477,8 @@ class Runner:
         return self.run(state)
 
     def approve(self, state: RunState, approver: str) -> RunState:
+        if (state.result.get("dev") or {}).get("promotable") is False:
+            raise ValueError("Local DEV previews cannot be promoted")
         if state.status != "awaiting_human_approval":
             raise ValueError(f"run {state.run_id} is {state.status}, not awaiting approval")
         state.result["approved_by"] = approver

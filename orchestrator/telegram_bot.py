@@ -151,7 +151,7 @@ def format_result(state: RunState) -> str:
     preview = f"{dev['url']}, tag {dev['tag']}" if dev else "nothing was deployed"
     approve = (
         f"\nReply /approve {state.run_id} to promote it to PROD."
-        if state.status == "awaiting_human_approval" and dev
+        if state.status == "awaiting_human_approval" and dev and dev.get("promotable", True)
         else ""
     )
     return (

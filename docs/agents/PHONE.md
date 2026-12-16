@@ -17,7 +17,7 @@ Neither a Claude key nor a separate OpenAI API key is used by this driver.
 
 ```powershell
 $env:TURAQ_ORCH_DRIVER = 'codex'
-$env:TURAQ_ORCH_DEPLOY = 'none'
+$env:TURAQ_ORCH_DEPLOY = 'compose'
 $env:TURAQ_ORCH_TELEGRAM_ALLOWED_CHAT_IDS = Read-Host 'Your private Telegram chat ID'
 $secret = Read-Host 'Bot token' -AsSecureString
 try {
@@ -30,7 +30,25 @@ try {
 ```
 
 This example publishes real issues and PRs. Use only non-sensitive requests.
-The deploy flag skips the cluster. Omit it only with a configured kind-turaq DEV cluster.
+Compose creates a separate Docker Desktop project per tag, with temporary PostgreSQL
+storage and a loopback-only web port. Open the reported URL on the host computer.
+The preview starts with an empty catalogue and cannot be promoted to production.
+To remove one preview and discard its data, substitute the reported tag below.
+
+```powershell
+python -c "from orchestrator.compose_preview import ComposePreview; p=ComposePreview('TAG'); p.docker(*p.compose, 'down')"
+```
+
+Set the deploy flag to `none` to skip DEV. The default `kind` requires the kind-turaq cluster.
+After a transient GitHub CLI publication failure the runner checks the exact branch and base.
+It reuses an open PR or makes one REST creation attempt if the lookup confirms no PR.
+If GitHub cannot confirm the result, inspect the branch before submitting another request.
+
+On 2026-12-16 a Telegram request created #151. Publication timed out and PR #152
+was recovered manually. The new lookup subsequently found #152. A separate local
+Docker Desktop preview of a0b78e4 returned HTTP 422 for min_total=200001 and
+max_total=200000, and HTTP 200 for equal bounds of 200000 on GET /api/v1/listings.
+This run did not exercise automatic recovery or automatic deployment end to end.
 Set the driver to `fake` for simulations or `real` for the original Claude path.
 
 If the CLI reports an exhausted quota, keep the same checkout and saved run.

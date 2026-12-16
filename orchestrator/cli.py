@@ -14,6 +14,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from orchestrator.codex_driver import CodexDriver, signed_in
+from orchestrator.compose_preview import ComposeDeployer
 from orchestrator.config import (
     GITHUB_REPO,
     REPO_ROOT,
@@ -22,7 +23,7 @@ from orchestrator.config import (
     Budgets,
     missing_tools,
 )
-from orchestrator.deploy import KindDeployer
+from orchestrator.deploy import Deployer, KindDeployer
 from orchestrator.graph import Context, Runner, mermaid
 from orchestrator.llm import ClaudeCliDriver, FakeDriver
 from orchestrator.sandbox import (
@@ -71,6 +72,17 @@ def check_provider(driver: str) -> bool:
     return sandboxed
 
 
+def select_deployer() -> Deployer | None:
+    mode = os.environ.get("TURAQ_ORCH_DEPLOY", "kind")
+    if mode == "none":
+        return None
+    if mode == "compose":
+        return ComposeDeployer()
+    if mode == "kind":
+        return KindDeployer()
+    raise SystemExit("TURAQ_ORCH_DEPLOY must be kind, compose or none")
+
+
 def build_context(driver: str, runs_dir: Path | None = None) -> Context:
     if driver == "fake":
         tmp = Path(tempfile.mkdtemp(prefix="turaq-orch-"))
@@ -98,7 +110,7 @@ def build_context(driver: str, runs_dir: Path | None = None) -> Context:
         store=RunStore(runs_dir or RUNS_DIR),
         repo_root=REPO_ROOT,
         worktrees_dir=WORKTREES_DIR,
-        deployer=None if os.environ.get("TURAQ_ORCH_DEPLOY") == "none" else KindDeployer(),
+        deployer=select_deployer(),
     )
 
 
