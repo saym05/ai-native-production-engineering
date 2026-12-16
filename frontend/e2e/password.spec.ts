@@ -19,8 +19,10 @@ test("a forgotten password is replaced through the mailed link", async ({ page, 
 
   await page.goto("/login");
   await page.getByRole("link", { name: "Forgot password?" }).click();
-  await page.getByLabel("Email").fill(email);
-  await page.getByRole("button", { name: "Send the link" }).click();
+  // The login form can still be mounted after the URL changes. Both forms have an Email field.
+  const sendLink = page.getByRole("button", { name: "Send the link" });
+  await page.locator("form").filter({ has: sendLink }).getByLabel("Email").fill(email);
+  await sendLink.click();
   await expect(page.getByRole("status")).toContainText("If an account exists");
 
   let link = "";

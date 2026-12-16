@@ -89,6 +89,9 @@ def run_args(
             args.append(f"--tmpfs=/work/{sub}:rw,exec,mode=1777")
     if (worktree / ".git").exists():
         args += ["-v", f"{worktree / '.git'}:/work/.git:ro"]
+    if workdir == "/work/frontend":
+        # Vite bundles the test config next to the image's read-only dependencies.
+        args.append("--tmpfs=/node_modules/.vite-temp:rw,mode=1777,size=32m")
     if llm:
         args += [f"--env=HTTPS_PROXY=http://{PROXY}:3128", "--env=NO_PROXY=localhost,127.0.0.1"]
         # Name only: docker copies the value from its own environment, so it is not in argv.
