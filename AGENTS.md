@@ -28,7 +28,7 @@ uv sync
 uv run alembic upgrade head && uv run alembic check   # migrations match models
 uv run ruff check . && uv run ruff format --check .
 uv run mypy app                                       # strict
-uv run pytest -q                                      # needs turaq_test database
+uv run pytest -q                                      # requires TURAQ_TEST_DATABASE_URL (see README)
 uv run python -m scripts.export_openapi               # regenerate the contract after API changes
 uv run uvicorn app.main:app --port 8000
 ```

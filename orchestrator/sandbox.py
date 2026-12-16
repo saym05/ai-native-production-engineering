@@ -33,6 +33,11 @@ PG_IMAGE = "postgres:17-alpine"
 CREDENTIALS = ("CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY")
 TEST_DATABASE_URL = f"postgresql+psycopg://turaq:turaq-local@{DATABASE}:5432/turaq_test"
 
+DATABASE_ENV = {
+    "TURAQ_DATABASE_URL": TEST_DATABASE_URL,
+    "TURAQ_TEST_DATABASE_URL": TEST_DATABASE_URL,
+}
+
 SANDBOX_BACKEND_CMD = (
     "ruff check . && ruff format --check . && mypy app && pytest -q -p no:cacheprovider"
     " && alembic upgrade head && alembic check && python -m scripts.export_openapi"
@@ -199,9 +204,10 @@ class SandboxedClaudeDriver(ClaudeCliDriver):
             tree = cwd
             if cwd.resolve() == REPO_ROOT:  # never mount the main checkout
                 tree = snapshot(cwd, Path(tmp))
-            env = {"TURAQ_DATABASE_URL": TEST_DATABASE_URL}
             res = docker(
-                *run_args(tree, argv, llm=True, env=env), timeout=self.timeout_s, stdin=prompt
+                *run_args(tree, argv, llm=True, env=DATABASE_ENV),
+                timeout=self.timeout_s,
+                stdin=prompt,
             )
         # The CLI prints one JSON object; docker may print warnings around it.
         start = res.out.find('{"')
@@ -231,7 +237,7 @@ class SandboxQA:
                     worktree,
                     ["bash", "-c", command],
                     workdir=f"/work/{name}",
-                    env={"TURAQ_DATABASE_URL": TEST_DATABASE_URL},
+                    env=DATABASE_ENV,
                 )
             )
             steps.append(

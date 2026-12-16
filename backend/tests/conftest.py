@@ -1,10 +1,7 @@
 import os
 from collections.abc import Iterator
 
-os.environ.setdefault(
-    "TURAQ_DATABASE_URL", "postgresql+psycopg://turaq:turaq-local@localhost:55432/turaq_test"
-)
-os.environ.setdefault("TURAQ_EXTERNAL_APIS_ENABLED", "false")
+os.environ["TURAQ_EXTERNAL_APIS_ENABLED"] = "false"
 os.environ.setdefault("TURAQ_JWT_SECRET", "test-secret-not-used-anywhere-else")
 os.environ.setdefault("TURAQ_TELEGRAM_WEBHOOK_SECRET", "test-webhook-secret")
 
@@ -15,7 +12,11 @@ from fastapi.testclient import TestClient
 from sqlalchemy import text
 
 from app.db import get_engine
-from app.main import app
+from tests.isolation import install_guard, recheck
+
+_TARGET = install_guard()
+
+from app.main import app  # noqa: E402  Build the app only after installing the guard.
 
 TABLES = (
     "funnel_counts, deposit_events, deposits, reviews, notifications, price_alerts, price_changes, "
@@ -25,13 +26,16 @@ TABLES = (
 
 @pytest.fixture(scope="session", autouse=True)
 def _migrate() -> None:
+    recheck(_TARGET, get_engine())
     command.upgrade(Config(os.path.join(os.path.dirname(__file__), "..", "alembic.ini")), "head")
 
 
 @pytest.fixture(autouse=True)
 def _clean() -> Iterator[None]:
     yield
-    with get_engine().begin() as conn:
+    engine = get_engine()
+    recheck(_TARGET, engine)
+    with engine.begin() as conn:
         conn.execute(text(f"TRUNCATE {TABLES} RESTART IDENTITY CASCADE"))
 
 
