@@ -68,6 +68,45 @@ def test_renter_cannot_create_listing(client: TestClient, renter: dict[str, str]
     assert r.status_code == 403
 
 
+def _assert_listing_area_rejected(client: TestClient, lister: dict[str, str], area_m2: int) -> None:
+    body = {
+        "title": "1-room near university",
+        "rooms": 1,
+        "rent_kzt": 200_000,
+        "area_m2": area_m2,
+        **ALMATY,
+    }
+    r = client.post("/api/v1/listings", json=body, headers=lister)
+    assert r.status_code == 422, r.text
+    assert any(error["loc"] == ["body", "area_m2"] for error in r.json()["detail"])
+
+
+def test_create_listing_rejects_negative_area(client: TestClient, lister: dict[str, str]) -> None:
+    _assert_listing_area_rejected(client, lister, -1)
+
+
+def test_create_listing_rejects_zero_area(client: TestClient, lister: dict[str, str]) -> None:
+    _assert_listing_area_rejected(client, lister, 0)
+
+
+def test_create_listing_rejects_area_above_maximum(
+    client: TestClient, lister: dict[str, str]
+) -> None:
+    _assert_listing_area_rejected(client, lister, 2001)
+
+
+def test_create_listing_accepts_minimum_area(client: TestClient, lister: dict[str, str]) -> None:
+    item = listing(client, lister, area_m2=1)
+    assert item["id"] > 0
+    assert item["area_m2"] == 1
+
+
+def test_create_listing_accepts_maximum_area(client: TestClient, lister: dict[str, str]) -> None:
+    item = listing(client, lister, area_m2=2000)
+    assert item["id"] > 0
+    assert item["area_m2"] == 2000
+
+
 def test_cost_breakdown_in_response(client: TestClient, lister: dict[str, str]) -> None:
     item = listing(client, lister, utilities_kzt=30_000, deposit_kzt=200_000, commission_pct=50)
     assert item["cost"] == {
