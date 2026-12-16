@@ -3,7 +3,7 @@
 - Issue: #9 (template). Rows are added only by the interviewer, after a real interview, each through a labelled Issue or PR.
 - Requirement: 1.3, at least 15 qualifying interviews.
 - Script: `cusdev-script.md`. Thresholds: `kill-criteria.md`.
-- Status on 2026-12-15: **2 interviews conducted. 2 rows.** Nothing below is filled in on anyone's behalf.
+- Status on 2026-12-16: **7 interviews conducted. 7 rows.** Nothing below is filled in on anyone's behalf.
 
 ## Consent rules
 
