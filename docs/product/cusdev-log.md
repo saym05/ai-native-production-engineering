@@ -3,7 +3,7 @@
 - Issue: #9 (template). Rows are added only by the interviewer, after a real interview, each through a labelled Issue or PR.
 - Requirement: 1.3, at least 15 qualifying interviews.
 - Script: `cusdev-script.md`. Thresholds: `kill-criteria.md`.
-- Status on 2026-12-16: **7 interviews conducted. 7 rows.** Nothing below is filled in on anyone's behalf.
+- Status on 2026-12-16: **10 interviews conducted. 10 rows.** Nothing below is filled in on anyone's behalf.
 
 ## Consent rules
 
@@ -51,6 +51,9 @@
 | L-03 | 2026-12-15 | Lister (landlord; studio, Karaganda) | Pass | Phone call | "Some people canceled their viewings at the last minute"; "the monthly total was approximately 113,000 KZT and the initial cost was 208,000 KZT" | Used Krisha.kz and local Instagram pages; arranged evening viewings via WhatsApp; included estimated monthly expenses and total move-in cost in the listing. | Approx. 4,000 KZT on online promotion | 10 days; 27 contacts; 7 viewings | Agreed to test a listing preview showing total monthly and move-in costs. | H4: Not established; H5: Positive (pilot preview testing) | ZT |
 | L-04 | 2026-12-16 | Lister (landlord; studio, Kaskelen) | Pass | WhatsApp | "Some wanted to move in immediately"; "Some students could not afford the initial payment of 219,000 KZT." | Used Krisha.kz, OLX.kz and student Telegram groups; arranged weekend viewings via WhatsApp; stated availability date, monthly costs, deposit and zero commission. | Approx. 2,500 KZT on listing promotion | 6 days; 35 contacts; 10 viewings | Agreed to review a listing with a clear availability date. | H4: Not established; H5: Positive (follow-up listing review) | ZT |
 | L-05 | 2026-12-16 | Lister (landlord; 1-room apartment, Almaty) | Pass | Telegram | "Some people did not understand the difference between the monthly rental price and the total move-in cost"; "I still had to explain the same information to different people." | Used Krisha.kz, OLX.kz and WhatsApp groups; scheduled viewings by phone or WhatsApp; sent a detailed cost breakdown before viewings. | Approx. 6,000 KZT on listing promotion | 15 days; 42 contacts; 12 viewings | None | H4: Not established; H5: Negative (no commitment) | ZT |
+| R-03 | 2026-12-16 | Renter (student) | Pass | In person | "The ad showed 160,000 KZT, but after calling I learned about a 100,000 KZT deposit and 30% agency fee"; "Two apartments were already rented when I arrived." | Found leads through TikTok and Threads roommate posts plus a graduating senior's referral; saved links with a roommate and asked for full move-in costs before visiting | Approx. 91,000 KZT per person per month (80,000 rent + 11,000 utilities); 50,000 deposit and 24,000 commission | 11 days; 19 landlords contacted; 5 apartments visited | Agreed to a 20-minute pilot test on 2026-12-18 and offered to introduce 2 renting classmates | H1: Positive; H2: Pending; H3: Positive; H5: Positive | AD |
+| R-04 | 2026-12-16 | Renter (student) | Pass | In person | "deposit was not mentioned in the ad"; "agency asked 30% commission after viewing"; "old furniture did not match listing photos" | Searched Instagram pages and asked a local realtor recommended by relatives; asked for live video walkthroughs before visiting; compared total upfront cost and bus commute to university | Approx. 95,000 KZT per person per month (85,000 rent + 10,000 utilities); 50,000 deposit and 25,500 commission | 3 weeks; 16 landlords contacted; 5 apartments visited | Agreed to test the prototype on 2026-12-19 and share 1 classmate contact | H1: Positive; H2: Pending; H3: Positive; H5: Positive | AD |
+| R-05 | 2026-12-16 | Renter (student) | Pass | In person | "landlord raised the rent during the call"; "heating and internet bills were excluded from the listed price"; "two units were already taken" | Checked campus notice boards, faculty WhatsApp groups and flyers on apartment entrances near the university; tracked listings in a shared Google Sheet with roommates | Approx. 72,000 KZT per person per month (64,000 rent + 8,000 utilities); 64,000 deposit, no commission | 12 days; 21 landlords contacted; 6 apartments visited | Agreed to join pilot testing and give feedback after moving checklists are ready | H1: Positive; H2: Negative; H3: Positive; H5: Positive | AD |
 
 Target: at least 15 rows with Screener = Pass (at least 10 renters and 5 listers).
 
@@ -58,8 +61,8 @@ Target: at least 15 rows with Screener = Pass (at least 10 renters and 5 listers
 
 | Measure | Count |
 |---|---|
-| Qualifying interviews | 7 |
-| Renters | 2 |
+| Qualifying interviews | 10 |
+| Renters | 5 |
 | Listers | 5 |
 | Excluded by screener | 0 |
-| Commitments obtained | 5 |
+| Commitments obtained | 7 |
