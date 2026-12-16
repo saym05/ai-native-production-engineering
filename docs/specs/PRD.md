@@ -24,11 +24,19 @@ Coverage, changed on 2026-12-15 after client feedback (#119): the catalogue now 
 | F3 | Viewing slots that two renters cannot book at the same time | Wasted viewings (hypothesis) |
 | F4 | Price-drop alerts via Telegram when the monthly total falls | Missing good offers (hypothesis) |
 | F5 | Nearby places (universities, transit, groceries, pharmacies) from OpenStreetMap | Location (hypothesis) |
-| F6 | Accounts with renter and lister roles | Needed by F3, F4 |
+| F6 | Accounts with renter and lister roles, including listing creation with an area of 1–2000 m² inclusive | Needed by F3, F4 |
 | F7 | Viewing lifecycle: the lister marks a viewing completed or no-show after its start; either side cancels before it | Wasted viewings (hypothesis) |
 | F8 | Two-sided reviews of a completed viewing (rating 1-5 and short text), hidden until both are in or 14 days pass | Trust (hypothesis; added for course row 12) |
 | F9 | Deposit escrow as a SANDBOX record: no money moves, no payment provider, stated on every screen and response | Deposit disputes (hypothesis; added for course row 12) |
 | F10 | Price insight: median, percentile and typical rent range from comparable active listings, or "not enough data" below 5 | Hidden costs (hypothesis; added for course row 12) |
+
+### F6: Listing area validation (#153)
+
+As a lister, I want the API to accept valid apartment areas and reject out-of-range values so that I can publish accurate listings.
+
+In scope: automated regression tests for `POST /api/v1/listings` with otherwise valid requests. `area_m2` values -1, 0 and 2001 return 422. Both limits, 1 and 2000, are accepted.
+
+Out of scope: changes to business logic, validation rules, other fields or listing updates.
 
 ## Out of scope (cut, see docs/product/*-review.md)
 

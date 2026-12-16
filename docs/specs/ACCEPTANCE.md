@@ -26,6 +26,11 @@ Each criterion is checked by the test named next to it (`backend/tests/`).
 | F6.3 | Tokens expire, are stored only as hashes, and requests are rate limited | test_password_reset::test_an_expired_or_made_up_link_is_refused, ::test_only_the_hash_of_a_token_is_stored, ::test_one_account_gets_at_most_three_links_an_hour |
 | F4.3 | Removing the utilities amount is not announced as a price drop | test_api::test_removing_utilities_amount_is_not_a_price_drop |
 | F6.3 | An explicit null for a required field in an update is rejected (422) | test_api::test_patch_rejects_null_for_required_fields |
+| F6.4 | `POST /api/v1/listings` rejects `area_m2` of -1 (422) | test_api::test_create_listing_rejects_negative_area |
+| F6.5 | `POST /api/v1/listings` rejects `area_m2` of 0 (422) | test_api::test_create_listing_rejects_zero_area |
+| F6.6 | `POST /api/v1/listings` rejects `area_m2` of 2001 (422) | test_api::test_create_listing_rejects_area_above_maximum |
+| F6.7 | `POST /api/v1/listings` accepts `area_m2` of 1 and creates the listing | test_api::test_create_listing_accepts_minimum_area |
+| F6.8 | `POST /api/v1/listings` accepts `area_m2` of 2000 and creates the listing | test_api::test_create_listing_accepts_maximum_area |
 | G1 | The funnel stores counters only and rejects unknown values | tests in backend/tests/test_funnel.py |
 | F7.1 | Every state, action and side outside the transition table is refused | test_lifecycle::test_every_combination_outside_the_table_is_refused |
 | F7.2 | Only the lister completes, only after the start; illegal transitions are 409, the wrong side 403 | test_lifecycle::test_completion_only_after_the_start_and_only_by_the_lister |
