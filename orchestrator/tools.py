@@ -92,9 +92,100 @@ class GhCli:
             argv += ["--label", label]
         res = sh(argv, self.cwd, timeout=120)
         if not res.ok:
-            raise RuntimeError(f"gh pr create failed: {res.out}")
+            transient = (
+                "timeout",
+                "timed out",
+                "connection attempt failed",
+                "connection reset",
+                "connection refused",
+                "unexpected eof",
+                "could not resolve host",
+                "502 bad gateway",
+                "503 service unavailable",
+                "504 gateway timeout",
+            )
+            if res.code != 127 and not any(x in res.out.lower() for x in transient):
+                raise RuntimeError("gh pr create failed: check GitHub permissions and branch")
+            return self._recover_pr(branch, title, body, labels)
         url = res.out.strip().splitlines()[-1]
         return {"number": int(url.rstrip("/").rsplit("/", 1)[-1]), "url": url}
+
+    def _find_pr(self, branch: str) -> dict[str, object] | None:
+        owner = self.repo.split("/")[0]
+        args = [
+            "gh",
+            "api",
+            "-X",
+            "GET",
+            f"repos/{self.repo}/pulls",
+            "-f",
+            f"head={owner}:{branch}",
+            "-f",
+            f"base={BASE_BRANCH}",
+            "-f",
+            "state=all",
+        ]
+        result = sh(args, self.cwd, timeout=45)
+        if not result.ok:
+            raise RuntimeError("Cannot confirm GitHub PR status. No blind retry.")
+        try:
+            rows = json.loads(result.out)
+        except ValueError as exc:
+            raise RuntimeError("Invalid PR lookup response") from exc
+        if rows == []:
+            return None
+        if (
+            not isinstance(rows, list)
+            or len(rows) != 1
+            or not isinstance(rows[0], dict)
+            or rows[0].get("state") != "open"
+        ):
+            raise RuntimeError("Closed or ambiguous PR for this branch. Check GitHub.")
+        return self._pr_result(rows[0])
+
+    def _pr_result(self, data: object) -> dict[str, object]:
+        if isinstance(data, dict) and isinstance(data.get("number"), int):
+            number = data["number"]
+            url = f"https://github.com/{self.repo}/pull/{number}"
+            if data.get("html_url") == url:
+                return {"number": number, "url": url}
+        raise RuntimeError("Unexpected GitHub PR response")
+
+    def _recover_pr(
+        self, branch: str, title: str, body: str, labels: list[str]
+    ) -> dict[str, object]:
+        pr = self._find_pr(branch)
+        if pr is None:
+            args = [
+                "gh",
+                "api",
+                "-X",
+                "POST",
+                f"repos/{self.repo}/pulls",
+                "-f",
+                f"head={branch}",
+                "-f",
+                f"base={BASE_BRANCH}",
+                "-f",
+                f"title={title}",
+                "-f",
+                f"body={body}",
+            ]
+            result = sh(args, self.cwd, timeout=90)
+            try:
+                pr = self._pr_result(json.loads(result.out)) if result.ok else None
+            except (ValueError, RuntimeError):
+                pr = None
+            pr = pr or self._find_pr(branch)
+            if not pr:
+                raise RuntimeError("PR creation not confirmed. Check GitHub.")
+        if labels:
+            args = ["gh", "api", "-X", "POST", f"repos/{self.repo}/issues/{pr['number']}/labels"]
+            for label in labels:
+                args += ["-f", f"labels[]={label}"]
+            if not sh(args, self.cwd, timeout=45).ok:
+                raise RuntimeError(f"PR exists at {pr['url']}, verify labels manually")
+        return pr
 
 
 @dataclass

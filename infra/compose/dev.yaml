@@ -1,0 +1,69 @@
+# Isolated local preview. Only the reverse proxy publishes a loopback port.
+x-app: &app
+  image: turaq-dev-api:${TURAQ_PREVIEW_TAG:?}
+  pull_policy: never
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  networks: [private]
+  environment:
+    TURAQ_ENV: dev
+    TURAQ_DATABASE_URL: postgresql+psycopg://turaq:${TURAQ_PREVIEW_DB:?}@postgres:5432/turaq
+    TURAQ_JWT_SECRET: ${TURAQ_PREVIEW_JWT:?}
+    TURAQ_OTEL_ENABLED: "false"
+    TURAQ_EXTERNAL_APIS_ENABLED: "false"
+    TURAQ_DEMO_CATALOGUE: "false"
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    networks: [private]
+    environment:
+      POSTGRES_USER: turaq
+      POSTGRES_PASSWORD: ${TURAQ_PREVIEW_DB:?}
+      POSTGRES_DB: turaq
+    tmpfs:
+      - /var/lib/postgresql/data:size=192m
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "turaq"]
+      interval: 3s
+      retries: 25
+
+  migrate:
+    <<: *app
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      postgres: {condition: service_healthy}
+    healthcheck: {disable: true}
+
+  api:
+    <<: *app
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+
+  worker:
+    <<: *app
+    command: ["python", "-m", "app.worker"]
+    healthcheck: {disable: true}
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+
+  web:
+    image: turaq-dev-web:${TURAQ_PREVIEW_TAG:?}
+    pull_policy: never
+    networks: [private, edge]
+    ports: ["127.0.0.1::8080"]
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    volumes:
+      - ./api-proxy.conf:/etc/nginx/turaq.d/api-proxy.conf:ro
+    depends_on:
+      api: {condition: service_healthy}
+
+networks:
+  private: {internal: true}
+  edge: {}

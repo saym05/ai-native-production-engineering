@@ -9,6 +9,7 @@ from sqlalchemy import event, select
 from app.db import get_session
 from app.models import Listing, Notification
 from tests.conftest import auth_headers
+from tests.helpers import make_listing
 
 ALMATY = {
     "city": "Almaty",
@@ -131,6 +132,55 @@ def test_search_filters_by_total_not_rent(client: TestClient, lister: dict[str, 
     r = client.get("/api/v1/listings", params={"city": "almaty", "max_total": 230_000}).json()
     assert [i["title"] for i in r["items"]] == ["all inclusive"]
     assert r["total"] == 1
+
+
+def test_search_rejects_inverted_total_range(client: TestClient) -> None:
+    for minimum, maximum in ((250_000, 200_000), (1, 0)):
+        r = client.get("/api/v1/listings", params={"min_total": minimum, "max_total": maximum})
+        assert r.status_code == 422
+        assert r.json() == {"detail": "min_total must not exceed max_total"}
+
+
+def test_search_equal_total_bounds_match_exact_total(
+    client: TestClient, lister: dict[str, str]
+) -> None:
+    make_listing(client, lister, rent_kzt=199_999)
+    exact = make_listing(client, lister)
+    make_listing(client, lister, rent_kzt=200_001)
+    r = client.get("/api/v1/listings", params={"min_total": 220_000, "max_total": 220_000})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["total"] == 1
+    assert [item["id"] for item in body["items"]] == [exact]
+    assert body["items"][0]["cost"]["monthly_total_kzt"] == 220_000
+
+
+def test_search_one_sided_total_bounds(client: TestClient, lister: dict[str, str]) -> None:
+    lower = make_listing(client, lister, rent_kzt=180_000)
+    upper = make_listing(client, lister)
+    for params, expected in (({"min_total": 220_000}, upper), ({"max_total": 200_000}, lower)):
+        r = client.get("/api/v1/listings", params=params)
+        assert r.status_code == 200
+        assert r.json()["total"] == 1
+        assert [item["id"] for item in r.json()["items"]] == [expected]
+
+
+def test_search_valid_total_range_without_matches(
+    client: TestClient, lister: dict[str, str]
+) -> None:
+    make_listing(client, lister)
+    for maximum in (0, 219_999):
+        r = client.get("/api/v1/listings", params={"min_total": 0, "max_total": maximum})
+        assert r.status_code == 200
+        assert r.json() == {"items": [], "total": 0, "page": 1, "page_size": 20}
+
+
+def test_search_invalid_total_parameters(client: TestClient) -> None:
+    for field in ("min_total", "max_total"):
+        for value in ("-1", "invalid"):
+            r = client.get("/api/v1/listings", params={field: value})
+            assert r.status_code == 422
+            assert r.json()["detail"][0]["loc"] == ["query", field]
 
 
 def test_search_sort_and_incomplete_flag(client: TestClient, lister: dict[str, str]) -> None:

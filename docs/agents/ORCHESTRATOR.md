@@ -4,7 +4,7 @@ Issue #21. Code: `orchestrator/` (separate uv project, stdlib only at runtime).
 
 The orchestrator is a deterministic state-graph runner. Each node returns an outcome string,
 and the next node comes from the edge table `EDGES` in `orchestrator/graph.py`. No model
-decides control flow. LLM nodes call headless Claude Code (`claude -p --output-format json
+decides control flow. By default, LLM nodes call headless Claude Code (`claude -p --output-format json
 --max-turns N --max-budget-usd X`). Every GitHub, git, QA and secret-scan side effect is
 done by the runner, never by the model.
 
@@ -79,7 +79,7 @@ Changes from the graph in requirements 2.3:
 
 ## Isolation
 
-`orchestrator/sandbox.py` runs every LLM node and the QA gate in a Docker container:
+For the default Claude driver, `orchestrator/sandbox.py` runs each model node and QA in Docker.
 
 | Restriction | How |
 |---|---|
@@ -97,6 +97,31 @@ which has network access but no host mounts or secrets. `TURAQ_ORCH_SANDBOX=none
 sandbox off and is for debugging only.
 
 The allowed tools are still listed per node in `orchestrator/config.py`.
+
+## Codex CLI and quota recovery (#23)
+
+[Codex exec](https://developers.openai.com/codex/noninteractive/) is optional.
+Choose `--driver codex` or follow [the phone setup](PHONE.md). Use the same driver and
+runs directory when resuming with `python -m orchestrator resume RUN_ID --driver codex`.
+Quota exhaustion is a checkpoint inside the current model node. It causes no graph transition.
+The saved status is `quota_paused`. The caller must explicitly resume after reset.
+
+Codex uses the local ChatGPT login. Each call uses an ephemeral native Codex sandbox on a
+temporary archive of committed files. This isolation differs from the Docker controls above.
+The CLI runs under the host account. Use a trusted machine and trusted requests.
+All stages use read-only mode. The runner supplies source excerpts for listing features.
+PM and dev return JSON edits with an exact, unique anchor for each replacement.
+Only the runner writes the snapshot. PM can return edits to PRD and acceptance criteria.
+Dev imports Python files under backend/app and backend/tests. The runner exports OpenAPI
+and TypeScript in the QA container. Failed model calls discard the snapshot. Deletions
+are unsupported. Use another workflow for migrations and frontend feature work.
+The sandbox QA image and internal database network must exist before dev export.
+
+One CLI turn per call, timeout 900 seconds. Usage comes from JSONL turn events.
+Cached input is a subset of input tokens. Subscription usage has no per-call USD value.
+CLI summaries use null and PRs show n/a. Zero in the legacy numeric accumulator means
+no reported dollar charge. The USD caps below cannot meter ChatGPT plan units.
+Check your account's remaining allowance and credits before a run.
 
 ## Hard budgets (`orchestrator/config.py`)
 

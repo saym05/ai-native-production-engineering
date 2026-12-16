@@ -37,6 +37,7 @@ from app.schemas import (
     ListingPatch,
     NearbyOut,
     PlaceNearby,
+    PriceChangeOut,
     PriceInsightOut,
     Problem,
     SlotIn,
@@ -157,7 +158,26 @@ def matching(
     return q
 
 
-@router.get("/listings", response_model=ListingPage, operation_id="searchListings")
+@router.get(
+    "/listings",
+    response_model=ListingPage,
+    operation_id="searchListings",
+    responses={
+        422: {
+            "description": "Invalid query parameters or min_total greater than max_total",
+            "content": {
+                "application/json": {
+                    "schema": {
+                        "oneOf": [
+                            {"$ref": "#/components/schemas/Problem"},
+                            {"$ref": "#/components/schemas/HTTPValidationError"},
+                        ]
+                    }
+                }
+            },
+        }
+    },
+)
 def search(
     db: DB,
     city: str | None = None,
@@ -173,6 +193,10 @@ def search(
     page: Annotated[int, Query(ge=1, le=1000)] = 1,
     page_size: Annotated[int, Query(ge=1, le=50)] = 20,
 ) -> ListingPage:
+    if min_total is not None and max_total is not None and min_total > max_total:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, "min_total must not exceed max_total"
+        )
     q = matching(city, district, min_total, max_total, rooms, complete_only)
     geo_mode = near_lat is not None and near_lng is not None
     if geo_mode:
@@ -243,6 +267,25 @@ def get_one(listing_id: int, db: DB) -> ListingOut:
     if item is None or hidden(item):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Listing not found")
     return to_out(item)
+
+
+@router.get(
+    "/listings/{listing_id}/price-history",
+    response_model=list[PriceChangeOut],
+    responses=NOT_FOUND,
+    operation_id="getPriceHistory",
+)
+def get_price_history(listing_id: int, db: DB) -> list[PriceChangeOut]:
+    """Return recorded monthly total changes, oldest first."""
+    item = db.get(Listing, listing_id)
+    if item is None or hidden(item):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Listing not found")
+    rows = db.scalars(
+        select(PriceChange)
+        .where(PriceChange.listing_id == listing_id)
+        .order_by(PriceChange.changed_at.asc(), PriceChange.id.asc())
+    )
+    return [PriceChangeOut.model_validate(row) for row in rows]
 
 
 @router.get(

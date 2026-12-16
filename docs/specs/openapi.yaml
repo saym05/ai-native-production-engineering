@@ -480,11 +480,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/ListingPage'
         '422':
-          description: Validation Error
+          description: Invalid query parameters or min_total greater than max_total
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/HTTPValidationError'
+                oneOf:
+                - $ref: '#/components/schemas/Problem'
+                - $ref: '#/components/schemas/HTTPValidationError'
     post:
       tags:
       - listings
@@ -588,6 +590,42 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
           description: Forbidden
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/listings/{listing_id}/price-history:
+    get:
+      tags:
+      - listings
+      summary: Get Price History
+      description: Return recorded monthly total changes, oldest first.
+      operationId: getPriceHistory
+      parameters:
+      - name: listing_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Listing Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PriceChangeOut'
+                title: Response Getpricehistory
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not Found
         '422':
           description: Validation Error
           content:
@@ -2290,6 +2328,24 @@ components:
       - kind
       - distance_m
       title: PlaceNearby
+    PriceChangeOut:
+      properties:
+        old_total_kzt:
+          type: integer
+          title: Old Total Kzt
+        new_total_kzt:
+          type: integer
+          title: New Total Kzt
+        changed_at:
+          type: string
+          format: date-time
+          title: Changed At
+      type: object
+      required:
+      - old_total_kzt
+      - new_total_kzt
+      - changed_at
+      title: PriceChangeOut
     PriceInsightOut:
       properties:
         status:

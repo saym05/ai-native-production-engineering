@@ -29,6 +29,23 @@ Coverage, changed on 2026-12-15 after client feedback (#119): the catalogue now 
 | F8 | Two-sided reviews of a completed viewing (rating 1-5 and short text), hidden until both are in or 14 days pass | Trust (hypothesis; added for course row 12) |
 | F9 | Deposit escrow as a SANDBOX record: no money moves, no payment provider, stated on every screen and response | Deposit disputes (hypothesis; added for course row 12) |
 | F10 | Price insight: median, percentile and typical rent range from comparable active listings, or "not enough data" below 5 | Hidden costs (hypothesis; added for course row 12) |
+| F11 | Listing price history: changes to the full monthly cost in KZT, oldest first (#35) | Hidden costs (hypothesis) |
+
+### F11: Listing price history (#35)
+
+As a renter, I want to see whether a listing's full monthly cost went up or down before I book a viewing.
+
+In scope: public `GET /api/v1/listings/{id}/price-history` with the same visibility as `GET /api/v1/listings/{id}`. Return the listing's existing `PriceChange` rows ordered by `changed_at`, oldest first, with `old_total_kzt`, `new_total_kzt` and `changed_at`. Return an empty list if the monthly total has never changed and 404 if the listing does not exist.
+
+Out of scope for #35: a price history chart, changes to how price changes are recorded, and changes to price-drop alerts (F4).
+
+### F2: Budget range validation (#151)
+
+As a renter, I want to know when my minimum monthly budget exceeds my maximum so I can correct the search, and I want to search for an exact monthly total.
+
+In scope: `GET /api/v1/listings` returns 422 when both bounds are supplied and `min_total > max_total`. Equal bounds are valid and match only listings with that monthly total in KZT.
+
+Out of scope: changes to one-sided budget filters, monthly cost calculations or other search filters.
 
 ## Out of scope (cut, see docs/product/*-review.md)
 

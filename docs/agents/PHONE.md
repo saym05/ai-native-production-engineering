@@ -3,9 +3,60 @@
 Issue #23. Code: `orchestrator/telegram_bot.py`. Tests: `orchestrator/tests/test_telegram_bot.py`
 (fake Telegram transport, fake driver).
 
-Status on 2026-12-13: the code and tests are done. No bot token exists yet, so nothing has run
+Historical status on 2026-12-13: the code and tests are done. No bot token exists yet, so nothing has run
 against Telegram, there are no chat screenshots, and `presentation/dev-info.md` has no phone run
 to show. No Claude credential is configured for headless runs, so a real run would stop at intake.
+
+## Codex through ChatGPT (Issue #23)
+
+Use a dedicated bot. Stop any earlier polling window first. Start in the repository root
+with a Python environment for the orchestrator, git author configured, GitHub CLI logged in,
+Gitleaks, Docker Desktop and Codex CLI on PATH. Check `codex login status` for ChatGPT.
+Build the QA image once with `python -m orchestrator sandbox-build`.
+Neither a Claude key nor a separate OpenAI API key is used by this driver.
+
+```powershell
+$env:TURAQ_ORCH_DRIVER = 'codex'
+$env:TURAQ_ORCH_DEPLOY = 'compose'
+$env:TURAQ_ORCH_TELEGRAM_ALLOWED_CHAT_IDS = Read-Host 'Your private Telegram chat ID'
+$secret = Read-Host 'Bot token' -AsSecureString
+try {
+    $env:TURAQ_ORCH_TELEGRAM_TOKEN = [Net.NetworkCredential]::new('', $secret).Password
+    python -m orchestrator.telegram_bot
+} finally {
+    Remove-Item Env:TURAQ_ORCH_TELEGRAM_TOKEN -ErrorAction SilentlyContinue
+    $secret.Dispose()
+}
+```
+
+This example publishes real issues and PRs. Use only non-sensitive requests.
+Compose creates a separate Docker Desktop project per tag, with temporary PostgreSQL
+storage and a loopback-only web port. Open the reported URL on the host computer.
+The preview starts with an empty catalogue and cannot be promoted to production.
+To remove one preview and discard its data, substitute the reported tag below.
+
+```powershell
+python -c "from orchestrator.compose_preview import ComposePreview; p=ComposePreview('TAG'); p.docker(*p.compose, 'down')"
+```
+
+Set the deploy flag to `none` to skip DEV. The default `kind` requires the kind-turaq cluster.
+After a transient GitHub CLI publication failure the runner checks the exact branch and base.
+It reuses an open PR or makes one REST creation attempt if the lookup confirms no PR.
+If GitHub cannot confirm the result, inspect the branch before submitting another request.
+
+On 2026-12-16 a Telegram request created #151. Publication timed out and PR #152
+was recovered manually. The new lookup subsequently found #152. A separate local
+Docker Desktop preview of a0b78e4 returned HTTP 422 for min_total=200001 and
+max_total=200000, and HTTP 200 for equal bounds of 200000 on GET /api/v1/listings.
+This run did not exercise automatic recovery or automatic deployment end to end.
+Set the driver to `fake` for simulations or `real` for the original Claude path.
+
+If the CLI reports an exhausted quota, keep the same checkout and saved run.
+Send `/resume <run_id>` from the originating private chat after the allowance resets.
+The bot checks the allow-list, owner fingerprint, provider and paused status.
+The same Issue and worktree are reused. The interrupted step starts a fresh turn.
+Completed nodes keep their results. Repeated resume commands for a finished run are refused.
+The command does not retry ordinary failures or override review or approval gates.
 
 ## What happens to a message
 
