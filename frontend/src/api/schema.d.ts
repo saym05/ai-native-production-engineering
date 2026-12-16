@@ -1760,13 +1760,13 @@ export interface operations {
                     "application/json": components["schemas"]["ListingPage"];
                 };
             };
-            /** @description Validation Error */
+            /** @description Invalid query parameters or min_total greater than max_total */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["Problem"] | components["schemas"]["HTTPValidationError"];
                 };
             };
         };
