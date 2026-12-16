@@ -8,6 +8,9 @@ import logging
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 
+from opentelemetry import trace
+from opentelemetry.context import Context
+from opentelemetry.trace.propagation.tracecontext import TraceContextTextMapPropagator
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
@@ -15,15 +18,20 @@ from app.integrations import telegram
 from app.models import Listing, Notification, PriceAlert, User
 
 log = logging.getLogger("turaq.notifications")
+tracer = trace.get_tracer(__name__)
+propagator = TraceContextTextMapPropagator()
 MAX_ATTEMPTS = 5
 RETRY_BASE = timedelta(seconds=30)
 
 
 def enqueue_price_drop(db: Session, listing: Listing, old_total: int, change_id: int) -> int:
     alerts = db.scalars(select(PriceAlert).where(PriceAlert.listing_id == listing.id)).all()
+    carrier: dict[str, str] = {}
+    propagator.inject(carrier)
     for a in alerts:
         db.add(
             Notification(
+                traceparent=carrier.get("traceparent"),
                 user_id=a.user_id,
                 kind="price_drop",
                 payload=(
@@ -92,8 +100,24 @@ def deliver_pending(
         claimed = None if should_stop() else _claim_next(db, at)
         if claimed is None:
             break
-        stats["sent" if _attempt(*claimed, at) else "failed"] += 1
-        db.commit()
+        notification, chat = claimed
+        # Only W3C traceparent crosses the queue. No baggage, trace state or request fields.
+        parent = propagator.extract(
+            {"traceparent": notification.traceparent or ""}, context=Context()
+        )
+        with tracer.start_as_current_span(
+            "outbox.deliver",
+            context=parent,
+            kind=trace.SpanKind.CONSUMER,
+            record_exception=False,
+            set_status_on_exception=False,
+        ) as span:
+            ok = _attempt(notification, chat, at)
+            span.set_attribute("outbox.attempt", notification.attempts)
+            if not ok:
+                span.set_status(trace.StatusCode.ERROR)
+            stats["sent" if ok else "failed"] += 1
+            db.commit()
         on_progress()
     db.commit()
     return stats

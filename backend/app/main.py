@@ -82,7 +82,8 @@ async def access_log(
         log.info(
             "request",
             extra={
-                "route": getattr(route, "path", request.url.path),
+                "route": getattr(route, "path", "unmatched"),
+                "user_id": getattr(request.state, "user_id", None),
                 "status": response.status_code,
                 "duration_ms": round((time.perf_counter() - start) * 1000, 1),
             },

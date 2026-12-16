@@ -1,0 +1,7 @@
+# Local admission and outbox verification
+
+Import infra/observability/dashboards/turaq-use.json in Grafana using the Prometheus datasource. The dashboard measures the API admission semaphore. It shows occupied capacity, waiting requests and rejection rate. It does not measure host CPU or disk. The RED dashboard remains separate. Absence of a rejection series before the first timeout is not proof of zero errors.
+
+The local run used Python 3.12, Docker Desktop PostgreSQL 17 on tmpfs, an in-memory OTel span exporter and a stub Telegram client. The first test failed because no outbox.deliver span existed. After the change, backend/tests/test_outbox_trace.py verified matching trace IDs across an API request scope, PostgreSQL client span and worker delivery, the parent span ID and internal authenticated user ID on the request log. The worker started after the request scope ended. Existing rows without trace context remain deliverable. The migration adds one nullable W3C traceparent column. Apply it before upgrading the API and worker.
+
+An in-memory meter reader sampled one occupied slot out of 24 with no waiting requests while a single slot was held. This is an instrument check, not a capacity measurement. Reproduce with the backend test setup in README.md using only a disposable turaq_test instance, then run `uv run pytest tests/test_outbox_trace.py tests/test_worker.py tests/test_concurrency.py`. On an authorized environment, check the same trace in Tempo and import the dashboard before claiming live validation. No real notification was sent.
