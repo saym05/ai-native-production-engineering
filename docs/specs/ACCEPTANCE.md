@@ -29,7 +29,7 @@ Each criterion is checked by the test named next to it (`backend/tests/`).
 | F6.4 | `POST /api/v1/listings` rejects `area_m2` of -1 (422) | test_api::test_create_listing_rejects_negative_area |
 | F6.5 | `POST /api/v1/listings` rejects `area_m2` of 0 (422) | test_api::test_create_listing_rejects_zero_area |
 | F6.6 | `POST /api/v1/listings` rejects `area_m2` of 2001 (422) | test_api::test_create_listing_rejects_area_above_maximum |
-| F6.7 | `POST /api/v1/listings` accepts `area_m2` of 1 and creates the listing | test_api::test_create_listing_accepts_minimum_area |
+| F6.7 | `POST /api/v1/listings` accepts `area_m2` of 1 and creates the listing | test_api::test_create_listing_accepts_one_sqm |
 | F6.8 | `POST /api/v1/listings` accepts `area_m2` of 2000 and creates the listing | test_api::test_create_listing_accepts_maximum_area |
 | G1 | The funnel stores counters only and rejects unknown values | tests in backend/tests/test_funnel.py |
 | F7.1 | Every state, action and side outside the transition table is refused | test_lifecycle::test_every_combination_outside_the_table_is_refused |

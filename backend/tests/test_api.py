@@ -97,7 +97,7 @@ def test_create_listing_rejects_area_above_maximum(
     _assert_listing_area_rejected(client, lister, 2001)
 
 
-def test_create_listing_accepts_minimum_area(client: TestClient, lister: dict[str, str]) -> None:
+def test_create_listing_accepts_one_sqm(client: TestClient, lister: dict[str, str]) -> None:
     item = listing(client, lister, area_m2=1)
     assert item["id"] > 0
     assert item["area_m2"] == 1
