@@ -220,3 +220,24 @@ Deck, infographics and speaker notes are in [`presentation/`](presentation/). Th
 Every change starts from a labelled GitHub Issue, goes on a branch `<area>/<issue>-<slug>` and is merged through a pull request. Nothing is pushed to `main` directly. Commits after 17 December 2026, 23:59 do not count for grading.
 
 No `.env` files, keys or tokens belong in Git. `git config core.hooksPath scripts/hooks` enables a pre-commit secret scan.
+
+### Pull request traceability
+
+1. Start with an Issue in this repository. Give it an accurate area or work-type label
+   such as `backend`, `bug`, `ci-cd`, `product` or `documentation`. Include `phone-triggered`
+   for phone requests. Triage-only labels do not qualify. The [validator](scripts/ci/pr_traceability.py)
+   lists accepted work labels and rejects `duplicate`, `invalid` and `wontfix`.
+2. Branch from the latest `origin/main` as `<area>/<issue>-<slug>`. Include `Refs #number`
+   in the commit series. For a bug, reproduce it with a failing test before the fix.
+3. Use the [PR template](.github/pull_request_template.md). Replace `Closes #number` with
+   the actual Issue number on its own line, for example `Closes #157`. Repeat the line
+   for each Issue resolved. Use `Refs` for additional context. Include verification results,
+   risks and any checks you could not run. Keep secrets and private data out of evidence.
+4. The **Labeled Issue reference** check runs on PR creation, updates, edits, reopening
+   and readiness for review. A description edit retriggers it. After changing only an
+   Issue label, rerun the job to refresh the result. A reviewer must confirm that the
+   Issue and labels describe the work. Do not merge without approval.
+
+Run the policy tests offline with `python3 -B -m unittest discover -s scripts/ci -v`.
+The workflow reports a check. Making it a required merge condition is a separate
+repository setting.
