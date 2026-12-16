@@ -34,6 +34,12 @@ jobs:
           for dir in infra/k8s/overlays/dev infra/k8s/overlays/prod infra/k8s/observability; do
             echo "== $dir"; kubectl kustomize "$dir" > /dev/null
           done
+      - name: VPS profiles (offline)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/vps"
+          "$RUNNER_TEMP/vps/bin/pip" install PyYAML==6.0.3
+          "$RUNNER_TEMP/vps/bin/python" -B -m unittest discover -s infra/vps -v
+          shellcheck infra/vps/*.sh
       - name: Ops scripts parse
         run: |
           for f in infra/kind/*.sh scripts/ops/*.sh; do bash -n "$f"; done
