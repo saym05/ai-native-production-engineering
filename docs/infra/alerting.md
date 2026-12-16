@@ -1,6 +1,7 @@
 # Logs, alerts and the on-call helper
 
-Issue #25. Local kind cluster only.
+Issue #25. The monitoring stack below runs on local kind.
+A separate [Docker Compose recovery drill](evidence/api-restart.md) tests API restart and local detection.
 
 ```
 API ── OTLP (traces, metrics, logs) ──> otel-lgtm (Tempo, Prometheus, Loki)
@@ -60,7 +61,7 @@ It cannot change anything:
 - both properties have tests (`python -m unittest discover -s scripts/ops/oncall`).
 
 The suspected cause comes from fixed rules (scaled to zero, no ready pod, `OOMKilled`,
-`OperationalError`). **No language model has been run.** If `ANTHROPIC_API_KEY` is set, one request
+`OperationalError`). The cluster drill used rules alone. If `ANTHROPIC_API_KEY` is set, one request
 adds a short model assessment to the packet after the phone message has gone out; it gets no tools.
 That path is tested with a fake transport only.
 
@@ -90,9 +91,10 @@ scripts/ops/alert-drill.sh        # scales turaq-dev api to 0 and back
 
 ## Phone
 
-**The phone is a mock.** There is no Telegram bot token (the same blocker as in
-[../agents/PHONE.md](../agents/PHONE.md)). The helper uses the real `sendMessage` request shape
-against an in-cluster stand-in. To use Telegram, create the Secret below (values from your shell,
+The cluster drill used a mock destination. A separate [Telegram delivery check](evidence/telegram-delivery.md)
+confirmed that the on-call sender can reach a private chat. The cluster still uses the mock destination.
+
+To use Telegram, create the Secret below (values from your shell,
 never from a file in the repository) and restart the helper. This has not been tried.
 
 ```bash
@@ -101,3 +103,20 @@ kubectl --context kind-turaq -n observability create secret generic oncall-teleg
   --from-literal=TELEGRAM_TOKEN="$TOKEN" --from-literal=TELEGRAM_CHAT_ID="$CHAT_ID"
 kubectl --context kind-turaq -n observability rollout restart deploy/oncall
 ```
+
+## Local on-call review for #25
+
+The [recorded assessment](evidence/api-restart-codex.md) used external probe outcomes
+and the Docker restart counter. The original application logs contained only successful requests.
+The local harness provides measurements directly. Incoming webhook JSON cannot enable this path.
+
+Run the following command from the repository root for a deterministic offline review.
+
+```sh
+python scripts/ops/assess_drill.py docs/infra/evidence/api-restart-fixed.txt
+```
+
+Only append `--codex` to request a subscription-backed assessment. The command requires
+ChatGPT login, uses an empty temporary directory and sends a fixed route, failure counts,
+restart delta and recovery times. The result is text for a human. The Kubernetes webhook
+does not run this CLI. Its existing optional model integration is separate.

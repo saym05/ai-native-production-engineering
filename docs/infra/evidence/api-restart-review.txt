@@ -1,0 +1,79 @@
+2026-12-16T17:43:56.401+00:00 turaq-drill-796bdffeaac0 turaq-dev-api:20261216t123130737744z
+2026-12-16T17:44:11.636+00:00 baseline /readyz 200
+2026-12-16T17:44:11.688+00:00 baseline /api/v1/listings 200
+2026-12-16T17:44:12.235+00:00 request SIGTERM to disposable uvicorn PID 1 prior restarts 0
+2026-12-16T17:44:12.902+00:00 0.656 /api/v1/listings ConnectionAbortedError
+2026-12-16T17:44:13.168+00:00 0.922 /api/v1/listings ConnectionAbortedError
+# TuraqApiDownDev (dev)
+
+- alert: LOCAL probe drill: two consecutive GET /api/v1/listings failures
+- alert started: 2026-12-16T17:44:13.168+00:00
+- suspected cause: not determined from the evidence
+- affected endpoint: GET /api/v1/listings (external probe)
+- deployed commit: commit not recorded
+- runbook: docs/infra/RUNBOOKS.md, section Local Docker recovery drill
+- proposed step (a human runs it): Inspect API exit status and restart count, then verify /readyz and listing search.
+
+## Metrics (Prometheus)
+- unavailable (ValueError: not configured)
+
+## Workloads and recent rollouts (Kubernetes)
+- unavailable (ValueError: not configured)
+
+## Error logs, last 15 min (Loki)
+- unavailable (ValueError: not configured)
+
+## Error traces, last 15 min (Tempo)
+- unavailable (ValueError: not configured)
+
+## Code running in api (Git commit recorded at deploy)
+- unavailable (ValueError: not configured)
+
+## Local probe
+- 2 failed probes, API restart delta 0
+
+2026-12-16T17:44:14.072+00:00 1.828 /api/v1/listings ConnectionResetError
+2026-12-16T17:44:14.334+00:00 2.093 /api/v1/listings ConnectionResetError
+2026-12-16T17:44:14.607+00:00 2.359 /api/v1/listings ConnectionAbortedError
+2026-12-16T17:44:14.872+00:00 2.625 /api/v1/listings ConnectionAbortedError
+2026-12-16T17:44:15.128+00:00 2.89 /api/v1/listings ConnectionResetError
+2026-12-16T17:44:15.401+00:00 3.156 /api/v1/listings ConnectionAbortedError
+2026-12-16T17:44:15.660+00:00 3.422 /api/v1/listings ConnectionResetError
+2026-12-16T17:44:15.936+00:00 3.703 /api/v1/listings ConnectionAbortedError
+2026-12-16T17:44:16.445+00:00 4.203 /api/v1/listings 200
+2026-12-16T17:44:16.709+00:00 4.468 /api/v1/listings 200
+2026-12-16T17:44:16.986+00:00 4.75 /api/v1/listings 200
+Recovery assessment # TuraqApiDownDev (dev)
+
+- alert: LOCAL probe drill: two consecutive GET /api/v1/listings failures
+- alert started: 2026-12-16T17:44:13.168+00:00
+- suspected cause: API restart observed during outage. Exit cause unconfirmed.
+- affected endpoint: GET /api/v1/listings (external probe)
+- deployed commit: commit not recorded
+- runbook: docs/infra/RUNBOOKS.md, section Local Docker recovery drill
+- proposed step (a human runs it): Inspect API exit status and restart count, then verify /readyz and listing search.
+
+## Metrics (Prometheus)
+- unavailable (ValueError: not configured)
+
+## Workloads and recent rollouts (Kubernetes)
+- unavailable (ValueError: not configured)
+
+## Error logs, last 15 min (Loki)
+- unavailable (ValueError: not configured)
+
+## Error traces, last 15 min (Tempo)
+- unavailable (ValueError: not configured)
+
+## Code running in api (Git commit recorded at deploy)
+- unavailable (ValueError: not configured)
+
+## Local probe
+- 10 failed probes, API restart delta 1
+
+2026-12-16T17:44:17.121+00:00 PASS missed probes 10 first restored response (s) 4.203 three consecutive successes (s) 4.75 restart delta 1
+{"route": "/api/v1/listings", "status": 200, "duration_ms": 36.9, "trace_id": null, "level": "INFO"}
+{"route": "/api/v1/listings", "status": 200, "duration_ms": 231.2, "trace_id": null, "level": "INFO"}
+{"route": "/api/v1/listings", "status": 200, "duration_ms": 7.2, "trace_id": null, "level": "INFO"}
+{"route": "/api/v1/listings", "status": 200, "duration_ms": 9.4, "trace_id": null, "level": "INFO"}
+2026-12-16T17:44:19.258+00:00 Disposed turaq-drill-796bdffeaac0

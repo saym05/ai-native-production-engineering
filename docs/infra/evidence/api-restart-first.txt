@@ -1,0 +1,98 @@
+2026-12-16T17:06:07.992+00:00 turaq-drill-492c322624a2 turaq-dev-api:20261216t123130737744z
+2026-12-16T17:06:26.592+00:00 baseline /readyz 200
+2026-12-16T17:06:26.644+00:00 baseline /api/v1/listings 200
+2026-12-16T17:06:27.057+00:00 request SIGTERM to disposable uvicorn PID 1 prior restarts 0
+2026-12-16T17:06:27.659+00:00 0.61 /api/v1/listings ConnectionAbortedError
+2026-12-16T17:06:27.920+00:00 0.86 /api/v1/listings ConnectionResetError
+phone: not configured
+# TuraqApiDownDev (dev)
+
+- alert: LOCAL probe drill: two consecutive GET /api/v1/listings failures
+- alert started: 2026-12-16T17:06:27.920+00:00
+- suspected cause: not determined from the evidence
+- affected endpoint: not determined from the evidence
+- deployed commit: commit not recorded
+- runbook: docs/infra/RUNBOOKS.md, section 5. Pod crash loop or failed rollout
+- proposed step (a human runs it): Check why no API pod is serving: kubectl -n turaq-dev get deploy,pods
+
+## Metrics (Prometheus)
+- unavailable (ValueError: not configured)
+
+## Workloads and recent rollouts (Kubernetes)
+- unavailable (ValueError: not configured)
+
+## Error logs, last 15 min (Loki)
+- unavailable (ValueError: not configured)
+
+## Error traces, last 15 min (Tempo)
+- unavailable (ValueError: not configured)
+
+## Code running in api (Git commit recorded at deploy)
+- unavailable (ValueError: not configured)
+
+## Delivery
+- phone message sent: False at 2026-12-16T17:06:27+00:00
+
+## Model assessment
+not run: no API key configured
+
+2026-12-16T17:06:28.187+00:00 1.141 /api/v1/listings ConnectionAbortedError
+2026-12-16T17:06:28.467+00:00 1.406 /api/v1/listings ConnectionResetError
+2026-12-16T17:06:29.528+00:00 2.469 /api/v1/listings TimeoutError
+2026-12-16T17:06:30.581+00:00 3.531 /api/v1/listings TimeoutError
+2026-12-16T17:06:31.645+00:00 4.594 /api/v1/listings TimeoutError
+2026-12-16T17:06:32.708+00:00 5.656 /api/v1/listings TimeoutError
+2026-12-16T17:06:33.761+00:00 6.703 /api/v1/listings TimeoutError
+2026-12-16T17:06:34.820+00:00 7.766 /api/v1/listings TimeoutError
+2026-12-16T17:06:35.879+00:00 8.828 /api/v1/listings TimeoutError
+2026-12-16T17:06:36.938+00:00 9.891 /api/v1/listings TimeoutError
+2026-12-16T17:06:37.996+00:00 10.938 /api/v1/listings TimeoutError
+2026-12-16T17:06:39.057+00:00 12.0 /api/v1/listings TimeoutError
+2026-12-16T17:06:40.117+00:00 13.063 /api/v1/listings TimeoutError
+2026-12-16T17:06:41.178+00:00 14.125 /api/v1/listings TimeoutError
+2026-12-16T17:06:42.238+00:00 15.188 /api/v1/listings TimeoutError
+2026-12-16T17:06:43.301+00:00 16.25 /api/v1/listings TimeoutError
+2026-12-16T17:06:44.354+00:00 17.297 /api/v1/listings TimeoutError
+2026-12-16T17:06:45.415+00:00 18.36 /api/v1/listings TimeoutError
+2026-12-16T17:06:46.472+00:00 19.422 /api/v1/listings TimeoutError
+2026-12-16T17:06:47.531+00:00 20.485 /api/v1/listings TimeoutError
+2026-12-16T17:06:48.588+00:00 21.531 /api/v1/listings TimeoutError
+2026-12-16T17:06:49.650+00:00 22.594 /api/v1/listings TimeoutError
+2026-12-16T17:06:50.707+00:00 23.656 /api/v1/listings TimeoutError
+2026-12-16T17:06:51.769+00:00 24.719 /api/v1/listings TimeoutError
+2026-12-16T17:06:52.834+00:00 25.781 /api/v1/listings TimeoutError
+2026-12-16T17:06:53.893+00:00 26.844 /api/v1/listings TimeoutError
+2026-12-16T17:06:54.958+00:00 27.906 /api/v1/listings TimeoutError
+2026-12-16T17:06:56.023+00:00 28.969 /api/v1/listings TimeoutError
+2026-12-16T17:06:57.086+00:00 30.031 /api/v1/listings TimeoutError
+2026-12-16T17:06:58.143+00:00 31.094 /api/v1/listings TimeoutError
+2026-12-16T17:06:59.202+00:00 32.156 /api/v1/listings TimeoutError
+2026-12-16T17:07:00.260+00:00 33.203 /api/v1/listings TimeoutError
+2026-12-16T17:07:01.322+00:00 34.266 /api/v1/listings TimeoutError
+2026-12-16T17:07:02.383+00:00 35.328 /api/v1/listings TimeoutError
+2026-12-16T17:07:03.443+00:00 36.391 /api/v1/listings TimeoutError
+2026-12-16T17:07:04.505+00:00 37.453 /api/v1/listings TimeoutError
+2026-12-16T17:07:05.557+00:00 38.5 /api/v1/listings TimeoutError
+2026-12-16T17:07:06.619+00:00 39.563 /api/v1/listings TimeoutError
+2026-12-16T17:07:07.677+00:00 40.625 /api/v1/listings TimeoutError
+2026-12-16T17:07:08.737+00:00 41.688 /api/v1/listings TimeoutError
+2026-12-16T17:07:09.799+00:00 42.75 /api/v1/listings TimeoutError
+2026-12-16T17:07:10.861+00:00 43.813 /api/v1/listings TimeoutError
+2026-12-16T17:07:11.916+00:00 44.86 /api/v1/listings TimeoutError
+2026-12-16T17:07:12.969+00:00 45.922 /api/v1/listings TimeoutError
+2026-12-16T17:07:14.023+00:00 46.969 /api/v1/listings TimeoutError
+2026-12-16T17:07:15.074+00:00 48.016 /api/v1/listings TimeoutError
+2026-12-16T17:07:16.140+00:00 49.094 /api/v1/listings TimeoutError
+2026-12-16T17:07:17.199+00:00 50.141 /api/v1/listings TimeoutError
+2026-12-16T17:07:18.260+00:00 51.203 /api/v1/listings TimeoutError
+2026-12-16T17:07:19.319+00:00 52.266 /api/v1/listings TimeoutError
+2026-12-16T17:07:20.384+00:00 53.328 /api/v1/listings TimeoutError
+2026-12-16T17:07:21.437+00:00 54.391 /api/v1/listings TimeoutError
+2026-12-16T17:07:22.502+00:00 55.453 /api/v1/listings TimeoutError
+2026-12-16T17:07:23.563+00:00 56.516 /api/v1/listings TimeoutError
+2026-12-16T17:07:24.623+00:00 57.578 /api/v1/listings TimeoutError
+2026-12-16T17:07:25.685+00:00 58.625 /api/v1/listings TimeoutError
+2026-12-16T17:07:26.745+00:00 59.688 /api/v1/listings TimeoutError
+2026-12-16T17:07:27.807+00:00 60.75 /api/v1/listings TimeoutError
+{"route": "/api/v1/listings", "status": 200, "duration_ms": 34.8, "trace_id": null, "level": "INFO"}
+2026-12-16T17:07:30.203+00:00 Disposed turaq-drill-492c322624a2

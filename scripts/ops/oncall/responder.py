@@ -125,12 +125,16 @@ class Config:
 class Evidence:
     """Read-only access to the four evidence sources. Has no method that writes."""
 
-    def __init__(self, config: Config, transport: Transport, timeout: float = 5.0) -> None:
+    def __init__(
+        self, config: Config, transport: Transport, timeout: float = 5.0
+    ) -> None:
         self.config = config
         self.transport = transport
         self.timeout = timeout
 
-    def _get(self, base: str, path: str, params: Mapping[str, str] | None = None) -> Any:
+    def _get(
+        self, base: str, path: str, params: Mapping[str, str] | None = None
+    ) -> Any:
         if not base:
             raise ValueError("not configured")
         url = f"{base}{path}"
@@ -148,7 +152,9 @@ class Evidence:
         data = self._get(self.config.prometheus, "/api/v1/query", {"query": query})
         return list(data["data"]["result"])
 
-    def loki_lines(self, query: str, minutes: int = 15) -> list[tuple[str, dict[str, str]]]:
+    def loki_lines(
+        self, query: str, minutes: int = 15
+    ) -> list[tuple[str, dict[str, str]]]:
         end = int(datetime.now(UTC).timestamp() * 1e9)
         data = self._get(
             self.config.loki,
@@ -225,7 +231,9 @@ def kube_findings(evidence: Evidence, ns: str) -> tuple[list[str], list[str]]:
             if not (waiting or last or restarts):
                 continue
             name = pod["metadata"]["name"]
-            lines.append(f"- pod {name}: restarts {restarts}, waiting {waiting}, last exit {last}")
+            lines.append(
+                f"- pod {name}: restarts {restarts}, waiting {waiting}, last exit {last}"
+            )
             if last == "OOMKilled":
                 causes.append(f"pod {name} was OOMKilled")
     rollouts = sorted(
@@ -235,8 +243,12 @@ def kube_findings(evidence: Evidence, ns: str) -> tuple[list[str], list[str]]:
     )
     for rs in rollouts[:3]:
         meta = rs["metadata"]
-        revision = meta.get("annotations", {}).get("deployment.kubernetes.io/revision", "?")
-        lines.append(f"- rollout {meta['name']} revision {revision}, {meta['creationTimestamp']}")
+        revision = meta.get("annotations", {}).get(
+            "deployment.kubernetes.io/revision", "?"
+        )
+        lines.append(
+            f"- rollout {meta['name']} revision {revision}, {meta['creationTimestamp']}"
+        )
     return lines, causes
 
 
@@ -280,7 +292,17 @@ def log_findings(evidence: Evidence, env: str) -> tuple[list[str], list[str]]:
     return lines, causes
 
 
-def build_packet(alert: Mapping[str, Any], evidence: Evidence) -> tuple[str, str]:
+@dataclass(frozen=True)
+class ListingProbe:
+    """Measurements from the local harness only. Never parsed from a webhook."""
+
+    failures: int
+    restarts: int
+
+
+def build_packet(
+    alert: Mapping[str, Any], evidence: Evidence, *, probe: ListingProbe | None = None
+) -> tuple[str, str]:
     """Return (full markdown packet, short phone message)."""
     labels = alert.get("labels", {})
     name = labels.get("alertname", "unknown")
@@ -329,6 +351,19 @@ def build_packet(alert: Mapping[str, Any], evidence: Evidence) -> tuple[str, str
         runbook = DATABASE_RUNBOOK
     cause = "; ".join(dict.fromkeys(causes)) or "not determined from the evidence"
     step = runbook.step.format(ns=ns)
+    if probe and env == "dev" and name == "TuraqApiDownDev" and probe.failures >= 2:
+        endpoint = "GET /api/v1/listings (external probe)"
+        body.extend(
+            [
+                "",
+                "## Local probe",
+                f"- {probe.failures} failed probes, API restart delta {probe.restarts}",
+            ]
+        )
+        if probe.restarts > 0:
+            cause = "API restart observed during outage. Exit cause unconfirmed."
+        step = "Inspect API exit status and restart count, then verify /readyz and listing search."
+        runbook = Runbook("Local Docker recovery drill", step)
     summary = alert.get("annotations", {}).get("summary", name)
     head = [
         f"# {name} ({env})",
@@ -391,7 +426,9 @@ def send_phone(message: str, config: Config, transport: Transport) -> bool:
         return False
     req = urllib.request.Request(
         f"{config.telegram_url}/bot{config.telegram_token}/sendMessage",
-        data=json.dumps({"chat_id": config.telegram_chat_id, "text": message[:4000]}).encode(),
+        data=json.dumps(
+            {"chat_id": config.telegram_chat_id, "text": message[:4000]}
+        ).encode(),
         headers={"content-type": "application/json"},
         method="POST",
     )
@@ -402,7 +439,9 @@ def send_phone(message: str, config: Config, transport: Transport) -> bool:
         return False
 
 
-def handle_webhook(payload: Mapping[str, Any], config: Config, transport: Transport) -> list[str]:
+def handle_webhook(
+    payload: Mapping[str, Any], config: Config, transport: Transport
+) -> list[str]:
     packets = []
     for alert in payload.get("alerts", []):
         if alert.get("status") != "firing":
@@ -412,7 +451,9 @@ def handle_webhook(payload: Mapping[str, Any], config: Config, transport: Transp
         sent = send_phone(message, config, transport)
         now = datetime.now(UTC).isoformat(timespec="seconds")
         packet += f"\n## Delivery\n- phone message sent: {sent} at {now}\n"
-        packet += f"\n## Model assessment\n{model_assessment(packet, config, transport)}\n"
+        packet += (
+            f"\n## Model assessment\n{model_assessment(packet, config, transport)}\n"
+        )
         print(packet, flush=True)
         packets.append(packet)
     return packets
@@ -469,9 +510,14 @@ def mock_telegram(port: int = 8081) -> None:
 
     class Handler(BaseHTTPRequestHandler):
         def do_POST(self) -> None:  # noqa: N802
-            body = json.loads(self.rfile.read(int(self.headers.get("content-length", 0))))
+            body = json.loads(
+                self.rfile.read(int(self.headers.get("content-length", 0)))
+            )
             now = datetime.now(UTC).isoformat(timespec="seconds")
-            print(f"MOCK PHONE {now} chat={body.get('chat_id')}\n{body.get('text')}\n", flush=True)
+            print(
+                f"MOCK PHONE {now} chat={body.get('chat_id')}\n{body.get('text')}\n",
+                flush=True,
+            )
             data = b'{"ok": true}'
             self.send_response(200)
             self.send_header("content-type", "application/json")
