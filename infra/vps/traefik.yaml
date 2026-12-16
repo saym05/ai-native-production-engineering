@@ -1,0 +1,24 @@
+apiVersion: helm.cattle.io/v1
+kind: HelmChartConfig
+metadata:
+  namespace: kube-system
+  name: traefik
+spec:
+  valuesContent: |
+    service:
+      spec:
+        externalTrafficPolicy: Local
+    additionalArguments:
+      - "--entrypoints.websecure.transport.respondingtimeouts.readtimeout=30s"
+      - "--entrypoints.websecure.transport.respondingtimeouts.writetimeout=30s"
+      - "--serverstransport.forwardingtimeouts.responseheadertimeout=30s"
+      - "--tracing.otlp.grpc.endpoint=lgtm.observability.svc.cluster.local:4317"
+      - "--tracing.otlp.grpc.insecure=true"
+      - "--tracing.servicename=traefik"
+      - "--accesslog=true"
+      - "--accesslog.format=json"
+      - "--accesslog.fields.defaultmode=drop"
+      - "--accesslog.fields.names.RequestMethod=keep"
+      - "--accesslog.fields.names.DownstreamStatus=keep"
+      - "--accesslog.fields.names.Duration=keep"
+      - "--accesslog.fields.headers.defaultmode=drop"
