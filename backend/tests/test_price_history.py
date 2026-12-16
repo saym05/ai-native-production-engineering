@@ -1,12 +1,12 @@
-from datetime import datetime
+from datetime import UTC, datetime
 from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import update
+from sqlalchemy import insert, update
 
 from app.db import get_engine
-from app.models import Listing
+from app.models import Listing, PriceChange
 from app.routers import listings
 from tests.helpers import Headers, make_listing
 
@@ -43,6 +43,37 @@ def test_price_history_returns_two_changes_oldest_first(
     assert first.tzinfo is not None
     assert second.tzinfo is not None
     assert first <= second
+
+
+def test_price_history_orders_equal_timestamps_by_id(client: TestClient, lister: Headers) -> None:
+    listing = make_listing(client, lister)
+    changed_at = datetime(2026, 12, 1, tzinfo=UTC)
+    with get_engine().begin() as conn:
+        conn.execute(
+            insert(PriceChange),
+            [
+                {
+                    "id": 2,
+                    "listing_id": listing,
+                    "old_total_kzt": 230_000,
+                    "new_total_kzt": 220_000,
+                    "changed_at": changed_at,
+                },
+                {
+                    "id": 1,
+                    "listing_id": listing,
+                    "old_total_kzt": 240_000,
+                    "new_total_kzt": 230_000,
+                    "changed_at": changed_at,
+                },
+            ],
+        )
+
+    response = client.get(f"/api/v1/listings/{listing}/price-history")
+    assert response.status_code == 200
+    rows = response.json()
+    assert [row["new_total_kzt"] for row in rows] == [230_000, 220_000]
+    assert all(datetime.fromisoformat(row["changed_at"]) == changed_at for row in rows)
 
 
 def test_price_history_unknown_listing_returns_404(client: TestClient) -> None:
