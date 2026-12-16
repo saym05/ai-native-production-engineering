@@ -30,6 +30,16 @@ Coverage, changed on 2026-12-15 after client feedback (#119): the catalogue now 
 | F9 | Deposit escrow as a SANDBOX record: no money moves, no payment provider, stated on every screen and response | Deposit disputes (hypothesis; added for course row 12) |
 | F10 | Price insight: median, percentile and typical rent range from comparable active listings, or "not enough data" below 5 | Hidden costs (hypothesis; added for course row 12) |
 
+| F11 | Listing price history: changes to the full monthly cost in KZT, oldest first (#35) | Hidden costs (hypothesis) |
+
+### F11: Listing price history (#35)
+
+As a renter, I want to see whether a listing's full monthly cost went up or down before I book a viewing.
+
+In scope: public `GET /api/v1/listings/{id}/price-history` with the same visibility as `GET /api/v1/listings/{id}`. Return the listing's existing `PriceChange` rows ordered by `changed_at`, oldest first, with `old_total_kzt`, `new_total_kzt` and `changed_at`. Return an empty list if the monthly total has never changed and 404 if the listing does not exist.
+
+Out of scope for #35: a price history chart, changes to how price changes are recorded, and changes to price-drop alerts (F4).
+
 ## Out of scope (cut, see docs/product/*-review.md)
 
 Real payments and real escrow (F9 only records states), an arbiter for disputes, public reviews or ratings on listings, machine-learned or automatically applied prices, in-app chat, scraping other listing sites, native mobile apps. Russian, Kazakh and English interface text was added on 2026-12-12; the Russian and Kazakh strings still need native-speaker review (docs/product/localisation.md).
