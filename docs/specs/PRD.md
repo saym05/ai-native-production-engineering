@@ -58,3 +58,9 @@ Activation: a renter books a viewing slot. Lister activation: a listing gets its
 ## Acceptance criteria
 
 See `ACCEPTANCE.md`.
+
+### Listing area validation (#153)
+
+A lister may omit `area_m2`. When provided as a number, it must be greater than zero and at most 2,000 m². Fractional areas are valid.
+
+For otherwise valid `POST /api/v1/listings` requests, regression tests cover rejection of −1, 0 and 2001 with HTTP 422 and acceptance of 1 and 2000. The existing validation rule is unchanged.
