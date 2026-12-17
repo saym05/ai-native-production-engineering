@@ -1,0 +1,56 @@
+2026-12-16T17:07:38.888+00:00 turaq-drill-9bb6634d706f turaq-dev-api:20261216t123130737744z
+2026-12-16T17:07:55.312+00:00 baseline /readyz 200
+2026-12-16T17:07:55.348+00:00 baseline /api/v1/listings 200
+2026-12-16T17:07:55.678+00:00 request SIGTERM to disposable uvicorn PID 1 prior restarts 0
+2026-12-16T17:07:56.283+00:00 0.61 /api/v1/listings ConnectionAbortedError
+2026-12-16T17:07:56.538+00:00 0.86 /api/v1/listings ConnectionResetError
+phone: not configured
+# TuraqApiDownDev (dev)
+
+- alert: LOCAL probe drill: two consecutive GET /api/v1/listings failures
+- alert started: 2026-12-16T17:07:56.538+00:00
+- suspected cause: not determined from the evidence
+- affected endpoint: not determined from the evidence
+- deployed commit: commit not recorded
+- runbook: docs/infra/RUNBOOKS.md, section 5. Pod crash loop or failed rollout
+- proposed step (a human runs it): Check why no API pod is serving: kubectl -n turaq-dev get deploy,pods
+
+## Metrics (Prometheus)
+- unavailable (ValueError: not configured)
+
+## Workloads and recent rollouts (Kubernetes)
+- unavailable (ValueError: not configured)
+
+## Error logs, last 15 min (Loki)
+- unavailable (ValueError: not configured)
+
+## Error traces, last 15 min (Tempo)
+- unavailable (ValueError: not configured)
+
+## Code running in api (Git commit recorded at deploy)
+- unavailable (ValueError: not configured)
+
+## Delivery
+- phone message sent: False at 2026-12-16T17:07:56+00:00
+
+## Model assessment
+not run: no API key configured
+
+2026-12-16T17:07:56.813+00:00 1.141 /api/v1/listings ConnectionResetError
+2026-12-16T17:07:57.574+00:00 1.891 /api/v1/listings ConnectionResetError
+2026-12-16T17:07:57.833+00:00 2.156 /api/v1/listings ConnectionResetError
+2026-12-16T17:07:58.098+00:00 2.422 /api/v1/listings ConnectionAbortedError
+2026-12-16T17:07:58.363+00:00 2.688 /api/v1/listings ConnectionAbortedError
+2026-12-16T17:07:58.626+00:00 2.953 /api/v1/listings ConnectionAbortedError
+2026-12-16T17:07:58.880+00:00 3.203 /api/v1/listings ConnectionResetError
+2026-12-16T17:07:59.141+00:00 3.469 /api/v1/listings ConnectionAbortedError
+2026-12-16T17:07:59.408+00:00 3.735 /api/v1/listings ConnectionAbortedError
+2026-12-16T17:07:59.902+00:00 4.219 /api/v1/listings 200
+2026-12-16T17:08:00.171+00:00 4.5 /api/v1/listings 200
+2026-12-16T17:08:00.446+00:00 4.766 /api/v1/listings 200
+2026-12-16T17:08:00.567+00:00 PASS missed probes 11 first restored response (s) 4.219 three consecutive successes (s) 4.766 restart delta 1
+{"route": "/api/v1/listings", "status": 200, "duration_ms": 27.0, "trace_id": null, "level": "INFO"}
+{"route": "/api/v1/listings", "status": 200, "duration_ms": 206.6, "trace_id": null, "level": "INFO"}
+{"route": "/api/v1/listings", "status": 200, "duration_ms": 12.2, "trace_id": null, "level": "INFO"}
+{"route": "/api/v1/listings", "status": 200, "duration_ms": 10.3, "trace_id": null, "level": "INFO"}
+2026-12-16T17:08:02.291+00:00 Disposed turaq-drill-9bb6634d706f
