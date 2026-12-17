@@ -1,6 +1,6 @@
 # Product testing, activation and iteration (issue #45)
 
-The [public pilot](https://turaq.com.kz/) had [19 verified external users](pilot-2026-12-17.md) on 17 December. This file describes the separate observed task study. Keep its session log distinct from the dashboard count. Disclose fictional demo listings to testers.
+The [public pilot](https://turaq.com.kz/) had [20 verified external users](pilot-2026-12-17.md) on 17 December. This file describes the separate observed task study. Keep its session log distinct from the dashboard count. Disclose fictional demo listings to testers.
 
 ## Who counts
 

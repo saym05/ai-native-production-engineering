@@ -11,7 +11,7 @@
 
 ## Evidence still needed
 
-- [ ] Recheck the [pilot](../product/pilot-2026-12-17.md) after onboarding one more eligible external user with consent. Keep contact information and account IDs private. Report D7 only after an eligible day closes.
+- [x] Verified 20 external participants in the [pilot](../product/pilot-2026-12-17.md). Keep contact information and account IDs private. Report D7 only after an eligible day closes.
 - [ ] Keep both interview scopes visible. Follow up with four additional listers if using the original two-city screener.
 - [ ] Document the feedback, release and response timestamps for three improvements. See [product testing](../product/product-testing.md).
 - [ ] Distinguish the [public TLS grade](../infra/tls-proof.png) from renewal, managed infrastructure and automated deployment. Only claim results with evidence.

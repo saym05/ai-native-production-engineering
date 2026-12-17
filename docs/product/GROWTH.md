@@ -2,9 +2,9 @@
 
 ## Pilot measurement
 
-The [17 December production snapshot](pilot-2026-12-17.md) records 145 visit events, 21 sign-up events, 22 listing-detail events and 4 booking events. Counts are per event and tab session. They cannot establish a unique-user conversion rate or the effect of sharing.
+The [17 December production snapshot](pilot-2026-12-17.md) records 155 visit events, 24 sign-up events, 24 listing-detail events and 4 booking events. Counts are per event and tab session. They cannot establish a unique-user conversion rate or the effect of sharing.
 
-The separate operator roster contained 19 verified external participants. Three had booked a viewing or held a price alert. No complete day-seven cohort was available. The local report below uses different definitions.
+The separate operator roster contained 20 verified external participants. Three had booked a viewing or held a price alert. No complete day-seven cohort was available. The local report below uses different definitions.
 
 ## The loop
 

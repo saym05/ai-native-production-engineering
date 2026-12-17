@@ -16,7 +16,7 @@ A rental listing usually shows rent only. Utilities, the deposit and the agent's
 
 | Measure | Result | Evidence |
 |---|---|---|
-| External users | 19 of 20 confirmed at 18:43 Almaty time. Three had a viewing booking or active price alert. D7 is pending. | [Production snapshot](docs/product/pilot-2026-12-17.md) |
+| External users | 20 of 20 confirmed in the dashboard export. Three had a viewing booking or active price alert. D7 is pending. | [Production snapshot](docs/product/pilot-2026-12-17.md) |
 | Public HTTPS | HTTP redirected to HTTPS, SSL Labs grade A | [Test report](docs/infra/tls-proof.png) |
 | Local load test | Protocol traffic met course limits through 10K. Mixed traffic passed at 1K and 5K. | [17 December report](docs/load-testing/REPORT.md) |
 
@@ -203,7 +203,7 @@ The public site runs on a VPS with Docker Compose and Caddy. The [Kubernetes dep
 
 ## Project limitations
 
-- The [pilot](docs/product/pilot-2026-12-17.md) still needs one verified external participant and enough time to measure day-seven retention.
+- The [pilot](docs/product/pilot-2026-12-17.md) reached its recruitment goal. We need more time to measure day-seven retention.
 - Three feedback releases within 24 hours each and paid demand remain unverified.
 - Local protocol p95 exceeded 2 seconds from 25K onward. VPS capacity is unknown.
 - Demo listings are fictional. Manual screen-reader testing and native-speaker review remain open.

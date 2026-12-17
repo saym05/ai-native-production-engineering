@@ -14,11 +14,11 @@ This is Turaq: long-term rentals in Kazakhstan with the full monthly cost in ten
 
 A listing usually shows rent. Utilities, deposit and commission come up on the phone or at the viewing. We think this hurts students and newcomers most. In our interviews, six of ten student renters described costs they learned late, so the evidence is provisional. On OLX we saw no filter for those costs. We could not verify the listing pages on krisha.kz. We studied archived reviews separately. A chat prompt cannot replace this, because it holds no inventory and cannot lock a viewing slot.
 
-## Slide 3. 19 of 20 external users joined the pilot
+## Slide 3. 20 external users joined the pilot
 
-0:50 to 1:45 (55 s), Product & Growth. 83 words.
+0:50 to 1:45 (55 s), Product & Growth. 81 words.
 
-We interviewed ten renters and five listers. Eleven met our original criteria. Six renters reported late costs. We reviewed 158 archived complaints, but only three fell within our two-year window. Three people agreed to give weekly feedback. Two requested map search, which is now live. At 18:43 in Almaty on 17 December, we had 19 verified external participants. Three had booked a viewing or subscribed to alerts. Day seven is still ahead. Our cost figures use published cloud prices and assumed conversion rates.
+We interviewed ten renters and five listers. Eleven met our original criteria. Six renters reported late costs. We reviewed 158 archived complaints, but only three fell within our two-year window. Three people agreed to give weekly feedback. Two requested map search, which is now live. On 17 December we had 20 verified external participants. Three booked a viewing or subscribed to alerts, giving 15% activation. Day seven is still ahead. Our cost figures use published cloud prices and assumed conversion rates.
 
 ## Slide 4. Application architecture in local Kubernetes
 

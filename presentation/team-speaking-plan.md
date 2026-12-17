@@ -8,7 +8,7 @@ Names are not known to the repository. Put them into `TEAM` in `presentation/sou
 |---|---|---|---|
 | 0:00 to 0:10 | 1. Turaq (title) | Product & Growth | To confirm |
 | 0:10 to 0:50 | 2. The listed rent is not what a renter pays | Product & Growth | To confirm |
-| 0:50 to 1:45 | 3. 19 of 20 external users joined the pilot | Product & Growth | To confirm |
+| 0:50 to 1:45 | 3. 20 external users joined the pilot | Product & Growth | To confirm |
 | 1:45 to 2:25 | 4. Application architecture in local Kubernetes | Full-Stack & API | To confirm |
 | 2:25 to 3:10 | 5. How every change was built | AI & Agent Systems | To confirm |
 | 3:10 to 3:45 | 6. A Telegram request reached Codex and GitHub | AI & Agent Systems | To confirm |
