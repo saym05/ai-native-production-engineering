@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" font-family="sans-serif" font-size="12">
+<rect width="760" height="380" fill="#ffffff"/>
+<text x="70" y="22" font-size="15" font-weight="600" fill="#1c2128">API latency p95 by tier</text>
+<rect x="70" y="38" width="14" height="4" fill="#8a8f98"/><text x="90" y="44" fill="#1c2128">12 Dec, protocol</text>
+<rect x="220" y="38" width="14" height="4" fill="#1f6feb"/><text x="240" y="44" fill="#1c2128">17 Dec, protocol</text>
+<rect x="370" y="38" width="14" height="4" fill="#d1495b"/><text x="390" y="44" fill="#1c2128">17 Dec, protocol + 2 browsers</text>
+<line x1="70" x2="740" y1="330.0" y2="330.0" stroke="#e5e7eb"/><text x="62" y="334.0" text-anchor="end" fill="#57606a">10</text>
+<line x1="70" x2="740" y1="265.0" y2="265.0" stroke="#e5e7eb"/><text x="62" y="269.0" text-anchor="end" fill="#57606a">100</text>
+<line x1="70" x2="740" y1="200.0" y2="200.0" stroke="#e5e7eb"/><text x="62" y="204.0" text-anchor="end" fill="#57606a">1000</text>
+<line x1="70" x2="740" y1="135.0" y2="135.0" stroke="#e5e7eb"/><text x="62" y="139.0" text-anchor="end" fill="#57606a">10000</text>
+<line x1="70" x2="740" y1="70.0" y2="70.0" stroke="#e5e7eb"/><text x="62" y="74.0" text-anchor="end" fill="#57606a">100000</text>
+<text x="70.0" y="350" text-anchor="middle" fill="#57606a">1K</text>
+<text x="181.7" y="350" text-anchor="middle" fill="#57606a">5K</text>
+<text x="293.3" y="350" text-anchor="middle" fill="#57606a">10K</text>
+<text x="405.0" y="350" text-anchor="middle" fill="#57606a">25K</text>
+<text x="516.7" y="350" text-anchor="middle" fill="#57606a">50K</text>
+<text x="628.3" y="350" text-anchor="middle" fill="#57606a">75K</text>
+<text x="740.0" y="350" text-anchor="middle" fill="#57606a">100K</text>
+<text x="70" y="370" fill="#57606a">target users; milliseconds, log scale</text>
+<polyline points="70.0,281.9 181.7,280.4 293.3,277.2 405.0,187.5 516.7,153.9 628.3,141.1 740.0,132.0" fill="none" stroke="#8a8f98" stroke-width="2"/>
+<circle cx="70.0" cy="281.9" r="3.5" fill="#8a8f98"><title>12 Dec, protocol, 1K: 55</title></circle>
+<circle cx="181.7" cy="280.4" r="3.5" fill="#8a8f98"><title>12 Dec, protocol, 5K: 58</title></circle>
+<circle cx="293.3" cy="277.2" r="3.5" fill="#8a8f98"><title>12 Dec, protocol, 10K: 65</title></circle>
+<circle cx="405.0" cy="187.5" r="3.5" fill="#8a8f98"><title>12 Dec, protocol, 25K: 1555</title></circle>
+<circle cx="516.7" cy="153.9" r="3.5" fill="#8a8f98"><title>12 Dec, protocol, 50K: 5119</title></circle>
+<circle cx="628.3" cy="141.1" r="3.5" fill="#8a8f98"><title>12 Dec, protocol, 75K: 8061</title></circle>
+<circle cx="740.0" cy="132.0" r="3.5" fill="#8a8f98"><title>12 Dec, protocol, 100K: 11103</title></circle>
+<polyline points="70.0,279.4 181.7,272.4 293.3,267.4 405.0,174.2 516.7,145.4 628.3,130.5 740.0,132.0" fill="none" stroke="#1f6feb" stroke-width="2"/>
+<circle cx="70.0" cy="279.4" r="3.5" fill="#1f6feb"><title>17 Dec, protocol, 1K: 60</title></circle>
+<circle cx="181.7" cy="272.4" r="3.5" fill="#1f6feb"><title>17 Dec, protocol, 5K: 77</title></circle>
+<circle cx="293.3" cy="267.4" r="3.5" fill="#1f6feb"><title>17 Dec, protocol, 10K: 92</title></circle>
+<circle cx="405.0" cy="174.2" r="3.5" fill="#1f6feb"><title>17 Dec, protocol, 25K: 2496</title></circle>
+<circle cx="516.7" cy="145.4" r="3.5" fill="#1f6feb"><title>17 Dec, protocol, 50K: 6924</title></circle>
+<circle cx="628.3" cy="130.5" r="3.5" fill="#1f6feb"><title>17 Dec, protocol, 75K: 11725</title></circle>
+<circle cx="740.0" cy="132.0" r="3.5" fill="#1f6feb"><title>17 Dec, protocol, 100K: 11103</title></circle>
+<polyline points="70.0,262.3 181.7,211.8 293.3,166.4 405.0,120.4 516.7,125.3 628.3,124.1 740.0,111.5" fill="none" stroke="#d1495b" stroke-width="2"/>
+<circle cx="70.0" cy="262.3" r="3.5" fill="#d1495b"><title>17 Dec, protocol + 2 browsers, 1K: 110</title></circle>
+<circle cx="181.7" cy="211.8" r="3.5" fill="#d1495b"><title>17 Dec, protocol + 2 browsers, 5K: 659</title></circle>
+<circle cx="293.3" cy="166.4" r="3.5" fill="#d1495b"><title>17 Dec, protocol + 2 browsers, 10K: 3287</title></circle>
+<circle cx="405.0" cy="120.4" r="3.5" fill="#d1495b"><title>17 Dec, protocol + 2 browsers, 25K: 16798</title></circle>
+<circle cx="516.7" cy="125.3" r="3.5" fill="#d1495b"><title>17 Dec, protocol + 2 browsers, 50K: 14078</title></circle>
+<circle cx="628.3" cy="124.1" r="3.5" fill="#d1495b"><title>17 Dec, protocol + 2 browsers, 75K: 14702</title></circle>
+<circle cx="740.0" cy="111.5" r="3.5" fill="#d1495b"><title>17 Dec, protocol + 2 browsers, 100K: 22989</title></circle>
+</svg>

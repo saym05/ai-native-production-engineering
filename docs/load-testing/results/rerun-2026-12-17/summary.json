@@ -1,0 +1,496 @@
+{
+ "protocol": {
+  "1K": {
+   "vus": 8,
+   "requests": 607,
+   "rps": 6.1,
+   "p50": 20,
+   "p95": 60,
+   "p99": 74,
+   "errors_pct": 0,
+   "api_cpu_m": 46,
+   "api_mem_mi": 235,
+   "pg_cpu_m": 58,
+   "replicas": 3,
+   "db_conn": 6,
+   "host_cpu_avg": 34,
+   "host_cpu_max": 85,
+   "node_mem_gib": 4.54,
+   "restarts": 0,
+   "pass": true,
+   "db_conn_active_max": 1,
+   "replicas_min": 3,
+   "replicas_max": 3,
+   "search_p95": 64,
+   "k6_thresholds_pass": true
+  },
+  "5K": {
+   "vus": 42,
+   "requests": 2894,
+   "rps": 29.4,
+   "p50": 24,
+   "p95": 77,
+   "p99": 169,
+   "errors_pct": 0,
+   "api_cpu_m": 723,
+   "api_mem_mi": 256,
+   "pg_cpu_m": 205,
+   "replicas": 3,
+   "db_conn": 13,
+   "host_cpu_avg": 50,
+   "host_cpu_max": 53,
+   "node_mem_gib": 4.6,
+   "restarts": 0,
+   "pass": true,
+   "db_conn_active_max": 1,
+   "replicas_min": 2,
+   "replicas_max": 3,
+   "search_p95": 77,
+   "k6_thresholds_pass": true
+  },
+  "10K": {
+   "vus": 83,
+   "requests": 5659,
+   "rps": 57.8,
+   "p50": 29,
+   "p95": 92,
+   "p99": 192,
+   "errors_pct": 0.02,
+   "api_cpu_m": 450,
+   "api_mem_mi": 280,
+   "pg_cpu_m": 328,
+   "replicas": 3,
+   "db_conn": 17,
+   "host_cpu_avg": 41,
+   "host_cpu_max": 66,
+   "node_mem_gib": 4.75,
+   "restarts": 0,
+   "pass": true,
+   "db_conn_active_max": 2,
+   "replicas_min": 3,
+   "replicas_max": 3,
+   "search_p95": 87,
+   "k6_thresholds_pass": true
+  },
+  "25K": {
+   "vus": 208,
+   "requests": 9149,
+   "rps": 92.8,
+   "p50": 183,
+   "p95": 2496,
+   "p99": 3071,
+   "errors_pct": 0.05,
+   "api_cpu_m": 1000,
+   "api_mem_mi": 297,
+   "pg_cpu_m": 559,
+   "replicas": 3,
+   "db_conn": 51,
+   "host_cpu_avg": 58,
+   "host_cpu_max": 80,
+   "node_mem_gib": 4.97,
+   "restarts": 0,
+   "pass": false,
+   "db_conn_active_max": 7,
+   "replicas_min": 3,
+   "replicas_max": 3,
+   "search_p95": 2333,
+   "k6_thresholds_pass": false
+  },
+  "50K": {
+   "vus": 417,
+   "requests": 8081,
+   "rps": 76.4,
+   "p50": 3351,
+   "p95": 6924,
+   "p99": 9112,
+   "errors_pct": 0.02,
+   "api_cpu_m": 1001,
+   "api_mem_mi": 355,
+   "pg_cpu_m": 504,
+   "replicas": 3,
+   "db_conn": 51,
+   "host_cpu_avg": 72,
+   "host_cpu_max": 87,
+   "node_mem_gib": 5.1,
+   "restarts": 0,
+   "pass": false,
+   "db_conn_active_max": 4,
+   "replicas_min": 3,
+   "replicas_max": 3,
+   "search_p95": 6739,
+   "k6_thresholds_pass": false
+  },
+  "75K": {
+   "vus": 625,
+   "requests": 6245,
+   "rps": 58.2,
+   "p50": 7639,
+   "p95": 11725,
+   "p99": 13105,
+   "errors_pct": 2.47,
+   "api_cpu_m": 1001,
+   "api_mem_mi": 360,
+   "pg_cpu_m": 477,
+   "replicas": 3,
+   "db_conn": 51,
+   "host_cpu_avg": 76,
+   "host_cpu_max": 93,
+   "node_mem_gib": 5.32,
+   "restarts": 0,
+   "pass": false,
+   "db_conn_active_max": 5,
+   "replicas_min": 3,
+   "replicas_max": 3,
+   "search_p95": 11791,
+   "k6_thresholds_pass": false
+  },
+  "100K": {
+   "vus": 833,
+   "requests": 8281,
+   "rps": 78.5,
+   "p50": 8089,
+   "p95": 11103,
+   "p99": 12288,
+   "errors_pct": 2.22,
+   "api_cpu_m": 1003,
+   "api_mem_mi": 381,
+   "pg_cpu_m": 466,
+   "replicas": 3,
+   "db_conn": 51,
+   "host_cpu_avg": 82,
+   "host_cpu_max": 91,
+   "node_mem_gib": 5.13,
+   "restarts": 0,
+   "pass": false,
+   "db_conn_active_max": 2,
+   "replicas_min": 3,
+   "replicas_max": 3,
+   "search_p95": 10898,
+   "k6_thresholds_pass": false
+  }
+ },
+ "hybrid": {
+  "1K": {
+   "vus": 8,
+   "requests": 545,
+   "rps": 5.6,
+   "p50": 38,
+   "p95": 110,
+   "p99": 215,
+   "errors_pct": 0,
+   "api_cpu_m": 122,
+   "api_mem_mi": 320,
+   "pg_cpu_m": 136,
+   "replicas": 3,
+   "db_conn": 51,
+   "host_cpu_avg": 52,
+   "host_cpu_max": 96,
+   "node_mem_gib": 4.91,
+   "restarts": 0,
+   "lcp": [
+    944.0,
+    1253.0
+   ],
+   "fcp": [
+    823,
+    1111.0
+   ],
+   "inp": [
+    57.0,
+    64
+   ],
+   "cls": [
+    0.046,
+    0.052
+   ],
+   "ttfb": [
+    62.0,
+    108.0
+   ],
+   "checks": "24/24",
+   "journeys": 12,
+   "pass": true,
+   "db_conn_active_max": 1,
+   "replicas_min": 3,
+   "replicas_max": 3,
+   "search_p95": 91,
+   "k6_thresholds_pass": true
+  },
+  "5K": {
+   "vus": 42,
+   "requests": 2567,
+   "rps": 25.8,
+   "p50": 77,
+   "p95": 659,
+   "p99": 1431,
+   "errors_pct": 0.04,
+   "api_cpu_m": 999,
+   "api_mem_mi": 319,
+   "pg_cpu_m": 407,
+   "replicas": 3,
+   "db_conn": 51,
+   "host_cpu_avg": 79,
+   "host_cpu_max": 100,
+   "node_mem_gib": 4.95,
+   "restarts": 0,
+   "lcp": [
+    1040,
+    1296
+   ],
+   "fcp": [
+    915.0,
+    1188
+   ],
+   "inp": [
+    76,
+    152.0
+   ],
+   "cls": [
+    0.043,
+    0.05
+   ],
+   "ttfb": [
+    70.0,
+    110.0
+   ],
+   "checks": "22/22",
+   "journeys": 11,
+   "pass": true,
+   "db_conn_active_max": 2,
+   "replicas_min": 2,
+   "replicas_max": 3,
+   "search_p95": 680,
+   "k6_thresholds_pass": false
+  },
+  "10K": {
+   "vus": 83,
+   "requests": 3415,
+   "rps": 34.5,
+   "p50": 473,
+   "p95": 3287,
+   "p99": 5413,
+   "errors_pct": 0.06,
+   "api_cpu_m": 882,
+   "api_mem_mi": 319,
+   "pg_cpu_m": 706,
+   "replicas": 3,
+   "db_conn": 51,
+   "host_cpu_avg": 90,
+   "host_cpu_max": 100,
+   "node_mem_gib": 4.83,
+   "restarts": 0,
+   "lcp": [
+    1773.0,
+    2928
+   ],
+   "fcp": [
+    1605.0,
+    2694.0
+   ],
+   "inp": [
+    63.0,
+    88
+   ],
+   "cls": [
+    0.052,
+    0.055
+   ],
+   "ttfb": [
+    394.0,
+    1198.0
+   ],
+   "checks": "18/18",
+   "journeys": 9,
+   "pass": false,
+   "db_conn_active_max": 4,
+   "replicas_min": 3,
+   "replicas_max": 3,
+   "search_p95": 3443,
+   "k6_thresholds_pass": false
+  },
+  "25K": {
+   "vus": 208,
+   "requests": 3109,
+   "rps": 31.4,
+   "p50": 2682,
+   "p95": 16798,
+   "p99": 24475,
+   "errors_pct": 24.67,
+   "api_cpu_m": 950,
+   "api_mem_mi": 334,
+   "pg_cpu_m": 468,
+   "replicas": 3,
+   "db_conn": 53,
+   "host_cpu_avg": 91,
+   "host_cpu_max": 100,
+   "node_mem_gib": 4.94,
+   "restarts": 1,
+   "lcp": [
+    1771.0,
+    2455
+   ],
+   "fcp": [
+    1465.0,
+    2077
+   ],
+   "inp": [
+    74.0,
+    149.0
+   ],
+   "cls": [
+    0.028,
+    0.055
+   ],
+   "ttfb": [
+    306.0,
+    621.0
+   ],
+   "checks": "10/12",
+   "journeys": 6,
+   "pass": false,
+   "db_conn_active_max": 2,
+   "replicas_min": 3,
+   "replicas_max": 3,
+   "search_p95": 18945,
+   "k6_thresholds_pass": false
+  },
+  "50K": {
+   "vus": 417,
+   "requests": 5166,
+   "rps": 49.6,
+   "p50": 5311,
+   "p95": 14078,
+   "p99": 19700,
+   "errors_pct": 17.79,
+   "api_cpu_m": 993,
+   "api_mem_mi": 390,
+   "pg_cpu_m": 452,
+   "replicas": 3,
+   "db_conn": 53,
+   "host_cpu_avg": 94,
+   "host_cpu_max": 100,
+   "node_mem_gib": 5.04,
+   "restarts": 0,
+   "lcp": [
+    1539.0,
+    2060
+   ],
+   "fcp": [
+    1398.0,
+    1939.0
+   ],
+   "inp": [
+    47.0,
+    64
+   ],
+   "cls": [
+    0.026,
+    0.052
+   ],
+   "ttfb": [
+    398.0,
+    922.0
+   ],
+   "checks": "12/12",
+   "journeys": 7,
+   "pass": false,
+   "db_conn_active_max": 3,
+   "replicas_min": 3,
+   "replicas_max": 3,
+   "search_p95": 16288,
+   "k6_thresholds_pass": false
+  },
+  "75K": {
+   "vus": 625,
+   "requests": 6106,
+   "rps": 57.8,
+   "p50": 8092,
+   "p95": 14702,
+   "p99": 17269,
+   "errors_pct": 22.76,
+   "api_cpu_m": 1000,
+   "api_mem_mi": 368,
+   "pg_cpu_m": 554,
+   "replicas": 3,
+   "db_conn": 54,
+   "host_cpu_avg": 94,
+   "host_cpu_max": 100,
+   "node_mem_gib": 5.15,
+   "restarts": 0,
+   "lcp": [
+    1679.0,
+    2749
+   ],
+   "fcp": [
+    1466,
+    2432
+   ],
+   "inp": [
+    50.0,
+    64
+   ],
+   "cls": [
+    0.014,
+    0.02
+   ],
+   "ttfb": [
+    415.0,
+    1192.0
+   ],
+   "checks": "12/12",
+   "journeys": 6,
+   "pass": false,
+   "db_conn_active_max": 2,
+   "replicas_min": 3,
+   "replicas_max": 3,
+   "search_p95": 14513,
+   "k6_thresholds_pass": false
+  },
+  "100K": {
+   "vus": 833,
+   "requests": 8122,
+   "rps": 76.4,
+   "p50": 5454,
+   "p95": 22989,
+   "p99": 26968,
+   "errors_pct": 47.85,
+   "api_cpu_m": 1002,
+   "api_mem_mi": 387,
+   "pg_cpu_m": 459,
+   "replicas": 3,
+   "db_conn": 54,
+   "host_cpu_avg": 92,
+   "host_cpu_max": 100,
+   "node_mem_gib": 5.09,
+   "restarts": 1,
+   "lcp": [
+    1399.0,
+    2038
+   ],
+   "fcp": [
+    1182,
+    1728
+   ],
+   "inp": [
+    59.0,
+    78
+   ],
+   "cls": [
+    0.014,
+    0.017
+   ],
+   "ttfb": [
+    262.0,
+    573.0
+   ],
+   "checks": "6/10",
+   "journeys": 5,
+   "pass": false,
+   "db_conn_active_max": 3,
+   "replicas_min": 3,
+   "replicas_max": 3,
+   "search_p95": 24111,
+   "k6_thresholds_pass": false
+  }
+ }
+}

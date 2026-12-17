@@ -1,6 +1,130 @@
 # Load test report
 
-Issues #24 and #82. Measured on 2026-12-12 and 2026-12-13. All raw k6 output, summaries and pod samples are in [`results/cluster-2026-12-12/`](results/cluster-2026-12-12/). Tier maths is in [`METHOD.md`](METHOD.md).
+Issues #24 and #82. Latest run: 2026-12-17. Earlier runs: 2026-12-12 and 2026-12-13, kept below unchanged. Tier maths is in [`METHOD.md`](METHOD.md).
+
+## Run of 2026-12-17, current main
+
+The existing suite, unchanged, against `main` at `821d0db` on the local kind cluster. Two passes over all seven tiers on the same afternoon: first protocol load only (16:57 to 17:17, UTC+5), then the same tiers with 2 headless Chromium users beside it (17:17 to 17:36). One run per tier and pass. Raw output, samples, events and `summary.json`: [`results/rerun-2026-12-17/`](results/rerun-2026-12-17/).
+
+**Result.** Protocol only: 1K, 5K and 10K pass with p95 under 100 ms. 25K fails on latency (p95 2.5 s against a 2 s limit) with 0.05% errors. 50K, 75K and 100K fail with p95 of 6.9, 11.7 and 11.1 s; errors stay at or below 2.5% and no API container restarted. With browser users on the same laptop the host is saturated from 10K, and only 1K and 5K stay inside the pass line.
+
+Pass line, same as before: at most 5% errors and p95 at most 2 s. The k6 thresholds are stricter (1% errors, search p95 500 ms) and are shown in their own column. Nothing was relaxed.
+
+### Protocol load only
+
+This is the capacity measurement.
+
+| Target users | VUs | Requests | RPS | p50 ms | p95 ms | p99 ms | Errors | API pods | Peak CPU per API pod (m) | Peak memory per API pod (Mi) | Peak PostgreSQL CPU (m) | DB connections, max total / active | Host CPU avg / max | Restarts in window | Pass line | k6 thresholds |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1,000 | 8 | 607 | 6.1 | 20 | 60 | 74 | 0.00% | 3 | 46 | 235 | 58 | 6 / 1 | 34% / 85% | 0 | Pass | pass |
+| 5,000 | 42 | 2,894 | 29.4 | 24 | 77 | 169 | 0.00% | 2 to 3 | 723 | 256 | 205 | 13 / 1 | 50% / 53% | 0 | Pass | pass |
+| 10,000 | 83 | 5,659 | 57.8 | 29 | 92 | 192 | 0.02% | 3 | 450 | 280 | 328 | 17 / 2 | 41% / 66% | 0 | Pass | pass |
+| 25,000 | 208 | 9,149 | 92.8 | 183 | 2,496 | 3,071 | 0.05% | 3 | 1,000 | 297 | 559 | 51 / 7 | 58% / 80% | 0 | **Fail** | fail |
+| 50,000 | 417 | 8,081 | 76.4 | 3,351 | 6,924 | 9,112 | 0.02% | 3 | 1,001 | 355 | 504 | 51 / 4 | 72% / 87% | 0 | **Fail** | fail |
+| 75,000 | 625 | 6,245 | 58.2 | 7,639 | 11,725 | 13,105 | 2.47% | 3 | 1,001 | 360 | 477 | 51 / 5 | 76% / 93% | 0 | **Fail** | fail |
+| 100,000 | 833 | 8,281 | 78.5 | 8,089 | 11,103 | 12,288 | 2.22% | 3 | 1,003 | 381 | 466 | 51 / 2 | 82% / 91% | 0 | **Fail** | fail |
+
+### Protocol load with 2 browser users
+
+At the upper tiers this mostly measures the laptop: average host CPU was 90 to 94% from 10K up.
+
+| Target users | VUs | Requests | RPS | p50 ms | p95 ms | p99 ms | Errors | API pods | Peak CPU per API pod (m) | Peak memory per API pod (Mi) | Peak PostgreSQL CPU (m) | DB connections, max total / active | Host CPU avg / max | Restarts in window | Pass line | k6 thresholds |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1,000 | 8 + 2 | 545 | 5.6 | 38 | 110 | 215 | 0.00% | 3 | 122 | 320 | 136 | 51 / 1 | 52% / 96% | 0 | Pass | pass |
+| 5,000 | 42 + 2 | 2,567 | 25.8 | 77 | 659 | 1,431 | 0.04% | 2 to 3 | 999 | 319 | 407 | 51 / 2 | 79% / 100% | 0 | Pass | fail |
+| 10,000 | 83 + 2 | 3,415 | 34.5 | 473 | 3,287 | 5,413 | 0.06% | 3 | 882 | 319 | 706 | 51 / 4 | 90% / 100% | 0 | **Fail** | fail |
+| 25,000 | 208 + 2 | 3,109 | 31.4 | 2,682 | 16,798 | 24,475 | 24.67% | 3 | 950 | 334 | 468 | 53 / 2 | 91% / 100% | 1 | **Fail** | fail |
+| 50,000 | 417 + 2 | 5,166 | 49.6 | 5,311 | 14,078 | 19,700 | 17.79% | 3 | 993 | 390 | 452 | 53 / 3 | 94% / 100% | 0 | **Fail** | fail |
+| 75,000 | 625 + 2 | 6,106 | 57.8 | 8,092 | 14,702 | 17,269 | 22.76% | 3 | 1,000 | 368 | 554 | 54 / 2 | 94% / 100% | 0 | **Fail** | fail |
+| 100,000 | 833 + 2 | 8,122 | 76.4 | 5,454 | 22,989 | 26,968 | 47.85% | 3 | 1,002 | 387 | 459 | 54 / 3 | 92% / 100% | 1 | **Fail** | fail |
+
+How to read the columns. CPU, memory, pods and connections come from samples taken every 10 to 20 s or slower under load, so short peaks can be missed. API pods is the range seen in the samples; the autoscaler often carried 3 pods over from the previous run. Total connections include idle pooled ones left open by earlier tiers, so the active count is the better measure of work. Restarts are containers killed by a failed liveness probe inside that tier's window, from Kubernetes events ([`api-events.txt`](results/rerun-2026-12-17/api-events.txt)).
+
+### Core Web Vitals under load
+
+Real headless Chromium, with the 5 to 10 s think time (first run of the script in this form). Each tier has only 5 to 12 page journeys, so a p95 here is close to the slowest single observation.
+
+| Target users | Page journeys (n) | LCP avg / p95 ms | FCP avg / p95 ms | INP avg / p95 ms | CLS avg / p95 | TTFB avg / p95 ms | Browser checks | `checks > 95%` |
+|---|---|---|---|---|---|---|---|---|
+| 1,000 | 12 | 944 / 1,253 | 823 / 1,111 | 57 / 64 | 0.046 / 0.052 | 62 / 108 | 24/24 | pass |
+| 5,000 | 11 | 1,040 / 1,296 | 915 / 1,188 | 76 / 152 | 0.043 / 0.050 | 70 / 110 | 22/22 | pass |
+| 10,000 | 9 | 1,773 / 2,928 | 1,605 / 2,694 | 63 / 88 | 0.052 / 0.055 | 394 / 1,198 | 18/18 | pass |
+| 25,000 | 6 | 1,771 / 2,455 | 1,465 / 2,077 | 74 / 149 | 0.028 / 0.055 | 306 / 621 | 10/12 | **fail** |
+| 50,000 | 7 | 1,539 / 2,060 | 1,398 / 1,939 | 47 / 64 | 0.026 / 0.052 | 398 / 922 | 12/12 | pass |
+| 75,000 | 6 | 1,679 / 2,749 | 1,466 / 2,432 | 50 / 64 | 0.014 / 0.020 | 415 / 1,192 | 12/12 | pass |
+| 100,000 | 5 | 1,399 / 2,038 | 1,182 / 1,728 | 59 / 78 | 0.014 / 0.017 | 262 / 573 | 6/10 | **fail** |
+
+Vitals are recorded for pages that rendered. A journey that never reached the listing page shows up in the checks column (25K and 100K), not as a slow LCP.
+
+### Bottlenecks seen in this run
+
+1. **API CPU.** From 25K up (protocol) the API pods reach their 1 CPU limit with the autoscaler already at its maximum of 3 pods. In that pass PostgreSQL peaked at 0.56 of a core and had at most 7 active connections in the samples.
+2. **Admission limit.** When requests queue for more than 10 s the app answers 503 by design (`backend/app/admission.py`).
+3. **No ready pods under CPU starvation.** In the hybrid pass, readiness probes on `/readyz` and liveness probes on `/healthz` timed out; containers were killed at 25K and 100K. Ingress status codes survive for 75K and 100K ([`ingress-status-codes.json`](results/rerun-2026-12-17/ingress-status-codes.json)): of 4,909 responses with status 503, 3,280 were produced by ingress-nginx with no upstream to send to and 1,629 came from the app after at least 9 s of waiting. Logs for the earlier tiers had rotated, so this split is not claimed for them.
+4. **The test bench itself.** k6, two Chromium users and the whole cluster share 8 logical CPUs.
+
+Not changed in this run, recommended next: give the probes a longer timeout or their own capacity, raise the pod limit on hardware that has the cores, and repeat from a separate load generator.
+
+### Compared with 2026-12-12
+
+Protocol load only, same laptop, same scripts.
+
+| Target users | RPS, 12 Dec | RPS, 17 Dec | p95 ms, 12 Dec | p95 ms, 17 Dec | Errors, 12 Dec | Errors, 17 Dec |
+|---|---|---|---|---|---|---|
+| 1,000 | 6.1 | 6.1 | 55 | 60 | 0.00% | 0.00% |
+| 5,000 | 28.9 | 29.4 | 58 | 77 | 0.07% | 0.00% |
+| 10,000 | 58.0 | 57.8 | 65 | 92 | 0.02% | 0.02% |
+| 25,000 | 107.9 | 92.8 | 1,555 | 2,496 | 0.04% | 0.05% |
+| 50,000 | 96.4 | 76.4 | 5,119 | 6,924 | 0.02% | 0.02% |
+| 75,000 | 89.4 | 58.2 | 8,061 | 11,725 | 0.03% | 2.47% |
+| 100,000 | 84.4 | 78.5 | 11,103 | 11,103 | 0.74% | 2.22% |
+
+Up to 10K the throughput is the same and p95 is 5 to 27 ms higher. From 25K up this run is slower. The cause is not isolated: the code changed (`a498527` to `821d0db`), the database is larger (1,830 listings at the start of this run, 2,280 at the end), the 12 December table was measured with full tracing and this run with 10% sampling, and each number is a single run on a shared laptop.
+
+![p95 by tier](results/rerun-2026-12-17/p95.svg)
+
+![Requests per second by tier](results/rerun-2026-12-17/rps.svg)
+
+![Error rate by tier](results/rerun-2026-12-17/errors.svg)
+
+### Conditions and safety
+
+- Host: Windows 11 laptop, 8 logical CPUs, 15.8 GB RAM; kind single node in Docker Desktop with 7.66 GiB; k6 2.4.0.
+- Path: k6 → ingress-nginx (TLS) → API → PgBouncer → PostgreSQL, namespace `turaq-dev`. Production was not touched.
+- External APIs off (`TURAQ_EXTERNAL_APIS_ENABLED=false`).
+- 20 s ramp and 60 s hold for protocol users, personas 60/25/10/5, think time 3 s on average.
+- The per-IP rate limits on the dev ingress were lifted by `scripts/ops/load-cluster.sh` for each tier and restored by its trap after each tier.
+- Free host memory was checked every 15 s with a stop at 400 MB. It was not reached.
+- The dev database was copied aside before the run and put back afterwards.
+- **Cost:** 0 spent; everything ran on the laptop. Cloud cost estimates are in [`../infra/finops.md`](../infra/finops.md).
+
+### Reproduce
+
+Git Bash, from the repository root, with Docker Desktop and the `turaq` kind cluster running. Back up the dev database first: the run adds listings and accounts.
+
+```bash
+docker build -t turaq-api:821d0db backend
+docker build -t turaq-web:821d0db frontend
+kind load docker-image turaq-api:821d0db turaq-web:821d0db --name turaq
+
+K="kubectl --context kind-turaq -n turaq-dev"
+$K set image deploy/api api=turaq-api:821d0db
+$K set image deploy/worker worker=turaq-api:821d0db
+$K set image deploy/web web=turaq-web:821d0db
+$K rollout status deploy/api
+$K exec deploy/api -- alembic upgrade head
+
+# protocol load only, all seven tiers (about 20 minutes)
+OUT_DIR=./load-out BROWSER_VUS=0 bash scripts/ops/load-cluster.sh protocol 1K 5K 10K 25K 50K 75K 100K
+# the same with 2 headless Chromium users (about 20 minutes)
+OUT_DIR=./load-out BROWSER_VUS=2 bash scripts/ops/load-cluster.sh hybrid 1K 5K 10K 25K 50K 75K 100K
+```
+
+The run reported here called the same script one tier at a time from a scratch wrapper that added the memory check; the wrapper is not part of the repository.
+
+# Earlier runs (2026-12-12 and 2026-12-13)
+
+Measured on 2026-12-12 and 2026-12-13. All raw k6 output, summaries and pod samples are in [`results/cluster-2026-12-12/`](results/cluster-2026-12-12/).
 
 ## Result in one paragraph
 
@@ -215,5 +339,5 @@ That is beyond one laptop. It also assumes the database keeps up, which has not 
 ## Not measured
 
 - Any tier on a public or managed cluster, or with load from a separate machine.
-- Browser metrics at tiers other than 5K.
+- Browser metrics with more than 2 browser users, or with enough page journeys per tier for a stable percentile.
 - Long soak runs. Each hold is 60 s.

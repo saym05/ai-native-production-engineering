@@ -1,0 +1,257 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+     execution: local
+        script: protocol.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 42 max VUs, 1m45s max duration (incl. graceful stop):
+              * users: Up to 42 looping VUs for 1m35s over 3 stages (gracefulRampDown: 10s, gracefulStop: 30s)
+
+time="2026-12-17T17:20:09+05:00" level=info msg="tier=5K users=5000 lambda=0.139/s W=300s L=42 running_vus=42" source=console
+
+Run     [ 100% ] setup()
+users   [   0% ]
+
+Run     [ 100% ] setup()
+users   [   0% ]
+
+Run     [ 100% ] setup()
+users   [   0% ]
+
+users   [   1% ] 01/42 VUs  0m00.8s/1m35.0s
+
+users   [   2% ] 03/42 VUs  0m01.8s/1m35.0s
+
+users   [   3% ] 05/42 VUs  0m02.8s/1m35.0s
+
+users   [   4% ] 07/42 VUs  0m03.8s/1m35.0s
+
+users   [   5% ] 09/42 VUs  0m04.8s/1m35.0s
+
+users   [   6% ] 12/42 VUs  0m05.8s/1m35.0s
+
+users   [   7% ] 14/42 VUs  0m06.8s/1m35.0s
+
+users   [   8% ] 16/42 VUs  0m07.8s/1m35.0s
+
+users   [   9% ] 18/42 VUs  0m08.8s/1m35.0s
+
+users   [  10% ] 20/42 VUs  0m09.8s/1m35.0s
+
+users   [  11% ] 22/42 VUs  0m10.8s/1m35.0s
+
+users   [  12% ] 24/42 VUs  0m11.8s/1m35.0s
+
+users   [  13% ] 26/42 VUs  0m12.8s/1m35.0s
+
+users   [  14% ] 28/42 VUs  0m13.8s/1m35.0s
+
+users   [  16% ] 30/42 VUs  0m14.8s/1m35.0s
+
+users   [  17% ] 33/42 VUs  0m15.8s/1m35.0s
+
+users   [  18% ] 35/42 VUs  0m16.8s/1m35.0s
+
+users   [  19% ] 37/42 VUs  0m17.8s/1m35.0s
+
+users   [  20% ] 39/42 VUs  0m18.8s/1m35.0s
+
+users   [  21% ] 41/42 VUs  0m19.8s/1m35.0s
+
+users   [  22% ] 42/42 VUs  0m20.8s/1m35.0s
+
+users   [  23% ] 42/42 VUs  0m21.8s/1m35.0s
+
+users   [  24% ] 42/42 VUs  0m22.8s/1m35.0s
+
+users   [  25% ] 42/42 VUs  0m23.8s/1m35.0s
+
+users   [  26% ] 42/42 VUs  0m24.8s/1m35.0s
+
+users   [  27% ] 42/42 VUs  0m25.8s/1m35.0s
+
+users   [  28% ] 42/42 VUs  0m26.8s/1m35.0s
+
+users   [  29% ] 42/42 VUs  0m27.8s/1m35.0s
+
+users   [  30% ] 42/42 VUs  0m28.8s/1m35.0s
+
+users   [  31% ] 42/42 VUs  0m29.8s/1m35.0s
+
+users   [  32% ] 42/42 VUs  0m30.8s/1m35.0s
+
+users   [  33% ] 42/42 VUs  0m31.8s/1m35.0s
+
+users   [  35% ] 42/42 VUs  0m32.8s/1m35.0s
+
+users   [  36% ] 42/42 VUs  0m33.8s/1m35.0s
+
+users   [  37% ] 42/42 VUs  0m34.8s/1m35.0s
+
+users   [  38% ] 42/42 VUs  0m35.8s/1m35.0s
+
+users   [  39% ] 42/42 VUs  0m36.8s/1m35.0s
+
+users   [  40% ] 42/42 VUs  0m37.8s/1m35.0s
+
+users   [  41% ] 42/42 VUs  0m38.8s/1m35.0s
+
+users   [  42% ] 42/42 VUs  0m39.8s/1m35.0s
+
+users   [  43% ] 42/42 VUs  0m40.8s/1m35.0s
+
+users   [  44% ] 42/42 VUs  0m41.8s/1m35.0s
+
+users   [  45% ] 42/42 VUs  0m42.8s/1m35.0s
+
+users   [  46% ] 42/42 VUs  0m43.8s/1m35.0s
+
+users   [  47% ] 42/42 VUs  0m44.8s/1m35.0s
+
+users   [  48% ] 42/42 VUs  0m45.8s/1m35.0s
+
+users   [  49% ] 42/42 VUs  0m46.8s/1m35.0s
+
+users   [  50% ] 42/42 VUs  0m47.8s/1m35.0s
+
+users   [  51% ] 42/42 VUs  0m48.8s/1m35.0s
+
+users   [  52% ] 42/42 VUs  0m49.8s/1m35.0s
+
+users   [  53% ] 42/42 VUs  0m50.8s/1m35.0s
+
+users   [  54% ] 42/42 VUs  0m51.8s/1m35.0s
+
+users   [  56% ] 42/42 VUs  0m52.8s/1m35.0s
+
+users   [  57% ] 42/42 VUs  0m53.8s/1m35.0s
+
+users   [  58% ] 42/42 VUs  0m54.8s/1m35.0s
+
+users   [  59% ] 42/42 VUs  0m55.8s/1m35.0s
+
+users   [  60% ] 42/42 VUs  0m56.8s/1m35.0s
+
+users   [  61% ] 42/42 VUs  0m57.8s/1m35.0s
+
+users   [  62% ] 42/42 VUs  0m58.8s/1m35.0s
+
+users   [  63% ] 42/42 VUs  0m59.8s/1m35.0s
+
+users   [  64% ] 42/42 VUs  1m00.8s/1m35.0s
+
+users   [  65% ] 42/42 VUs  1m01.8s/1m35.0s
+
+users   [  66% ] 42/42 VUs  1m02.8s/1m35.0s
+
+users   [  67% ] 42/42 VUs  1m03.8s/1m35.0s
+
+users   [  68% ] 42/42 VUs  1m04.8s/1m35.0s
+
+users   [  69% ] 42/42 VUs  1m05.8s/1m35.0s
+
+users   [  70% ] 42/42 VUs  1m06.8s/1m35.0s
+
+users   [  71% ] 42/42 VUs  1m07.8s/1m35.0s
+
+users   [  72% ] 42/42 VUs  1m08.8s/1m35.0s
+
+users   [  73% ] 42/42 VUs  1m09.8s/1m35.0s
+
+users   [  75% ] 42/42 VUs  1m10.9s/1m35.0s
+
+users   [  76% ] 42/42 VUs  1m11.8s/1m35.0s
+
+users   [  77% ] 42/42 VUs  1m12.8s/1m35.0s
+
+users   [  78% ] 42/42 VUs  1m13.8s/1m35.0s
+
+users   [  79% ] 42/42 VUs  1m14.8s/1m35.0s
+
+users   [  80% ] 42/42 VUs  1m15.8s/1m35.0s
+
+users   [  81% ] 42/42 VUs  1m16.8s/1m35.0s
+
+users   [  82% ] 42/42 VUs  1m17.8s/1m35.0s
+
+users   [  83% ] 42/42 VUs  1m18.8s/1m35.0s
+
+users   [  84% ] 42/42 VUs  1m19.8s/1m35.0s
+
+users   [  85% ] 42/42 VUs  1m20.8s/1m35.0s
+
+users   [  86% ] 41/42 VUs  1m21.8s/1m35.0s
+
+users   [  87% ] 40/42 VUs  1m22.8s/1m35.0s
+
+users   [  88% ] 37/42 VUs  1m23.8s/1m35.0s
+
+users   [  89% ] 36/42 VUs  1m24.8s/1m35.0s
+
+users   [  90% ] 33/42 VUs  1m25.8s/1m35.0s
+
+users   [  91% ] 29/42 VUs  1m26.8s/1m35.0s
+
+users   [  92% ] 26/42 VUs  1m27.8s/1m35.0s
+
+users   [  93% ] 25/42 VUs  1m28.8s/1m35.0s
+
+users   [  94% ] 20/42 VUs  1m29.8s/1m35.0s
+
+users   [  96% ] 17/42 VUs  1m30.8s/1m35.0s
+
+users   [  97% ] 15/42 VUs  1m31.8s/1m35.0s
+
+users   [  98% ] 11/42 VUs  1m32.8s/1m35.0s
+
+users   [  99% ] 08/42 VUs  1m33.8s/1m35.0s
+
+users   [ 100% ] 03/42 VUs  1m34.8s/1m35.0s
+
+  █ THRESHOLDS 
+
+    http_req_duration{name:search}
+    ✗ 'p(95)<500' p(95)=680.14ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.03%
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 1615    16.212862/s
+    checks_succeeded...: 100.00% 1615 out of 1615
+    checks_failed......: 0.00%   0 out of 1615
+
+    ✓ search 200
+    ✓ detail 200
+    ✓ book 201/409
+    ✓ geo 200
+    ✓ filter 200
+    ✓ patch 200
+
+    CUSTOM
+    search_latency.................: avg=196.63ms p(50)=81.91ms p(95)=680.34ms p(99)=1.73s max=4.08s
+
+    HTTP
+    http_req_duration..............: avg=181.78ms p(50)=76.77ms p(95)=658.52ms p(99)=1.43s max=4.08s
+      { expected_response:true }...: avg=181.84ms p(50)=76.83ms p(95)=658.79ms p(99)=1.43s max=4.08s
+      { name:search }..............: avg=192.97ms p(50)=82.13ms p(95)=680.14ms p(99)=1.58s max=4.08s
+    http_req_failed................: 0.03%  1 out of 2567
+    http_reqs......................: 2567   25.769918/s
+
+    EXECUTION
+    iteration_duration.............: avg=3.51s    p(50)=3.52s   p(95)=5.1s     p(99)=6.37s max=6.99s
+    iterations.....................: 945    9.486783/s
+    vus............................: 2      min=0         max=42
+    vus_max........................: 42     min=42        max=42
+
+    NETWORK
+    data_received..................: 11 MB  108 kB/s
+    data_sent......................: 341 kB 3.4 kB/s
+
+time="2026-12-17T17:21:49+05:00" level=error msg="thresholds on metrics 'http_req_duration{name:search}' have been crossed"

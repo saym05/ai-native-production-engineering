@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" font-family="sans-serif" font-size="12">
+<rect width="760" height="380" fill="#ffffff"/>
+<text x="70" y="22" font-size="15" font-weight="600" fill="#1c2128">Failed requests by tier</text>
+<rect x="70" y="38" width="14" height="4" fill="#8a8f98"/><text x="90" y="44" fill="#1c2128">12 Dec, protocol</text>
+<rect x="220" y="38" width="14" height="4" fill="#1f6feb"/><text x="240" y="44" fill="#1c2128">17 Dec, protocol</text>
+<rect x="370" y="38" width="14" height="4" fill="#d1495b"/><text x="390" y="44" fill="#1c2128">17 Dec, protocol + 2 browsers</text>
+<line x1="70" x2="740" y1="330.0" y2="330.0" stroke="#e5e7eb"/><text x="62" y="334.0" text-anchor="end" fill="#57606a">0</text>
+<line x1="70" x2="740" y1="278.0" y2="278.0" stroke="#e5e7eb"/><text x="62" y="282.0" text-anchor="end" fill="#57606a">10</text>
+<line x1="70" x2="740" y1="226.0" y2="226.0" stroke="#e5e7eb"/><text x="62" y="230.0" text-anchor="end" fill="#57606a">20</text>
+<line x1="70" x2="740" y1="174.0" y2="174.0" stroke="#e5e7eb"/><text x="62" y="178.0" text-anchor="end" fill="#57606a">30</text>
+<line x1="70" x2="740" y1="122.0" y2="122.0" stroke="#e5e7eb"/><text x="62" y="126.0" text-anchor="end" fill="#57606a">40</text>
+<line x1="70" x2="740" y1="70.0" y2="70.0" stroke="#e5e7eb"/><text x="62" y="74.0" text-anchor="end" fill="#57606a">50</text>
+<text x="70.0" y="350" text-anchor="middle" fill="#57606a">1K</text>
+<text x="181.7" y="350" text-anchor="middle" fill="#57606a">5K</text>
+<text x="293.3" y="350" text-anchor="middle" fill="#57606a">10K</text>
+<text x="405.0" y="350" text-anchor="middle" fill="#57606a">25K</text>
+<text x="516.7" y="350" text-anchor="middle" fill="#57606a">50K</text>
+<text x="628.3" y="350" text-anchor="middle" fill="#57606a">75K</text>
+<text x="740.0" y="350" text-anchor="middle" fill="#57606a">100K</text>
+<text x="70" y="370" fill="#57606a">target users; percent of requests</text>
+<polyline points="70.0,330.0 181.7,329.6 293.3,329.9 405.0,329.8 516.7,329.9 628.3,329.8 740.0,326.2" fill="none" stroke="#8a8f98" stroke-width="2"/>
+<circle cx="70.0" cy="330.0" r="3.5" fill="#8a8f98"><title>12 Dec, protocol, 1K: 0</title></circle>
+<circle cx="181.7" cy="329.6" r="3.5" fill="#8a8f98"><title>12 Dec, protocol, 5K: 0.07</title></circle>
+<circle cx="293.3" cy="329.9" r="3.5" fill="#8a8f98"><title>12 Dec, protocol, 10K: 0.02</title></circle>
+<circle cx="405.0" cy="329.8" r="3.5" fill="#8a8f98"><title>12 Dec, protocol, 25K: 0.04</title></circle>
+<circle cx="516.7" cy="329.9" r="3.5" fill="#8a8f98"><title>12 Dec, protocol, 50K: 0.02</title></circle>
+<circle cx="628.3" cy="329.8" r="3.5" fill="#8a8f98"><title>12 Dec, protocol, 75K: 0.03</title></circle>
+<circle cx="740.0" cy="326.2" r="3.5" fill="#8a8f98"><title>12 Dec, protocol, 100K: 0.74</title></circle>
+<polyline points="70.0,330.0 181.7,330.0 293.3,329.9 405.0,329.7 516.7,329.9 628.3,317.2 740.0,318.5" fill="none" stroke="#1f6feb" stroke-width="2"/>
+<circle cx="70.0" cy="330.0" r="3.5" fill="#1f6feb"><title>17 Dec, protocol, 1K: 0</title></circle>
+<circle cx="181.7" cy="330.0" r="3.5" fill="#1f6feb"><title>17 Dec, protocol, 5K: 0</title></circle>
+<circle cx="293.3" cy="329.9" r="3.5" fill="#1f6feb"><title>17 Dec, protocol, 10K: 0.02</title></circle>
+<circle cx="405.0" cy="329.7" r="3.5" fill="#1f6feb"><title>17 Dec, protocol, 25K: 0.05</title></circle>
+<circle cx="516.7" cy="329.9" r="3.5" fill="#1f6feb"><title>17 Dec, protocol, 50K: 0.02</title></circle>
+<circle cx="628.3" cy="317.2" r="3.5" fill="#1f6feb"><title>17 Dec, protocol, 75K: 2.47</title></circle>
+<circle cx="740.0" cy="318.5" r="3.5" fill="#1f6feb"><title>17 Dec, protocol, 100K: 2.22</title></circle>
+<polyline points="70.0,330.0 181.7,329.8 293.3,329.7 405.0,201.7 516.7,237.5 628.3,211.6 740.0,81.2" fill="none" stroke="#d1495b" stroke-width="2"/>
+<circle cx="70.0" cy="330.0" r="3.5" fill="#d1495b"><title>17 Dec, protocol + 2 browsers, 1K: 0</title></circle>
+<circle cx="181.7" cy="329.8" r="3.5" fill="#d1495b"><title>17 Dec, protocol + 2 browsers, 5K: 0.04</title></circle>
+<circle cx="293.3" cy="329.7" r="3.5" fill="#d1495b"><title>17 Dec, protocol + 2 browsers, 10K: 0.06</title></circle>
+<circle cx="405.0" cy="201.7" r="3.5" fill="#d1495b"><title>17 Dec, protocol + 2 browsers, 25K: 24.67</title></circle>
+<circle cx="516.7" cy="237.5" r="3.5" fill="#d1495b"><title>17 Dec, protocol + 2 browsers, 50K: 17.79</title></circle>
+<circle cx="628.3" cy="211.6" r="3.5" fill="#d1495b"><title>17 Dec, protocol + 2 browsers, 75K: 22.76</title></circle>
+<circle cx="740.0" cy="81.2" r="3.5" fill="#d1495b"><title>17 Dec, protocol + 2 browsers, 100K: 47.85</title></circle>
+</svg>
