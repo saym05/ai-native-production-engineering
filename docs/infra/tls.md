@@ -9,14 +9,16 @@
 - Traffic inside the cluster (ingress to API, API to PgBouncer, PgBouncer to PostgreSQL, telemetry)
   is plain TCP.
 
-## Not done
+## Public VPS · 17 December 2026
 
-No domain is registered, so there is no publicly trusted certificate, no SSL Labs grade and no
-`tls-proof.png`. Nothing here should be read as an A or A+ result.
+[Qualys SSL Labs](https://www.ssllabs.com/ssltest/analyze.html?d=turaq.com.kz&hideResults=on) assessed `turaq.com.kz` at 13:44:36 UTC and gave it **A**. The endpoint supported TLS 1.2 and 1.3. SSL Labs reported HSTS absent on the public host. The local ingress policy above applies only to kind.
 
-## Plan for the public deployment
+- [Captured SSL Labs report](tls-proof.png) and [selected API fields](evidence/ssl-labs-2026-12-17.json). The live link can change on retest.
+- [Independent HTTP and certificate checks](evidence/public-site-2026-12-17.txt) show a 308 redirect, HTTPS 200 and a Let's Encrypt certificate. Automated renewal still needs separate verification.
 
-1. Register the `.kz` domain and point `app`, `api`, `dev` and `obs` at the load balancer.
+## If migrating to a managed cluster
+
+1. Prepare DNS cutover from the VPS and verify the target load balancer.
 2. Install cert-manager with a Let's Encrypt `ClusterIssuer` (HTTP-01 or DNS-01), and replace
    `turaq-tls` with a `cert-manager.io/cluster-issuer` annotation on each Ingress. Test against the
    staging issuer first to stay inside rate limits.

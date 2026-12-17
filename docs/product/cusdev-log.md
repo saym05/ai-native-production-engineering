@@ -1,9 +1,9 @@
 # Customer Development Log
 
-- Issue: #9 (template). Rows are added only by the interviewer, after a real interview, each through a labelled Issue or PR.
+- Issue: #9 (template). Add new records only after real interviews through a labelled Issue and linked PR.
 - Requirement: 1.3, at least 15 qualifying interviews.
 - Script: `cusdev-script.md`. Thresholds: `kill-criteria.md`.
-- Status on 2026-12-16: **15 interviews conducted. 15 rows.** Nothing below is filled in on anyone's behalf.
+- 2026-12-16 review (#148) counted 15 records. Original Pass labels and interviewer signals below are preserved as recorded. The [synthesis](cusdev-synthesis.md) applies the original screener and overrides conflicting labels for analysis.
 
 ## Consent rules
 
@@ -60,14 +60,36 @@
 | R-09 | 2026-12-16 | Renter (student) | Pass | In person | "after an argument about move-out cleaning, the owner kept our 20,000 KZT deposit"; "only the kitchen stove was older than expected" | Answered a printed flyer on the department bulletin board; checked water pressure and heating in person; ended contact with the previous landlord after a deposit dispute | Current rent: approx. 65,000 KZT per person/month (utilities included); previous tenancy: lost a 20,000 KZT security deposit; no commission | 5 days; 2 landlords contacted; 1 apartment visited | None | H1: Negative; H2: Deposit loss confirmed, budget impact pending; H3: Negative; H5: Negative | AD |
 | R-10 | 2026-12-16 | Renter (student) | Pass | Instagram DM | "winter heating added almost 18,000 KZT on top of what the owner told me"; "even while away on winter break, we had to pay full rent to keep the flat" | Found listings via local neighborhood reels on Instagram and a building residents' chat; asked owners for last winter's receipts | Approx. 96,000 KZT per person/month (78,000 rent + 18,000 winter utilities); 40,000 deposit, no commission; full rent paid during winter break | 15 days; 11 landlords contacted; 4 apartments visited | Agreed to test the cost calculator on 2026-12-21 | H1: Positive; H2: Negative; H3: Positive; H5: Positive | AD |
 
-Target: at least 15 rows with Screener = Pass (at least 10 renters and 5 listers).
+Target — 10 qualifying renters and 5 qualifying listers. Check S1–S4 and L1–L3 in [the script](cusdev-script.md).
 
-## Running totals (update after each interview)
+## Seven-city review
+
+17 December 2026 (#148). The catalogue expanded on 15 December (#119). The team confirmed eligibility in a group follow-up on 17 December. This is a retrospective assessment, with no new individual transcripts. The original interview rows above remain unchanged.
+
+| Records | Rental market | Original geographic fit | Seven-city fit | Team confirmation |
+|---|---|---|---|---|
+| R-01, R-03 through R-10 | Almaty | Yes | Yes | S1, S3 and S4 confirmed |
+| R-02 | Astana | Yes | Yes | S1, S3 and S4 confirmed |
+| L-01 | Pavlodar | No | Yes | L1 and L3 confirmed |
+| L-02 | Shymkent | No | Yes | L1 and L3 confirmed |
+| L-03 | Karaganda | No | Yes | L1 and L3 confirmed |
+| L-04 | Kaskelen | No | Yes | L1 and L3 confirmed |
+| L-05 | Almaty | Yes | Yes | L1 and L3 confirmed |
+
+The team confirmed that all ten students personally participated in a search for housing for at least one month within the six months before interview. All five listers let housing for at least one month within that same lookback period. No respondent was a team member, close friend or family member of the team. The cities above refer to the search or letting itself.
+
+The expanded seven-city sample includes 15 qualifying interviews (10 renters and 5 listers). The original two-city sample includes 11 (10 renters and L-05). These are overlapping counts. Product onboarding is tracked separately.
+
+Append dated follow-up evidence under the existing ID. Keep missing answers marked unknown and count each person once.
+
+## Running totals for the original two-city study
 
 | Measure | Count |
 |---|---|
-| Qualifying interviews | 15 |
+| Records | 15 |
+| Eligible under original criteria | 11 (10 renters and L-05) |
 | Renters | 10 |
 | Listers | 5 |
-| Excluded by screener | 0 |
-| Commitments obtained | 7 |
+| Outside L2 geography | 4 (L-01 through L-04) |
+| H5 candidates | 6 clear renter commitments, plus R-05 conditional |
+| Supplementary actions excluded | 3 lister reviews and 1 utility bill offer |

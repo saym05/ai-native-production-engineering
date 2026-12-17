@@ -10,21 +10,21 @@ This is Turaq: long-term rentals in Kazakhstan with the full monthly cost in ten
 
 ## Slide 2. The listed rent is not what a renter pays
 
-0:10 to 0:50 (40 s), Product & Growth. 81 words.
+0:10 to 0:50 (40 s), Product & Growth. 84 words.
 
-A listing usually shows rent. Utilities, deposit and commission come up on the phone or at the viewing. We think this hurts students and newcomers most. In our interviews, six of ten student renters described costs they learned late, so the evidence is provisional. On OLX we saw no filter for those costs. krisha.kz refused our automated request, so we claim nothing about it. A chat prompt cannot replace this, because it holds no inventory and cannot lock a viewing slot.
+A listing usually shows rent. Utilities, deposit and commission come up on the phone or at the viewing. We think this hurts students and newcomers most. In our interviews, six of ten student renters described costs they learned late, so the evidence is provisional. On OLX we saw no filter for those costs. We could not verify the listing pages on krisha.kz. We studied archived reviews separately. A chat prompt cannot replace this, because it holds no inventory and cannot lock a viewing slot.
 
-## Slide 3. Validation: interviews support the problem, use is not shown yet
+## Slide 3. 19 of 20 external users joined the pilot
 
-0:50 to 1:45 (55 s), Product & Growth. 97 words.
+0:50 to 1:45 (55 s), Product & Growth. 83 words.
 
-An agent ran the four gstack reviews, and they moved our headline from price alerts to total monthly cost. We wrote kill criteria before any interview. We modelled cost per active user from published cloud prices: about 126 tenge at one thousand users and 8 at one hundred thousand. The price, the share who pay and the acquisition cost are assumptions, so the margin is a calculation and not a result. We have fifteen interview records; at most eleven fit our original two-city screener. The gap is use: no verified external users and no letters of intent.
+We interviewed ten renters and five listers. Eleven met our original criteria. Six renters reported late costs. We reviewed 158 archived complaints, but only three fell within our two-year window. Three people agreed to give weekly feedback. Two requested map search, which is now live. At 18:43 in Almaty on 17 December, we had 19 verified external participants. Three had booked a viewing or subscribed to alerts. Day seven is still ahead. Our cost figures use published cloud prices and assumed conversion rates.
 
-## Slide 4. Application architecture
+## Slide 4. Application architecture in local Kubernetes
 
-1:45 to 2:25 (40 s), Full-Stack & API. 101 words.
+1:45 to 2:25 (40 s), Full-Stack & API. 107 words.
 
-The browser loads a React app in Russian, Kazakh or English and calls a FastAPI service through ingress. The types in the web client are generated from the OpenAPI 3.1 contract, and CI fails if either drifts. The API reaches PostgreSQL through PgBouncer. A unique index allows one confirmed booking per slot. Viewings then get reviews from both sides, a sandbox deposit that moves no money, and a price comparison with similar listings. Calls to OpenStreetMap, Telegram, Google and OpenAI go through one client with timeouts, retries and a circuit breaker. They are tested against fakes. Live, only geocoding has worked.
+The browser loads a React app in Russian, Kazakh or English and calls a FastAPI service through ingress. The types in the web client are generated from the OpenAPI 3.1 contract, and CI fails if either drifts. The API reaches PostgreSQL through PgBouncer. A unique index allows one confirmed booking per slot. Viewings then get reviews from both sides, a sandbox deposit that moves no money, and a price comparison with similar listings. Calls to OpenStreetMap, Telegram, Google and OpenAI go through one client with timeouts, retries and a circuit breaker. They are tested against fakes. Geocoding and Telegram account linking worked live. Price-drop delivery remains unverified.
 
 ## Slide 5. How every change was built
 
@@ -32,11 +32,11 @@ The browser loads a React app in Russian, Kazakh or English and calls a FastAPI 
 
 Each change started as a labelled Issue. The specs and AGENTS.md tell the agent the boundaries and commands. A bug fix starts with a failing test. CI checks lint, types, tests, browser tests, contract drift, secrets and images before a pull request merges. An AI security audit led to eighteen fixes. Its open High finding, the unsandboxed agents, is now closed for model calls and tests, with a medium risk left. Three accounts have commits on main, and most of them come from one.
 
-## Slide 6. Orchestrator: sandboxed, not yet run with a real model
+## Slide 6. A Telegram request reached Codex and GitHub
 
-3:10 to 3:45 (35 s), AI & Agent Systems. 74 words.
+3:10 to 3:45 (35 s), AI & Agent Systems. 55 words.
 
-The orchestrator follows the course graph: intake, spec, review, dev, QA, deploy to DEV, a human gate, then PROD. Model calls and tests run inside a container with no host files and no open network. The deploy step works on our local cluster: a broken commit was rolled back. But no real model has run through it, and the phone bot has never talked to Telegram. This repository was not built by the orchestrator.
+A Telegram text request started the Codex workflow. In PR 152, QA passed after a retry and the branch reached GitHub. The CLI timed out, so an operator opened the pull request. PR 154 records a passing DEV smoke test. We also tested rollback on our local cluster. Voice commands and production promotion remain unverified.
 
 ## Slide 7. Demo: compare flats by what they cost
 
@@ -46,9 +46,9 @@ Demo, no login. I choose Almaty, set the monthly total to at most 320 000 tenge 
 
 ## Slide 8. Drilled on one laptop, public at turaq.com.kz
 
-4:45 to 5:25 (40 s), Platform, SRE & Load. 90 words.
+4:45 to 5:25 (40 s), Platform, SRE & Load. 62 words.
 
-On 17 December the site is public at turaq.com.kz, with a Let's Encrypt certificate. Everything else on this slide was measured on one laptop: the API scales from two to six pods in prod, and PgBouncer sits before one PostgreSQL pod. We killed a pod, restored a backup and rolled back a broken release. The alert names the cause, the endpoint and the deployed commit, but goes to a mock phone. We have no SSL Labs grade yet, and no drill or load test has run against the public server.
+On 17 December SSL Labs gave turaq.com.kz grade A. The VPS uses Docker Compose. Our local kind cluster let us test failure recovery. All 70 requests succeeded during a pod failure. The backup drill took 20.2 seconds. A simulated phone received an alert in 110 seconds. The monthly hosting figure is a cloud estimate. The VPS bill and managed deployment remain unverified.
 
 ## Slide 9. Load test: passes to 10K, fails from 25K
 

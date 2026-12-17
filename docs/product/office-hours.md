@@ -20,7 +20,7 @@ Hypothesis, not validated: students and newcomers who look for a long-term renta
 
 Question raised: what is the strongest evidence that someone wants this, shown by behavior, not interest?
 
-Answer now: none. We have no interviews, no users, no waitlist, no payments. The only external facts we hold are about competitors (see `competitors.md`): OLX long-term rental search cards show only title, price, location and date, and the OLX filter list has no commission, utilities or deposit filter (observed 2026-12-11). That shows the information is missing from one incumbent's search view. It does not show that anyone suffers from its absence.
+At the 11 December review, the team had no interviews, users, waitlist or payments. See the [17 December checkpoint](../PROJECT-CHECKPOINT.md) for subsequent fieldwork. The only external facts we hold are about competitors (see `competitors.md`): OLX long-term rental search cards show only title, price, location and date, and the OLX filter list has no commission, utilities or deposit filter (observed 2026-12-11). That shows the information is missing from one incumbent's search view. It does not show that anyone suffers from its absence.
 
 Reviewer position: this is a solution in search of a problem until interviews show renters who paid an unexpected commission or deposit, or who cancelled a deal after learning the real cost. Evidence that would change this position: at least the thresholds in `kill-criteria.md`.
 

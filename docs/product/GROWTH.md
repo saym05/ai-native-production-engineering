@@ -1,8 +1,10 @@
 # Growth loop and funnel (issue #46)
 
-**There is no real traffic yet.** Turaq has not been launched to users. No conversion, retention or
-virality figure exists, and nothing here may be quoted as one. Whether people share listings at all
-is an untested hypothesis.
+## Pilot measurement
+
+The [17 December production snapshot](pilot-2026-12-17.md) records 145 visit events, 21 sign-up events, 22 listing-detail events and 4 booking events. Counts are per event and tab session. They cannot establish a unique-user conversion rate or the effect of sharing.
+
+The separate operator roster contained 19 verified external participants. Three had booked a viewing or held a price alert. No complete day-seven cohort was available. The local report below uses different definitions.
 
 ## The loop
 

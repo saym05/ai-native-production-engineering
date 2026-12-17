@@ -2,7 +2,7 @@
 
 - Issue: #9 (method), #45 (collection)
 - Requirement: 1.4, method 4 (100+ real user complaints, 1 to 3 star reviews)
-- Status on 2026-12-12: **0 complaints collected, 0 coded. The requirement is not met.**
+- [Archive review on 16 December](https://github.com/saym05/ai-native-production-engineering/blob/18a25636db6865c42926334e5e31242fe6ce1336/docs/product/validation/krisha-findings.md) in #159 coded 158 complaints. Three meet the original recency condition. The earlier collection attempt below is separate.
 
 ## Collection attempt, 2026-12-12 (Issue #45)
 

@@ -207,7 +207,9 @@ error on each LLM node, a gitleaks finding, a PR failure, phone labelling, and a
 
 ## Real runs
 
-See `docs/agents/runs/`. Each file is the unedited state the runner wrote.
+The Codex driver handled a Telegram request in [#152](https://github.com/saym05/ai-native-production-engineering/pull/152). QA passed after a retry. An operator completed publication after a CLI timeout. [#154](https://github.com/saym05/ai-native-production-engineering/pull/154) records a successful DEV smoke test after QA. Both report subscription usage without a per-feature dollar amount. See the [phone setup](PHONE.md).
+
+The earlier Claude attempt below is archived in `docs/agents/runs/`.
 
 | Run | Issue | Result | Cost |
 |---|---|---|---|

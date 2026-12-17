@@ -2,7 +2,7 @@
 
 For the team. You need a phone, a shared spreadsheet and about two evenings. No technical knowledge is needed.
 
-**Status on 2026-12-12: 0 interviews, 0 survey answers, 0 users, 0 letters of intent.** Only write down what really happened.
+**17 December.** See the [product index](README.md) for the 15 interviews and three written weekly commitments. The [external pilot](pilot-2026-12-17.md) had 19 verified participants at 18:43 Almaty time. Collect follow-up evidence with consent.
 
 ## What the course asks for
 
@@ -105,6 +105,8 @@ The session protocol, source links and the activation and iteration logs are in
 | Fake-door page | [validation/fake-door.md](validation/fake-door.md) | a public URL and a place to share it |
 | Letters of intent | [validation/loi-template.md](validation/loi-template.md) | 3 signatures from listers or agencies |
 | Willingness to pay | interview R10 and P2 (past spend only) | nothing extra |
+
+The [three written commitments](validation/design-partners.md) document weekly testing. The experiments above are options for further evidence.
 
 ## Feedback-to-ship in under 24 hours
 

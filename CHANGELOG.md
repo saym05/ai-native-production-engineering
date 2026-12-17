@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Public map search (2026-12-17)
+
+Two [reviewers](https://github.com/saym05/ai-native-production-engineering/blob/ad598f2ec43180e5b34bfbd1a3ecc89e3a4d0f13/docs/product/validation/design-partners.md) asked to choose an area on a map. Renters on [the public site](https://turaq.com.kz/) can now select a point and search within 0.5–10 km. [PR #189](https://github.com/saym05/ai-native-production-engineering/pull/189) was open at review. The original feedback timestamp and the reply to reviewers are missing, so the elapsed time remains unverified.
+
 ## Client changes (2026-12-15, #118 to #125)
 - Seven cities and 70 invented demo listings (`python -m app.demo_seed`); districts depend on the city.
 - City photographs on the search page, more varied interior photographs, one quiet demo notice.

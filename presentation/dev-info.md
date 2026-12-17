@@ -13,13 +13,13 @@ React 19 web app in Russian, Kazakh and English; FastAPI; PostgreSQL 17 behind P
 | Pillar | What is in the repository |
 |---|---|
 | Specification | PRD, architecture, data model, acceptance criteria, OpenAPI 3.1; typed web client generated from the contract; CI fails on drift |
-| Context | `AGENTS.md` with folder boundaries, commands and rules; 4 ADRs |
+| Context | `AGENTS.md` with folder boundaries, commands and rules; 5 ADRs |
 | Loop | Lint, strict types, tests, E2E, gitleaks, Semgrep, Trivy, complexity ceiling; the orchestrator adds budget and retry limits |
 | Graph | A deterministic state graph in `orchestrator/` (below) |
 
 ## How the repository was actually built
 
-Interactive Claude Code sessions, each following labelled Issue, branch, proof, pull request. The orchestrator did not build it. 88 Issues, all labelled; more than 80 merged pull requests, each naming an Issue. Three GitHub accounts have commits on main; most come from one.
+The team used interactive Claude Code sessions and the Codex workflow. The 17 December snapshot counted 88 labelled issues, over 80 merged PRs and commits from three GitHub accounts.
 
 | Tests | Count |
 |---|---|
@@ -35,17 +35,17 @@ Interactive Claude Code sessions, each following labelled Issue, branch, proof, 
 
 | Guarantee | State |
 |---|---|
-| Durable run state and trace | JSON per run in `docs/agents/runs/`; 1 real run |
+| Durable run state and trace | JSON per run in `docs/agents/runs/` and PR reports in `docs/agents/ORCHESTRATOR.md` |
 | Budgets | 3 USD per run, per-node turn and cost caps, at most 2 QA retries |
 | Isolation | Model calls and QA run in a container: no capabilities, read-only filesystem, only the worktree mounted, no network except the Anthropic API for model calls. Escape attempts were blocked (`docs/security/evidence/sandbox-check.json`) |
 | Deploy and promote | DEV rollout with migration, smoke check and automatic rollback, then a pull request. PROD promotion of the same images after human approval. Drilled by hand on the local cluster: 64 s rollout, broken commit rolled back. PROD promotion tested with fakes only |
-| Cost per feature | No figure: no run has completed |
+| Cost per feature | No per-feature USD amount under subscription billing |
 
-The one real run (2026-12-11, issue #35, before the sandbox) stopped at intake because the headless login had expired: 0.00 USD, no branch, no pull request. No model has run through the current version.
+An expired login stopped the first Claude run at intake. The later Codex runs in PRs #152 and #154 reported token usage and QA retries.
 
 ## Phone to DEV
 
-A Telegram bot puts a text or voice message into the orchestrator (voice through Whisper when a speech key is set), reports each stage, returns the Issue, pull request, tests, cost and DEV address, and accepts `/approve`. It is tested against fakes only. There is no bot token, no public DEV domain, no run log, no `phone-triggered` result and no chat screenshot. This requirement is not met.
+A Telegram text request triggered Codex in [PR #152](https://github.com/saym05/ai-native-production-engineering/pull/152). QA passed after a retry. An operator opened the PR after a CLI timeout. [PR #154](https://github.com/saym05/ai-native-production-engineering/pull/154) records a successful local DEV smoke test. Voice and automatic production promotion remain unverified.
 
 Alerts reach a mock phone service in a drill (110 s). The on-call helper is read-only and rule-based: logs, metrics, traces, rollouts, and the commit and changed files recorded at deploy; its message names the suspected cause, the failing endpoint and that commit. No language model has been run in it.
 
@@ -60,7 +60,7 @@ Alerts reach a mock phone service in a drill (110 s). The on-call helper is read
 | SMTP (any provider) | Password recovery mail | 10 s timeout, retries, breaker; address never logged |
 | OpenAI Responses API | Rental advisor | Same client, 20 s timeout, 2 attempts; login, hourly quota, daily USD ceiling; off without a key |
 
-Four providers: OpenStreetMap, Telegram, Google, OpenAI. Tests use fixtures and fakes. Live on 2026-12-13: Nominatim answered; Overpass returned 502 and the app degraded. Telegram, Google and OpenAI have never run live; recovery mail has only reached a local test inbox.
+Live tests confirmed Nominatim geocoding and Telegram account linking. Overpass returned 502 and nearby places became unavailable. Price-drop delivery, Google sign-in and OpenAI calls still need live evidence.
 
 ## Skills
 

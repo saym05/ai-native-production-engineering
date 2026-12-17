@@ -18,7 +18,7 @@ SPEAKERS = {
     "s4": "Full-Stack & API", "s5": "AI & Agent Systems", "s6": "AI & Agent Systems",
     "s7": "Full-Stack & API", "s8": "Platform, SRE & Load", "s9": "Platform, SRE & Load",
 }
-NAMES = {t["role"]: t["name"] or C.NAME_BLANK for t in C.TEAM}
+NAMES = {t["role"]: t["name"] or "To confirm" for t in C.TEAM}
 
 
 def title(s):

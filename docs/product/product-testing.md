@@ -1,12 +1,6 @@
 # Product testing, activation and iteration (issue #45)
 
-**Status on 2026-12-13: 0 testers, 0 sessions, 0 iteration cycles.** Fill this only with what happens.
-
-## Before anyone can test
-
-The app is not on a public address. Until it is, test in person on a team laptop
-(`.\start-turaq.ps1`, then `http://localhost:5173`). Demo listings are invented: say so to the tester.
-Remote testing and the Day-7 figure need the public deployment.
+The [public pilot](https://turaq.com.kz/) had [19 verified external users](pilot-2026-12-17.md) on 17 December. This file describes the separate observed task study. Keep its session log distinct from the dashboard count. Disclose fictional demo listings to testers.
 
 ## Who counts
 
