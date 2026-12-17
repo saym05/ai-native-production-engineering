@@ -91,7 +91,7 @@ SLIDES = [
     },
     {
         "id": "s3", "section": "product", "seconds": 55, "layout": "scoreboard",
-        "title": "19 of 20 external users joined the pilot",
+        "title": "20 external users joined the pilot",
         "lead": "On 17 December, 3 participants had a booking or an active alert. No one had reached day 7.",
         "head": ("Course requirement", "Target", "Achieved", "Status"),
         "rows": [
@@ -101,7 +101,7 @@ SLIDES = [
             ("Mom Test interviews with target users", "15", "15 recorded, 11 in original scope", "partial"),
             ("Demand tests", "3", "Argument, reviews, commitments", "partial"),
             ("Weekly design partners", "3", "3 agreed to weekly feedback", "measured"),
-            ("Real external users", "20", "19 verified", "partial"),
+            ("Real external users", "20", "20 verified", "measured"),
             ("Feedback-to-ship cycles under 24 h", "3", "Map shipped, timing unverified", "partial"),
         ],
         "side_title": "Cost per active user, ₸ a month",
@@ -111,8 +111,8 @@ SLIDES = [
             "Then gross margin is 16%, 90%, 95%. At 1% paying, 1K loses money.",
         ],
         "ev": ["P6", "P7", "P8", "P9", "P10", "P11"],
-        "notes": "We interviewed ten renters and five listers. Eleven met our original criteria. Six renters reported late costs. We reviewed 158 archived complaints, but only three fell within our two-year window. Three people agreed to give weekly feedback. Two requested map search, which is now live. At 18:43 in Almaty on 17 December, we had 19 verified external participants. Three had booked a viewing or subscribed to alerts. Day seven is still ahead. Our cost figures use published cloud prices and assumed conversion rates.",
-        "notes_ru": "Мы опросили десять арендаторов и пять арендодателей. Исходным критериям соответствовали одиннадцать человек. Шесть арендаторов узнали о расходах поздно. Из 158 архивных жалоб только три попали в выбранный двухлетний период. Три человека согласились давать обратную связь каждую неделю. Двое попросили поиск по карте, он уже работает. На 18:43 17 декабря по Алматы мы подтвердили 19 участников вне курса. Трое записались на просмотр или подключили уведомления. Для замера D7 пока рано. Экономику рассчитали по тарифам облака с допущениями о конверсии.",
+        "notes": "We interviewed ten renters and five listers. Eleven met our original criteria. Six renters reported late costs. We reviewed 158 archived complaints, but only three fell within our two-year window. Three people agreed to give weekly feedback. Two requested map search, which is now live. On 17 December we had 20 verified external participants. Three booked a viewing or subscribed to alerts, giving 15% activation. Day seven is still ahead. Our cost figures use published cloud prices and assumed conversion rates.",
+        "notes_ru": "Мы опросили десять арендаторов и пять арендодателей. Исходным критериям соответствовали одиннадцать человек. Шесть арендаторов узнали о расходах поздно. Из 158 архивных жалоб только три попали в выбранный двухлетний период. Три человека согласились давать обратную связь каждую неделю. Двое попросили поиск по карте, он уже работает. 17 декабря мы подтвердили 20 участников вне курса. Трое записались на просмотр или подключили уведомления. Это 15% участников. Для замера D7 пока рано. Экономику рассчитали по тарифам облака с допущениями о конверсии.",
     },
     {
         "id": "s4", "section": "arch", "seconds": 40, "layout": "architecture",

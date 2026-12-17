@@ -9,7 +9,7 @@ Q&A is 3 minutes and checks each person's own contribution. These answers descri
 3. **Where did the idea come from?** The monthly-cost idea came from an earlier rental-comparison assignment. No code from it was reused (ADR-0001).
 4. **How many customer interviews did you do?** Fifteen: ten student renters and five landlords. Eleven fit our original screener for Almaty and Astana; four landlords are in other cities. There are notes in `docs/product/cusdev-log.md` and no recordings in the repository.
 5. **So how do you know the problem exists?** Six of ten student renters reported costs disclosed late. This is evidence from the sample only.
-6. **Any users, revenue or letters of intent?** At 18:43 on 17 December we had 19 verified external users. Three had a booking or an alert. The three weekly commitments are separate from revenue or signed letters.
+6. **Any users, revenue or letters of intent?** On 17 December we had 20 verified external users. Three had a booking or an alert. The three weekly commitments are separate from revenue or signed letters.
 7. **Which demand proofs do you have?** We have the product argument, 158 archived complaints and three written weekly commitments. Only three complaints fit our two-year window. A second weekly round is pending.
 8. **Why not collect complaints automatically?** The attempt was stopped by robots rules and a permission refusal, and we did not work around them.
 9. **What are your kill criteria?** Five hypotheses with thresholds in `docs/product/kill-criteria.md`, set before any interview. For example, if 2 of 10 renters or fewer were surprised by the total cost, the wedge is dead.
@@ -74,7 +74,7 @@ Q&A is 3 minutes and checks each person's own contribution. These answers descri
 ## Deadline and submission
 
 58. **Is the repository public?** Yes.
-59. **What is the weakest part of the project?** We still need one more verified external user and a complete D7 cohort. We also lack the timestamps for three feedback releases.
+59. **What is the weakest part of the project?** We still need a complete D7 cohort. We also lack the timestamps for three feedback releases.
 60. **What did the sandbox escrow prove?** Only the state machine: allowed transitions, idempotency keys, row locks and an append-only log. No money moves and no payment provider is connected, and every response says so.
 61. **How is the price advice calculated?** Median and quartiles of active listings with the same city and room count, the district first, nothing below 5 comparables. Then: +5% if viewing requests are over 1.5 times the comparable average, -5% if none, -3% or -6% after 30 or 60 days, capped at 10%. No model.
 62. **Why are reviews hidden at first?** So one side cannot answer the other's rating. They show when both are in, or after 14 days.

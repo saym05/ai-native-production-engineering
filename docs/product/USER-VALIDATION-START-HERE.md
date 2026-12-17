@@ -2,7 +2,7 @@
 
 For the team. You need a phone, a shared spreadsheet and about two evenings. No technical knowledge is needed.
 
-**17 December.** See the [product index](README.md) for the 15 interviews and three written weekly commitments. The [external pilot](pilot-2026-12-17.md) had 19 verified participants at 18:43 Almaty time. Collect follow-up evidence with consent.
+**17 December.** See the [product index](README.md) for the 15 interviews and three written weekly commitments. The [external pilot](pilot-2026-12-17.md) had 20 verified participants. Collect follow-up evidence with consent.
 
 ## What the course asks for
 

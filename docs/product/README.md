@@ -26,7 +26,7 @@ Status values:
 | [validation/pain-mining.md](validation/pain-mining.md) | 1.4 method 4 | Missing evidence | [158 archived complaints](https://github.com/saym05/ai-native-production-engineering/blob/18a25636db6865c42926334e5e31242fe6ce1336/docs/product/validation/krisha-findings.md), 3 within the original two-year period |
 | [validation/loi-template.md](validation/loi-template.md) | 1.4 method 6 | Template | No signed LOIs. [Three weekly commitments](validation/design-partners.md) recorded separately. |
 | [unit-economics.md](unit-economics.md) | 1.5 | Done (model) | Cost at 1K, 10K, 100K with sensitivity; price, conversion and CAC are assumptions |
-| [product-testing.md](product-testing.md) | 1.5 | Missing evidence | [19 of 20 verified external users](pilot-2026-12-17.md). No complete day-seven cohort. |
+| [product-testing.md](product-testing.md) | 1.5 | D7 pending | [20 of 20 verified external users](pilot-2026-12-17.md). No complete day-seven cohort. |
 | [validation/feedback-form.gs](validation/feedback-form.gs) | 1.3, 1.5 | Template | Script that creates the feedback form; not run |
 | [GROWTH.md](GROWTH.md) | 1.5 | Done | Share loop and first-party funnel built; anonymous event counts available |
 | [localisation.md](localisation.md) | n/a | Missing evidence | RU and KK strings need native-speaker review |

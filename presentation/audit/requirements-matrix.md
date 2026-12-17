@@ -16,7 +16,7 @@ Statuses are this project's own assessment, not a grade. Counts are numbers of r
 | Category | Rows | VERIFIED | PARTIALLY VERIFIED | NOT IMPLEMENTED | NOT VERIFIED | MISSING EVIDENCE | BLOCKED BY EXTERNAL REQUIREMENT |
 |---|---|---|---|---|---|---|---|
 | Defense and submission rules (not weighted) | 8 | 5 | 0 | 0 | 1 | 1 | 1 |
-| Part 1: Product (30%) | 13 | 3 | 10 | 0 | 0 | 0 | 0 |
+| Part 1: Product (30%) | 13 | 4 | 9 | 0 | 0 | 0 | 0 |
 | Part 2: Development (40%) | 25 | 8 | 16 | 1 | 0 | 0 | 0 |
 | Part 3: Infrastructure (30%) | 25 | 8 | 14 | 1 | 0 | 0 | 2 |
 | Repository deliverables checklist | 11 | 7 | 4 | 0 | 0 | 0 | 0 |
@@ -46,7 +46,7 @@ Statuses are this project's own assessment, not a grade. Counts are numbers of r
 | P6 | Benchmark 3 competitors: pricing, onboarding, retention, unit economics | PARTIALLY VERIFIED | - | - | #45 | #53 2ffb371 | docs/product/competitors.md | Several cells are Unknown (krisha.kz refused automated requests) | 2 |
 | P7 | Kill or pivot criteria defined up front | VERIFIED | - | - | #8 | #28 454b8f2 | docs/product/kill-criteria.md | - | 3 |
 | P8 | 7-day walking skeleton live to real users, features traced to validated pains | PARTIALLY VERIFIED | - | - | - | - | - | Public on 17 December. Seven days of live use remain unverified. | 3 |
-| P9 | At least 20 external users or 5 pilot teams | PARTIALLY VERIFIED | - | - | #148 | #174 (open) | docs/product/pilot-2026-12-17.md | 19 verified at 18:43 on 17 December | 3 |
+| P9 | At least 20 external users or 5 pilot teams | VERIFIED | - | - | #148 | #174 (open) | docs/product/pilot-2026-12-17.md | 20 verified in the 17 December CSV | 3 |
 | P10 | Instrumented funnel: UTM, signup, core action, day-7 retention | VERIFIED | backend/app/funnel.py | backend/tests | #46 | #58 27adb21 | docs/product/GROWTH.md | Tab counts available. No eligible external D7 cohort. | - |
 | P11 | Unit economics at 1K, 10K, 100K against ARPU, margin and CAC payback | PARTIALLY VERIFIED | - | - | #45, #91 | #92 | docs/product/unit-economics.md | Modelled; price, conversion and CAC are assumptions; no revenue | 3 |
 | P12 | At least one built-in growth loop | VERIFIED | frontend/src, backend/app/funnel.py | frontend and backend tests | #46 | #58 27adb21 | docs/product/GROWTH.md | Sharing is available. Attributable conversions unknown. | - |

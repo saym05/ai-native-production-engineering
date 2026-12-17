@@ -2,7 +2,7 @@
 
 Part 1 of the rubric, 30%. State on 2026-12-17. Not part of the 7 minute talk.
 
-Turaq is long-term rentals in Kazakhstan with the full monthly cost in KZT, in seven cities. It is Track B, row 12 (Airbnb), narrowed to long-term rentals. The product is built and was public at turaq.com.kz when checked on 17 December. At 18:43 Almaty time, operators had verified 19 external participants. No day-seven cohort had matured.
+Turaq is long-term rentals in Kazakhstan with the full monthly cost in KZT, in seven cities. It is Track B, row 12 (Airbnb), narrowed to long-term rentals. The product is built and was public at turaq.com.kz when checked on 17 December. Operators verified 20 external participants. No day-seven cohort had matured.
 
 ## The problem we assume
 
@@ -67,7 +67,7 @@ Provisional result on the team's 15 interview records (`docs/product/cusdev-synt
 | Mom Test interviews | 15 | **15 records** | 11 met the original two-city criteria. All 15 fit the expanded geography. |
 | AI-era demand or payment proofs | 3 | Argument, reviews, commitments | 158 archived complaints, 3 within two years. No paid conversion. |
 | Weekly partners | 3 | **3 commitments** | Initial feedback received. Next round pending. |
-| External users | 20 | **19 verified** | 3 had a booking or alert. D7 pending. |
+| External users | 20 | **20 verified** | 3 had a booking or alert. D7 pending. |
 | Feedback-to-ship cycles under 24 h | 3 | Timing incomplete | Two reviewers requested map search. The public site now offers it. |
 
 ## Why a chat prompt is not a substitute
@@ -90,10 +90,10 @@ Published inputs: Yandex Cloud Kazakhstan prices and the National Bank rate. Ass
 | Item | State |
 |---|---|
 | Growth loop | Built: share a listing's monthly cost, tagged links, no login to view |
-| Funnel | 145 visits, 21 sign-up events, 22 detail views and 4 bookings counted by tab session. See `docs/product/pilot-2026-12-17.md`. |
+| Funnel | 155 visits, 24 sign-up events, 24 detail views and 4 bookings counted by tab session. See `docs/product/pilot-2026-12-17.md`. |
 
 ## Next steps that need people
 
 1. Interview four more listers in Almaty or Astana to close H4, and follow up the open H2 answers.
 2. Offer the concierge pilot to 5 renters and record what they do with the cost summary.
-3. Recruit one more external user with consent. Recheck the roster and wait for a complete day-seven cohort.
+3. Wait for a complete day-seven cohort.
