@@ -1,0 +1,71 @@
+[
+  {
+    "run_id": "20261216T113814170388Z-show-price-history-on-a-listin",
+    "issue": 35,
+    "pr": 150,
+    "input": 287253,
+    "cached": 168269,
+    "output": 3801,
+    "retries": 2,
+    "stage_seconds": [
+      17.375,
+      36.61,
+      2.109,
+      33.094,
+      2.578,
+      21.063,
+      18.359,
+      94.875,
+      193.672,
+      25.484,
+      112.828,
+      34.688,
+      115.062,
+      123,
+      11.75
+    ],
+    "failures": "2 driver errors, 2 QA retries, exhausted then recovered",
+    "driver": "codex",
+    "outcome": "merged",
+    "model": null,
+    "actual_usd": null
+  },
+  {
+    "run_id": "20261216T120732447268Z-get-api-v1-listings-422-min-to",
+    "issue": 151,
+    "pr": 152,
+    "input": 143219,
+    "cached": 48640,
+    "output": 2141,
+    "retries": 1,
+    "stage_seconds": [],
+    "failures": "QA retry and PR creation timeout, recovered",
+    "driver": "codex",
+    "outcome": "merged",
+    "model": null,
+    "actual_usd": null
+  },
+  {
+    "run_id": "20261216T123130737744Z-post-api-v1-listings",
+    "issue": 153,
+    "pr": 154,
+    "input": 145428,
+    "cached": 48640,
+    "output": 1791,
+    "retries": 1,
+    "stage_seconds": [
+      23.703,
+      48.469,
+      27.063,
+      46.188,
+      238.719,
+      40.032,
+      122.969
+    ],
+    "failures": "QA retry, deployment timing missing",
+    "driver": "codex",
+    "outcome": "merged",
+    "model": null,
+    "actual_usd": null
+  }
+]
