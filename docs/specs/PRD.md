@@ -4,9 +4,11 @@ Version 0.2, 2026-12-12. Issues #11, #77. Status: draft built on hypotheses. Eac
 
 ## Problem (hypothesis)
 
-Students and newcomers renting long term in Almaty and Astana compare listings whose advertised price leaves out utilities, deposit and agent commission. Arranging viewings takes many messages, and the same flat is often already taken. Status: hypothesis, not validated by interviews yet.
+Students and newcomers renting long term in Almaty and Astana compare listings whose advertised price leaves out utilities, deposit and agent commission. Arranging viewings takes many messages, and the same flat is often already taken. The [16 December synthesis](../product/cusdev-synthesis.md) provisionally supports cost surprise (6/10 renter records) and search friction (7/10). The team confirmed 11 interviews under the original criteria and 15 under the expanded scope on 17 December.
 
-Coverage, changed on 2026-12-15 after client feedback (#119): the catalogue now takes seven cities (Almaty, Astana, Shymkent, Karaganda, Aktobe, Pavlodar, Kaskelen). The research hypothesis above is still about Almaty and Astana.
+**Research follow-up #148.** F1 and F3/F7 already existed. Keep both totals separate and test whether renters can identify unknown charges (R-03, R-04) and cancel a viewing before travel (R-08). Proposed additions include seasonal estimates (R-10) and explicit deposit refund terms (R-06, R-09). No rollout or measured impact is claimed.
+
+Coverage, changed on 2026-12-15 after client feedback (#119): the catalogue now takes seven cities (Almaty, Astana, Shymkent, Karaganda, Aktobe, Pavlodar, Kaskelen). The original hypothesis concerns Almaty and Astana. From 17 December 2026 the [follow-up screener](../product/cusdev-script.md) covers all seven cities. Check whether the same cost and viewing problems occur across the wider market and report the original sample separately.
 
 ## Users
 
@@ -19,13 +21,13 @@ Coverage, changed on 2026-12-15 after client feedback (#119): the catalogue now 
 
 | ID | Feature | Traces to pain (status) |
 |---|---|---|
-| F1 | Full monthly cost in KZT: rent + utilities (or flagged unknown), and move-in cost (first month + deposit + commission) | Hidden costs (hypothesis) |
+| F1 | Full monthly cost in KZT: rent + utilities (or flagged unknown), and move-in cost (first month + deposit + commission) | H1 provisional |
 | F2 | Search by city, district, budget on the monthly total, rooms, and distance from a point | Hidden costs, location (hypothesis) |
-| F3 | Viewing slots that two renters cannot book at the same time | Wasted viewings (hypothesis) |
+| F3 | Viewing slots that two renters cannot book at the same time | H3 provisional |
 | F4 | Price-drop alerts via Telegram when the monthly total falls | Missing good offers (hypothesis) |
 | F5 | Nearby places (universities, transit, groceries, pharmacies) from OpenStreetMap | Location (hypothesis) |
 | F6 | Accounts with renter and lister roles | Needed by F3, F4 |
-| F7 | Viewing lifecycle: the lister marks a viewing completed or no-show after its start; either side cancels before it | Wasted viewings (hypothesis) |
+| F7 | Viewing lifecycle: the lister marks a viewing completed or no-show after its start; either side cancels before it | H3 provisional |
 | F8 | Two-sided reviews of a completed viewing (rating 1-5 and short text), hidden until both are in or 14 days pass | Trust (hypothesis; added for course row 12) |
 | F9 | Deposit escrow as a SANDBOX record: no money moves, no payment provider, stated on every screen and response | Deposit disputes (hypothesis; added for course row 12) |
 | F10 | Price insight: median, percentile and typical rent range from comparable active listings, or "not enough data" below 5 | Hidden costs (hypothesis; added for course row 12) |

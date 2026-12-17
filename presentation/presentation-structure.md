@@ -9,9 +9,9 @@
 | 3 | Product | Validation against course targets, what the reviews changed | 55 |
 | 4 | Architecture and AI process | Application architecture | 40 |
 | 5 | Architecture and AI process | Issue to pull request pipeline, tests, skills | 45 |
-| 6 | Architecture and AI process | Orchestrator graph and what has not run | 35 |
+| 6 | Architecture and AI process | Telegram and Codex run, QA retry and manual publication | 35 |
 | 7 | Feature demo | One feature: compare flats by monthly total | 60 |
-| 8 | Infrastructure and load | Local cluster, what is not built, drill results | 40 |
+| 8 | Infrastructure and load | Public TLS grade and local recovery drills | 40 |
 | 9 | Infrastructure and load | Seven load tiers, fixes, p95 chart | 60 |
 
 The infographics (`product-info`, `dev-info`, `infra-info`) are not presented; they are for grading and reference.

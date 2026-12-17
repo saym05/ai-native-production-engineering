@@ -7,10 +7,10 @@ Q&A is 3 minutes and checks each person's own contribution. These answers descri
 1. **What is the product in one sentence?** Long-term rentals in Kazakhstan, seven cities, where the full monthly cost in tenge is visible before you contact anyone.
 2. **Which track?** Track B, row 12, Airbnb, narrowed to long-term rentals.
 3. **Where did the idea come from?** The monthly-cost idea came from an earlier rental-comparison assignment. No code from it was reused (ADR-0001).
-4. **How many customer interviews did you do?** Fifteen: ten student renters and five landlords. At most eleven fit our original screener for Almaty and Astana; four landlords are in other cities. There are notes in `docs/product/cusdev-log.md` and no recordings in the repository.
-5. **So how do you know the problem exists?** We do not. It is a hypothesis. The nearest fact is that OLX search showed no commission, utilities or deposit filter when we looked.
-6. **Any users, revenue or letters of intent?** The site is public, but we have no verified external users yet, no revenue and no letters of intent.
-7. **Which demand proofs do you have?** Only the written anti-wrapper argument. It is not a demand measurement. No fake door was launched, no concierge pilot ran, and no 100 complaints were collected.
+4. **How many customer interviews did you do?** Fifteen: ten student renters and five landlords. Eleven fit our original screener for Almaty and Astana; four landlords are in other cities. There are notes in `docs/product/cusdev-log.md` and no recordings in the repository.
+5. **So how do you know the problem exists?** Six of ten student renters reported costs disclosed late. This is evidence from the sample only.
+6. **Any users, revenue or letters of intent?** At 18:43 on 17 December we had 19 verified external users. Three had a booking or an alert. The three weekly commitments are separate from revenue or signed letters.
+7. **Which demand proofs do you have?** We have the product argument, 158 archived complaints and three written weekly commitments. Only three complaints fit our two-year window. A second weekly round is pending.
 8. **Why not collect complaints automatically?** The attempt was stopped by robots rules and a permission refusal, and we did not work around them.
 9. **What are your kill criteria?** Five hypotheses with thresholds in `docs/product/kill-criteria.md`, set before any interview. For example, if 2 of 10 renters or fewer were surprised by the total cost, the wedge is dead.
 10. **What did the gstack reviews change?** The headline moved from price alerts to total monthly cost, and payments, chat, dynamic pricing and Astana were cut. Client feedback on 15 December brought Astana back with five more cities. Sandbox escrow and a pricing rule came back later because Track B requires them. An AI agent ran the reviews without a founder answering live.
@@ -18,24 +18,24 @@ Q&A is 3 minutes and checks each person's own contribution. These answers descri
 12. **Who are the competitors?** krisha.kz, OLX.kz and Airbnb monthly stays. krisha.kz pages refused our automated request, so several of its cells say Unknown.
 13. **How would you make money?** Undecided. The unit-economics file has a model with open inputs: no price, no acquisition cost.
 14. **What does an active user cost at 10K?** About 15 ₸ a month in our model, against an assumed 150 ₸ of revenue. It is a calculation from published Yandex Cloud Kazakhstan prices; the cluster size, price, conversion and acquisition cost are assumptions. Nothing is measured.
-15. **Where is the growth loop?** A renter shares a listing's monthly cost with a tagged link that opens without login. Nobody outside the team has used it.
-16. **How fast do you ship feedback?** We have no external feedback yet, so zero cycles.
+15. **Where is the growth loop?** A renter shares a listing's monthly cost with a tagged link that opens without login. We have no verified conversion rate for shares.
+16. **How fast do you ship feedback?** Two reviewers requested map search. It is live. We lack the timestamps for three complete cycles under 24 hours.
 
 ## AI process and orchestrator (AI & Agent Systems)
 
-17. **Did your orchestrator build this repository?** No. Interactive Claude Code sessions did, following Issue, branch, checks, pull request.
-18. **Has the orchestrator completed a real run?** No. The one real run stopped at intake because the headless login had expired: 0 USD, no branch, no pull request.
-19. **Then how do you know it works?** 88 orchestrator tests cover the edges, the sandbox limits, deploy and rollback with fakes. The sandbox and the DEV rollout were also run for real by hand. None of that shows the quality of what a real model would produce.
+17. **Did your orchestrator build this repository?** Most work used interactive sessions. The Telegram and Codex workflow also contributed changes, including PRs #152 and #154.
+18. **Has the orchestrator completed a real run?** Codex passed QA and pushed the branch for #152. A human finished PR publication after a timeout. PR #154 records a passing local DEV smoke test.
+19. **Then how do you know it works?** The PR reports cover real runs. Automated tests and local rollback drills cover failure paths.
 20. **What stops a runaway loop?** 3 USD per run, a turn and cost cap per node, at most 2 QA retries, then escalation to a human.
 21. **Who decides the next step?** Code in `orchestrator/graph.py`. A model fills a node; it does not choose the edge.
 22. **Is the agent sandboxed?** Model calls and tests run in a container with no capabilities, a read-only filesystem, only the worktree mounted and no network except the Anthropic API. Escape attempts were blocked. It shares the host kernel, and the model can read its own API credential.
 23. **What happens at deploy?** The images are built and rolled out to the DEV namespace of a local cluster, with a migration and a smoke check, and rolled back on failure. A human approval promotes the same images to PROD. DEV rollout and rollback were drilled by hand; PROD promotion only with fakes.
-24. **What does one feature cost with your pipeline?** No figure, because no run completed.
-25. **Can you trigger it from your phone?** The Telegram bot is coded and tested against fakes. Voice notes go to Whisper if a speech key is set; that is tested with a fake too. There is no token and it has never talked to Telegram.
+24. **What does one feature cost with your pipeline?** The PRs report token usage and retries. Subscription billing gives us no reliable amount in dollars for one feature.
+25. **Can you trigger it from your phone?** A text request in Telegram launched the Codex workflow. Voice support still needs a live run.
 26. **Which skills did you use?** 12 open-source ones with sources and recorded use, plus 3 custom. Several are design and copy skills; the inventory says what each did.
 27. **What do your custom skills do?** One checks cost and booking invariants, one looks for contract drift, one builds a read-only incident packet.
 28. **How do you stop an agent from shipping bad code?** CI: lint, strict types, tests, browser tests, contract drift, secret scan, static analysis, image scan. Branch protection is not available on this repository, so merging is a human rule.
-29. **Why do all commits come from one account?** The work was run from one account. Each of us has to show what we did; if someone cannot, we say so.
+29. **Who contributed commits?** Three GitHub accounts have commits on main. Each speaker should link their own contributions.
 
 ## Development (Full-Stack & API)
 
@@ -56,11 +56,11 @@ Q&A is 3 minutes and checks each person's own contribution. These answers descri
 
 42. **Where is it deployed?** At https://turaq.com.kz (checked on 17 December), with a Let's Encrypt certificate. Our drills and load tests ran on a local kind cluster, not on that server.
 43. **Why not the cloud?** A .kz name needs hosting in Kazakhstan, so the AWS target does not fit. Its Terraform is validated but was never planned or applied.
-44. **Is your TLS rated A+?** No rating has been taken. The public certificate is from Let's Encrypt; the local cluster uses a self-signed one.
+44. **Is your TLS rated A+?** SSL Labs awarded A on 17 December. The screenshot is in `docs/infra/tls-proof.png`. The VPS lacked HSTS when checked.
 45. **What happens if an API pod dies?** In the drill, 70 of 70 requests were answered and a new pod was ready after 15.4 s.
 46. **And the database?** One pod. Losing it failed 29 of 51 requests at first and 2 of 51 after a fix. It is not highly available.
 47. **Are backups safe?** A daily dump and a tested restore, 20.2 s for 8 tables, but the backup sits on the same node.
-48. **How fast is an alert?** 110 seconds to a mock phone service. No real phone has received one.
+48. **How fast is an alert?** The local drill took 110 seconds to reach a mock phone. The team reported a separate Telegram alert without a verified delivery time.
 49. **Does the on-call helper use an LLM?** Not in any run. It collects evidence with rules and has read-only access.
 50. **Do you have RED and USE dashboards?** Rate, errors, duration and database pool, yes. A node USE dashboard, no.
 51. **How do you get 100K users from a laptop?** Little's Law: 10% of users in the peak hour with 300 s sessions gives 833 concurrent virtual users. That is an assumption about traffic, not 100K real users.
@@ -74,7 +74,7 @@ Q&A is 3 minutes and checks each person's own contribution. These answers descri
 ## Deadline and submission
 
 58. **Is the repository public?** Yes.
-59. **What is the weakest part of the project?** Validation. We have interviews but no verified external users, so we have not shown that people use it.
+59. **What is the weakest part of the project?** We still need one more verified external user and a complete D7 cohort. We also lack the timestamps for three feedback releases.
 60. **What did the sandbox escrow prove?** Only the state machine: allowed transitions, idempotency keys, row locks and an append-only log. No money moves and no payment provider is connected, and every response says so.
 61. **How is the price advice calculated?** Median and quartiles of active listings with the same city and room count, the district first, nothing below 5 comparables. Then: +5% if viewing requests are over 1.5 times the comparable average, -5% if none, -3% or -6% after 30 or 60 days, capped at 10%. No model.
 62. **Why are reviews hidden at first?** So one side cannot answer the other's rating. They show when both are in, or after 14 days.

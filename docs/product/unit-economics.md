@@ -68,7 +68,7 @@ letters of intent before this table can support a decision.
 ## AI cost of building, kept apart from cost per user
 
 The orchestrator caps one run at 3 USD by default ([ORCHESTRATOR.md](../agents/ORCHESTRATOR.md)).
-No live run has been billed yet, so there is no measured development token cost.
+Codex reported token usage in [the phone workflow](../agents/ORCHESTRATOR.md). Subscription billing supplied no per-feature dollar cost.
 
 ## Revenue options (hypotheses)
 
@@ -77,5 +77,4 @@ None has a tested price.
 
 ## Growth loop
 
-A share button on each listing and a first-party funnel are built ([GROWTH.md](GROWTH.md)). There is
-no real traffic, so there is no conversion figure.
+A share button on each listing and a first-party funnel are built ([GROWTH.md](GROWTH.md)). The [pilot counts](pilot-2026-12-17.md) do not measure paid conversion.

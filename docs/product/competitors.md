@@ -2,7 +2,7 @@
 
 - Date of research: 2026-12-11 (all access dates below are 2026-12-11)
 - Issue: #8; unit economics and store rating counts added on 2026-12-12 under #45
-- No user complaints were mined (see `validation/pain-mining.md`), so nothing below comes from reviews
+- This comparison used public pages. A [separate archive study](validation/pain-mining.md) followed on 16 December.
 - Method: public pages only, fetched by an AI agent with a web-fetch tool. No paid scraping service, no login, no purchase. Page text was read through an automated summarizer, so short quotes are reproduced as the page text reported to us; anyone citing them in the defense should re-open the URL.
 - Rule: anything we could not verify is written as "Unknown". Absence in what we saw is not proof that a feature does not exist.
 

@@ -2,7 +2,7 @@
 
 Part 3 of the rubric, 30%. State on 2026-12-17. Not part of the 7 minute talk.
 
-The app is public at https://turaq.com.kz (checked on 17 December: Let's Encrypt certificate, HTTP redirects to HTTPS). Every measurement and drill below was made on one Windows laptop in a kind cluster, not on the public server.
+The VPS serves https://turaq.com.kz over HTTPS. SSL Labs awarded grade A on 17 December. The following load and recovery results come from a local kind cluster on a Windows laptop.
 
 ![Infrastructure diagram: built parts and parts that do not exist](assets/diagrams/infra.png)
 
@@ -36,12 +36,12 @@ The latest run, 17 December on current code: 1K to 10K pass with p95 under 100 m
 
 Postmortem: `docs/infra/postmortem-01.md`. Runbooks: `docs/infra/RUNBOOKS.md`.
 
-## Not built, and why
+## Deployment checks
 
 | Requirement | State | What it needs |
 |---|---|---|
 | `api`, `dev` and `obs` hosts | Only `turaq.com.kz` itself has been checked | DNS records and verification |
-| SSL Labs A or A+ with proof image | Certificate is live, no grade taken | Run the scan and save the result |
+| SSL Labs A or A+ with proof image | Grade A, `docs/infra/tls-proof.png` | Verify renewal. Public HSTS was absent. |
 | EKS and ECR or an approved equivalent | Terraform written, validated, never planned or applied | Cloud account and budget |
 | Managed database, Redis | Not done; an outbox worker delivers alerts without a broker | Budget |
 | Secrets manager, GitHub OIDC | Role written in Terraform only | Cloud account |
@@ -50,4 +50,4 @@ Postmortem: `docs/infra/postmortem-01.md`. Runbooks: `docs/infra/RUNBOOKS.md`.
 
 ## Cost
 
-The bill for the current server and domain is not recorded in the repository. A `.kz` name must point at servers in Kazakhstan, so the public plan is Yandex Cloud Kazakhstan: about 125,600 ₸ (268 USD) a month from published prices. The AWS Terraform (about 223 USD a month in eu-central-1) could not serve a `.kz` domain and has not been ported. Activation checklist: `docs/infra/finops.md`.
+The Kazakhstan cloud estimate is 125,600 ₸ per month. The actual VPS bill is unknown. See `docs/infra/finops.md`.

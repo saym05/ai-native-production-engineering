@@ -1,5 +1,7 @@
 # Start Turaq
 
+[Open the public site](https://turaq.com.kz/). For a local demo, follow the steps below. See the [checkpoint](../PROJECT-CHECKPOINT.md) for differences between the deployed version and main.
+
 Needs Docker Desktop, [uv](https://docs.astral.sh/uv/) and Node.js 22 or newer. Run in PowerShell from the repository folder.
 
 | Step | Command | Result |

@@ -1,7 +1,6 @@
 # FinOps: estimated cloud cost
 
-Issue #48. **Everything below is an estimate from published list prices. Nothing has been bought or
-run in a cloud; the money spent on this project's infrastructure is 0.** Prices were read on
+Issue #48. **Everything below is an estimate from published list prices. The actual VPS and domain bill is outside this model.** Prices were read on
 2026-12-12, exclude VAT and any free tier or discount, and use 730 hours per month.
 
 The sizing is the Terraform target in `infra/terraform/aws` (eu-central-1). It has not been load
@@ -97,12 +96,12 @@ A third-party listing showed about 6,600 ₸ a year; confirm it with the registr
 |---|---|
 | Local | kind cluster with dev and prod namespaces; this is what has been run and verified |
 | Deployment-ready | container images, Kubernetes manifests, AWS Terraform (validated, never applied) |
-| Public | nothing: no domain, no certificate, no cloud account, no spend |
+| Public | [Public VPS and HTTPS](tls.md), hosting bill unknown |
 
 ### Activation checklist (each step needs the owner's approval to spend)
 
 1. Create a Yandex Cloud Kazakhstan account with billing and a monthly budget alert.
-2. Register the `.kz` name; point an A record at the cluster's load balancer address.
+2. Plan DNS cutover from the current VPS after verifying the new load balancer.
 3. Create the registry, the Managed Kubernetes cluster and the database; push the images.
 4. Install ingress-nginx and cert-manager, and use a Let's Encrypt issuer in place of the local one
    ([tls.md](tls.md)).

@@ -1,5 +1,7 @@
 # Final QA report
 
+The dated checks below cover earlier builds. For the 17 December release, see the [evidence register](evidence-register.md) and [checkpoint](../../docs/PROJECT-CHECKPOINT.md).
+
 ## 2026-12-15, after the client changes
 
 One Windows 11 laptop, the app running locally. All listings are invented.

@@ -6,22 +6,22 @@ Names are not known to the repository. Put them into `TEAM` in `presentation/sou
 
 | Time | Slide | Role | Speaker |
 |---|---|---|---|
-| 0:00 to 0:10 | 1. Turaq (title) | Product & Growth | name: fill in |
-| 0:10 to 0:50 | 2. The listed rent is not what a renter pays | Product & Growth | name: fill in |
-| 0:50 to 1:45 | 3. Validation: interviews support the problem, use is not shown yet | Product & Growth | name: fill in |
-| 1:45 to 2:25 | 4. Application architecture | Full-Stack & API | name: fill in |
-| 2:25 to 3:10 | 5. How every change was built | AI & Agent Systems | name: fill in |
-| 3:10 to 3:45 | 6. Orchestrator: sandboxed, not yet run with a real model | AI & Agent Systems | name: fill in |
-| 3:45 to 4:45 | 7. Demo: compare flats by what they cost | Full-Stack & API | name: fill in |
-| 4:45 to 5:25 | 8. Drilled on one laptop, public at turaq.com.kz | Platform, SRE & Load | name: fill in |
-| 5:25 to 6:25 | 9. Load test: passes to 10K, fails from 25K | Platform, SRE & Load | name: fill in |
+| 0:00 to 0:10 | 1. Turaq (title) | Product & Growth | To confirm |
+| 0:10 to 0:50 | 2. The listed rent is not what a renter pays | Product & Growth | To confirm |
+| 0:50 to 1:45 | 3. 19 of 20 external users joined the pilot | Product & Growth | To confirm |
+| 1:45 to 2:25 | 4. Application architecture in local Kubernetes | Full-Stack & API | To confirm |
+| 2:25 to 3:10 | 5. How every change was built | AI & Agent Systems | To confirm |
+| 3:10 to 3:45 | 6. A Telegram request reached Codex and GitHub | AI & Agent Systems | To confirm |
+| 3:45 to 4:45 | 7. Demo: compare flats by what they cost | Full-Stack & API | To confirm |
+| 4:45 to 5:25 | 8. Drilled on one laptop, public at turaq.com.kz | Platform, SRE & Load | To confirm |
+| 5:25 to 6:25 | 9. Load test: passes to 10K, fails from 25K | Platform, SRE & Load | To confirm |
 
 | Role | Speaker | Talk time |
 |---|---|---|
-| Product & Growth | name: fill in | 1:45 |
-| Full-Stack & API | name: fill in | 1:40 |
-| AI & Agent Systems | name: fill in | 1:20 |
-| Platform, SRE & Load | name: fill in | 1:40 |
+| Product & Growth | To confirm | 1:45 |
+| Full-Stack & API | To confirm | 1:40 |
+| AI & Agent Systems | To confirm | 1:20 |
+| Platform, SRE & Load | To confirm | 1:40 |
 
 ## Rules for the day
 

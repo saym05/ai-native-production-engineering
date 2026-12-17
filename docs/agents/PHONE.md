@@ -3,9 +3,7 @@
 Issue #23. Code: `orchestrator/telegram_bot.py`. Tests: `orchestrator/tests/test_telegram_bot.py`
 (fake Telegram transport, fake driver).
 
-Historical status on 2026-12-13: the code and tests are done. No bot token exists yet, so nothing has run
-against Telegram, there are no chat screenshots, and `presentation/dev-info.md` has no phone run
-to show. No Claude credential is configured for headless runs, so a real run would stop at intake.
+See [real runs](ORCHESTRATOR.md#real-runs) for the Telegram text request, manual publication recovery and DEV smoke test. Voice and production approval still need separate live evidence.
 
 ## Codex through ChatGPT (Issue #23)
 

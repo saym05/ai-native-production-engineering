@@ -159,7 +159,7 @@ def body_infra(s):
     packet = f'<path id="req-path" class="req-path" d="{d}"/><circle class="packet" r="8"/>'
     proofs = "".join(f"<div class='proof'><p class='big'>{e(a)}</p><p>{e(b)}</p></div>" for a, b in s["proofs"])
     return f"""
-    <figure class="graph-wrap" data-anim="lead">{svg(D.INFRA, 'infra', 'Infrastructure: a local kind cluster with ingress, web and API pods, PgBouncer, PostgreSQL, backups, telemetry, alerts, an on-call helper and a mock phone. Domain, public TLS, EKS, managed database, WAF and secrets manager are not built.', packet)}</figure>
+    <figure class="graph-wrap" data-anim="lead">{svg(D.INFRA, 'infra', 'Infrastructure: a local kind cluster with ingress, web and API pods, PgBouncer, PostgreSQL, backups, telemetry, alerts, an on-call helper and a mock phone. Public VPS with SSL Labs grade A. EKS, managed database, WAF and secrets manager remain unverified.', packet)}</figure>
     <div class="proofs" data-anim="support">{proofs}</div>"""
 
 

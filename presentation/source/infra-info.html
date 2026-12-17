@@ -7,7 +7,7 @@ th{border-bottom:1.5px solid #15171c;font-weight:600}code{font-size:8.5pt}img{di
 h2,h3{break-after:avoid}h3{font-size:10.5pt;margin:8pt 0 2pt}ul{margin:3pt 0;padding-left:14pt}
 em{color:#4a505c;font-size:8.5pt;font-style:normal}</style><h1>Turaq: infrastructure summary</h1>
 <p>Part 3 of the rubric, 30%. State on 2026-12-17. Not part of the 7 minute talk.</p>
-<p>The app is public at https://turaq.com.kz (checked on 17 December: Let's Encrypt certificate, HTTP redirects to HTTPS). Every measurement and drill below was made on one Windows laptop in a kind cluster, not on the public server.</p>
+<p>The VPS serves https://turaq.com.kz over HTTPS. SSL Labs awarded grade A on 17 December. The following load and recovery results come from a local kind cluster on a Windows laptop.</p>
 <p><img alt="Infrastructure diagram: built parts and parts that do not exist" src="../assets/diagrams/infra.png" /></p>
 <h2>Running locally</h2>
 <table>
@@ -87,7 +87,7 @@ em{color:#4a505c;font-size:8.5pt;font-style:normal}</style><h1>Turaq: infrastruc
 </tbody>
 </table>
 <p>Postmortem: <code>docs/infra/postmortem-01.md</code>. Runbooks: <code>docs/infra/RUNBOOKS.md</code>.</p>
-<h2>Not built, and why</h2>
+<h2>Deployment checks</h2>
 <table>
 <thead>
 <tr>
@@ -104,8 +104,8 @@ em{color:#4a505c;font-size:8.5pt;font-style:normal}</style><h1>Turaq: infrastruc
 </tr>
 <tr>
 <td>SSL Labs A or A+ with proof image</td>
-<td>Certificate is live, no grade taken</td>
-<td>Run the scan and save the result</td>
+<td>Grade A, <code>docs/infra/tls-proof.png</code></td>
+<td>Verify renewal. Public HSTS was absent.</td>
 </tr>
 <tr>
 <td>EKS and ECR or an approved equivalent</td>
@@ -135,4 +135,4 @@ em{color:#4a505c;font-size:8.5pt;font-style:normal}</style><h1>Turaq: infrastruc
 </tbody>
 </table>
 <h2>Cost</h2>
-<p>The bill for the current server and domain is not recorded in the repository. A <code>.kz</code> name must point at servers in Kazakhstan, so the public plan is Yandex Cloud Kazakhstan: about 125,600 ₸ (268 USD) a month from published prices. The AWS Terraform (about 223 USD a month in eu-central-1) could not serve a <code>.kz</code> domain and has not been ported. Activation checklist: <code>docs/infra/finops.md</code>.</p>
+<p>The Kazakhstan cloud estimate is 125,600 ₸ per month. The actual VPS bill is unknown. See <code>docs/infra/finops.md</code>.</p>

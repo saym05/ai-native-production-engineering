@@ -2,7 +2,7 @@
 
 Part 1 of the rubric, 30%. State on 2026-12-17. Not part of the 7 minute talk.
 
-Turaq is long-term rentals in Kazakhstan with the full monthly cost in KZT, in seven cities. It is Track B, row 12 (Airbnb), narrowed to long-term rentals. The product is built and was public at turaq.com.kz when checked on 17 December. No external user has been verified yet, and no market claim on this page is proven.
+Turaq is long-term rentals in Kazakhstan with the full monthly cost in KZT, in seven cities. It is Track B, row 12 (Airbnb), narrowed to long-term rentals. The product is built and was public at turaq.com.kz when checked on 17 December. At 18:43 Almaty time, operators had verified 19 external participants. No day-seven cohort had matured.
 
 ## The problem we assume
 
@@ -20,7 +20,7 @@ Hypothesis: students and newcomers cannot compare flats, because utilities, depo
 
 | Track B row 12 asks for | In Turaq | State |
 |---|---|---|
-| Geospatial search | Distance filter, sort and paging in SQL over OpenStreetMap coordinates | Built |
+| Geospatial search | Distance filter in SQL. Map search from 0.5 to 10 km | Map live, PR #189 open |
 | No double booking | One confirmed booking per viewing slot, enforced by a unique index | Built |
 | Help deciding (beyond row 12) | AI rental advisor on a listing, through OpenAI; off until a key is set | Built, never run against the real API |
 | Dynamic pricing | Suggested rent from similar listings, adjusted by viewing requests in the last 14 days and days on market, capped at 10% each way. A stated rule, not a fitted model; no automatic repricing | Built |
@@ -64,11 +64,11 @@ Provisional result on the team's 15 interview records (`docs/product/cusdev-synt
 
 | Requirement | Target | Achieved | What exists |
 |---|---|---|---|
-| Mom Test interviews | 15 | **15 records** | At most 11 pass the original two-city screener. No recordings in the repository |
-| AI-era demand or payment proofs | 3 | **1 argument, 0 measurements** | Anti-wrapper test; fake door not launched; concierge 0 of 5; pain mining 0 of 100 |
-| Letters of intent or deposits | 3 | **0** | Template |
-| External users | 20 | **0 verified** | Site public on 17 December; no verified count |
-| Feedback-to-ship cycles under 24 h | 3 | **0** | `CHANGELOG.md` has one Unreleased section |
+| Mom Test interviews | 15 | **15 records** | 11 met the original two-city criteria. All 15 fit the expanded geography. |
+| AI-era demand or payment proofs | 3 | Argument, reviews, commitments | 158 archived complaints, 3 within two years. No paid conversion. |
+| Weekly partners | 3 | **3 commitments** | Initial feedback received. Next round pending. |
+| External users | 20 | **19 verified** | 3 had a booking or alert. D7 pending. |
+| Feedback-to-ship cycles under 24 h | 3 | Timing incomplete | Two reviewers requested map search. The public site now offers it. |
 
 ## Why a chat prompt is not a substitute
 
@@ -90,10 +90,10 @@ Published inputs: Yandex Cloud Kazakhstan prices and the National Bank rate. Ass
 | Item | State |
 |---|---|
 | Growth loop | Built: share a listing's monthly cost, tagged links, no login to view |
-| Funnel | Built: first-party aggregate counters from visit to booking, with day-7 return. No traffic |
+| Funnel | 145 visits, 21 sign-up events, 22 detail views and 4 bookings counted by tab session. See `docs/product/pilot-2026-12-17.md`. |
 
 ## Next steps that need people
 
 1. Interview four more listers in Almaty or Astana to close H4, and follow up the open H2 answers.
 2. Offer the concierge pilot to 5 renters and record what they do with the cost summary.
-3. Invite 20 users outside the course to turaq.com.kz and read the funnel.
+3. Recruit one more external user with consent. Recheck the roster and wait for a complete day-seven cohort.
