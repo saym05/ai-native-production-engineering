@@ -447,7 +447,7 @@ def update(listing_id: int, body: ListingPatch, user: Lister, db: DB) -> Listing
 )
 def nearby(listing_id: int, db: DB) -> NearbyOut:
     item = db.get(Listing, listing_id)
-    if item is None:
+    if item is None or hidden(item):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Listing not found")
     if item.lat is None or item.lng is None:
         return NearbyOut(listing_id=item.id, available=False, places=[])
@@ -471,7 +471,8 @@ def nearby(listing_id: int, db: DB) -> NearbyOut:
     operation_id="listSlots",
 )
 def list_slots(listing_id: int, db: DB) -> list[SlotOut]:
-    if db.get(Listing, listing_id) is None:
+    item = db.get(Listing, listing_id)
+    if item is None or hidden(item):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Listing not found")
     booked = set(
         db.scalars(
@@ -547,7 +548,8 @@ def create_slot(listing_id: int, body: SlotIn, user: Lister, db: DB) -> SlotOut:
     operation_id="createPriceAlert",
 )
 def create_alert(listing_id: int, user: CurrentUser, db: DB) -> AlertOut:
-    if db.get(Listing, listing_id) is None:
+    item = db.get(Listing, listing_id)
+    if item is None or hidden(item):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Listing not found")
     alert = PriceAlert(user_id=user.id, listing_id=listing_id)
     db.add(alert)
