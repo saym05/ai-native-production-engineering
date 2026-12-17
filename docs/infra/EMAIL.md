@@ -72,4 +72,4 @@ The Russian and Kazakh wording has not been read by a native speaker.
 | `smtp: TimeoutError` or `ConnectionRefusedError` | wrong port or security mode, or the host blocks outgoing port 587/465 |
 | accepted but in spam | SPF, DKIM or DMARC missing for the sender domain |
 | link opens `localhost` | `TURAQ_PUBLIC_URL` is not set to the public address |
-| "link is invalid or has expired" | older than 30 minutes, already used, or a newer link was requested |
+| "link is invalid or has expired" | older than 30 minutes, already used, or the password was already changed with another link (asking for a new link alone does not cancel earlier ones) |
