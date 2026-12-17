@@ -1,7 +1,8 @@
 """Runtime settings. Every value comes from the environment; nothing secret has a real default."""
 
+import os
 from functools import lru_cache
-from typing import Literal, Self
+from typing import Any, Literal, Self
 
 from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -47,8 +48,14 @@ class Settings(BaseSettings):
     openai_api_key: str = ""
     openai_url: str = "https://api.openai.com/v1"
     openai_model: str = "gpt-6-luna"
+    ai_enabled: bool = True
     advisor_questions_per_user_hour: int = 10
     advisor_questions_per_hour: int = 100
+    # Daily spending ceiling per process, estimated from the token counts the provider reports.
+    # The prices are gpt-6-luna's standard rates on 2026-12-17; change them with the model.
+    advisor_daily_usd: float = 0.50
+    openai_input_usd_per_mtok: float = 0.10
+    openai_output_usd_per_mtok: float = 0.50
     # Funnel events accepted per minute and per process (the endpoint is anonymous)
     funnel_events_per_minute: int = 600
     # Database pool per process, and how many requests may use it at once. The difference is
@@ -62,6 +69,22 @@ class Settings(BaseSettings):
     otel_enabled: bool = False
     otel_endpoint: str = "http://localhost:4318"
     service_name: str = "turaq-api"
+
+    @model_validator(mode="before")
+    @classmethod
+    def accept_conventional_ai_names(cls, data: Any) -> Any:
+        """OPENAI_API_KEY, OPENAI_MODEL and AI_ENABLED work too; a non-empty TURAQ_ name wins."""
+        if isinstance(data, dict):
+            for field, name in (
+                ("openai_api_key", "OPENAI_API_KEY"),
+                ("openai_model", "OPENAI_MODEL"),
+                ("ai_enabled", "AI_ENABLED"),
+            ):
+                if data.get(field) in (None, ""):
+                    data.pop(field, None)
+                    if value := os.environ.get(name):
+                        data[field] = value
+        return data
 
     @property
     def demo_visible(self) -> bool:
