@@ -30,37 +30,79 @@ async function loadAlerts(): Promise<Watched[] | null> {
   }
 }
 
-function TelegramPanel({ linked }: { linked: boolean }) {
+export function TelegramPanel({ linked }: { linked: boolean }) {
   const { t } = useI18n();
-  const [code, setCode] = useState<string | null>(null);
+  const [url, setUrl] = useState("");
+  const [confirmed, setConfirmed] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [status, setStatus] = useState<"waiting" | "error" | "idle">("idle");
+  const connected = linked || confirmed;
 
-  async function getCode() {
-    setFailed(false);
+  const check = useCallback(async () => {
     try {
-      const { data } = await api.POST("/api/v1/me/telegram-link");
-      if (data === undefined) setFailed(true);
-      else setCode(data.code);
+      const { data } = await api.GET("/api/v1/me");
+      if (data?.telegram_linked) {
+        setConfirmed(true);
+        setUrl("");
+      } else setStatus(data ? "waiting" : "error");
     } catch {
+      setStatus("error");
+    }
+  }, []);
+
+  useEffect(() => {
+    if (connected) return;
+    function onReturn() {
+      if (!document.hidden) void check();
+    }
+    const initial = window.setTimeout(onReturn, 0);
+    window.addEventListener("focus", onReturn);
+    document.addEventListener("visibilitychange", onReturn);
+    return () => {
+      window.clearTimeout(initial);
+      window.removeEventListener("focus", onReturn);
+      document.removeEventListener("visibilitychange", onReturn);
+    };
+  }, [connected, check]);
+
+  async function connect() {
+    setBusy(true);
+    setFailed(false);
+    setStatus("idle");
+    setUrl("");
+    // Reserve the tab during the click. A blocked popup still leaves a usable link.
+    const tab = window.open("about:blank", "_blank");
+    try {
+      if (tab) tab.opener = null;
+      const { data } = await api.POST("/api/v1/me/telegram-link");
+      if (!data?.code) throw new Error("Missing link code");
+      const link = "https://t.me/turaqalertbot?start=" + encodeURIComponent(data.code);
+      setUrl(link);
+      if (tab && !tab.closed) tab.location.replace(link);
+    } catch {
+      tab?.close();
       setFailed(true);
+    } finally {
+      setBusy(false);
     }
   }
 
   return (
     <section className="panel" aria-labelledby="telegram-title">
       <h2 id="telegram-title">{t("telegram.title")}</h2>
-      <p>{t(linked ? "telegram.linked" : "telegram.notLinked")}</p>
-      {linked ? null : (
-        <button type="button" className="secondary" onClick={() => void getCode()}>
-          {t("telegram.getCode")}
+      <p role="status">{t(connected ? "telegram.linked" : "telegram.notLinked")}</p>
+      {!connected && <>
+        <button type="button" className="secondary" disabled={busy} onClick={() => void connect()}>
+          {t(url ? "telegram.retry" : "telegram.getCode")}
         </button>
-      )}
-      {code !== null ? (
-        <p role="status">
-          {t("telegram.instructions")} <code>/start {code}</code>
-        </p>
-      ) : null}
-      {failed ? <ErrorState message={t("telegram.failed")} /> : null}
+        {url && <>
+          <p><a href={url} target="_blank" rel="noopener noreferrer">@turaqalertbot</a> · {t("telegram.instructions")}</p>
+          <button type="button" className="secondary" onClick={() => void check()}>{t("telegram.check")}</button>
+          {status !== "idle" && <p role="status">{t(status === "error" ? "telegram.checkFailed" : "telegram.waiting")}</p>}
+        </>}
+        {failed && <ErrorState message={t("telegram.failed")} />}
+      </>}
     </section>
   );
 }
@@ -119,7 +161,7 @@ export function AlertsPage() {
           ))}
         </ul>
       ) : null}
-      {user ? <TelegramPanel linked={user.telegram_linked} /> : null}
+      {user ? <TelegramPanel key={user.id} linked={user.telegram_linked} /> : null}
     </section>
   );
 }
