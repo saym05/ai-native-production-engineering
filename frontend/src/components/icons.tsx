@@ -5,7 +5,9 @@ import {
   CalendarClock,
   ChartColumn,
   CircleQuestionMark,
+  Copy,
   KeyRound,
+  Phone,
   Search,
   UserCheck,
   Wallet,
@@ -21,6 +23,8 @@ const ICONS = {
   moveIn: KeyRound,
   times: CalendarClock,
   slot: UserCheck,
+  phone: Phone,
+  copy: Copy,
 } as const;
 
 export type IconName = keyof typeof ICONS;

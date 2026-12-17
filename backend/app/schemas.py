@@ -1,3 +1,4 @@
+import re
 from datetime import date, datetime
 from typing import Annotated, Literal
 
@@ -138,6 +139,37 @@ class ListingPatch(BaseModel):
         if value is None:
             raise ValueError("cannot be null")
         return value
+
+
+class ContactIn(BaseModel):
+    name: str = Field(min_length=2, max_length=80)
+    phone: str = Field(max_length=32, description="International format, e.g. +7 701 ...")
+    consent: Literal[True] = Field(
+        description="The lister confirms they are allowed to publish this name and number"
+    )
+
+    @field_validator("name")
+    @classmethod
+    def _trimmed(cls, value: str) -> str:
+        value = " ".join(value.split())
+        if len(value) < 2:
+            raise ValueError("enter a name")
+        return value
+
+    @field_validator("phone")
+    @classmethod
+    def _international(cls, value: str) -> str:
+        digits = re.sub(r"[\s().-]", "", value)
+        if re.fullmatch(r"\+[1-9][0-9]{9,14}", digits) is None:
+            raise ValueError("enter the number with + and the country code")
+        return digits
+
+
+class ContactOut(BaseModel):
+    available: bool = Field(description="False when the lister has published no contact")
+    demo: bool = Field(description="True for a placeholder that cannot be called")
+    name: str | None = None
+    phone: str | None = None
 
 
 class CostBreakdown(BaseModel):

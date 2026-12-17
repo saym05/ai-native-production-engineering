@@ -5,7 +5,7 @@ from datetime import UTC, datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, HTTPException, Query, Response, status
 from sqlalchemy import ColumnElement, Float, Select, cast, func, null, select, type_coerce
 from sqlalchemy.exc import IntegrityError
 
@@ -29,6 +29,8 @@ from app.models import (
 from app.pricing import DEMAND_WINDOW, dynamic_rent
 from app.schemas import (
     AlertOut,
+    ContactIn,
+    ContactOut,
     CostBreakdown,
     DynamicRentOut,
     ListingIn,
@@ -267,6 +269,60 @@ def get_one(listing_id: int, db: DB) -> ListingOut:
     if item is None or hidden(item):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Listing not found")
     return to_out(item)
+
+
+# No assigned +7 area code is 000, so this cannot reach anybody.
+DEMO_PHONE = "+7 000 000 00 00"
+
+
+@router.get(
+    "/listings/{listing_id}/contact",
+    response_model=ContactOut,
+    responses={**NOT_FOUND, 401: {"model": Problem}},
+    operation_id="getListingContact",
+)
+def get_contact(listing_id: int, user: CurrentUser, response: Response, db: DB) -> ContactOut:
+    """Kept out of search and listing responses; fetched when a signed-in user asks for it."""
+    item = db.get(Listing, listing_id)
+    if (
+        item is None
+        or hidden(item)
+        or (item.status != ListingStatus.active and item.owner_id != user.id)
+    ):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Listing not found")
+    response.headers["Cache-Control"] = "no-store"
+    if item.is_demo:  # whatever is stored, an invented listing never shows a real number
+        return ContactOut(available=True, demo=True, phone=DEMO_PHONE)
+    if item.contact_phone is None:
+        return ContactOut(available=False, demo=False)
+    return ContactOut(available=True, demo=False, name=item.contact_name, phone=item.contact_phone)
+
+
+@router.put(
+    "/listings/{listing_id}/contact",
+    response_model=ContactOut,
+    responses={**NOT_FOUND, 403: {"model": Problem}, 409: {"model": Problem}},
+    operation_id="setListingContact",
+)
+def set_contact(listing_id: int, body: ContactIn, user: Lister, db: DB) -> ContactOut:
+    item = get_owned(db, listing_id, user)
+    if item.is_demo:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Demonstration listings have no contact")
+    item.contact_name, item.contact_phone = body.name, body.phone
+    db.commit()
+    return ContactOut(available=True, demo=False, name=body.name, phone=body.phone)
+
+
+@router.delete(
+    "/listings/{listing_id}/contact",
+    status_code=204,
+    responses={**NOT_FOUND, 403: {"model": Problem}},
+    operation_id="deleteListingContact",
+)
+def delete_contact(listing_id: int, user: Lister, db: DB) -> None:
+    item = get_owned(db, listing_id, user)
+    item.contact_name = item.contact_phone = None
+    db.commit()
 
 
 @router.get(

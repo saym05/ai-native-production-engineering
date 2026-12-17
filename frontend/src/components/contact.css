@@ -1,0 +1,57 @@
+.contact > p:last-child,
+.contact-card .actions + p {
+  margin-bottom: 0;
+}
+.contact .actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.contact .actions .icon {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+.contact-card {
+  display: grid;
+  gap: var(--space-1);
+}
+.contact-card p {
+  margin: 0;
+}
+.contact-name {
+  color: var(--muted);
+}
+.contact-phone {
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.contact-phone a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+  display: inline-block;
+  padding-block: var(--space-2);
+}
+.contact-phone-demo {
+  color: var(--muted);
+  padding-block: var(--space-2);
+}
+.contact-card .flag {
+  justify-self: start;
+}
+.contact-card .actions {
+  margin-top: var(--space-3);
+}
+.contact-form-actions {
+  margin-top: 0;
+}
+.contact-message {
+  margin: var(--space-4) 0 0;
+}
+@media (max-width: 600px) {
+  .contact .actions button {
+    width: 100%;
+    justify-content: center;
+  }
+}
