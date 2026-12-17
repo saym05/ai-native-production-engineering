@@ -262,3 +262,14 @@ class FunnelCount(Base):
     medium: Mapped[str] = mapped_column(String(20), primary_key=True)
     campaign: Mapped[str] = mapped_column(String(30), primary_key=True)
     count: Mapped[int] = mapped_column(Integer, default=1)
+
+
+class PilotMember(Base):
+    """One manually confirmed external account. No links to anonymous events."""
+
+    __tablename__ = "pilot_members"
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    verified_day: Mapped[date] = mapped_column(Date)
+    returned: Mapped[bool] = mapped_column(Boolean, default=False)

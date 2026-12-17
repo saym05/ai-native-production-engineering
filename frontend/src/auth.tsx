@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
+import { optedOut } from "./funnel";
 import { api, getToken, setToken, type Role, type User } from "./api/client";
 
 /** The API error body of a failed attempt, or null on success. */
@@ -31,6 +32,12 @@ async function fetchMe(): Promise<{ user: User } | { error: unknown }> {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(() => getToken() !== null);
+
+  useEffect(() => {
+    if (user && !optedOut()) {
+      void api.POST("/api/v1/pilot/return").catch(() => undefined);
+    }
+  }, [user]);
 
   const loadMe = useCallback(async (): Promise<Failure> => {
     const result = await fetchMe();

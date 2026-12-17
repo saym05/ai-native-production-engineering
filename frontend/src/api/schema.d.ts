@@ -543,6 +543,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Analytics
+         * @description Aggregate metrics for the configured operator only. Dates are inclusive in UTC.
+         */
+        get: operations["getAnalytics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/analytics/member": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Verify Member */
+        put: operations["verifyExternalMember"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pilot/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record Return
+         * @description Only the current account can set its own D7 flag within the UTC day.
+         */
+        post: operations["recordPilotReturn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/locations": {
         parameters: {
             query?: never;
@@ -720,6 +777,25 @@ export interface components {
              */
             created_at: string;
         };
+        /** AnalyticsOut */
+        AnalyticsOut: {
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /** Daily */
+            daily: components["schemas"]["Daily"][];
+            external: components["schemas"]["Pilot"];
+            /** Accounts Created */
+            accounts_created: number;
+            funnel: components["schemas"]["FunnelReport"];
+        };
         /** AreaOut */
         AreaOut: {
             /** Key */
@@ -814,6 +890,34 @@ export interface components {
             commission_pct: number;
             /** Move In Kzt */
             move_in_kzt: number;
+        };
+        /** Daily */
+        Daily: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /**
+             * Visits
+             * @default 0
+             */
+            visits: number;
+            /**
+             * Signups
+             * @default 0
+             */
+            signups: number;
+            /**
+             * Details
+             * @default 0
+             */
+            details: number;
+            /**
+             * Bookings
+             * @default 0
+             */
+            bookings: number;
         };
         /**
          * DepositAction
@@ -925,6 +1029,23 @@ export interface components {
              * @description First-visit day, only for return_d7
              */
             cohort?: string | null;
+        };
+        /** FunnelReport */
+        FunnelReport: {
+            /** Steps */
+            steps: {
+                [key: string]: {
+                    [key: string]: number;
+                };
+            };
+            /** First Visits In Mature Cohorts */
+            first_visits_in_mature_cohorts: number;
+            /** Returned D7 */
+            returned_d7: number;
+            /** Renters D7 */
+            renters_d7: number;
+            /** Renters D7 With Alert */
+            renters_d7_with_alert: number;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -1111,6 +1232,17 @@ export interface components {
              * @enum {string}
              */
             lang: "ru" | "kk" | "en";
+        };
+        /** Pilot */
+        Pilot: {
+            /** Member Ids */
+            member_ids: number[];
+            /** Activated */
+            activated: number;
+            /** Eligible */
+            eligible: number;
+            /** Returned */
+            returned: number;
         };
         /** PlaceNearby */
         PlaceNearby: {
@@ -1304,6 +1436,13 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** Verification */
+        Verification: {
+            /** Account Id */
+            account_id: number;
+            /** Confirmed */
+            confirmed: boolean;
         };
     };
     responses: never;
@@ -2820,6 +2959,142 @@ export interface operations {
             };
             /** @description Too Many Requests */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getAnalytics: {
+        parameters: {
+            query?: {
+                days?: "7" | "30" | "90";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verifyExternalMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Verification"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Verification"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    recordPilotReturn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

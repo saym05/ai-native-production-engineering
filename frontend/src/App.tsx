@@ -8,6 +8,7 @@ import { Brand } from "./components/Brand";
 import { LanguageSwitcher } from "./components/LanguageSwitcher";
 import { usePageTitle } from "./components/states";
 import { useI18n } from "./i18n/i18n";
+import { AnalyticsPage } from "./pages/AnalyticsPage";
 import { AlertsPage } from "./pages/AlertsPage";
 import { LoginPage, RegisterPage } from "./pages/AuthPages";
 import { BookingPage } from "./pages/BookingPage";
@@ -76,7 +77,7 @@ function Header() {
           {user ? (
             <span className="account">
               <span className="user-name">
-                {user.display_name} ({t(user.role === "lister" ? "role.lister" : "role.renter")})
+                #{user.id} {user.display_name} ({t(user.role === "lister" ? "role.lister" : "role.renter")})
               </span>
               <button type="button" className="link-button" onClick={logout}>
                 {t("nav.logout")}
@@ -143,6 +144,7 @@ export function App() {
         >
         <div className="page">
         <Routes>
+          <Route path="/admin/analytics" element={<RequireRole><AnalyticsPage /></RequireRole>} />
           <Route path="/" element={<SearchPage />} />
           <Route path="/listings/:id" element={<ListingPage />} />
           <Route path="/login" element={<LoginPage />} />

@@ -1,0 +1,23 @@
+.analytics { max-width: 64rem; margin: 2rem auto; color: #17352d; }
+.analytics header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem }
+.analytics button { background:white; color:inherit; border:1px solid #abc1b9; padding:.65rem .85rem; cursor:pointer }
+.analytics button[aria-pressed=true] { background:#145743; color:white }
+.analytics dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:.8rem }
+.analytics dl div,.analytics article { padding:1.2rem; background:white; border:1px solid #d6e4dd; border-radius:1rem; margin-block:.6rem }
+.analytics dd { margin:.4rem 0 0; font-size:1.7rem; font-weight:700 }
+.analytics h2 { font-size:1.25rem; margin:0 0 .7rem }
+.analytics p { font-size:.94rem; line-height:1.55 }
+.analytics .metric { display:grid; grid-template-columns:minmax(7rem,32%) 1fr auto; gap:.7rem; align-items:center; margin-block:.7rem }
+.analytics meter { width:100%; min-width:0; height:1.3rem }
+.analytics .scroll { overflow-x:auto }
+.analytics table { width:100%; text-align:right; border-collapse:collapse }
+.analytics th,.analytics td { padding:.65rem; border-bottom:1px solid #d6e4dd }
+.analytics th:first-child { text-align:left }
+.analytics progress { width:100%; accent-color:#145743 }
+.analytics .bars { height:10rem; display:flex; gap:2px; align-items:end; margin:1rem 0; border-bottom:1px solid #abc1b9; background:repeating-linear-gradient(#e8f3ef 0 1px,transparent 1px 25%) }
+.analytics .bars div { flex:1; background:#19765b; border-radius:4px 4px 0 0 }
+.analytics .bars div:hover { background:#114130 }
+.analytics summary { cursor:pointer; margin-top:1rem; font-weight:600 }
+.analytics form { display:grid; gap:.85rem }
+.analytics input[type=checkbox] { width:auto }
+.analytics details { overflow-wrap:anywhere }

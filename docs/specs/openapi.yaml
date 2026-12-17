@@ -1344,6 +1344,115 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/admin/analytics:
+    get:
+      tags:
+      - analytics
+      summary: Analytics
+      description: Aggregate metrics for the configured operator only. Dates are inclusive in UTC.
+      operationId: getAnalytics
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: days
+        in: query
+        required: false
+        schema:
+          enum:
+          - '7'
+          - '30'
+          - '90'
+          type: string
+          default: '30'
+          title: Days
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalyticsOut'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Forbidden
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/admin/analytics/member:
+    put:
+      tags:
+      - analytics
+      summary: Verify Member
+      operationId: verifyExternalMember
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Verification'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Verification'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
+  /api/v1/pilot/return:
+    post:
+      tags:
+      - analytics
+      summary: Record Return
+      description: Only the current account can set its own D7 flag within the UTC day.
+      operationId: recordPilotReturn
+      responses:
+        '204':
+          description: Successful Response
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security:
+      - HTTPBearer: []
   /api/v1/locations:
     get:
       tags:
@@ -1598,6 +1707,37 @@ components:
       - listing_id
       - created_at
       title: AlertOut
+    AnalyticsOut:
+      properties:
+        start:
+          type: string
+          format: date
+          title: Start
+        end:
+          type: string
+          format: date
+          title: End
+        daily:
+          items:
+            $ref: '#/components/schemas/Daily'
+          type: array
+          title: Daily
+        external:
+          $ref: '#/components/schemas/Pilot'
+        accounts_created:
+          type: integer
+          title: Accounts Created
+        funnel:
+          $ref: '#/components/schemas/FunnelReport'
+      type: object
+      required:
+      - start
+      - end
+      - daily
+      - external
+      - accounts_created
+      - funnel
+      title: AnalyticsOut
     AreaOut:
       properties:
         key:
@@ -1759,6 +1899,32 @@ components:
       - commission_pct
       - move_in_kzt
       title: CostBreakdown
+    Daily:
+      properties:
+        day:
+          type: string
+          format: date
+          title: Day
+        visits:
+          type: integer
+          title: Visits
+          default: 0
+        signups:
+          type: integer
+          title: Signups
+          default: 0
+        details:
+          type: integer
+          title: Details
+          default: 0
+        bookings:
+          type: integer
+          title: Bookings
+          default: 0
+      type: object
+      required:
+      - day
+      title: Daily
     DepositAction:
       type: string
       enum:
@@ -1949,6 +2115,35 @@ components:
       - event
       title: FunnelEventIn
       description: Closed lists only, so free text (and with it personal data) cannot be stored.
+    FunnelReport:
+      properties:
+        steps:
+          additionalProperties:
+            additionalProperties:
+              type: integer
+            type: object
+          type: object
+          title: Steps
+        first_visits_in_mature_cohorts:
+          type: integer
+          title: First Visits In Mature Cohorts
+        returned_d7:
+          type: integer
+          title: Returned D7
+        renters_d7:
+          type: integer
+          title: Renters D7
+        renters_d7_with_alert:
+          type: integer
+          title: Renters D7 With Alert
+      type: object
+      required:
+      - steps
+      - first_visits_in_mature_cohorts
+      - returned_d7
+      - renters_d7
+      - renters_d7_with_alert
+      title: FunnelReport
     HTTPValidationError:
       properties:
         detail:
@@ -2311,6 +2506,29 @@ components:
       required:
       - email
       title: PasswordResetRequestIn
+    Pilot:
+      properties:
+        member_ids:
+          items:
+            type: integer
+          type: array
+          title: Member Ids
+        activated:
+          type: integer
+          title: Activated
+        eligible:
+          type: integer
+          title: Eligible
+        returned:
+          type: integer
+          title: Returned
+      type: object
+      required:
+      - member_ids
+      - activated
+      - eligible
+      - returned
+      title: Pilot
     PlaceNearby:
       properties:
         name:
@@ -2641,6 +2859,19 @@ components:
       - msg
       - type
       title: ValidationError
+    Verification:
+      properties:
+        account_id:
+          type: integer
+          title: Account Id
+        confirmed:
+          type: boolean
+          title: Confirmed
+      type: object
+      required:
+      - account_id
+      - confirmed
+      title: Verification
   securitySchemes:
     HTTPBearer:
       type: http

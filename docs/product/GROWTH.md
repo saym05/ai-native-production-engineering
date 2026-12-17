@@ -76,3 +76,41 @@ It prints the steps per source and two retention figures:
 
 - day-7 return: `return_d7` / `first_visit`, counting only first-visit days at least 14 days old;
 - the PRD's definition: renters with an account older than 7 days who have a price alert.
+
+## Private analytics dashboard (issue #46)
+
+Set TURAQ_ANALYTICS_USER_ID on the API to the numeric ID of an existing, verified
+operator account. Leave it unset to deny everyone. Restart the API after changing
+the setting. Recheck the account ID after any database restore or replacement.
+Sign in normally and open /admin/analytics. Remove the setting and restart to revoke.
+There is no change to landlord, renter or deposit permissions.
+
+The period ends today UTC. Created accounts count surviving user records created
+during the period, including test accounts. Event counts are per tab session.
+The signup/visit ratio is approximate. Anonymous counters cannot establish a
+person's identity or course membership. Verify external participants separately.
+The return metric includes only first visits at least 14 days old and counts
+returns on days 7 through 13 in the same browser.
+
+### Pilot verification and export
+
+Apply Alembic through 0010 before enabling the updated API. Back up the database
+before rollout. This forward migration adds an empty pilot_members table. No
+existing registrations or anonymous counters are converted to verified members.
+Check the API and GUI with an operator and a non-operator after deployment.
+
+The participant supplies their own numeric ID from the signed-in header.
+Confirm consent for account-level D7 measurement, course exclusion and one
+account per person independently. Enter only verified external accounts in the
+dashboard. Repeat the ID to remove the record and D7 flag upon withdrawal.
+The roster is cumulative and private. Account IDs are never included in CSV.
+A record of a booking or an existing price alert counts as pilot activation.
+The operator, test users and course members must not be enrolled. Anonymous
+session metrics cover all traffic and cannot be filtered retrospectively.
+
+An authenticated app open on registration date + 7 UTC sets one boolean for
+participants verified before that day. DNT/GPC suppress the client request.
+Only completed D7 days count. Missed authentication, opt-out or network failure
+can undercount returns. The separate anonymous browser metric uses days 7–13.
+CSV rows distinguish cumulative pilot counts, period registrations and daily
+tab counters. The aggregate ratios are not individual paths through the funnel.
