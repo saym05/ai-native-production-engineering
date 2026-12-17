@@ -151,7 +151,7 @@ em{color:#4a505c;font-size:8.5pt;font-style:normal}</style><h1>Turaq: developmen
 <h2>Skills</h2>
 <p>12 open-source skills with a source URL and recorded use, plus 3 custom ones: <code>turaq-cost-invariants</code>, <code>openapi-drift-auditor</code>, <code>otel-incident-triage</code>. List and evidence: <code>docs/agents/SKILLS_INVENTORY.md</code>.</p>
 <h2>Load testing</h2>
-<p>Little's Law turns target users into virtual users (10% of users in the peak hour, 300 s session). Personas 60/25/10/5. One run per tier on one laptop that also ran the cluster.</p>
+<p>Little's Law turns target users into virtual users (10% of users in the peak hour, 300 s session). Personas 60/25/10/5. Run on 17 December on current code, one run per tier on one laptop that also ran the cluster.</p>
 <table>
 <thead>
 <tr>
@@ -179,39 +179,39 @@ em{color:#4a505c;font-size:8.5pt;font-style:normal}</style><h1>Turaq: developmen
 <tr>
 <td>Requests per second</td>
 <td>6.1</td>
-<td>28.9</td>
-<td>58.0</td>
-<td>107.9</td>
-<td>96.4</td>
-<td>89.4</td>
-<td>84.4</td>
+<td>29.4</td>
+<td>57.8</td>
+<td>92.8</td>
+<td>76.4</td>
+<td>58.2</td>
+<td>78.5</td>
 </tr>
 <tr>
 <td>p95, ms</td>
-<td>55</td>
-<td>58</td>
-<td>65</td>
-<td>1,555</td>
-<td>5,119</td>
-<td>8,061</td>
+<td>60</td>
+<td>77</td>
+<td>92</td>
+<td>2,496</td>
+<td>6,924</td>
+<td>11,725</td>
 <td>11,103</td>
 </tr>
 <tr>
 <td>Errors, %</td>
 <td>0.00</td>
-<td>0.07</td>
+<td>0.00</td>
 <td>0.02</td>
-<td>0.04</td>
+<td>0.05</td>
 <td>0.02</td>
-<td>0.03</td>
-<td>0.74</td>
+<td>2.47</td>
+<td>2.22</td>
 </tr>
 <tr>
 <td>Verdict (p95 up to 2 s)</td>
 <td>pass</td>
 <td>pass</td>
 <td>pass</td>
-<td>pass once in 3</td>
+<td>fail</td>
 <td>fail</td>
 <td>fail</td>
 <td>fail</td>
@@ -221,7 +221,7 @@ em{color:#4a505c;font-size:8.5pt;font-style:normal}</style><h1>Turaq: developmen
 <table>
 <thead>
 <tr>
-<th>Bottleneck found by the tests</th>
+<th>Bottleneck found by the 12 December tests</th>
 <th>Fix</th>
 <th>Errors before and after</th>
 </tr>
@@ -254,6 +254,6 @@ em{color:#4a505c;font-size:8.5pt;font-style:normal}</style><h1>Turaq: developmen
 </tr>
 </tbody>
 </table>
-<p>Browser users ran at the 5K tier only (2 Chromium users): LCP p95 896 ms, INP p95 56 ms, CLS 0.085, 56 of 56 checks.</p>
+<p>The same tiers with 2 Chromium users on the same laptop: 1K and 5K pass (at 5K LCP avg 1.04 s, INP avg 76 ms, 22 of 22 checks, 11 page journeys), 10K and above fail.</p>
 <h2>Security</h2>
 <p>One AI-run audit (issue #66): 9 findings fixed at once (3 High, 6 Medium), then 9 more the same day. Its open High finding, the unsandboxed orchestrator, is closed for model calls and QA since 2026-12-13 with a Medium residual risk. A few Medium and Low items are partly fixed or accepted. No subagent probes every pull request.</p>

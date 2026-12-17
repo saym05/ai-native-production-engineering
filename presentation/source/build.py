@@ -184,7 +184,7 @@ def body_load(s):
     <table class="tiers" data-anim="lead"><thead><tr><th scope="col">Target users</th>{head}</tr></thead><tbody>{rows}</tbody></table>
     <div class="load-low" data-anim="support">
       <div><h2 class="sub">{e(s['fixes_title'])}</h2><div class="fixes">{bars(s['fixes'])}</div></div>
-      <figure class="shot"><img src="{s['shot']}" alt="Grafana p95 latency panel: near zero for the first three tiers, about 2 s at 25K, then 6 to 10 s">
+      <figure class="shot"><img src="{s['shot']}" alt="p95 latency by tier on 17 December, log scale: under 100 ms up to 10K, 2.5 s at 25K, 7 to 12 s from 50K">
         <figcaption>{e(s['shot_caption'])} {chip('measured')}</figcaption></figure>
     </div>
     <p class="caption">{e(s['footnote'])}</p>"""

@@ -19,7 +19,7 @@ The app is public at https://turaq.com.kz (checked on 17 December: Let's Encrypt
 
 ## Dashboards under load
 
-A later run on the final code with browser users at every tier is contaminated by the load generator (host CPU 97% at 1K); a 25K check without browsers gave p95 2.3 s and 1.6% errors. Both are in `docs/load-testing/REPORT.md`.
+The latest run, 17 December on current code: 1K to 10K pass with p95 under 100 ms, 25K misses at p95 2.5 s, 50K to 100K fail at 7 to 12 s. With 2 browser users on the same laptop only 1K and 5K pass. Details are in `docs/load-testing/REPORT.md`. The dashboard below is from the earlier 12 December runs.
 
 ![Grafana panels over the seven final load runs: request rate, p95 latency, 5xx share, database pool](assets/screens/grafana-final-run.png)
 *Grafana Explore with the dashboard queries, namespace turaq-dev, 2026-12-12 14:52 to 15:12 UTC. Rate, errors, duration and database pool. A USE dashboard for the node does not exist.*

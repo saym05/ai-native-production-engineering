@@ -12,7 +12,7 @@
 | 6 | Architecture and AI process | Orchestrator graph and what has not run | 35 |
 | 7 | Feature demo | One feature: compare flats by monthly total | 60 |
 | 8 | Infrastructure and load | Local cluster, what is not built, drill results | 40 |
-| 9 | Infrastructure and load | Seven load tiers, fixes, Grafana p95 | 60 |
+| 9 | Infrastructure and load | Seven load tiers, fixes, p95 chart | 60 |
 
 The infographics (`product-info`, `dev-info`, `infra-info`) are not presented; they are for grading and reference.
 

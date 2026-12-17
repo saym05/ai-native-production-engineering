@@ -68,17 +68,17 @@ Four providers: OpenStreetMap, Telegram, Google, OpenAI. Tests use fixtures and 
 
 ## Load testing
 
-Little's Law turns target users into virtual users (10% of users in the peak hour, 300 s session). Personas 60/25/10/5. One run per tier on one laptop that also ran the cluster.
+Little's Law turns target users into virtual users (10% of users in the peak hour, 300 s session). Personas 60/25/10/5. Run on 17 December on current code, one run per tier on one laptop that also ran the cluster.
 
 | Target users | 1K | 5K | 10K | 25K | 50K | 75K | 100K |
 |---|---|---|---|---|---|---|---|
 | Virtual users | 8 | 42 | 83 | 208 | 417 | 625 | 833 |
-| Requests per second | 6.1 | 28.9 | 58.0 | 107.9 | 96.4 | 89.4 | 84.4 |
-| p95, ms | 55 | 58 | 65 | 1,555 | 5,119 | 8,061 | 11,103 |
-| Errors, % | 0.00 | 0.07 | 0.02 | 0.04 | 0.02 | 0.03 | 0.74 |
-| Verdict (p95 up to 2 s) | pass | pass | pass | pass once in 3 | fail | fail | fail |
+| Requests per second | 6.1 | 29.4 | 57.8 | 92.8 | 76.4 | 58.2 | 78.5 |
+| p95, ms | 60 | 77 | 92 | 2,496 | 6,924 | 11,725 | 11,103 |
+| Errors, % | 0.00 | 0.00 | 0.02 | 0.05 | 0.02 | 2.47 | 2.22 |
+| Verdict (p95 up to 2 s) | pass | pass | pass | fail | fail | fail | fail |
 
-| Bottleneck found by the tests | Fix | Errors before and after |
+| Bottleneck found by the 12 December tests | Fix | Errors before and after |
 |---|---|---|
 | Password hashing used 64 MiB per request | Smaller Argon2 parameters, 2 hashes at a time | 5K: 79.54% to 0.00% |
 | Geo search loaded all rows | Filter and sort in SQL | 10K: 13.71% to 5.45% |
@@ -86,7 +86,7 @@ Little's Law turns target users into virtual users (10% of users in the peak hou
 | Database connections exhausted | PgBouncer in transaction mode | 25K: 36.14% to 0.05% |
 | Too many requests in flight | Admission limit per process | 50K: 77.38% to 0.31% |
 
-Browser users ran at the 5K tier only (2 Chromium users): LCP p95 896 ms, INP p95 56 ms, CLS 0.085, 56 of 56 checks.
+The same tiers with 2 Chromium users on the same laptop: 1K and 5K pass (at 5K LCP avg 1.04 s, INP avg 76 ms, 22 of 22 checks, 11 page journeys), 10K and above fail.
 
 ## Security
 

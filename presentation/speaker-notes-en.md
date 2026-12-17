@@ -50,8 +50,8 @@ Demo, no login. I choose Almaty, set the monthly total to at most 320 000 tenge 
 
 On 17 December the site is public at turaq.com.kz, with a Let's Encrypt certificate. Everything else on this slide was measured on one laptop: the API scales from two to six pods in prod, and PgBouncer sits before one PostgreSQL pod. We killed a pod, restored a backup and rolled back a broken release. The alert names the cause, the endpoint and the deployed commit, but goes to a mock phone. We have no SSL Labs grade yet, and no drill or load test has run against the public server.
 
-## Slide 9. Load test: passes to 10K, unstable at 25K, fails from 50K
+## Slide 9. Load test: passes to 10K, fails from 25K
 
-5:25 to 6:25 (60 s), Platform, SRE & Load. 119 words.
+5:25 to 6:25 (60 s), Platform, SRE & Load. 120 words.
 
-Seven tiers from one thousand to one hundred thousand users. Little's Law turns 100K users into 833 virtual users. In the final run every tier stayed under 1% errors. Latency fails: p95 is about 1.6 seconds at 25K, 5 at 50K and 11 at 100K. The 25K pass happened once in three runs. The tests found five defects, among them memory exhaustion and database connection exhaustion. At the top tiers the API pods sit at their CPU limit, which we have not yet tested as the cause. The newest code was checked once at 25K and missed, at 2.3 seconds. What we can stand behind is ten thousand users on one laptop. Nothing has been tested in a cloud.
+Seven tiers from one thousand to one hundred thousand users, rerun on 17 December on the current code. Little's Law turns 100K users into 833 virtual users. Up to 10K, p95 stays under 100 milliseconds. 25K misses the two-second limit at 2.5 seconds, and from 50K p95 is 7 to 12 seconds, with errors at or below 2.5%. From 25K the API pods sit at their CPU limit, with the autoscaler already at its maximum. With two real browsers on the same laptop, only 1K and 5K pass. Earlier runs found five defects, among them memory and database connection exhaustion. What we can stand behind is ten thousand users on one laptop. Nothing has been load tested in a cloud.
