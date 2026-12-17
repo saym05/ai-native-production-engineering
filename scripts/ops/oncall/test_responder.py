@@ -116,7 +116,7 @@ class WebhookTest(unittest.TestCase):
     def test_unreachable_source_still_pages(self) -> None:
         fake = Fake(fail="loki")
         [packet] = responder.handle_webhook({"alerts": [ALERT]}, CONFIG, fake)
-        self.assertIn("unavailable (OSError: boom)", packet)
+        self.assertIn("unavailable (OSError)", packet)
         self.assertIn("phone message sent: True", packet)
 
 
