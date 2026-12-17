@@ -6,7 +6,7 @@ th,td{border-bottom:1px solid #e0e3e8;padding:3pt 5pt;text-align:left;vertical-a
 th{border-bottom:1.5px solid #15171c;font-weight:600}code{font-size:8.5pt}img{display:block;max-width:100%;margin:4pt 0 2pt;border:1px solid #d6dae1;break-inside:avoid}
 h2,h3{break-after:avoid}h3{font-size:10.5pt;margin:8pt 0 2pt}ul{margin:3pt 0;padding-left:14pt}
 em{color:#4a505c;font-size:8.5pt;font-style:normal}</style><h1>Turaq: development summary</h1>
-<p>Part 2 of the rubric, 40%. State on 2026-12-13. Not part of the 7 minute talk.</p>
+<p>Part 2 of the rubric, 40%. State on 2026-12-17. Not part of the 7 minute talk.</p>
 <h2>Application architecture</h2>
 <p><img alt="Application architecture" src="../assets/diagrams/app.png" /></p>
 <p>React 19 web app in Russian, Kazakh and English; FastAPI; PostgreSQL 17 behind PgBouncer. No cache or message broker. Price alerts go into an outbox table that a separate worker process delivers. One optional AI feature: a rental advisor on a listing, off until an OpenAI key is set.</p>
@@ -38,7 +38,7 @@ em{color:#4a505c;font-size:8.5pt;font-style:normal}</style><h1>Turaq: developmen
 </tbody>
 </table>
 <h2>How the repository was actually built</h2>
-<p>Interactive Claude Code sessions, each following labelled Issue, branch, proof, pull request. The orchestrator did not build it. 70 Issues, all labelled; 67 merged pull requests, each naming an Issue. Every commit on main comes from one GitHub account.</p>
+<p>Interactive Claude Code sessions, each following labelled Issue, branch, proof, pull request. The orchestrator did not build it. 88 Issues, all labelled; more than 80 merged pull requests, each naming an Issue. Three GitHub accounts have commits on main; most come from one.</p>
 <table>
 <thead>
 <tr>
@@ -48,20 +48,20 @@ em{color:#4a505c;font-size:8.5pt;font-style:normal}</style><h1>Turaq: developmen
 </thead>
 <tbody>
 <tr>
-<td>Backend</td>
-<td>155</td>
+<td>Backend (includes 12 golden cases for the AI advisor, run with a stubbed model)</td>
+<td>257</td>
 </tr>
 <tr>
 <td>Orchestrator</td>
-<td>72</td>
+<td>88</td>
 </tr>
 <tr>
 <td>Web unit</td>
-<td>53</td>
+<td>55</td>
 </tr>
 <tr>
 <td>Browser end to end</td>
-<td>12</td>
+<td>14</td>
 </tr>
 <tr>
 <td>On-call helper</td>
@@ -143,7 +143,7 @@ em{color:#4a505c;font-size:8.5pt;font-style:normal}</style><h1>Turaq: developmen
 <tr>
 <td>OpenAI Responses API</td>
 <td>Rental advisor</td>
-<td>Same client, 20 s timeout, 2 attempts; login, hourly quota; off without a key</td>
+<td>Same client, 20 s timeout, 2 attempts; login, hourly quota, daily USD ceiling; off without a key</td>
 </tr>
 </tbody>
 </table>

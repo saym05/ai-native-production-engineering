@@ -1,8 +1,8 @@
 # Turaq: infrastructure summary
 
-Part 3 of the rubric, 30%. State on 2026-12-13. Not part of the 7 minute talk.
+Part 3 of the rubric, 30%. State on 2026-12-17. Not part of the 7 minute talk.
 
-Everything runs on one Windows laptop in a kind cluster. There is no domain, public certificate or cloud account, and nothing has been bought.
+The app is public at https://turaq.com.kz (checked on 17 December: Let's Encrypt certificate, HTTP redirects to HTTPS). Every measurement and drill below was made on one Windows laptop in a kind cluster, not on the public server.
 
 ![Infrastructure diagram: built parts and parts that do not exist](assets/diagrams/infra.png)
 
@@ -40,8 +40,8 @@ Postmortem: `docs/infra/postmortem-01.md`. Runbooks: `docs/infra/RUNBOOKS.md`.
 
 | Requirement | State | What it needs |
 |---|---|---|
-| `.kz` domain and DNS hosts | Not done | Purchase through a registrar |
-| Public TLS, SSL Labs A or A+ | Not done | The domain |
+| `api`, `dev` and `obs` hosts | Only `turaq.com.kz` itself has been checked | DNS records and verification |
+| SSL Labs A or A+ with proof image | Certificate is live, no grade taken | Run the scan and save the result |
 | EKS and ECR or an approved equivalent | Terraform written, validated, never planned or applied | Cloud account and budget |
 | Managed database, Redis | Not done; an outbox worker delivers alerts without a broker | Budget |
 | Secrets manager, GitHub OIDC | Role written in Terraform only | Cloud account |
@@ -50,4 +50,4 @@ Postmortem: `docs/infra/postmortem-01.md`. Runbooks: `docs/infra/RUNBOOKS.md`.
 
 ## Cost
 
-Spent: 0. A `.kz` name must point at servers in Kazakhstan, so the public plan is Yandex Cloud Kazakhstan: about 125,600 ₸ (268 USD) a month from published prices. The AWS Terraform (about 223 USD a month in eu-central-1) could not serve a `.kz` domain and has not been ported. Activation checklist: `docs/infra/finops.md`.
+The bill for the current server and domain is not recorded in the repository. A `.kz` name must point at servers in Kazakhstan, so the public plan is Yandex Cloud Kazakhstan: about 125,600 ₸ (268 USD) a month from published prices. The AWS Terraform (about 223 USD a month in eu-central-1) could not serve a `.kz` domain and has not been ported. Activation checklist: `docs/infra/finops.md`.

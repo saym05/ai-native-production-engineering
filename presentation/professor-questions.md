@@ -7,9 +7,9 @@ Q&A is 3 minutes and checks each person's own contribution. These answers descri
 1. **What is the product in one sentence?** Long-term rentals in Kazakhstan, seven cities, where the full monthly cost in tenge is visible before you contact anyone.
 2. **Which track?** Track B, row 12, Airbnb, narrowed to long-term rentals.
 3. **Where did the idea come from?** The monthly-cost idea came from an earlier rental-comparison assignment. No code from it was reused (ADR-0001).
-4. **How many customer interviews did you do?** None of the required 15. We have the script, the log template and kill criteria.
+4. **How many customer interviews did you do?** Fifteen: ten student renters and five landlords. Eleven fit our original screener for Almaty and Astana; the team confirmed all fifteen against the seven-city screener on 17 December. There are notes in `docs/product/cusdev-log.md` and no recordings in the repository.
 5. **So how do you know the problem exists?** We do not. It is a hypothesis. The nearest fact is that OLX search showed no commission, utilities or deposit filter when we looked.
-6. **Any users, revenue or letters of intent?** No users, no revenue, no letters of intent.
+6. **Any users, revenue or letters of intent?** The site is public since 17 December, but we have no verified external users yet, no revenue and no letters of intent.
 7. **Which demand proofs do you have?** Only the written anti-wrapper argument. It is not a demand measurement. No fake door was launched, no concierge pilot ran, and no 100 complaints were collected.
 8. **Why not collect complaints automatically?** The attempt was stopped by robots rules and a permission refusal, and we did not work around them.
 9. **What are your kill criteria?** Five hypotheses with thresholds in `docs/product/kill-criteria.md`, set before any interview. For example, if 2 of 10 renters or fewer were surprised by the total cost, the wedge is dead.
@@ -25,7 +25,7 @@ Q&A is 3 minutes and checks each person's own contribution. These answers descri
 
 17. **Did your orchestrator build this repository?** No. Interactive Claude Code sessions did, following Issue, branch, checks, pull request.
 18. **Has the orchestrator completed a real run?** No. The one real run stopped at intake because the headless login had expired: 0 USD, no branch, no pull request.
-19. **Then how do you know it works?** 72 orchestrator tests cover the edges, the sandbox limits, deploy and rollback with fakes. The sandbox and the DEV rollout were also run for real by hand. None of that shows the quality of what a real model would produce.
+19. **Then how do you know it works?** 88 orchestrator tests cover the edges, the sandbox limits, deploy and rollback with fakes. The sandbox and the DEV rollout were also run for real by hand. None of that shows the quality of what a real model would produce.
 20. **What stops a runaway loop?** 3 USD per run, a turn and cost cap per node, at most 2 QA retries, then escalation to a human.
 21. **Who decides the next step?** Code in `orchestrator/graph.py`. A model fills a node; it does not choose the edge.
 22. **Is the agent sandboxed?** Model calls and tests run in a container with no capabilities, a read-only filesystem, only the worktree mounted and no network except the Anthropic API. Escape attempts were blocked. It shares the host kernel, and the model can read its own API credential.
@@ -54,9 +54,9 @@ Q&A is 3 minutes and checks each person's own contribution. These answers descri
 
 ## Infrastructure and load (Platform, SRE & Load)
 
-42. **Where is it deployed?** Only on a local kind cluster. No domain, public certificate or cloud account.
-43. **Why not the cloud?** Nothing was bought. Terraform for the AWS target is validated but was never planned or applied.
-44. **Is your TLS rated A+?** No rating exists. The certificate is self-signed.
+42. **Where is it deployed?** At https://turaq.com.kz since 17 December, with a Let's Encrypt certificate. Our drills and load tests ran on a local kind cluster, not on that server.
+43. **Why not the cloud?** A .kz name needs hosting in Kazakhstan, so the AWS target does not fit. Its Terraform is validated but was never planned or applied.
+44. **Is your TLS rated A+?** No rating has been taken. The public certificate is from Let's Encrypt; the local cluster uses a self-signed one.
 45. **What happens if an API pod dies?** In the drill, 70 of 70 requests were answered and a new pod was ready after 15.4 s.
 46. **And the database?** One pod. Losing it failed 29 of 51 requests at first and 2 of 51 after a fix. It is not highly available.
 47. **Are backups safe?** A daily dump and a tested restore, 20.2 s for 8 tables, but the backup sits on the same node.
@@ -69,12 +69,12 @@ Q&A is 3 minutes and checks each person's own contribution. These answers descri
 54. **What did the tests find?** Password-hash memory, a geo query loading all rows, allocator memory, database connection exhaustion and too many requests in flight.
 55. **Are your numbers repeatable?** Only partly: one run per tier on one laptop. 25K varied between runs, and the final code has one clean check, at 25K only.
 56. **Did you measure the browser under load?** Cleanly at 5K only: LCP p95 896 ms, INP p95 56 ms. We later ran browsers at every tier, but the script had no think time, host CPU hit 97% at 1K, and we marked that run as contaminated.
-57. **What would you do first with a budget?** Buy the domain, apply Terraform, get public TLS and rerun the load tiers from a separate machine.
+57. **What would you do first with a budget?** Rerun the load tiers against the public server from a separate machine, and add off-site backups.
 
 ## Deadline and submission
 
-58. **Is the repository public?** Not yet. It has to be public before submission.
-59. **What is the weakest part of the project?** Validation. No interviews and no users, so we built something whose demand we have not shown.
+58. **Is the repository public?** Yes.
+59. **What is the weakest part of the project?** Validation. We have interviews but no verified external users, so we have not shown that people use it.
 60. **What did the sandbox escrow prove?** Only the state machine: allowed transitions, idempotency keys, row locks and an append-only log. No money moves and no payment provider is connected, and every response says so.
 61. **How is the price advice calculated?** Median and quartiles of active listings with the same city and room count, the district first, nothing below 5 comparables. Then: +5% if viewing requests are over 1.5 times the comparable average, -5% if none, -3% or -6% after 30 or 60 days, capped at 10%. No model.
 62. **Why are reviews hidden at first?** So one side cannot answer the other's rating. They show when both are in, or after 14 days.

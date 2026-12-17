@@ -6,8 +6,8 @@ th,td{border-bottom:1px solid #e0e3e8;padding:3pt 5pt;text-align:left;vertical-a
 th{border-bottom:1.5px solid #15171c;font-weight:600}code{font-size:8.5pt}img{display:block;max-width:100%;margin:4pt 0 2pt;border:1px solid #d6dae1;break-inside:avoid}
 h2,h3{break-after:avoid}h3{font-size:10.5pt;margin:8pt 0 2pt}ul{margin:3pt 0;padding-left:14pt}
 em{color:#4a505c;font-size:8.5pt;font-style:normal}</style><h1>Turaq: infrastructure summary</h1>
-<p>Part 3 of the rubric, 30%. State on 2026-12-13. Not part of the 7 minute talk.</p>
-<p>Everything runs on one Windows laptop in a kind cluster. There is no domain, public certificate or cloud account, and nothing has been bought.</p>
+<p>Part 3 of the rubric, 30%. State on 2026-12-17. Not part of the 7 minute talk.</p>
+<p>The app is public at https://turaq.com.kz (checked on 17 December: Let's Encrypt certificate, HTTP redirects to HTTPS). Every measurement and drill below was made on one Windows laptop in a kind cluster, not on the public server.</p>
 <p><img alt="Infrastructure diagram: built parts and parts that do not exist" src="../assets/diagrams/infra.png" /></p>
 <h2>Running locally</h2>
 <table>
@@ -98,14 +98,14 @@ em{color:#4a505c;font-size:8.5pt;font-style:normal}</style><h1>Turaq: infrastruc
 </thead>
 <tbody>
 <tr>
-<td><code>.kz</code> domain and DNS hosts</td>
-<td>Not done</td>
-<td>Purchase through a registrar</td>
+<td><code>api</code>, <code>dev</code> and <code>obs</code> hosts</td>
+<td>Only <code>turaq.com.kz</code> itself has been checked</td>
+<td>DNS records and verification</td>
 </tr>
 <tr>
-<td>Public TLS, SSL Labs A or A+</td>
-<td>Not done</td>
-<td>The domain</td>
+<td>SSL Labs A or A+ with proof image</td>
+<td>Certificate is live, no grade taken</td>
+<td>Run the scan and save the result</td>
 </tr>
 <tr>
 <td>EKS and ECR or an approved equivalent</td>
@@ -135,4 +135,4 @@ em{color:#4a505c;font-size:8.5pt;font-style:normal}</style><h1>Turaq: infrastruc
 </tbody>
 </table>
 <h2>Cost</h2>
-<p>Spent: 0. A <code>.kz</code> name must point at servers in Kazakhstan, so the public plan is Yandex Cloud Kazakhstan: about 125,600 ₸ (268 USD) a month from published prices. The AWS Terraform (about 223 USD a month in eu-central-1) could not serve a <code>.kz</code> domain and has not been ported. Activation checklist: <code>docs/infra/finops.md</code>.</p>
+<p>The bill for the current server and domain is not recorded in the repository. A <code>.kz</code> name must point at servers in Kazakhstan, so the public plan is Yandex Cloud Kazakhstan: about 125,600 ₸ (268 USD) a month from published prices. The AWS Terraform (about 223 USD a month in eu-central-1) could not serve a <code>.kz</code> domain and has not been ported. Activation checklist: <code>docs/infra/finops.md</code>.</p>
