@@ -33,6 +33,7 @@ Each criterion is checked by the test named next to it (`backend/tests/`).
 | F6.6 | `POST /api/v1/listings` rejects `area_m2` of 2001 (422) | test_api::test_create_listing_rejects_area_above_maximum |
 | F6.7 | `POST /api/v1/listings` accepts `area_m2` of 1 and creates the listing | test_api::test_create_listing_accepts_one_sqm |
 | F6.8 | `POST /api/v1/listings` accepts `area_m2` of 2000 and creates the listing | test_api::test_create_listing_accepts_maximum_area |
+| G2 | Only the configured analytics operator can read aggregate reports for 7, 30 or 90 days. Deny access by default and disable caching. | backend/tests/test_analytics.py |
 | G1 | The funnel stores counters only and rejects unknown values | tests in backend/tests/test_funnel.py |
 | F7.1 | Every state, action and side outside the transition table is refused | test_lifecycle::test_every_combination_outside_the_table_is_refused |
 | F7.2 | Only the lister completes, only after the start; illegal transitions are 409, the wrong side 403 | test_lifecycle::test_completion_only_after_the_start_and_only_by_the_lister |

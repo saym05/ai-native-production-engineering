@@ -76,3 +76,18 @@ It prints the steps per source and two retention figures:
 
 - day-7 return: `return_d7` / `first_visit`, counting only first-visit days at least 14 days old;
 - the PRD's definition: renters with an account older than 7 days who have a price alert.
+
+## Private analytics dashboard (issue #46)
+
+Set TURAQ_ANALYTICS_USER_ID on the API to the numeric ID of an existing, verified
+operator account. Leave it unset to deny everyone. Restart the API after changing
+the setting. Recheck the account ID after any database restore or replacement.
+Sign in normally and open /admin/analytics. Remove the setting and restart to revoke.
+There is no change to landlord, renter or deposit permissions.
+
+The period ends today UTC. Created accounts count surviving user records created
+during the period, including test accounts. Event counts are per tab session.
+The signup/visit ratio is approximate. Anonymous counters cannot establish a
+person's identity or course membership. Verify external participants separately.
+The return metric includes only first visits at least 14 days old and counts
+returns on days 7 through 13 in the same browser.

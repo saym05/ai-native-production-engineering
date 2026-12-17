@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     env: str = "local"
     database_url: str = "postgresql+psycopg://turaq:turaq-local@localhost:55432/turaq"
     jwt_secret: str = "change-me-local-only"  # noqa: S105  local default, overridden in every deployed env
+    analytics_user_id: int | None = None
     jwt_ttl_minutes: int = 60 * 24
     cors_origins: str = "http://localhost:5173"
     # External APIs

@@ -1344,6 +1344,52 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/admin/analytics:
+    get:
+      tags:
+      - analytics
+      summary: Analytics
+      description: Aggregate metrics for the configured operator only. Dates are inclusive in UTC.
+      operationId: getAnalytics
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: days
+        in: query
+        required: false
+        schema:
+          enum:
+          - '7'
+          - '30'
+          - '90'
+          type: string
+          default: '30'
+          title: Days
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalyticsOut'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Forbidden
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /api/v1/locations:
     get:
       tags:
@@ -1598,6 +1644,28 @@ components:
       - listing_id
       - created_at
       title: AlertOut
+    AnalyticsOut:
+      properties:
+        start:
+          type: string
+          format: date
+          title: Start
+        end:
+          type: string
+          format: date
+          title: End
+        accounts_created:
+          type: integer
+          title: Accounts Created
+        funnel:
+          $ref: '#/components/schemas/FunnelReport'
+      type: object
+      required:
+      - start
+      - end
+      - accounts_created
+      - funnel
+      title: AnalyticsOut
     AreaOut:
       properties:
         key:
@@ -1949,6 +2017,35 @@ components:
       - event
       title: FunnelEventIn
       description: Closed lists only, so free text (and with it personal data) cannot be stored.
+    FunnelReport:
+      properties:
+        steps:
+          additionalProperties:
+            additionalProperties:
+              type: integer
+            type: object
+          type: object
+          title: Steps
+        first_visits_in_mature_cohorts:
+          type: integer
+          title: First Visits In Mature Cohorts
+        returned_d7:
+          type: integer
+          title: Returned D7
+        renters_d7:
+          type: integer
+          title: Renters D7
+        renters_d7_with_alert:
+          type: integer
+          title: Renters D7 With Alert
+      type: object
+      required:
+      - steps
+      - first_visits_in_mature_cohorts
+      - returned_d7
+      - renters_d7
+      - renters_d7_with_alert
+      title: FunnelReport
     HTTPValidationError:
       properties:
         detail:

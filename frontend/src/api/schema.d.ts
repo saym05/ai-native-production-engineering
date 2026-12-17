@@ -543,6 +543,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Analytics
+         * @description Aggregate metrics for the configured operator only. Dates are inclusive in UTC.
+         */
+        get: operations["getAnalytics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/locations": {
         parameters: {
             query?: never;
@@ -719,6 +739,22 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /** AnalyticsOut */
+        AnalyticsOut: {
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /** Accounts Created */
+            accounts_created: number;
+            funnel: components["schemas"]["FunnelReport"];
         };
         /** AreaOut */
         AreaOut: {
@@ -925,6 +961,23 @@ export interface components {
              * @description First-visit day, only for return_d7
              */
             cohort?: string | null;
+        };
+        /** FunnelReport */
+        FunnelReport: {
+            /** Steps */
+            steps: {
+                [key: string]: {
+                    [key: string]: number;
+                };
+            };
+            /** First Visits In Mature Cohorts */
+            first_visits_in_mature_cohorts: number;
+            /** Returned D7 */
+            returned_d7: number;
+            /** Renters D7 */
+            renters_d7: number;
+            /** Renters D7 With Alert */
+            renters_d7_with_alert: number;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -2825,6 +2878,55 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getAnalytics: {
+        parameters: {
+            query?: {
+                days?: "7" | "30" | "90";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
