@@ -137,7 +137,7 @@ SLIDES = [
             ("7. Pull request", "80+ merged, each names an Issue"),
         ],
         "stats": [
-            ("257", "backend tests"),
+            ("259", "backend tests"),
             ("88", "orchestrator tests"),
             ("55 + 14", "web unit and browser tests"),
             ("18 fixed", "audit findings; the open High now Medium"),

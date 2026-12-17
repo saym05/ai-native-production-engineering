@@ -53,7 +53,7 @@ EVIDENCE = [
      "measured", ["docs/specs/PRD.md", "docs/specs/DATA_MODEL.md", "AGENTS.md", "docs/adr/0003-auth.md"], ""),
     ("B3", "12 open-source and 3 custom skills with recorded use",
      "measured", ["docs/agents/SKILLS_INVENTORY.md", ".agents/skills/turaq-cost-invariants/SKILL.md"], "Some uses are copy and design passes, see the inventory."),
-    ("B4", "257 backend, 88 orchestrator, 55 web unit and 14 browser tests",
+    ("B4", "259 backend, 88 orchestrator, 55 web unit and 14 browser tests",
      "measured", [".github/workflows/ci.yml", ".github/workflows/e2e.yml"], "pytest, vitest and playwright --list on 2026-12-15; the listed 15th browser test only captures screenshots and is not counted."),
     ("B5", "67 merged pull requests, each naming an Issue; CI: lint, strict types, tests, E2E, drift, gitleaks, Semgrep, Trivy",
      "measured", [".github/workflows/ci.yml", ".github/workflows/containers.yml", ".github/workflows/secret-scan.yml"], "GitHub API, main at 8cf819f, 2026-12-15."),

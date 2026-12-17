@@ -23,7 +23,7 @@ Interactive Claude Code sessions, each following labelled Issue, branch, proof, 
 
 | Tests | Count |
 |---|---|
-| Backend (includes 12 golden cases for the AI advisor, run with a stubbed model) | 257 |
+| Backend (includes 12 golden cases for the AI advisor, run with a stubbed model) | 259 |
 | Orchestrator | 88 |
 | Web unit | 55 |
 | Browser end to end | 14 |
