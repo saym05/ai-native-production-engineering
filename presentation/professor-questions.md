@@ -64,11 +64,11 @@ Q&A is 3 minutes and checks each person's own contribution. These answers descri
 49. **Does the on-call helper use an LLM?** Not in any run. It collects evidence with rules and has read-only access.
 50. **Do you have RED and USE dashboards?** Rate, errors, duration and database pool, yes. A node USE dashboard, no.
 51. **How do you get 100K users from a laptop?** Little's Law: 10% of users in the peak hour with 300 s sessions gives 833 concurrent virtual users. That is an assumption about traffic, not 100K real users.
-52. **What passed?** Up to 10K cleanly. 25K passed once in three runs, and the final code missed it once (p95 2.3 s, 1.6% errors). 50K, 75K and 100K fail the 2 s p95 limit, at 5.1, 8.1 and 11.1 s, with errors under 1%, on the code before pricing and escrow.
-53. **What is the bottleneck now?** Probably API CPU: the pods sit at their 1 CPU limit with the autoscaler at its maximum of 3. We have not tested it by raising either, and k6 competes for the same CPU.
+52. **What passed?** On 17 December, on current code: 1K, 5K and 10K, with p95 under 100 ms. 25K missed the 2 s p95 limit at 2.5 s with 0.05% errors (on 12 December it passed once in three runs). 50K, 75K and 100K fail at 6.9, 11.7 and 11.1 s, with errors at or below 2.5%.
+53. **What is the bottleneck now?** Probably API CPU: from 25K the pods sit at their 1 CPU limit with the autoscaler at its maximum of 3. We have not tested it by raising either, and k6 competes for the same CPU.
 54. **What did the tests find?** Password-hash memory, a geo query loading all rows, allocator memory, database connection exhaustion and too many requests in flight.
-55. **Are your numbers repeatable?** Only partly: one run per tier on one laptop. 25K varied between runs, and the final code has one clean check, at 25K only.
-56. **Did you measure the browser under load?** Cleanly at 5K only: LCP p95 896 ms, INP p95 56 ms. We later ran browsers at every tier, but the script had no think time, host CPU hit 97% at 1K, and we marked that run as contaminated.
+55. **Are your numbers repeatable?** Only partly: one run per tier on one laptop. Up to 10K the 12 and 17 December runs agree on throughput and on p95 under 100 ms; from 25K the later run is slower, and we have not isolated why.
+56. **Did you measure the browser under load?** Yes, 2 Chromium users at every tier on 17 December. 1K and 5K pass (at 5K LCP avg 1.04 s, INP avg 76 ms); from 10K the shared laptop is saturated and API p95 is over 2 s. Each tier has only 5 to 12 page loads, so we do not quote browser percentiles.
 57. **What would you do first with a budget?** Rerun the load tiers against the public server from a separate machine, and add off-site backups.
 
 ## Deadline and submission

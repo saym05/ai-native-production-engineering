@@ -8,6 +8,7 @@
 | screens/demo-search-cards.png | same app, search and date | project's own | Slide 7, product summary | cropped to the three result cards; photographs and link rows hidden, card width fixed at 402 px |
 | screens/demo-search-page.png | same session; illustrative photographs credited in `frontend/src/assets/photos/CREDITS.md` | project's own | Spare full-page capture | none |
 | screens/grafana-final-run.png | Grafana in the local kind cluster through a port-forward, Explore view, namespace turaq-dev, 2026-12-12 14:52 to 15:12 UTC (the final seven-tier load run), captured 2026-12-12 | project's own | Infrastructure summary | four panels combined into one image with titles |
+| screens/load-p95-2026-12-17.png | chart drawn from `docs/load-testing/results/rerun-2026-12-17/summary.json` (protocol pass, p95 per tier) | project's own | Slide 9 | rendered from SVG at 2x |
 | screens/grafana-p95.png | same capture, p95 panel | project's own | Slide 9 | cropped to the panel |
 | diagrams/app.png, agent.png, infra.png | rendered from `source/diagrams.py` by `source/export-infographics.mjs` | project's own | Summaries | none |
 

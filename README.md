@@ -187,7 +187,7 @@ Nothing is deployed publicly. There is no domain and no paid cloud account, and 
 ## Project limitations
 
 - Runs locally only: no `.kz` domain, public TLS or managed cluster.
-- Load: on one laptop all seven tiers from 1K to 100K users run with under 1% errors, but p95 latency meets the 2 s limit only up to 25K, and 25K did so in one of three runs ([report](docs/load-testing/REPORT.md)).
+- Load: on one laptop, protocol traffic meets the 2 s p95 limit up to 10K users and misses it from 25K (17 December run, errors at or below 2.5% on every tier; [report](docs/load-testing/REPORT.md)).
 - Validation: 0 of 15 interviews, 0 pilot users, 0 letters of intent ([how to start](docs/product/USER-VALIDATION-START-HERE.md)).
 - The phone pipeline and orchestrator have not completed a real run.
 - Demo listings are made up.

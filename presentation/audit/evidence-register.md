@@ -41,8 +41,8 @@ Status words: Measured means a repository artifact records an observed result. H
 | I5 | 110 s from outage to a message on a mock phone | Measured | `docs/infra/alerting.md`<br>`docs/infra/evidence/alert-drill.txt` | Mock service, not Telegram. | 8 |
 | I6 | About 125 600 KZT a month to host in Kazakhstan (estimate); public site at turaq.com.kz with a Let's Encrypt certificate, checked 17 December; no managed database, WAF or secrets manager; Terraform never applied | Estimate | `docs/infra/finops.md`<br>`docs/infra/iac.md`<br>`docs/infra/README.md` | Published prices; nothing bought. | 8 |
 | I7 | DEV rollout 64 s; a commit with a failing readiness check was rolled back automatically | Measured | `docs/infra/evidence/deploy-rollback-drill.txt` | Local cluster, run by hand with the deployer. | 8 |
-| L1 | Seven tiers: virtual users, requests per second, p95, errors | Measured | `docs/load-testing/REPORT.md`<br>`docs/load-testing/results/final-2026-12-12/100K-summary.json` | One run per tier, k6 on the same laptop. | 9 |
+| L1 | Seven tiers: virtual users, requests per second, p95, errors | Measured | `docs/load-testing/REPORT.md`<br>`docs/load-testing/results/rerun-2026-12-17/summary.json` | Run of 17 December, protocol load only. One run per tier, k6 on the same laptop. | 9 |
 | L2 | Virtual users from Little's Law: 10% of users in the peak hour, 300 s session | Calculated | `docs/load-testing/METHOD.md` | Assumed traffic, not observed. | 9 |
 | L3 | Errors before and after: 79.54 to 0.00, 13.71 to 0.00, 36.14 to 0.05, 77.38 to 0.31 percent | Measured | `docs/load-testing/REPORT.md` | Few repeats; see the report. | 9 |
-| L4 | Grafana p95 over the seven final runs | Measured | `presentation/assets/screens/grafana-p95.png`<br>`presentation/assets/PROVENANCE.md` | Histogram top bucket is 10 s. | 9 |
-| L5 | 25K passed once in three runs; browser users at 5K only: LCP p95 896 ms, INP p95 56 ms | Measured | `docs/load-testing/REPORT.md` | - | 9 |
+| L4 | Chart of k6 p95 per tier, 17 December | Measured | `presentation/assets/screens/load-p95-2026-12-17.png`<br>`docs/load-testing/results/rerun-2026-12-17/summary.json` | Log scale. | 9 |
+| L5 | With 2 Chromium users only 1K and 5K pass; at 5K LCP avg 1.04 s, INP avg 76 ms | Measured | `docs/load-testing/REPORT.md` | 11 page journeys at 5K. | 9 |

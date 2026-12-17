@@ -412,7 +412,7 @@ def s_load(prs, s, i):
     text(sl, 96, 546, 960, 32, s["fixes_title"], size=13, bold=True)
     fixes_chart(sl, s["fixes"], 96, 580, 970, 352)
     picture(sl, s["shot"], 1124, 552, 700,
-            "Grafana p95 latency over the seven final runs")
+            "p95 latency by tier on 17 December, log scale: under 100 ms up to 10K, 2.5 s at 25K, 7 to 12 s from 50K")
     w = chip_width("measured")
     text(sl, 1124, 874, 700 - w - 8, 30, s["shot_caption"], size=11, color=INK3)
     chip(sl, 1824 - w, 871, "measured")
