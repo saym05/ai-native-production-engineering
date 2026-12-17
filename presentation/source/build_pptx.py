@@ -27,11 +27,11 @@ from build import anchor, fmt_time, fmt_pct  # noqa: E402
 
 PX = 6350  # 1 CSS px on the 1920x1080 canvas = 6350 EMU (13.333 in wide)
 FONT = "Calibri"
-INK, INK2, INK3 = RGBColor(0x15, 0x17, 0x1C), RGBColor(0x4A, 0x50, 0x5C), RGBColor(0x5C, 0x63, 0x70)
-LINE, LINE2 = RGBColor(0xD6, 0xDA, 0xE1), RGBColor(0xE6, 0xE9, 0xEE)
-BG, WHITE = RGBColor(0xF5, 0xF6, 0xF8), RGBColor(0xFF, 0xFF, 0xFF)
-ACCENT, WARN, WARN_SOFT = RGBColor(0x1F, 0x4F, 0xD1), RGBColor(0x9A, 0x34, 0x12), RGBColor(0xFD, 0xF0, 0xE8)
-MUTED = RGBColor(0xEE, 0xF0, 0xF3)
+INK, INK2, INK3 = RGBColor(0x1F, 0x1A, 0x16), RGBColor(0x4D, 0x43, 0x3A), RGBColor(0x62, 0x56, 0x4B)
+LINE, LINE2 = RGBColor(0xD9, 0xCF, 0xC1), RGBColor(0xE6, 0xDE, 0xD2)
+BG, WHITE = RGBColor(0xF4, 0xF0, 0xE9), RGBColor(0xFF, 0xFF, 0xFF)
+ACCENT, WARN, WARN_SOFT = RGBColor(0x4A, 0x32, 0x24), RGBColor(0x9A, 0x34, 0x12), RGBColor(0xFD, 0xF0, 0xE8)
+MUTED = RGBColor(0xED, 0xE7, 0xDC)
 ASSETS = HERE.parent
 
 
@@ -99,6 +99,7 @@ def chip(slide, x, y, status):
         "calculated": (None, ACCENT, False, ACCENT),
         "tested": (None, ACCENT, False, ACCENT),
         "partial": (WARN_SOFT, WARN, False, WARN),
+        "reported": (WARN_SOFT, WARN, False, WARN),
         "missing": (WARN_SOFT, WARN, True, WARN),
         "notbuilt": (WARN_SOFT, WARN, True, WARN),
         "required": (None, INK3, False, INK2),
@@ -254,7 +255,7 @@ def diagram(slide, spec, ox, oy, scale):
 
     for gid, label, x, y, w, h in spec.get("groups", []):
         missing = gid == "missing"
-        box(slide, *T((x, y)), w * scale, h * scale, fill=None if missing else RGBColor(0xEE, 0xF1, 0xF6),
+        box(slide, *T((x, y)), w * scale, h * scale, fill=None if missing else RGBColor(0xEC, 0xE5, 0xD9),
             line=WARN if missing else INK3, dash=missing, name=f"group {label}")
         gx, gy = T((x + 16, y + 10))
         text(slide, gx, gy, 600, 26, label, size=10.5, color=WARN if missing else INK2, bold=True)
