@@ -1,0 +1,128 @@
+{
+    "metrics": {
+        "checks": {
+            "passes": 10,
+            "fails": 2,
+            "thresholds": {
+                "rate>0.95": true
+            },
+            "value": 0.8333333333333334
+        },
+        "data_sent": {
+            "count": 0,
+            "rate": 0
+        },
+        "browser_http_req_failed": {
+            "passes": 5,
+            "fails": 158,
+            "value": 0.03067484662576687
+        },
+        "iterations": {
+            "count": 6,
+            "rate": 0.06262953189837141
+        },
+        "iteration_duration": {
+            "avg": 27072.939583333336,
+            "min": 19936.3028,
+            "med": 24814.6815,
+            "max": 37848.0865,
+            "p(90)": 36163.05875,
+            "p(95)": 37005.572625
+        },
+        "browser_data_sent": {
+            "count": 89278,
+            "rate": 931.9065581371339
+        },
+        "browser_web_vital_ttfb": {
+            "min": 34.19999999925494,
+            "med": 266.5,
+            "max": 681.1000000005588,
+            "p(90)": 561.3500000000931,
+            "p(95)": 621.225000000326,
+            "avg": 306.33333333317813
+        },
+        "browser_web_vital_fcp": {
+            "max": 2140,
+            "p(90)": 2014,
+            "p(95)": 2077,
+            "avg": 1465.3333333333333,
+            "min": 760,
+            "med": 1408
+        },
+        "vus": {
+            "value": 1,
+            "min": 1,
+            "max": 2
+        },
+        "browser_web_vital_inp": {
+            "avg": 73.77777777777777,
+            "min": 40,
+            "med": 56,
+            "max": 152,
+            "p(90)": 145.6,
+            "p(95)": 148.8
+        },
+        "browser_web_vital_cls": {
+            "p(95)": 0.05488484890593422,
+            "avg": 0.02781701458604248,
+            "min": 0.002046987295150757,
+            "med": 0.019901172048515745,
+            "max": 0.05553692258728875,
+            "p(90)": 0.0542327752245797
+        },
+        "data_received": {
+            "count": 0,
+            "rate": 0
+        },
+        "vus_max": {
+            "value": 2,
+            "min": 2,
+            "max": 2
+        },
+        "browser_http_req_duration": {
+            "med": 223.307,
+            "max": 11882.566,
+            "p(90)": 2961.7877998000004,
+            "p(95)": 4802.956700000005,
+            "avg": 880.6720735828219,
+            "min": 5.782999
+        },
+        "browser_data_received": {
+            "count": 12730806,
+            "rate": 132887.40341149637
+        },
+        "browser_web_vital_lcp": {
+            "avg": 1771.3333333333333,
+            "min": 928,
+            "med": 1808,
+            "max": 2520,
+            "p(90)": 2390,
+            "p(95)": 2455,
+            "thresholds": {
+                "p(75)<2500": false
+            }
+        }
+    },
+    "root_group": {
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {
+            "listing detail rendered": {
+                "passes": 5,
+                "fails": 1,
+                "name": "listing detail rendered",
+                "path": "::listing detail rendered",
+                "id": "10271c373d43718a784c0fbc7f7aa499"
+            },
+            "opened a listing from search": {
+                "passes": 5,
+                "fails": 1,
+                "name": "opened a listing from search",
+                "path": "::opened a listing from search",
+                "id": "497bf159116b3704ae886ad5214ab137"
+            }
+        },
+        "name": ""
+    }
+}

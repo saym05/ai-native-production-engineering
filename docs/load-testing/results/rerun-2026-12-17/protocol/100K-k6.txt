@@ -1,0 +1,260 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+     execution: local
+        script: protocol.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 833 max VUs, 1m45s max duration (incl. graceful stop):
+              * users: Up to 833 looping VUs for 1m35s over 3 stages (gracefulRampDown: 10s, gracefulStop: 30s)
+
+time="2026-12-17T17:14:29+05:00" level=info msg="tier=100K users=100000 lambda=2.778/s W=300s L=833 running_vus=833" source=console
+
+Run     [ 100% ] setup()
+users   [   0% ]
+
+users   [   1% ] 041/833 VUs  0m01.0s/1m35.0s
+
+users   [   2% ] 083/833 VUs  0m02.0s/1m35.0s
+
+users   [   3% ] 124/833 VUs  0m03.0s/1m35.0s
+
+users   [   4% ] 166/833 VUs  0m04.0s/1m35.0s
+
+users   [   5% ] 208/833 VUs  0m05.0s/1m35.0s
+
+users   [   6% ] 249/833 VUs  0m06.0s/1m35.0s
+
+users   [   7% ] 291/833 VUs  0m07.0s/1m35.0s
+
+users   [   8% ] 333/833 VUs  0m08.0s/1m35.0s
+
+users   [   9% ] 374/833 VUs  0m09.0s/1m35.0s
+
+users   [  11% ] 416/833 VUs  0m10.0s/1m35.0s
+
+users   [  12% ] 457/833 VUs  0m11.0s/1m35.0s
+
+users   [  13% ] 499/833 VUs  0m12.0s/1m35.0s
+
+users   [  14% ] 541/833 VUs  0m13.0s/1m35.0s
+
+users   [  15% ] 582/833 VUs  0m14.0s/1m35.0s
+
+users   [  16% ] 624/833 VUs  0m15.0s/1m35.0s
+
+users   [  17% ] 666/833 VUs  0m16.0s/1m35.0s
+
+users   [  18% ] 707/833 VUs  0m17.0s/1m35.0s
+
+users   [  19% ] 749/833 VUs  0m18.0s/1m35.0s
+
+users   [  20% ] 791/833 VUs  0m19.0s/1m35.0s
+
+users   [  21% ] 832/833 VUs  0m20.0s/1m35.0s
+
+users   [  22% ] 833/833 VUs  0m21.0s/1m35.0s
+
+users   [  23% ] 833/833 VUs  0m22.0s/1m35.0s
+
+users   [  24% ] 833/833 VUs  0m23.0s/1m35.0s
+
+users   [  25% ] 833/833 VUs  0m24.0s/1m35.0s
+
+users   [  26% ] 833/833 VUs  0m25.0s/1m35.0s
+
+users   [  27% ] 833/833 VUs  0m26.0s/1m35.0s
+
+users   [  28% ] 833/833 VUs  0m27.0s/1m35.0s
+
+users   [  29% ] 833/833 VUs  0m28.0s/1m35.0s
+
+users   [  31% ] 833/833 VUs  0m29.0s/1m35.0s
+
+users   [  32% ] 833/833 VUs  0m30.0s/1m35.0s
+
+users   [  33% ] 833/833 VUs  0m31.0s/1m35.0s
+
+users   [  34% ] 833/833 VUs  0m32.0s/1m35.0s
+
+users   [  35% ] 833/833 VUs  0m33.0s/1m35.0s
+
+users   [  36% ] 833/833 VUs  0m34.0s/1m35.0s
+
+users   [  37% ] 833/833 VUs  0m35.0s/1m35.0s
+
+users   [  38% ] 833/833 VUs  0m36.0s/1m35.0s
+
+users   [  39% ] 833/833 VUs  0m37.0s/1m35.0s
+
+users   [  40% ] 833/833 VUs  0m38.0s/1m35.0s
+
+users   [  41% ] 833/833 VUs  0m39.0s/1m35.0s
+
+users   [  42% ] 833/833 VUs  0m40.0s/1m35.0s
+
+users   [  43% ] 833/833 VUs  0m41.0s/1m35.0s
+
+users   [  44% ] 833/833 VUs  0m42.0s/1m35.0s
+
+users   [  45% ] 833/833 VUs  0m43.0s/1m35.0s
+
+users   [  46% ] 833/833 VUs  0m44.0s/1m35.0s
+
+users   [  47% ] 833/833 VUs  0m45.0s/1m35.0s
+
+users   [  48% ] 833/833 VUs  0m46.0s/1m35.0s
+
+users   [  49% ] 833/833 VUs  0m47.0s/1m35.0s
+time="2026-12-17T17:15:18+05:00" level=warning msg="Request Failed" error="Post \"https://127.0.0.1/api/v1/listings/2080/slots\": read tcp 127.0.0.1:54553->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+
+users   [  51% ] 833/833 VUs  0m48.0s/1m35.0s
+time="2026-12-17T17:15:18+05:00" level=warning msg="Request Failed" error="Post \"https://127.0.0.1/api/v1/auth/register\": read tcp 127.0.0.1:54584->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-17T17:15:18+05:00" level=warning msg="Request Failed" error="Post \"https://127.0.0.1/api/v1/listings/2074/slots\": read tcp 127.0.0.1:54585->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+
+users   [  52% ] 833/833 VUs  0m49.0s/1m35.0s
+
+users   [  53% ] 833/833 VUs  0m50.0s/1m35.0s
+
+users   [  54% ] 833/833 VUs  0m51.0s/1m35.0s
+
+users   [  55% ] 833/833 VUs  0m52.0s/1m35.0s
+
+users   [  56% ] 833/833 VUs  0m53.0s/1m35.0s
+
+users   [  57% ] 833/833 VUs  0m54.0s/1m35.0s
+
+users   [  58% ] 833/833 VUs  0m55.0s/1m35.0s
+
+users   [  59% ] 833/833 VUs  0m56.0s/1m35.0s
+
+users   [  60% ] 833/833 VUs  0m57.0s/1m35.0s
+
+users   [  61% ] 833/833 VUs  0m58.0s/1m35.0s
+
+users   [  62% ] 833/833 VUs  0m59.0s/1m35.0s
+
+users   [  63% ] 833/833 VUs  1m00.0s/1m35.0s
+
+users   [  64% ] 833/833 VUs  1m01.0s/1m35.0s
+
+users   [  65% ] 833/833 VUs  1m02.0s/1m35.0s
+
+users   [  66% ] 833/833 VUs  1m03.0s/1m35.0s
+
+users   [  67% ] 833/833 VUs  1m04.0s/1m35.0s
+
+users   [  68% ] 833/833 VUs  1m05.0s/1m35.0s
+
+users   [  69% ] 833/833 VUs  1m06.0s/1m35.0s
+
+users   [  71% ] 833/833 VUs  1m07.0s/1m35.0s
+
+users   [  72% ] 833/833 VUs  1m08.0s/1m35.0s
+
+users   [  73% ] 833/833 VUs  1m09.0s/1m35.0s
+
+users   [  74% ] 833/833 VUs  1m10.0s/1m35.0s
+
+users   [  75% ] 833/833 VUs  1m11.0s/1m35.0s
+
+users   [  76% ] 833/833 VUs  1m12.0s/1m35.0s
+
+users   [  77% ] 833/833 VUs  1m13.0s/1m35.0s
+
+users   [  78% ] 833/833 VUs  1m14.0s/1m35.0s
+
+users   [  79% ] 833/833 VUs  1m15.0s/1m35.0s
+
+users   [  80% ] 833/833 VUs  1m16.0s/1m35.0s
+
+users   [  81% ] 833/833 VUs  1m17.0s/1m35.0s
+
+users   [  82% ] 833/833 VUs  1m18.0s/1m35.0s
+
+users   [  83% ] 833/833 VUs  1m19.0s/1m35.0s
+
+users   [  84% ] 833/833 VUs  1m20.0s/1m35.0s
+
+users   [  85% ] 832/833 VUs  1m21.0s/1m35.0s
+
+users   [  86% ] 824/833 VUs  1m22.0s/1m35.0s
+
+users   [  87% ] 814/833 VUs  1m23.0s/1m35.0s
+
+users   [  88% ] 804/833 VUs  1m24.0s/1m35.0s
+
+users   [  89% ] 792/833 VUs  1m25.0s/1m35.0s
+
+users   [  91% ] 780/833 VUs  1m26.0s/1m35.0s
+
+users   [  92% ] 761/833 VUs  1m27.0s/1m35.0s
+
+users   [  93% ] 748/833 VUs  1m28.0s/1m35.0s
+
+users   [  94% ] 734/833 VUs  1m29.0s/1m35.0s
+
+users   [  95% ] 718/833 VUs  1m30.0s/1m35.0s
+
+users   [  96% ] 673/833 VUs  1m31.0s/1m35.0s
+
+users   [  97% ] 614/833 VUs  1m32.0s/1m35.0s
+
+users   [  98% ] 554/833 VUs  1m33.0s/1m35.0s
+
+users   [  99% ] 493/833 VUs  1m34.0s/1m35.0s
+
+users   [ 100% ] 430/833 VUs  1m35.0s/1m35.0s
+
+  █ THRESHOLDS 
+
+    http_req_duration{name:search}
+    ✗ 'p(95)<500' p(95)=10.89s
+
+    http_req_failed
+    ✗ 'rate<0.01' rate=2.22%
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 4781   45.329035/s
+    checks_succeeded...: 97.72% 4672 out of 4781
+    checks_failed......: 2.27%  109 out of 4781
+
+    ✗ search 200
+      ↳  98% — ✓ 1761 / ✗ 24
+    ✗ detail 200
+      ↳  97% — ✓ 1690 / ✗ 41
+    ✗ geo 200
+      ↳  98% — ✓ 295 / ✗ 6
+    ✗ book 201/409
+      ↳  93% — ✓ 498 / ✗ 32
+    ✗ filter 200
+      ↳  98% — ✓ 284 / ✗ 3
+    ✗ patch 200
+      ↳  97% — ✓ 144 / ✗ 3
+
+    CUSTOM
+    search_latency.................: avg=7.24s  p(50)=7.96s  p(95)=10.83s p(99)=12.05s max=12.75s
+
+    HTTP
+    http_req_duration..............: avg=7.5s   p(50)=8.08s  p(95)=11.1s  p(99)=12.28s max=14.12s
+      { expected_response:true }...: avg=7.45s  p(50)=8.05s  p(95)=11.12s p(99)=12.29s max=14.12s
+      { name:search }..............: avg=7.27s  p(50)=7.95s  p(95)=10.89s p(99)=12.18s max=12.75s
+    http_req_failed................: 2.22%  184 out of 8281
+    http_reqs......................: 8281   78.512809/s
+
+    EXECUTION
+    iteration_duration.............: avg=25.68s p(50)=26.99s p(95)=40.76s p(99)=43.65s max=56.22s
+    iterations.....................: 2450   23.228642/s
+    vus............................: 11     min=0           max=833
+    vus_max........................: 833    min=833         max=833
+
+    NETWORK
+    data_received..................: 36 MB  344 kB/s
+    data_sent......................: 2.5 MB 24 kB/s
+
+time="2026-12-17T17:16:16+05:00" level=error msg="thresholds on metrics 'http_req_duration{name:search}, http_req_failed' have been crossed"

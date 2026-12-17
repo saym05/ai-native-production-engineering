@@ -1,0 +1,217 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+     execution: local
+        script: browser.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 2 max VUs, 1m50s max duration (incl. graceful stop):
+              * ui: 2 looping VUs for 1m20s (gracefulStop: 30s)
+
+ui     [   1% ] 2 VUs  0m01.0s/1m20s
+
+ui     [   2% ] 2 VUs  0m02.0s/1m20s
+
+ui     [   4% ] 2 VUs  0m03.0s/1m20s
+
+ui     [   5% ] 2 VUs  0m04.0s/1m20s
+
+ui     [   6% ] 2 VUs  0m05.0s/1m20s
+
+ui     [   8% ] 2 VUs  0m06.0s/1m20s
+
+ui     [   9% ] 2 VUs  0m07.0s/1m20s
+
+ui     [  10% ] 2 VUs  0m08.0s/1m20s
+
+ui     [  11% ] 2 VUs  0m09.0s/1m20s
+
+ui     [  12% ] 2 VUs  0m10.0s/1m20s
+
+ui     [  14% ] 2 VUs  0m11.0s/1m20s
+
+ui     [  15% ] 2 VUs  0m12.0s/1m20s
+
+ui     [  16% ] 2 VUs  0m13.0s/1m20s
+
+ui     [  17% ] 2 VUs  0m14.0s/1m20s
+
+ui     [  19% ] 2 VUs  0m15.0s/1m20s
+
+ui     [  20% ] 2 VUs  0m16.0s/1m20s
+
+ui     [  21% ] 2 VUs  0m17.0s/1m20s
+
+ui     [  22% ] 2 VUs  0m18.0s/1m20s
+
+ui     [  24% ] 2 VUs  0m19.0s/1m20s
+
+ui     [  25% ] 2 VUs  0m20.0s/1m20s
+
+ui     [  26% ] 2 VUs  0m21.0s/1m20s
+
+ui     [  27% ] 2 VUs  0m22.0s/1m20s
+
+ui     [  29% ] 2 VUs  0m23.0s/1m20s
+
+ui     [  30% ] 2 VUs  0m24.0s/1m20s
+
+ui     [  31% ] 2 VUs  0m25.0s/1m20s
+
+ui     [  33% ] 2 VUs  0m26.0s/1m20s
+
+ui     [  34% ] 2 VUs  0m27.0s/1m20s
+time="2026-12-17T17:31:28+05:00" level=error msg="cleaning up the user data directory: unlinkat <local-path> Access is denied." category=browser elapsed="0 ms" source=browser
+
+ui     [  35% ] 2 VUs  0m28.0s/1m20s
+time="2026-12-17T17:31:28+05:00" level=error msg="cleaning up the user data directory: unlinkat <local-path> Access is denied." category="Browser:Close" elapsed="211 ms" source=browser
+
+ui     [  36% ] 2 VUs  0m29.0s/1m20s
+
+ui     [  38% ] 2 VUs  0m30.0s/1m20s
+
+ui     [  39% ] 2 VUs  0m31.0s/1m20s
+
+ui     [  40% ] 2 VUs  0m32.0s/1m20s
+
+ui     [  41% ] 2 VUs  0m33.0s/1m20s
+
+ui     [  42% ] 2 VUs  0m34.0s/1m20s
+
+ui     [  44% ] 2 VUs  0m35.0s/1m20s
+
+ui     [  45% ] 2 VUs  0m36.0s/1m20s
+
+ui     [  46% ] 2 VUs  0m37.0s/1m20s
+
+ui     [  47% ] 2 VUs  0m38.0s/1m20s
+
+ui     [  49% ] 2 VUs  0m39.0s/1m20s
+
+ui     [  50% ] 2 VUs  0m40.0s/1m20s
+
+ui     [  51% ] 2 VUs  0m41.0s/1m20s
+
+ui     [  52% ] 2 VUs  0m42.0s/1m20s
+
+ui     [  54% ] 2 VUs  0m43.0s/1m20s
+
+ui     [  55% ] 2 VUs  0m44.0s/1m20s
+
+ui     [  56% ] 2 VUs  0m45.0s/1m20s
+
+ui     [  57% ] 2 VUs  0m46.0s/1m20s
+
+ui     [  59% ] 2 VUs  0m47.0s/1m20s
+
+ui     [  60% ] 2 VUs  0m48.0s/1m20s
+
+ui     [  61% ] 2 VUs  0m49.0s/1m20s
+
+ui     [  62% ] 2 VUs  0m50.0s/1m20s
+
+ui     [  64% ] 2 VUs  0m51.0s/1m20s
+
+ui     [  65% ] 2 VUs  0m52.0s/1m20s
+
+ui     [  66% ] 2 VUs  0m53.0s/1m20s
+
+ui     [  67% ] 2 VUs  0m54.0s/1m20s
+
+ui     [  69% ] 2 VUs  0m55.0s/1m20s
+
+ui     [  70% ] 2 VUs  0m56.0s/1m20s
+time="2026-12-17T17:31:57+05:00" level=error msg="process with PID 21948 unexpectedly ended: exec: canceling Cmd: TerminateProcess: Access is denied." category=browser elapsed="0 ms" source=browser
+
+ui     [  71% ] 2 VUs  0m57.0s/1m20s
+
+ui     [  72% ] 2 VUs  0m58.0s/1m20s
+
+ui     [  74% ] 2 VUs  0m59.0s/1m20s
+
+ui     [  75% ] 2 VUs  1m00.0s/1m20s
+
+ui     [  76% ] 2 VUs  1m01.0s/1m20s
+
+ui     [  78% ] 2 VUs  1m02.0s/1m20s
+
+ui     [  79% ] 2 VUs  1m03.0s/1m20s
+
+ui     [  80% ] 2 VUs  1m04.0s/1m20s
+
+ui     [  81% ] 2 VUs  1m05.0s/1m20s
+
+ui     [  82% ] 2 VUs  1m06.0s/1m20s
+
+ui     [  84% ] 2 VUs  1m07.0s/1m20s
+
+ui     [  85% ] 2 VUs  1m08.0s/1m20s
+
+ui     [  86% ] 2 VUs  1m09.0s/1m20s
+
+ui     [  87% ] 2 VUs  1m10.0s/1m20s
+
+ui     [  89% ] 2 VUs  1m11.0s/1m20s
+
+ui     [  90% ] 2 VUs  1m12.0s/1m20s
+
+ui     [  91% ] 2 VUs  1m13.0s/1m20s
+
+ui     [  92% ] 2 VUs  1m14.0s/1m20s
+
+ui     [  94% ] 2 VUs  1m15.0s/1m20s
+
+ui     [  95% ] 2 VUs  1m16.0s/1m20s
+
+ui     [  96% ] 2 VUs  1m17.0s/1m20s
+
+ui     [  97% ] 2 VUs  1m18.0s/1m20s
+
+ui     [  99% ] 2 VUs  1m19.0s/1m20s
+
+ui     [ 100% ] 2 VUs  1m20.0s/1m20s
+
+  █ THRESHOLDS 
+
+    browser_web_vital_lcp
+    ✓ 'p(75)<2500' p(75)=2.23s
+
+    checks
+    ✓ 'rate>0.95' rate=100.00%
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 12      0.131559/s
+    checks_succeeded...: 100.00% 12 out of 12
+    checks_failed......: 0.00%   0 out of 12
+
+    ✓ listing detail rendered
+    ✓ opened a listing from search
+
+    EXECUTION
+    iteration_duration..........: avg=27.96s   min=19.5s    med=28.41s   max=35.9s    p(90)=34.17s  p(95)=35.03s  
+    iterations..................: 6     0.065779/s
+    vus.........................: 1     min=1        max=2
+    vus_max.....................: 2     min=2        max=2
+
+    NETWORK
+    data_received...............: 0 B   0 B/s
+    data_sent...................: 0 B   0 B/s
+
+    BROWSER
+    browser_data_received.......: 13 MB 141 kB/s
+    browser_data_sent...........: 95 kB 1.0 kB/s
+    browser_http_req_duration...: avg=1.32s    min=5.97ms   med=126.7ms  max=16.79s   p(90)=5.48s   p(95)=9.64s   
+    browser_http_req_failed.....: 1.77% 3 out of 169
+
+    WEB_VITALS
+    browser_web_vital_cls.......: avg=0.01419  min=0.000992 med=0.016587 max=0.021314 p(90)=0.01895 p(95)=0.020132
+    browser_web_vital_fcp.......: avg=1.46s    min=976ms    med=1.08s    max=2.53s    p(90)=2.33s   p(95)=2.43s   
+    browser_web_vital_inp.......: avg=50.4ms   min=40ms     med=52ms     max=64ms     p(90)=64ms    p(95)=64ms    
+    browser_web_vital_lcp.......: avg=1.67s    min=1.09s    med=1.23s    max=2.81s    p(90)=2.68s   p(95)=2.74s   
+    browser_web_vital_ttfb......: avg=415.01ms min=66.7ms   med=110.8ms  max=1.32s    p(90)=1.05s   p(95)=1.19s   
+

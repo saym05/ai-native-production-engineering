@@ -1,0 +1,250 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+     execution: local
+        script: protocol.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 8 max VUs, 1m45s max duration (incl. graceful stop):
+              * users: Up to 8 looping VUs for 1m35s over 3 stages (gracefulRampDown: 10s, gracefulStop: 30s)
+
+time="2026-12-17T17:17:31+05:00" level=info msg="tier=1K users=1000 lambda=0.028/s W=300s L=8 running_vus=8" source=console
+
+Run     [ 100% ] setup()
+users   [   0% ]
+
+users   [   1% ] 0/8 VUs  0m00.5s/1m35.0s
+
+users   [   2% ] 0/8 VUs  0m01.4s/1m35.0s
+
+users   [   3% ] 0/8 VUs  0m02.4s/1m35.0s
+
+users   [   4% ] 1/8 VUs  0m03.4s/1m35.0s
+
+users   [   5% ] 1/8 VUs  0m04.5s/1m35.0s
+
+users   [   6% ] 2/8 VUs  0m05.4s/1m35.0s
+
+users   [   7% ] 2/8 VUs  0m06.4s/1m35.0s
+
+users   [   8% ] 2/8 VUs  0m07.4s/1m35.0s
+
+users   [   9% ] 3/8 VUs  0m08.4s/1m35.0s
+
+users   [  10% ] 3/8 VUs  0m09.4s/1m35.0s
+
+users   [  11% ] 4/8 VUs  0m10.4s/1m35.0s
+
+users   [  12% ] 4/8 VUs  0m11.4s/1m35.0s
+
+users   [  13% ] 4/8 VUs  0m12.4s/1m35.0s
+
+users   [  14% ] 5/8 VUs  0m13.4s/1m35.0s
+
+users   [  15% ] 5/8 VUs  0m14.4s/1m35.0s
+
+users   [  16% ] 6/8 VUs  0m15.4s/1m35.0s
+
+users   [  17% ] 6/8 VUs  0m16.4s/1m35.0s
+
+users   [  18% ] 6/8 VUs  0m17.4s/1m35.0s
+
+users   [  19% ] 7/8 VUs  0m18.4s/1m35.0s
+
+users   [  20% ] 7/8 VUs  0m19.5s/1m35.0s
+
+users   [  22% ] 8/8 VUs  0m20.4s/1m35.0s
+
+users   [  23% ] 8/8 VUs  0m21.4s/1m35.0s
+
+users   [  24% ] 8/8 VUs  0m22.4s/1m35.0s
+
+users   [  25% ] 8/8 VUs  0m23.4s/1m35.0s
+
+users   [  26% ] 8/8 VUs  0m24.4s/1m35.0s
+
+users   [  27% ] 8/8 VUs  0m25.4s/1m35.0s
+
+users   [  28% ] 8/8 VUs  0m26.4s/1m35.0s
+
+users   [  29% ] 8/8 VUs  0m27.4s/1m35.0s
+
+users   [  30% ] 8/8 VUs  0m28.4s/1m35.0s
+
+users   [  31% ] 8/8 VUs  0m29.5s/1m35.0s
+
+users   [  32% ] 8/8 VUs  0m30.4s/1m35.0s
+
+users   [  33% ] 8/8 VUs  0m31.4s/1m35.0s
+
+users   [  34% ] 8/8 VUs  0m32.5s/1m35.0s
+
+users   [  35% ] 8/8 VUs  0m33.4s/1m35.0s
+
+users   [  36% ] 8/8 VUs  0m34.4s/1m35.0s
+
+users   [  37% ] 8/8 VUs  0m35.4s/1m35.0s
+
+users   [  38% ] 8/8 VUs  0m36.4s/1m35.0s
+
+users   [  39% ] 8/8 VUs  0m37.4s/1m35.0s
+
+users   [  40% ] 8/8 VUs  0m38.4s/1m35.0s
+
+users   [  42% ] 8/8 VUs  0m39.4s/1m35.0s
+
+users   [  43% ] 8/8 VUs  0m40.4s/1m35.0s
+
+users   [  44% ] 8/8 VUs  0m41.4s/1m35.0s
+
+users   [  45% ] 8/8 VUs  0m42.4s/1m35.0s
+
+users   [  46% ] 8/8 VUs  0m43.4s/1m35.0s
+
+users   [  47% ] 8/8 VUs  0m44.4s/1m35.0s
+
+users   [  48% ] 8/8 VUs  0m45.4s/1m35.0s
+
+users   [  49% ] 8/8 VUs  0m46.4s/1m35.0s
+
+users   [  50% ] 8/8 VUs  0m47.4s/1m35.0s
+
+users   [  51% ] 8/8 VUs  0m48.4s/1m35.0s
+
+users   [  52% ] 8/8 VUs  0m49.4s/1m35.0s
+
+users   [  53% ] 8/8 VUs  0m50.4s/1m35.0s
+
+users   [  54% ] 8/8 VUs  0m51.4s/1m35.0s
+
+users   [  55% ] 8/8 VUs  0m52.4s/1m35.0s
+
+users   [  56% ] 8/8 VUs  0m53.4s/1m35.0s
+
+users   [  57% ] 8/8 VUs  0m54.4s/1m35.0s
+
+users   [  58% ] 8/8 VUs  0m55.4s/1m35.0s
+
+users   [  59% ] 8/8 VUs  0m56.4s/1m35.0s
+
+users   [  60% ] 8/8 VUs  0m57.4s/1m35.0s
+
+users   [  62% ] 8/8 VUs  0m58.4s/1m35.0s
+
+users   [  63% ] 8/8 VUs  0m59.4s/1m35.0s
+
+users   [  64% ] 8/8 VUs  1m00.4s/1m35.0s
+
+users   [  65% ] 8/8 VUs  1m01.5s/1m35.0s
+
+users   [  66% ] 8/8 VUs  1m02.4s/1m35.0s
+
+users   [  67% ] 8/8 VUs  1m03.4s/1m35.0s
+
+users   [  68% ] 8/8 VUs  1m04.4s/1m35.0s
+
+users   [  69% ] 8/8 VUs  1m05.4s/1m35.0s
+
+users   [  70% ] 8/8 VUs  1m06.4s/1m35.0s
+
+users   [  71% ] 8/8 VUs  1m07.4s/1m35.0s
+
+users   [  72% ] 8/8 VUs  1m08.4s/1m35.0s
+
+users   [  73% ] 8/8 VUs  1m09.4s/1m35.0s
+
+users   [  74% ] 8/8 VUs  1m10.4s/1m35.0s
+
+users   [  75% ] 8/8 VUs  1m11.4s/1m35.0s
+
+users   [  76% ] 8/8 VUs  1m12.4s/1m35.0s
+
+users   [  77% ] 8/8 VUs  1m13.4s/1m35.0s
+
+users   [  78% ] 8/8 VUs  1m14.4s/1m35.0s
+
+users   [  79% ] 8/8 VUs  1m15.4s/1m35.0s
+
+users   [  80% ] 8/8 VUs  1m16.4s/1m35.0s
+
+users   [  82% ] 8/8 VUs  1m17.4s/1m35.0s
+
+users   [  83% ] 8/8 VUs  1m18.5s/1m35.0s
+
+users   [  84% ] 8/8 VUs  1m19.4s/1m35.0s
+
+users   [  85% ] 8/8 VUs  1m20.4s/1m35.0s
+
+users   [  86% ] 8/8 VUs  1m21.4s/1m35.0s
+
+users   [  87% ] 8/8 VUs  1m22.4s/1m35.0s
+
+users   [  88% ] 7/8 VUs  1m23.4s/1m35.0s
+
+users   [  89% ] 7/8 VUs  1m24.4s/1m35.0s
+
+users   [  90% ] 7/8 VUs  1m25.4s/1m35.0s
+
+users   [  91% ] 5/8 VUs  1m26.4s/1m35.0s
+
+users   [  92% ] 5/8 VUs  1m27.4s/1m35.0s
+
+users   [  93% ] 4/8 VUs  1m28.4s/1m35.0s
+
+users   [  94% ] 4/8 VUs  1m29.4s/1m35.0s
+
+users   [  95% ] 4/8 VUs  1m30.4s/1m35.0s
+
+users   [  96% ] 4/8 VUs  1m31.4s/1m35.0s
+
+users   [  97% ] 2/8 VUs  1m32.4s/1m35.0s
+
+users   [  98% ] 2/8 VUs  1m33.4s/1m35.0s
+
+users   [  99% ] 2/8 VUs  1m34.4s/1m35.0s
+
+  █ THRESHOLDS 
+
+    http_req_duration{name:search}
+    ✓ 'p(95)<500' p(95)=90.53ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 329     3.405244/s
+    checks_succeeded...: 100.00% 329 out of 329
+    checks_failed......: 0.00%   0 out of 329
+
+    ✓ book 201/409
+    ✓ search 200
+    ✓ detail 200
+    ✓ patch 200
+    ✓ geo 200
+    ✓ filter 200
+
+    CUSTOM
+    search_latency.................: avg=37.77ms p(50)=31.12ms p(95)=84.15ms  p(99)=132.43ms max=150.04ms
+
+    HTTP
+    http_req_duration..............: avg=47.68ms p(50)=38.09ms p(95)=109.96ms p(99)=215.08ms max=612.79ms
+      { expected_response:true }...: avg=47.68ms p(50)=38.09ms p(95)=109.96ms p(99)=215.08ms max=612.79ms
+      { name:search }..............: avg=44.24ms p(50)=37.24ms p(95)=90.53ms  p(99)=136.96ms max=150.04ms
+    http_req_failed................: 0.00%  0 out of 545
+    http_reqs......................: 545    5.640905/s
+
+    EXECUTION
+    iteration_duration.............: avg=3.24s   p(50)=3.22s   p(95)=4.55s    p(99)=4.73s    max=5.07s   
+    iterations.....................: 193    1.997605/s
+    vus............................: 2      min=0        max=8
+    vus_max........................: 8      min=8        max=8
+
+    NETWORK
+    data_received..................: 2.2 MB 23 kB/s
+    data_sent......................: 78 kB  807 B/s
+

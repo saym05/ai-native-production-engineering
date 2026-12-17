@@ -1,0 +1,214 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+     execution: local
+        script: browser.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 2 max VUs, 1m50s max duration (incl. graceful stop):
+              * ui: 2 looping VUs for 1m20s (gracefulStop: 30s)
+
+ui     [   1% ] 2 VUs  0m01.0s/1m20s
+
+ui     [   3% ] 2 VUs  0m02.0s/1m20s
+
+ui     [   4% ] 2 VUs  0m03.0s/1m20s
+
+ui     [   5% ] 2 VUs  0m04.0s/1m20s
+
+ui     [   6% ] 2 VUs  0m05.0s/1m20s
+
+ui     [   8% ] 2 VUs  0m06.0s/1m20s
+
+ui     [   9% ] 2 VUs  0m07.0s/1m20s
+
+ui     [  10% ] 2 VUs  0m08.0s/1m20s
+
+ui     [  11% ] 2 VUs  0m09.0s/1m20s
+
+ui     [  12% ] 2 VUs  0m10.0s/1m20s
+
+ui     [  14% ] 2 VUs  0m11.0s/1m20s
+
+ui     [  15% ] 2 VUs  0m12.0s/1m20s
+
+ui     [  16% ] 2 VUs  0m13.0s/1m20s
+
+ui     [  17% ] 2 VUs  0m14.0s/1m20s
+
+ui     [  19% ] 2 VUs  0m15.0s/1m20s
+
+ui     [  20% ] 2 VUs  0m16.0s/1m20s
+
+ui     [  21% ] 2 VUs  0m17.0s/1m20s
+
+ui     [  22% ] 2 VUs  0m18.0s/1m20s
+
+ui     [  24% ] 2 VUs  0m19.0s/1m20s
+
+ui     [  25% ] 2 VUs  0m20.0s/1m20s
+
+ui     [  26% ] 2 VUs  0m21.0s/1m20s
+
+ui     [  27% ] 2 VUs  0m22.0s/1m20s
+
+ui     [  29% ] 2 VUs  0m23.0s/1m20s
+
+ui     [  30% ] 2 VUs  0m24.0s/1m20s
+
+ui     [  31% ] 2 VUs  0m25.0s/1m20s
+
+ui     [  32% ] 2 VUs  0m26.0s/1m20s
+
+ui     [  34% ] 2 VUs  0m27.0s/1m20s
+
+ui     [  35% ] 2 VUs  0m28.0s/1m20s
+
+ui     [  36% ] 2 VUs  0m29.0s/1m20s
+
+ui     [  37% ] 2 VUs  0m30.0s/1m20s
+
+ui     [  39% ] 2 VUs  0m31.0s/1m20s
+
+ui     [  40% ] 2 VUs  0m32.0s/1m20s
+
+ui     [  41% ] 2 VUs  0m33.0s/1m20s
+
+ui     [  43% ] 2 VUs  0m34.0s/1m20s
+
+ui     [  44% ] 2 VUs  0m35.0s/1m20s
+
+ui     [  45% ] 2 VUs  0m36.0s/1m20s
+
+ui     [  46% ] 2 VUs  0m37.0s/1m20s
+
+ui     [  47% ] 2 VUs  0m38.0s/1m20s
+
+ui     [  49% ] 2 VUs  0m39.0s/1m20s
+
+ui     [  50% ] 2 VUs  0m40.0s/1m20s
+
+ui     [  51% ] 2 VUs  0m41.0s/1m20s
+
+ui     [  52% ] 2 VUs  0m42.0s/1m20s
+
+ui     [  54% ] 2 VUs  0m43.0s/1m20s
+
+ui     [  55% ] 2 VUs  0m44.0s/1m20s
+
+ui     [  56% ] 2 VUs  0m45.0s/1m20s
+
+ui     [  57% ] 2 VUs  0m46.0s/1m20s
+
+ui     [  59% ] 2 VUs  0m47.0s/1m20s
+
+ui     [  60% ] 2 VUs  0m48.0s/1m20s
+
+ui     [  61% ] 2 VUs  0m49.0s/1m20s
+
+ui     [  62% ] 2 VUs  0m50.0s/1m20s
+
+ui     [  64% ] 2 VUs  0m51.0s/1m20s
+
+ui     [  65% ] 2 VUs  0m52.0s/1m20s
+
+ui     [  66% ] 2 VUs  0m53.0s/1m20s
+
+ui     [  67% ] 2 VUs  0m54.0s/1m20s
+
+ui     [  69% ] 2 VUs  0m55.0s/1m20s
+
+ui     [  70% ] 2 VUs  0m56.0s/1m20s
+
+ui     [  71% ] 2 VUs  0m57.0s/1m20s
+
+ui     [  73% ] 2 VUs  0m58.1s/1m20s
+
+ui     [  74% ] 2 VUs  0m59.0s/1m20s
+
+ui     [  75% ] 2 VUs  1m00.0s/1m20s
+
+ui     [  76% ] 2 VUs  1m01.0s/1m20s
+
+ui     [  77% ] 2 VUs  1m02.0s/1m20s
+
+ui     [  79% ] 2 VUs  1m03.0s/1m20s
+
+ui     [  80% ] 2 VUs  1m04.0s/1m20s
+
+ui     [  81% ] 2 VUs  1m05.0s/1m20s
+
+ui     [  82% ] 2 VUs  1m06.0s/1m20s
+
+ui     [  84% ] 2 VUs  1m07.0s/1m20s
+
+ui     [  85% ] 2 VUs  1m08.0s/1m20s
+
+ui     [  86% ] 2 VUs  1m09.0s/1m20s
+
+ui     [  87% ] 2 VUs  1m10.0s/1m20s
+
+ui     [  89% ] 2 VUs  1m11.0s/1m20s
+
+ui     [  90% ] 2 VUs  1m12.0s/1m20s
+
+ui     [  91% ] 2 VUs  1m13.0s/1m20s
+
+ui     [  92% ] 2 VUs  1m14.0s/1m20s
+
+ui     [  94% ] 2 VUs  1m15.0s/1m20s
+
+ui     [  95% ] 2 VUs  1m16.0s/1m20s
+
+ui     [  96% ] 2 VUs  1m17.0s/1m20s
+
+ui     [  98% ] 2 VUs  1m18.0s/1m20s
+
+ui     [  99% ] 2 VUs  1m19.0s/1m20s
+
+ui     [ 100% ] 2 VUs  1m20s
+
+  █ THRESHOLDS 
+
+    browser_web_vital_lcp
+    ✓ 'p(75)<2500' p(75)=961ms
+
+    checks
+    ✓ 'rate>0.95' rate=100.00%
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 24      0.275905/s
+    checks_succeeded...: 100.00% 24 out of 24
+    checks_failed......: 0.00%   0 out of 24
+
+    ✓ listing detail rendered
+    ✓ opened a listing from search
+
+    EXECUTION
+    iteration_duration..........: avg=12.4s    min=10.22s   med=12.32s   max=16.22s   p(90)=13.97s   p(95)=14.99s  
+    iterations..................: 12     0.137952/s
+    vus.........................: 1      min=1        max=2
+    vus_max.....................: 2      min=2        max=2
+
+    NETWORK
+    data_received...............: 0 B    0 B/s
+    data_sent...................: 0 B    0 B/s
+
+    BROWSER
+    browser_data_received.......: 27 MB  305 kB/s
+    browser_data_sent...........: 189 kB 2.2 kB/s
+    browser_http_req_duration...: avg=86.17ms  min=3.86ms   med=47.17ms  max=639.55ms p(90)=230.19ms p(95)=281.54ms
+    browser_http_req_failed.....: 0.00%  0 out of 347
+
+    WEB_VITALS
+    browser_web_vital_cls.......: avg=0.046029 min=0.043988 med=0.044768 max=0.052983 p(90)=0.050319 p(95)=0.051723
+    browser_web_vital_fcp.......: avg=823ms    min=548ms    med=812ms    max=1.36s    p(90)=904.8ms  p(95)=1.11s   
+    browser_web_vital_inp.......: avg=56.61ms  min=40ms     med=56ms     max=64ms     p(90)=64ms     p(95)=64ms    
+    browser_web_vital_lcp.......: avg=943.66ms min=648ms    med=938ms    max=1.52s    p(90)=1.02s    p(95)=1.25s   
+    browser_web_vital_ttfb......: avg=62.39ms  min=16.89ms  med=57.45ms  max=113.79ms p(90)=103.36ms p(95)=108.29ms
+

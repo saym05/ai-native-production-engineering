@@ -1,0 +1,266 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+     execution: local
+        script: protocol.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 833 max VUs, 1m45s max duration (incl. graceful stop):
+              * users: Up to 833 looping VUs for 1m35s over 3 stages (gracefulRampDown: 10s, gracefulStop: 30s)
+
+time="2026-12-17T17:33:48+05:00" level=info msg="tier=100K users=100000 lambda=2.778/s W=300s L=833 running_vus=833" source=console
+
+Run     [ 100% ] setup()
+users   [   0% ]
+
+users   [   0% ] 019/833 VUs  0m00.5s/1m35.0s
+
+users   [   2% ] 061/833 VUs  0m01.5s/1m35.0s
+
+users   [   3% ] 102/833 VUs  0m02.5s/1m35.0s
+
+users   [   4% ] 144/833 VUs  0m03.5s/1m35.0s
+
+users   [   5% ] 186/833 VUs  0m04.5s/1m35.0s
+
+users   [   6% ] 227/833 VUs  0m05.5s/1m35.0s
+
+users   [   7% ] 269/833 VUs  0m06.5s/1m35.0s
+
+users   [   8% ] 311/833 VUs  0m07.5s/1m35.0s
+
+users   [   9% ] 352/833 VUs  0m08.5s/1m35.0s
+
+users   [  10% ] 394/833 VUs  0m09.5s/1m35.0s
+
+users   [  11% ] 436/833 VUs  0m10.5s/1m35.0s
+
+users   [  12% ] 477/833 VUs  0m11.5s/1m35.0s
+
+users   [  13% ] 519/833 VUs  0m12.5s/1m35.0s
+
+users   [  14% ] 561/833 VUs  0m13.5s/1m35.0s
+
+users   [  15% ] 603/833 VUs  0m14.5s/1m35.0s
+
+users   [  16% ] 644/833 VUs  0m15.5s/1m35.0s
+
+users   [  17% ] 685/833 VUs  0m16.5s/1m35.0s
+
+users   [  18% ] 727/833 VUs  0m17.5s/1m35.0s
+
+users   [  19% ] 769/833 VUs  0m18.5s/1m35.0s
+
+users   [  20% ] 810/833 VUs  0m19.5s/1m35.0s
+
+users   [  22% ] 833/833 VUs  0m20.5s/1m35.0s
+
+users   [  23% ] 833/833 VUs  0m21.5s/1m35.0s
+
+users   [  24% ] 833/833 VUs  0m22.5s/1m35.0s
+
+users   [  25% ] 833/833 VUs  0m23.5s/1m35.0s
+
+users   [  26% ] 833/833 VUs  0m24.5s/1m35.0s
+
+users   [  27% ] 833/833 VUs  0m25.5s/1m35.0s
+
+users   [  28% ] 833/833 VUs  0m26.5s/1m35.0s
+
+users   [  29% ] 833/833 VUs  0m27.5s/1m35.0s
+
+users   [  30% ] 833/833 VUs  0m28.5s/1m35.0s
+
+users   [  31% ] 833/833 VUs  0m29.5s/1m35.0s
+
+users   [  32% ] 833/833 VUs  0m30.5s/1m35.0s
+
+users   [  33% ] 833/833 VUs  0m31.5s/1m35.0s
+
+users   [  34% ] 833/833 VUs  0m32.5s/1m35.0s
+
+users   [  35% ] 833/833 VUs  0m33.5s/1m35.0s
+
+users   [  36% ] 833/833 VUs  0m34.5s/1m35.0s
+
+users   [  37% ] 833/833 VUs  0m35.5s/1m35.0s
+
+users   [  38% ] 833/833 VUs  0m36.5s/1m35.0s
+
+users   [  39% ] 833/833 VUs  0m37.5s/1m35.0s
+
+users   [  40% ] 833/833 VUs  0m38.5s/1m35.0s
+
+users   [  42% ] 833/833 VUs  0m39.5s/1m35.0s
+
+users   [  43% ] 833/833 VUs  0m40.5s/1m35.0s
+
+users   [  44% ] 833/833 VUs  0m41.5s/1m35.0s
+
+users   [  45% ] 833/833 VUs  0m42.5s/1m35.0s
+
+users   [  46% ] 833/833 VUs  0m43.5s/1m35.0s
+
+users   [  47% ] 833/833 VUs  0m44.5s/1m35.0s
+
+users   [  48% ] 833/833 VUs  0m45.5s/1m35.0s
+
+users   [  49% ] 833/833 VUs  0m46.5s/1m35.0s
+
+users   [  50% ] 833/833 VUs  0m47.5s/1m35.0s
+
+users   [  51% ] 833/833 VUs  0m48.5s/1m35.0s
+time="2026-12-17T17:34:38+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=268474&sort=total_asc\": read tcp 127.0.0.1:64441->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-17T17:34:38+05:00" level=warning msg="Request Failed" error="Post \"https://127.0.0.1/api/v1/listings/2279/slots\": read tcp 127.0.0.1:64446->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-17T17:34:38+05:00" level=warning msg="Request Failed" error="Post \"https://127.0.0.1/api/v1/listings/2283/slots\": read tcp 127.0.0.1:64447->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-17T17:34:38+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=276006&sort=total_asc\": read tcp 127.0.0.1:64448->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-17T17:34:38+05:00" level=warning msg="Request Failed" error="Post \"https://127.0.0.1/api/v1/listings/2267/slots\": read tcp 127.0.0.1:64449->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-17T17:34:38+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=224181&sort=total_asc\": read tcp 127.0.0.1:64450->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-17T17:34:38+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=255361&sort=total_asc\": read tcp 127.0.0.1:64451->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-17T17:34:38+05:00" level=warning msg="Request Failed" error="Get \"https://127.0.0.1/api/v1/listings?city=Almaty&max_total=318748&sort=total_asc\": read tcp 127.0.0.1:64452->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+time="2026-12-17T17:34:38+05:00" level=warning msg="Request Failed" error="Post \"https://127.0.0.1/api/v1/listings/2273/slots\": read tcp 127.0.0.1:64453->127.0.0.1:443: wsarecv: An existing connection was forcibly closed by the remote host."
+
+users   [  52% ] 833/833 VUs  0m49.5s/1m35.0s
+
+users   [  53% ] 833/833 VUs  0m50.5s/1m35.0s
+
+users   [  54% ] 833/833 VUs  0m51.5s/1m35.0s
+
+users   [  55% ] 833/833 VUs  0m52.5s/1m35.0s
+
+users   [  56% ] 833/833 VUs  0m53.5s/1m35.0s
+
+users   [  57% ] 833/833 VUs  0m54.5s/1m35.0s
+
+users   [  58% ] 833/833 VUs  0m55.5s/1m35.0s
+
+users   [  59% ] 833/833 VUs  0m56.5s/1m35.0s
+
+users   [  60% ] 833/833 VUs  0m57.5s/1m35.0s
+
+users   [  62% ] 833/833 VUs  0m58.5s/1m35.0s
+
+users   [  63% ] 833/833 VUs  0m59.5s/1m35.0s
+
+users   [  64% ] 833/833 VUs  1m00.5s/1m35.0s
+
+users   [  65% ] 833/833 VUs  1m01.5s/1m35.0s
+
+users   [  66% ] 833/833 VUs  1m02.5s/1m35.0s
+
+users   [  67% ] 833/833 VUs  1m03.5s/1m35.0s
+
+users   [  68% ] 833/833 VUs  1m04.5s/1m35.0s
+
+users   [  69% ] 833/833 VUs  1m05.5s/1m35.0s
+
+users   [  70% ] 833/833 VUs  1m06.5s/1m35.0s
+
+users   [  71% ] 833/833 VUs  1m07.5s/1m35.0s
+
+users   [  72% ] 833/833 VUs  1m08.5s/1m35.0s
+
+users   [  73% ] 833/833 VUs  1m09.5s/1m35.0s
+
+users   [  74% ] 833/833 VUs  1m10.5s/1m35.0s
+
+users   [  75% ] 833/833 VUs  1m11.5s/1m35.0s
+
+users   [  76% ] 833/833 VUs  1m12.5s/1m35.0s
+
+users   [  77% ] 833/833 VUs  1m13.5s/1m35.0s
+
+users   [  78% ] 833/833 VUs  1m14.5s/1m35.0s
+
+users   [  79% ] 833/833 VUs  1m15.5s/1m35.0s
+
+users   [  80% ] 833/833 VUs  1m16.5s/1m35.0s
+
+users   [  82% ] 833/833 VUs  1m17.5s/1m35.0s
+
+users   [  83% ] 833/833 VUs  1m18.5s/1m35.0s
+
+users   [  84% ] 833/833 VUs  1m19.5s/1m35.0s
+
+users   [  85% ] 833/833 VUs  1m20.5s/1m35.0s
+
+users   [  86% ] 827/833 VUs  1m21.5s/1m35.0s
+
+users   [  87% ] 823/833 VUs  1m22.5s/1m35.0s
+
+users   [  88% ] 818/833 VUs  1m23.5s/1m35.0s
+
+users   [  89% ] 809/833 VUs  1m24.5s/1m35.0s
+
+users   [  90% ] 801/833 VUs  1m25.5s/1m35.0s
+
+users   [  91% ] 794/833 VUs  1m26.5s/1m35.0s
+
+users   [  92% ] 781/833 VUs  1m27.5s/1m35.0s
+
+users   [  93% ] 769/833 VUs  1m28.5s/1m35.0s
+
+users   [  94% ] 759/833 VUs  1m29.5s/1m35.0s
+
+users   [  95% ] 734/833 VUs  1m30.5s/1m35.0s
+
+users   [  96% ] 688/833 VUs  1m31.5s/1m35.0s
+
+users   [  97% ] 639/833 VUs  1m32.5s/1m35.0s
+
+users   [  98% ] 587/833 VUs  1m33.5s/1m35.0s
+
+users   [  99% ] 537/833 VUs  1m34.5s/1m35.0s
+
+  █ THRESHOLDS 
+
+    http_req_duration{name:search}
+    ✗ 'p(95)<500' p(95)=24.11s
+
+    http_req_failed
+    ✗ 'rate<0.01' rate=47.84%
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 4645   43.697181/s
+    checks_succeeded...: 54.35% 2525 out of 4645
+    checks_failed......: 45.64% 2120 out of 4645
+
+    ✗ search 200
+      ↳  60% — ✓ 1102 / ✗ 731
+    ✗ detail 200
+      ↳  53% — ✓ 925 / ✗ 806
+    ✗ geo 200
+      ↳  57% — ✓ 185 / ✗ 135
+    ✗ filter 200
+      ↳  50% — ✓ 156 / ✗ 151
+    ✗ book 201/409
+      ↳  34% — ✓ 106 / ✗ 197
+    ✗ patch 200
+      ↳  33% — ✓ 51 / ✗ 100
+
+    CUSTOM
+    search_latency.................: avg=9.14s  p(50)=8.35s p(95)=24.47s p(99)=27.75s max=30.84s
+
+    HTTP
+    http_req_duration..............: avg=7.33s  p(50)=5.45s p(95)=22.98s p(99)=26.96s max=30.84s
+      { expected_response:true }...: avg=10.76s p(50)=9.72s p(95)=24.63s p(99)=27.84s max=30.84s
+      { name:search }..............: avg=8.77s  p(50)=7.8s  p(95)=24.11s p(99)=27.7s  max=30.84s
+    http_req_failed................: 47.84% 3886 out of 8122
+    http_reqs......................: 8122   76.406567/s
+
+    EXECUTION
+    iteration_duration.............: avg=21.77s p(50)=22.2s p(95)=48.31s p(99)=58.47s max=1m18s 
+    iterations.....................: 2577   24.242763/s
+    vus............................: 18     min=0            max=833
+    vus_max........................: 833    min=833          max=833
+
+    NETWORK
+    data_received..................: 24 MB  227 kB/s
+    data_sent......................: 2.5 MB 23 kB/s
+
+time="2026-12-17T17:35:35+05:00" level=error msg="thresholds on metrics 'http_req_duration{name:search}, http_req_failed' have been crossed"
