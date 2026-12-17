@@ -9,6 +9,7 @@ import asyncio
 from collections.abc import AsyncIterator, Iterator
 from contextlib import asynccontextmanager, contextmanager
 
+from opentelemetry import metrics
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Receive, Scope, Send
 
@@ -22,6 +23,9 @@ class Gate:
     def __init__(self, limit: int, wait_seconds: float) -> None:
         self._slots = asyncio.Semaphore(limit)
         self._wait_seconds = wait_seconds
+        self.active = 0
+        self.waiting = 0
+        self.limit = limit
 
     @contextmanager
     def resized(self, limit: int, wait_seconds: float | None = None) -> Iterator[None]:
@@ -39,14 +43,36 @@ class Gate:
     async def slot(self) -> AsyncIterator[None]:
         """Raises TimeoutError when no slot frees up in time."""
         slots = self._slots
-        await asyncio.wait_for(slots.acquire(), self._wait_seconds)
+        self.waiting += 1
+        try:
+            await asyncio.wait_for(slots.acquire(), self._wait_seconds)
+        except TimeoutError:
+            rejections.add(1)
+            raise
+        finally:
+            self.waiting -= 1
+        self.active += 1
         try:
             yield
         finally:
+            self.active -= 1
             slots.release()
 
 
 gate = Gate(get_settings().max_in_flight, get_settings().admission_wait_seconds)
+
+
+meter = metrics.get_meter(__name__)
+rejections = meter.create_counter("turaq_admission_rejections")
+meter.create_observable_gauge(
+    "turaq_admission_active", callbacks=[lambda _: [metrics.Observation(gate.active)]]
+)
+meter.create_observable_gauge(
+    "turaq_admission_capacity", callbacks=[lambda _: [metrics.Observation(gate.limit)]]
+)
+meter.create_observable_gauge(
+    "turaq_admission_waiting", callbacks=[lambda _: [metrics.Observation(gate.waiting)]]
+)
 
 
 class AdmissionMiddleware:

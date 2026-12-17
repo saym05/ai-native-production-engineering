@@ -5,7 +5,7 @@ from typing import Annotated
 import jwt
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
@@ -48,6 +48,7 @@ def issue_token(user: User) -> tuple[str, int]:
 
 
 def current_user(
+    request: Request,
     creds: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
     db: Annotated[Session, Depends(get_session)],
 ) -> User:
@@ -61,6 +62,7 @@ def current_user(
         raise unauthorized from None
     if user is None or payload.get("ver", 0) != user.session_version:
         raise unauthorized
+    request.state.user_id = user.id
     return user
 
 
