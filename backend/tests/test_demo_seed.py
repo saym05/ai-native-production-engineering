@@ -209,3 +209,47 @@ def test_purge_removes_the_made_up_catalogue_and_keeps_genuine_listings(
         assert purge(db) == (70, 0)
         assert db.scalar(select(func.count()).select_from(Listing)) == 1
         assert db.scalar(select(func.count()).where(User.email == OWNER_EMAIL)) == 0
+
+
+def test_running_it_again_keeps_edits_made_to_a_demo_listing() -> None:
+    run()
+    with Session(get_engine()) as db:
+        listing = db.scalars(select(Listing).order_by(Listing.id).limit(1)).one()
+        listing.title = "Edited title"
+        listing.description = "Edited description"
+        listing.rent_kzt = 83_000
+        listing.utilities_included = False
+        listing.utilities_kzt = 17_000
+        listing.monthly_total_kzt = 100_000
+        listing.monthly_total_complete = True
+        listing_id = listing.id
+        db.commit()
+    assert run() == (0, 0)
+    with Session(get_engine()) as db:
+        kept = db.get(Listing, listing_id)
+        assert kept is not None
+        assert kept.title == "Edited title"
+        assert kept.description == "Edited description"
+        assert (kept.rent_kzt, kept.utilities_kzt, kept.monthly_total_kzt) == (
+            83_000,
+            17_000,
+            100_000,
+        )
+
+
+def test_a_first_version_row_is_brought_up_to_date_once() -> None:
+    run()
+    demo = catalogue()[0]
+    with Session(get_engine()) as db:
+        listing = db.scalars(
+            select(Listing).where(Listing.city == demo.city, Listing.address == demo.address)
+        ).one()
+        listing.address = demo.legacy_address
+        listing.title = "Placeholder"
+        db.commit()
+    assert run() == (0, 0)
+    with Session(get_engine()) as db:
+        upgraded = db.scalars(
+            select(Listing).where(Listing.city == demo.city, Listing.address == demo.address)
+        ).one()
+        assert upgraded.title == demo.title
