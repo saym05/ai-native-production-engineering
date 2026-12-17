@@ -596,6 +596,133 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/listings/{listing_id}/contact:
+    get:
+      tags:
+      - listings
+      summary: Get Contact
+      description: Kept out of search and listing responses; fetched when a signed-in user asks for it.
+      operationId: getListingContact
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: listing_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Listing Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContactOut'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not Found
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Unauthorized
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    put:
+      tags:
+      - listings
+      summary: Set Contact
+      operationId: setListingContact
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: listing_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Listing Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContactIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContactOut'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not Found
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Forbidden
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Conflict
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    delete:
+      tags:
+      - listings
+      summary: Delete Contact
+      operationId: deleteListingContact
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: listing_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Listing Id
+      responses:
+        '204':
+          description: Successful Response
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Not Found
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: Forbidden
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /api/v1/listings/{listing_id}/price-history:
     get:
       tags:
@@ -1719,6 +1846,54 @@ components:
       - area_kind
       - areas
       title: CityOut
+    ContactIn:
+      properties:
+        name:
+          type: string
+          maxLength: 80
+          minLength: 2
+          title: Name
+        phone:
+          type: string
+          maxLength: 32
+          title: Phone
+          description: International format, e.g. +7 701 ...
+        consent:
+          type: boolean
+          const: true
+          title: Consent
+          description: The lister confirms they are allowed to publish this name and number
+      type: object
+      required:
+      - name
+      - phone
+      - consent
+      title: ContactIn
+    ContactOut:
+      properties:
+        available:
+          type: boolean
+          title: Available
+          description: False when the lister has published no contact
+        demo:
+          type: boolean
+          title: Demo
+          description: True for a placeholder that cannot be called
+        name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Name
+        phone:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Phone
+      type: object
+      required:
+      - available
+      - demo
+      title: ContactOut
     CostBreakdown:
       properties:
         rent_kzt:

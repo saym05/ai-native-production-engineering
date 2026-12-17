@@ -118,6 +118,9 @@ class Listing(Base):
     # Invented demonstration listing, marked so that it can be shown as such or hidden.
     is_demo: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     monthly_total_complete: Mapped[bool] = mapped_column(Boolean)
+    # Published by the owner for this listing only; returned by the contact endpoint alone.
+    contact_name: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    contact_phone: Mapped[str | None] = mapped_column(String(16), nullable=True)
     available_from: Mapped[date | None] = mapped_column(Date, nullable=True)
     status: Mapped[ListingStatus] = mapped_column(
         Enum(ListingStatus, name="listing_status"), default=ListingStatus.active

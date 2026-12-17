@@ -6,7 +6,7 @@ Version 0.2, 2026-12-12. Source of truth: `backend/app/models.py` and Alembic mi
 |---|---|---|
 | users | id, email (unique), password_hash, role (renter, lister), telegram_chat_id, google_sub (unique, nullable), session_version | email stored lowercase; a password reset raises session_version, which ends older sessions |
 | password_resets | id, user_id, token_hash (unique), expires_at, used_at | only the SHA-256 of a token is stored; a token works once, for 30 minutes; at most 3 per user per hour |
-| listings | owner_id, city, district, address, lat, lng, rooms, rent_kzt, utilities_included, utilities_kzt, deposit_kzt, commission_pct, monthly_total_kzt, monthly_total_complete, status | rent > 0; 0 <= commission <= 100; monthly_total recomputed on every write |
+| listings | owner_id, city, district, address, lat, lng, rooms, rent_kzt, utilities_included, utilities_kzt, deposit_kzt, commission_pct, monthly_total_kzt, monthly_total_complete, status, contact_name, contact_phone | rent > 0; 0 <= commission <= 100; monthly_total recomputed on every write; contact fields are set by the owner and returned only by `GET /listings/{id}/contact` to a signed-in user |
 | price_changes | listing_id, old_total_kzt, new_total_kzt | written only when the monthly total falls; not when it shrinks only because the utilities amount was removed |
 | viewing_slots | listing_id, starts_at, ends_at | unique (listing_id, starts_at); ends_at > starts_at |
 | bookings | slot_id, renter_id, status (confirmed, completed, no_show, cancelled), completed_at | at most one confirmed booking per slot (partial unique index); status changes only through the table in `app/lifecycle.py` |

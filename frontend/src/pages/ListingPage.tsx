@@ -9,6 +9,7 @@ import {
 } from "../api/client";
 import { useAuth } from "../auth";
 import { Advisor } from "../components/Advisor";
+import { ContactSection } from "../components/Contact";
 import { CostBreakdown } from "../components/CostBreakdown";
 import { Gallery } from "../components/Gallery";
 import { PriceInsightPanel } from "../components/PriceInsight";
@@ -294,6 +295,7 @@ export function ListingPage() {
               <p className="pre-line">{listing.description}</p>
             </section>
           ) : null}
+          {isOwner ? null : <ContactSection listingId={listing.id} signedIn={user !== null} />}
           <section className="panel" id="viewings">
             <h2>{t("detail.slots")}</h2>
             {isOwner ? (

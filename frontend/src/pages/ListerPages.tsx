@@ -3,6 +3,7 @@ import type { SubmitEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api, fetchSlots, type Listing, type ListingIn, type Slot } from "../api/client";
 import { useAuth } from "../auth";
+import { ContactEditor } from "../components/Contact";
 import { CostBreakdown } from "../components/CostBreakdown";
 import { PlaceFields } from "../components/PlaceFields";
 import { SlotList } from "../components/SlotList";
@@ -403,6 +404,8 @@ export function ManageListingPage() {
           {apiError(t, message.error, message.key, FIELD_LABELS)}
         </p>
       ) : null}
+
+      <ContactEditor listingId={listing.id} />
 
       <div className="panel">
         <h2>{t("form.slot.title")}</h2>
