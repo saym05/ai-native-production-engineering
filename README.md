@@ -153,6 +153,11 @@ docker compose up -d --build
 
 Starts PostgreSQL, migrations, the demo catalogue, the API on port 8000, a local mail catcher on http://localhost:8025 and Grafana on port 3000 (`admin`/`admin`, local only). Add `--profile web` for the whole application on http://localhost:8080, where nginx proxies `/api` to the API.
 
+If another application owns port 8000, run `TURAQ_API_PORT=18000 docker compose --profile web up -d` from a POSIX shell. Keep the override for later Compose commands. The site stays at http://localhost:8080 and the direct API moves to http://localhost:18000/readyz. The frontend waits for database-backed readiness and refreshes the Compose DNS address after API replacement.
+
+After building the local images, run `python3 scripts/ops/check_compose.py --exercise` to check registration, API restart, replacement and login in a unique disposable Compose project. Running without --exercise checks configuration only.
+
+
 Password recovery links go to the mail catcher unless you name a real SMTP server in `.env` (see [`.env.example`](.env.example)). The start script above names no mail server, so it sends no mail. The winter hat on the logo is turned off with `VITE_HOLIDAY=0` when building the web image.
 
 ## Kubernetes
