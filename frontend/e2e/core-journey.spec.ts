@@ -95,7 +95,7 @@ test("lister publishes, renter books by monthly total, second renter sees the sl
   await renter.getByLabel("City").selectOption("Almaty");
   await renter.getByLabel("District").fill(district);
   await renter.getByLabel("Max monthly total, KZT").fill("280000");
-  await renter.getByRole("button", { name: "Search" }).click();
+  await renter.getByRole("button", { name: "Search", exact: true }).click();
   await expect(renter.getByText("2 listings found")).toBeVisible();
   const cards = renter.getByRole("article");
   await expect(cards).toHaveCount(2);

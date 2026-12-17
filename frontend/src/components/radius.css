@@ -1,0 +1,14 @@
+.radius { grid-column: 1 / -1; min-width: 0; margin-inline: var(--space-3); border-top: 1px solid var(--line); padding-top: .8rem }
+.radius-row { display:flex; align-items:center; gap:.5rem; flex-wrap:wrap }
+.radius-row button { min-height: 44px; padding: .55rem .95rem }
+.radius-row button[aria-pressed=true] { background:#174d42; color:white }
+.radius p { margin:.8rem 0; font-size:.95rem }
+.radius-frame { position:relative; isolation:isolate; margin-bottom:1rem }
+.radius-map { background:#e6e4da; height:320px; position:relative; overflow:hidden; cursor:crosshair; border-radius:1rem }
+.radius-map img { position:absolute; width:256px; height:256px; max-width:none; pointer-events:none }
+.radius-circle,.radius-map::after { position:absolute; display:block; border-radius:50%; top:50%; left:50%; transform:translate(-50%,-50%); pointer-events:none }
+.radius-circle { background:rgb(11 124 98 / 18%); border:2px solid #095847 }
+.radius-map::after { content:""; width:16px; height:16px; background:#174d42; border:3px solid white; box-shadow:0 1px 6px #333 }
+.radius-zoom { position:absolute; top:12px; right:12px; display:grid; gap:4px }
+.radius-zoom button { padding:0; font-size:1.5rem; width:44px; height:44px; color:#123d34; background:white; border:1px solid #929d98 }
+.radius-frame a { position:absolute; bottom:0; right:0; background:white; color:#163c36; padding:3px 8px; font-size:12px }
