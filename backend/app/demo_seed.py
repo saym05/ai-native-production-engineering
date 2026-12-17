@@ -316,7 +316,11 @@ def _add_slots(db: Session, listing: Listing, moment: datetime) -> int:
 
 
 def seed(db: Session, moment: datetime | None = None) -> tuple[int, int]:
-    """Add missing demo listings and viewing times, and keep the wording of existing ones current.
+    """Add missing demo listings and viewing times.
+
+    A listing that already exists is left as it is, price and wording included, because this runs
+    on every start. The one exception is a row still at its first-version placeholder address,
+    which is brought up to date once.
 
     Returns how many listings and viewing times were added.
     """
@@ -360,10 +364,12 @@ def seed(db: Session, moment: datetime | None = None) -> tuple[int, int]:
             db.add(listing)
             db.flush()
             added += 1
-        else:
+        elif listing.address == demo.legacy_address:
             for name, value in fields.items():
                 setattr(listing, name, value)
             apply_cost(listing)
+        else:
+            listing.is_demo = True
         slots += _add_slots(db, listing, moment)
     db.commit()
     return added, slots
