@@ -2,7 +2,7 @@
 
 For the team. You need a phone, a shared spreadsheet and about two evenings. No technical knowledge is needed.
 
-**Status on 2026-12-12: 0 interviews, 0 survey answers, 0 users, 0 letters of intent.** Only write down what really happened.
+**17 December · seven-city follow-up.** The team confirmed all 15 records against the expanded [screener](cusdev-script.md). The original two-city sample includes 11. See the [review](cusdev-log.md#seven-city-review). Track actual onboarding separately.
 
 ## What the course asks for
 
@@ -21,7 +21,7 @@ Classmates, friends and family who are not looking for a flat or renting one out
 2. **Interview** using [cusdev-script.md](cusdev-script.md) (English and Russian; Kazakh below). Read the consent line first.
 3. **Log** each interview the same day in [cusdev-log.md](cusdev-log.md). No names, phones or addresses.
 4. **Ask for one commitment** at the end (section 6 of the script).
-5. **Decide** after 15 interviews using [kill-criteria.md](kill-criteria.md). Do not change the thresholds.
+5. **Decide** after 15 qualifying interviews using [kill-criteria.md](kill-criteria.md). Do not change the thresholds.
 6. **Invite** people who committed to try the app, watch them use it without helping, and write down where they stop.
 
 Every change to the repository still goes through a labelled GitHub Issue. Add interview rows in one Issue per batch.
@@ -32,15 +32,15 @@ Post only in chats whose rules allow it. Send from your own account.
 
 **Russian**
 
-> Здравствуйте! Мы студенты и изучаем, как люди снимают жильё в Алматы. Если вы за последние 6 месяцев искали или сдавали квартиру, расскажите об этом: 15 минут, звонок или встреча. Ничего не продаём, имя не записываем. Напишите мне, если готовы.
+> Здравствуйте! Мы студенты и изучаем, как люди снимают жильё в вашем городе. Если вы за последние 6 месяцев искали или сдавали квартиру, расскажите об этом: 15 минут, звонок или встреча. Ничего не продаём, имя не записываем. Напишите мне, если готовы.
 
 **Kazakh (needs review by a native speaker before sending)**
 
-> Сәлеметсіз бе! Біз студентпіз, Алматыда адамдар пәтерді қалай жалдайтынын зерттеп жатырмыз. Соңғы 6 айда пәтер іздеген немесе жалға берген болсаңыз, 15 минут сөйлесе аламыз ба? Ештеңе сатпаймыз, атыңызды жазбаймыз.
+> Сәлеметсіз бе! Біз студентпіз, қалаңызда адамдар пәтерді қалай жалдайтынын зерттеп жатырмыз. Соңғы 6 айда пәтер іздеген немесе жалға берген болсаңыз, 15 минут сөйлесе аламыз ба? Ештеңе сатпаймыз, атыңызды жазбаймыз.
 
 **English**
 
-> Hi! We are students studying how people rent flats in Almaty. If you searched for a flat or rented one out in the last 6 months, could we talk for 15 minutes? We are not selling anything and we do not record your name.
+> Hi! We are students studying how people rent flats in your city. If you searched for a flat or rented one out in the last 6 months, could we talk for 15 minutes? We are not selling anything and we do not record your name.
 
 ## Kazakh interview questions
 
@@ -48,7 +48,7 @@ Draft translation of the core questions. **A Kazakh speaker on the team must che
 
 | # | Сұрақ |
 |---|---|
-| Opening | Уақытыңызға рақмет. Біз студентпіз, адамдардың Алматыда пәтерді қалай жалдайтынын зерттеп жатырмыз. Дұрыс не бұрыс жауап жоқ. Ештеңе сатпаймыз. Жазып алуға бола ма? Атыңызды өшіреміз. |
+| Opening | Уақытыңызға рақмет. Біз студентпіз, адамдардың қалаңызда пәтерді қалай жалдайтынын зерттеп жатырмыз. Дұрыс не бұрыс жауап жоқ. Ештеңе сатпаймыз. Жазып алуға бола ма? Атыңызды өшіреміз. |
 | R1 | Соңғы рет пәтерді қалай іздегеніңізді айтып беріңізші. Ол қашан болды, неден басталды? |
 | R2 | Қайдан іздедіңіз? Қандай сайттар, қосымшалар, чаттар немесе адамдар? |
 | R3 | Қанша хабарландыру бойынша хабарластыңыз? Нешеуін барып көрдіңіз? |
@@ -70,7 +70,7 @@ Draft translation of the core questions. **A Kazakh speaker on the team must che
 A survey supports the interviews; it does not replace them. Create a form, paste these, do not collect emails.
 
 1. In the last 6 months did you search for a flat or room for a month or longer? (Yes / No; "No" ends the form)
-2. City (Almaty / Astana / Other)
+2. City (Almaty / Astana / Shymkent / Karaganda / Aktobe / Pavlodar / Kaskelen / Other)
 3. Where did you search? (checkboxes: Krisha.kz, OLX, Telegram chats, agent, friends, other)
 4. How many listings did you contact? (number)
 5. How much did you pay at move-in in total, in KZT? (number)

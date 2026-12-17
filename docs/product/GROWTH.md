@@ -1,8 +1,18 @@
 # Growth loop and funnel (issue #46)
 
-**There is no real traffic yet.** Turaq has not been launched to users. No conversion, retention or
-virality figure exists, and nothing here may be quoted as one. Whether people share listings at all
-is an untested hypothesis.
+## Launch evidence
+
+17 December 2026 · [Issue #148](https://github.com/saym05/ai-native-production-engineering/issues/148)
+
+| Observation | Source | Interpretation |
+|---|---|---|
+| 70 listings across seven cities | [Public catalogue](https://turaq.com.kz/) and [listings API](https://turaq.com.kz/api/v1/listings?page_size=50), checked on 17 December | Includes demonstration inventory. Listing counts cannot establish demand. |
+| 15 interviews under the expanded criteria | [Team screening review](cusdev-log.md#seven-city-review) | The original two-city subset contains 11 of these people. |
+| Invitations sent | Team report on 17 December | Recipient count, responses and verified external registrations remain unconfirmed. |
+
+The [analytics dashboard](https://github.com/saym05/ai-native-production-engineering/pull/174) was shown in a team screenshot. The post-outreach count requires a fresh export. Report the verified external total against the target of 20 only after checking consent, course membership and duplicates. Keep IDs and contact details private.
+
+For each release based on feedback, record the UTC feedback time, anonymized problem, labelled issue, specification change, PR, deployment time and public changelog link. Measure elapsed time from feedback to release. Count only completed cycles.
 
 ## The loop
 

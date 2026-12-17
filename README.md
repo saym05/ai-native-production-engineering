@@ -8,7 +8,7 @@ Course final project for AI-Native Production Engineering. The official brief is
 
 A rental listing usually shows rent only. Utilities, the deposit and the agent's commission come up later, on the phone or at the viewing, so two flats cannot be compared from their prices. Turaq is aimed first at students and newcomers to the city.
 
-This is a hypothesis. No customer interviews have been recorded yet (see [Project limitations](#project-limitations)).
+The [interview review](docs/product/cusdev-log.md#seven-city-review) covers 10 student renters and 5 landlords. The team confirmed all 15 against the expanded criteria on 17 December 2026. Eleven meet the original two-city criteria.
 
 ## Core feature
 
@@ -182,13 +182,13 @@ Then open http://localhost:13000 (`admin`/`admin`, local only). The Turaq dashbo
 
 ## Deployment
 
-Nothing is deployed publicly. There is no domain and no paid cloud account, and none will be created without the team's approval. The Kubernetes manifests are under [`infra/k8s/`](infra/k8s/). Terraform for an AWS target is in [`infra/terraform/`](infra/terraform/); it passes `terraform validate` and has never been planned or applied. Cost estimates are in [`docs/infra/finops.md`](docs/infra/finops.md).
+The team checked the [public catalogue](https://turaq.com.kz/) on 17 December 2026. See the [acquisition evidence](docs/product/GROWTH.md#launch-evidence) for measurement limits. The Kubernetes manifests are under [`infra/k8s/`](infra/k8s/). Terraform for an AWS target is in [`infra/terraform/`](infra/terraform/); it passes `terraform validate` and has never been planned or applied. Cost estimates are in [`docs/infra/finops.md`](docs/infra/finops.md).
 
 ## Project limitations
 
 - Runs locally only: no `.kz` domain, public TLS or managed cluster.
 - Load: on one laptop all seven tiers from 1K to 100K users run with under 1% errors, but p95 latency meets the 2 s limit only up to 25K, and 25K did so in one of three runs ([report](docs/load-testing/REPORT.md)).
-- Validation: 0 of 15 interviews, 0 pilot users, 0 letters of intent ([how to start](docs/product/USER-VALIDATION-START-HERE.md)).
+- Validation: 15 interview records. External onboarding and paid demand require separate evidence ([how to start](docs/product/USER-VALIDATION-START-HERE.md)).
 - The phone pipeline and orchestrator have not completed a real run.
 - Demo listings are made up.
 - No manual screen-reader test and no usability testing with people.

@@ -18,14 +18,16 @@
 
 ## 1. Screener (ask before the interview; stop if the person does not qualify)
 
-Ask all questions. Record answers in the log even for excluded people, with status "excluded".
+**17 December 2026 · seven-city follow-up (#148).** For new interviews and dated follow-ups, accept Almaty, Astana, Shymkent, Karaganda, Aktobe, Pavlodar and Kaskelen. Record the city of the search or letting. Keep the other criteria unchanged.
+
+For the original hypothesis and its pre-set thresholds, S2 and L2 remain limited to Almaty or Astana. Ask all questions. Record answers in the log even for excluded people, with status "excluded".
 
 ### Renter persona
 
 | # | English | Русский | Qualifies if |
 |---|---|---|---|
 | S1 | In the last 6 months, did you look for a flat or room to rent for a month or longer? | За последние 6 месяцев вы искали квартиру или комнату в аренду на месяц или дольше? | Yes |
-| S2 | In which city? | В каком городе? | Almaty or Astana |
+| S2 | In which city did you search? | В каком городе вы искали жильё? | One of the seven cities above |
 | S3 | Were you the person who searched and decided, or did someone else do it for you? | Вы сами искали и принимали решение, или это делал кто-то другой? | Searched personally (alone or with a co-renter) |
 | S4 | Are you a member of our course team, or a close friend or family member of one? | Вы участник нашей команды по курсу, или близкий друг или родственник участника? | No |
 
@@ -34,15 +36,15 @@ Ask all questions. Record answers in the log even for excluded people, with stat
 | # | English | Русский | Qualifies if |
 |---|---|---|---|
 | L1 | In the last 6 months, did you rent out a flat or room for a month or longer, as owner or agent? | За последние 6 месяцев вы сдавали квартиру или комнату на месяц или дольше, как собственник или агент? | Yes |
-| L2 | In which city? | В каком городе? | Almaty or Astana |
+| L2 | In which city did you rent it out? | В каком городе вы сдавали жильё? | One of the seven cities above |
 | L3 | Are you a member of our course team, or a close friend or family member of one? | Вы участник нашей команды по курсу, или близкий друг или родственник участника? | No |
 
 People who fail any screener question are excluded and do not count toward the 15 interviews (requirement 1.3). This removes classmates, friends and family who are not genuine target users. When in doubt, exclude.
 
 ## 2. Opening (both personas)
 
-- EN: "Thanks for your time. We are students studying how people rent flats in Almaty and Astana. There are no right answers. We will not sell you anything. Can we take notes? We will remove your name."
-- RU: "Спасибо за время. Мы студенты и изучаем, как люди снимают жильё в Алматы и Астане. Правильных ответов нет. Мы ничего не продаём. Можно мы будем делать заметки? Имя мы уберём."
+- EN: "Thanks for your time. We are students studying how people rent flats in your city. There are no right answers. We will not sell you anything. Can we take notes? We will remove your name."
+- RU: "Спасибо за время. Мы студенты и изучаем, как люди снимают жильё в вашем городе. Правильных ответов нет. Мы ничего не продаём. Можно мы будем делать заметки? Имя мы уберём."
 
 ## 3. Renter questions (past behavior only)
 
