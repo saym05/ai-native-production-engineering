@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app import demo_seed
-from app.config import get_settings
+from app.config import Settings, get_settings
 from app.db import get_engine
 from app.integrations import openai
 from app.integrations.resilience import ResilientClient, RetryPolicy
@@ -60,8 +60,10 @@ def provider(monkeypatch: pytest.MonkeyPatch) -> Iterator[Provider]:
     )
     monkeypatch.setattr(openai, "client", lambda: stub)
     quota.reset()
+    openai.budget.reset()
     yield fake
     quota.reset()
+    openai.budget.reset()
 
 
 @pytest.fixture
@@ -260,3 +262,78 @@ def test_search_counts_against_the_same_quota(
     assert search(client, renter_headers).status_code == 200
     assert search(client, renter_headers).status_code == 429
     assert ask(client, listing_id, renter_headers).status_code == 429
+
+
+def test_the_kill_switch_beats_a_configured_key(
+    client: TestClient,
+    listing_id: int,
+    renter_headers: dict[str, str],
+    provider: Provider,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(get_settings(), "ai_enabled", False)
+    assert client.get("/api/v1/advisor").json() == {"enabled": False}
+    assert ask(client, listing_id, renter_headers).status_code == 503
+    assert provider.requests == []
+
+
+def test_nothing_is_sent_once_the_daily_budget_is_reached(
+    client: TestClient,
+    listing_id: int,
+    renter_headers: dict[str, str],
+    provider: Provider,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(get_settings(), "advisor_daily_usd", 0.0)
+    r = ask(client, listing_id, renter_headers)
+    assert r.status_code == 429
+    assert "limit" in r.json()["detail"]
+    assert provider.requests == []
+
+
+def test_reported_usage_replaces_the_reservation_and_is_logged(
+    client: TestClient,
+    listing_id: int,
+    renter_headers: dict[str, str],
+    provider: Provider,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    provider.body = {**FIXTURE, "usage": {"input_tokens": 400, "output_tokens": 100}}
+    with caplog.at_level("INFO", logger="turaq.integrations"):
+        assert ask(client, listing_id, renter_headers).status_code == 200
+    assert openai.budget.spent == pytest.approx(openai.cost_usd(400, 100))
+    line = next(m for m in caplog.messages if m.startswith("openai usage"))
+    assert "input_tokens=400 output_tokens=100" in line
+    assert "test-key" not in caplog.text and "winter" not in caplog.text
+
+
+def test_a_failed_request_keeps_its_reservation(
+    client: TestClient, listing_id: int, renter_headers: dict[str, str], provider: Provider
+) -> None:
+    provider.status, provider.body = 500, {}
+    assert ask(client, listing_id, renter_headers).status_code == 503
+    assert openai.budget.spent >= 2 * openai.cost_usd(0, openai.MAX_OUTPUT_TOKENS)
+
+
+@pytest.mark.parametrize(
+    ("env", "field", "expected"),
+    [
+        ({"OPENAI_API_KEY": "from-plain"}, "openai_api_key", "from-plain"),
+        ({"OPENAI_API_KEY": "plain", "TURAQ_OPENAI_API_KEY": ""}, "openai_api_key", "plain"),
+        ({"OPENAI_API_KEY": "plain", "TURAQ_OPENAI_API_KEY": "own"}, "openai_api_key", "own"),
+        ({"OPENAI_MODEL": "some-model"}, "openai_model", "some-model"),
+        ({"OPENAI_MODEL": ""}, "openai_model", "gpt-6-luna"),
+        ({"AI_ENABLED": "false"}, "ai_enabled", False),
+        ({}, "ai_enabled", True),
+    ],
+)
+def test_conventional_environment_names(
+    monkeypatch: pytest.MonkeyPatch, env: dict[str, str], field: str, expected: object
+) -> None:
+    for name in ("OPENAI_API_KEY", "OPENAI_MODEL", "AI_ENABLED"):
+        monkeypatch.delenv(name, raising=False)
+        monkeypatch.delenv(f"TURAQ_{name}", raising=False)
+    monkeypatch.delenv("TURAQ_AI_ENABLED", raising=False)
+    for name, value in env.items():
+        monkeypatch.setenv(name, value)
+    assert getattr(Settings(), field) == expected
