@@ -8,6 +8,7 @@ import { Disclosure } from "../components/Disclosure";
 import { Districts, Story, Why } from "../components/HomeSections";
 import { Icon } from "../components/icons";
 import { ListingCard } from "../components/ListingCard";
+import { RadiusFilter, readArea } from "../components/RadiusFilter";
 import { PlaceFields } from "../components/PlaceFields";
 import {
   EmptyState,
@@ -35,7 +36,7 @@ const PAGE_SIZE = 20;
 const HOME_CARDS = 5;
 
 function toQuery(params: URLSearchParams): SearchQuery {
-  const q: SearchQuery = {};
+  const q: SearchQuery = { ...readArea(params) };
   const city = params.get("city");
   const district = params.get("district");
   const maxTotal = params.get("max_total");
@@ -72,7 +73,9 @@ export function SearchPage() {
   const [moreFilters, setMoreFilters] = useState(false);
   const query = params.toString();
   // The home hero follows the city picked in the form, before any search is made.
-  const [picked, setPicked] = useState("");
+  const [choice, setChoice] = useState({ query, city: params.get("city") ?? "" });
+  if (choice.query !== query) setChoice({ query, city: params.get("city") ?? "" });
+  const picked = choice.city;
   const [stored, setResult] = useState<Result>(() => {
     const known = lastSearch(query);
     return known ? { state: "ok", query, ...known } : { state: "loading" };
@@ -121,10 +124,13 @@ export function SearchPage() {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     const next = new URLSearchParams();
-    for (const key of ["city", "district", "max_total", "rooms", "sort"]) {
+    for (const key of ["city", "district", "max_total", "rooms", "sort", "near_lat", "near_lng", "radius_km"]) {
       const value = form.get(key);
       if (typeof value === "string" && value.trim() !== "")
         next.set(key, value.trim());
+    }
+    if (e.nativeEvent.submitter?.getAttribute("value") === "clear-area") {
+      for (const key of ["near_lat", "near_lng", "radius_km"]) next.delete(key);
     }
     const district = next.get("district");
     if (district) next.set("district", areaKey(cities, next.get("city") ?? "", district));
@@ -217,7 +223,7 @@ export function SearchPage() {
           anyCity
           city={params.get("city") ?? ""}
           district={params.get("district") ?? ""}
-          onCityChange={setPicked}
+          onCityChange={city => { setChoice({ query, city }); }}
         />
         <label>
           {t("search.maxTotal")}
@@ -270,6 +276,8 @@ export function SearchPage() {
           {t(moreFilters ? "search.fewer" : "search.more")}
         </button>
         <button type="submit">{t("search.submit")}</button>
+        <RadiusFilter key={picked} city={picked}
+          initial={picked === (params.get("city") ?? "") ? readArea(params) : undefined} />
       </form>
 
       {home && !phone ? story : null}
@@ -360,7 +368,7 @@ export function SearchPage() {
                 </button>
               </nav>
             ) : null}
-            <CatalogAdvisor key={query} filters={advisorFilters(params)} />
+            {!readArea(params) && <CatalogAdvisor key={query} filters={advisorFilters(params)} />}
           </>
         ) : null}
       </section>
