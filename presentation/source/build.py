@@ -148,7 +148,7 @@ def body_demo(s):
     return f"""
     <ol class="demo-steps" data-anim="support">{steps}</ol>
     <figure class="shot demo-shot" data-anim="lead">
-      <img src="{s['shot']}" alt="Three demo listings in Almaty sorted by monthly total: 249 000 KZT, 255 000 KZT, 275 000 KZT plus unknown utilities, each with its move-in cost">
+      <img src="{s['shot']}" alt="Demo listings on turaq.com.kz and the cost breakdown of one flat: monthly total 279 000 KZT, move-in cost 799 000 KZT">
       <figcaption>{chip('demo')} {e(s['shot_caption'])}</figcaption></figure>"""
 
 

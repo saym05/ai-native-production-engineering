@@ -23,9 +23,9 @@ The team used interactive Claude Code sessions and the Codex workflow. The 17 De
 
 | Tests | Count |
 |---|---|
-| Backend (includes 12 golden cases for the AI advisor, run with a stubbed model) | 259 |
+| Backend (includes 12 golden cases for the AI advisor, run with a stubbed model) | 274 |
 | Orchestrator | 88 |
-| Web unit | 55 |
+| Web unit | 62 |
 | Browser end to end | 14 |
 | On-call helper | 12 |
 
