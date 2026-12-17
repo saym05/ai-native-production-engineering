@@ -6,7 +6,8 @@ from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.db import get_engine, get_session
-from app.models import FunnelCount, Role, User
+from app.models import FunnelCount, PilotMember, Role, User
+from app.pilot import pilot
 from app.routers.events import router
 from app.security import issue_token
 
@@ -63,3 +64,35 @@ def test_private_analytics(monkeypatch):
         assert week["accounts_created"] == 1
         assert week["funnel"]["steps"] == {}
         assert client.get(url + "?days=999", headers=headers).status_code == 422
+        assert len(res.json()["daily"]) == 30
+        assert sum(d["visits"] for d in res.json()["daily"]) == 4
+        assert res.json()["external"]["member_ids"] == []
+        path = url + "/member"
+        member = users[1]
+        other = {"Authorization": "Bearer " + issue_token(member)[0]}
+        body = {"account_id": member.id, "confirmed": True}
+        assert client.put(path, json=body, headers=other).status_code == 403
+        assert (
+            client.put(path, json={**body, "account_id": users[0].id}, headers=headers).status_code
+            == 404
+        )
+        for _ in range(2):
+            assert client.put(path, json=body, headers=headers).status_code == 200
+        assert client.get(url, headers=headers).json()["external"]["member_ids"] == [member.id]
+        assert client.post("/api/v1/pilot/return", headers=other).status_code == 204
+        row = db.get(PilotMember, member.id)
+        assert row and not row.returned
+        row.verified_day = now.date() - timedelta(days=5)
+        member.created_at = now - timedelta(days=7)
+        db.commit()
+        for _ in range(2):
+            assert client.post("/api/v1/pilot/return", headers=other).status_code == 204
+        assert row.returned
+        assert pilot(db, now.date(), users[0].id).eligible == 0
+        complete = pilot(db, now.date() + timedelta(days=1), users[0].id)
+        assert complete.returned == complete.eligible == 1
+        assert (
+            client.put(path, json={**body, "confirmed": False}, headers=headers).status_code == 200
+        )
+        assert client.get(url, headers=headers).json()["external"]["member_ids"] == []
+        assert db.get(User, member.id) is not None

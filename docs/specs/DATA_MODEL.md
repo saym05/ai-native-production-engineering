@@ -48,3 +48,8 @@ Sandbox deposit (`app/escrow.py`), only for a completed viewing:
 | disputed | resolve_refund | resolved (refunded) | lister |
 
 Every transition locks the deposit row and carries an `Idempotency-Key`. There is no administrator, so a dispute ends only when one side concedes; if neither does, it stays `disputed`.
+
+### External pilot (issue #46)
+pilot_members holds one user_id (PK, FK to users, cascade delete), verified_day
+(UTC) and returned (D7 boolean). Only the configured operator can enroll or
+remove accounts. Anonymous counters have no link to the roster.

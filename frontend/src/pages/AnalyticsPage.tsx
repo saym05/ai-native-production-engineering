@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "../api/client";
 import type { components, paths } from "../api/schema";
 import { useAuth } from "../auth";
+import { PilotPanel, DailyChart } from "./PilotPanel";
 import "./analytics.css";
 
 type Report = components["schemas"]["AnalyticsOut"];
@@ -16,6 +17,7 @@ function rate(n: number, d: number) {
 
 export function AnalyticsPage() {
   const { user } = useAuth();
+  const [version, bump] = useState(0);
   const [days, setDays] = useState<Days>("30");
   return <section className="analytics" lang="ru">
     <header><h1>Аналитика</h1>
@@ -24,11 +26,11 @@ export function AnalyticsPage() {
           <button type="button" key={d} aria-pressed={d === days} onClick={() => { setDays(d); }}>{d} дней</button>)}
       </div>
     </header>
-    {user && <Results key={`${user.id}/${days}`} days={days} />}
+    {user && <Results refresh={() => { bump(v => v+1); }} key={String(version) + "/" + `${user.id}/${days}`} days={days} />}
   </section>;
 }
 
-function Results({ days }: { days: Days }) {
+function Results({ days, refresh }: { days: Days; refresh: () => void }) {
   const [report, setReport] = useState<Report>();
   const [error, setError] = useState("");
   useEffect(() => {
@@ -45,7 +47,7 @@ function Results({ days }: { days: Days }) {
   }, [days]);
   if (error) return <p role="alert">{error}</p>;
   if (!report) return <p role="status">Загружаем отчёт…</p>;
-  return <Summary report={report} />;
+  return <><PilotPanel report={report} refresh={refresh} /><Summary report={report} /><DailyChart report={report} /></>;
 }
 
 export function Summary({ report }: { report: Report }) {
@@ -63,6 +65,14 @@ export function Summary({ report }: { report: Report }) {
     ].map(([label,value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
     <p>Аккаунты включают тестовые записи. Остальные показатели основаны на событиях браузера.
     По ним нельзя подтвердить число участников вне курса.</p>
+    <article><h2>Воронка · доля от визитов</h2>
+      <p>Сравнение общих чисел за период. Шаги не связаны с конкретными людьми и могут идти в другом порядке.</p>
+      {(["visit", "signup", "booking", "alert"] as const).map(key =>
+        <div className="metric" key={key}>{labels[key]}
+          <meter aria-label={labels[key]} value={sum(key)} max={Math.max(1,sum("visit"),sum(key))} />
+          <strong>{sum("visit") ? rate(sum(key),sum("visit")) : "—"}</strong>
+        </div>)}
+    </article>
     <article><h2>Действия во вкладках</h2>
       <p>Каждое действие учитывается один раз за сеанс вкладки. Отношение регистраций к визитам приблизительное.</p>
       {sources.length === 0 ? <p>За этот период событий нет.</p> :

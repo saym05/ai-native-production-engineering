@@ -77,7 +77,7 @@ function Header() {
           {user ? (
             <span className="account">
               <span className="user-name">
-                {user.display_name} ({t(user.role === "lister" ? "role.lister" : "role.renter")})
+                #{user.id} {user.display_name} ({t(user.role === "lister" ? "role.lister" : "role.renter")})
               </span>
               <button type="button" className="link-button" onClick={logout}>
                 {t("nav.logout")}

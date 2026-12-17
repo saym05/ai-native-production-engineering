@@ -13,3 +13,11 @@
 .analytics table { width:100%; text-align:right; border-collapse:collapse }
 .analytics th,.analytics td { padding:.65rem; border-bottom:1px solid #d6e4dd }
 .analytics th:first-child { text-align:left }
+.analytics progress { width:100%; accent-color:#145743 }
+.analytics .bars { height:10rem; display:flex; gap:2px; align-items:end; margin:1rem 0; border-bottom:1px solid #abc1b9; background:repeating-linear-gradient(#e8f3ef 0 1px,transparent 1px 25%) }
+.analytics .bars div { flex:1; background:#19765b; border-radius:4px 4px 0 0 }
+.analytics .bars div:hover { background:#114130 }
+.analytics summary { cursor:pointer; margin-top:1rem; font-weight:600 }
+.analytics form { display:grid; gap:.85rem }
+.analytics input[type=checkbox] { width:auto }
+.analytics details { overflow-wrap:anywhere }

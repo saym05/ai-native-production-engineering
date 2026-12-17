@@ -55,3 +55,7 @@ Each criterion is checked by the test named next to it (`backend/tests/`).
 | Q1 | A price change only writes the outbox; the worker sends it | test_worker::test_a_price_change_request_only_writes_the_outbox |
 | Q2 | Failures back off (30, 60, 120, 240 s) and stop after 5 attempts | test_worker::test_failures_back_off_and_stop_at_the_attempt_limit |
 | Q3 | Two workers send every message exactly once | test_worker::test_two_workers_send_every_message_exactly_once |
+
+G3. Only the operator can confirm or exclude a pilot account. Repeat enrollment
+must not inflate progress. D7 counts only completed eligible days. CSV excludes IDs.
+See backend/tests/test_analytics.py and frontend/src/pages/AnalyticsPage.test.tsx.
