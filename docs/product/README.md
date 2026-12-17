@@ -25,6 +25,7 @@ Status values:
 | [validation/concierge-pilot.md](validation/concierge-pilot.md) | 1.4 method 3 | Template | 0 of 5 pilot users |
 | [validation/pain-mining.md](validation/pain-mining.md) | 1.4 method 4 | Missing evidence | 0 of 100 complaints coded; automated collection from the App Store feeds was stopped (robots.txt, agent permission refusal). Offline coding script: `scripts/pain_mining/` |
 | [validation/loi-template.md](validation/loi-template.md) | 1.4 method 6 | Template | 0 of 3 LOIs signed |
+| [Weekly design partners](validation/design-partners.md) | 1.4 method 6 | Follow-up pending | Three initial reviews and three weekly commitments |
 | [unit-economics.md](unit-economics.md) | 1.5 | Done (model) | Cost at 1K, 10K, 100K with sensitivity; price, conversion and CAC are assumptions |
 | [product-testing.md](product-testing.md) | 1.5 | Template | 0 of 20 testers, 0 of 3 iteration cycles |
 | [validation/feedback-form.gs](validation/feedback-form.gs) | 1.3, 1.5 | Template | Script that creates the feedback form; not run |
