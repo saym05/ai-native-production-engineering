@@ -98,7 +98,7 @@ SLIDES = [
             ("gstack reviews before coding", "4", "4, run by an AI agent", "measured"),
             ("Kill criteria set before any interview", "yes", "5 hypotheses with thresholds", "measured"),
             ("Unit economics at 1K, 10K, 100K", "3 tiers", "Modelled, 3 inputs assumed", "calculated"),
-            ("Mom Test interviews with target users", "15", "15; 11 in the original two cities", "partial"),
+            ("Mom Test interviews with target users", "15", "15; at most 11 pass the original screener", "partial"),
             ("AI-era demand or payment proofs", "3", "1: anti-wrapper argument", "missing"),
             ("Letters of intent or paid deposits", "3", "0", "missing"),
             ("Real external users", "20", "0 verified", "missing"),
@@ -111,8 +111,8 @@ SLIDES = [
             "Then gross margin is 16%, 90%, 95%. At 1% paying, 1K loses money.",
         ],
         "ev": ["P6", "P7", "P8", "P9", "P10", "P11"],
-        "notes": "An agent ran the four gstack reviews, and they moved our headline from price alerts to total monthly cost. We wrote kill criteria before any interview. We modelled cost per active user from published cloud prices: about 126 tenge at one thousand users and 8 at one hundred thousand. The price, the share who pay and the acquisition cost are assumptions, so the margin is a calculation and not a result. We have fifteen interview records, confirmed by the team against a seven-city screener; eleven fit the original two cities. The gap is use: no verified external users and no letters of intent.",
-        "notes_ru": "Агент прогнал четыре ревью gstack, после них главным стала полная стоимость в месяц вместо уведомлений о цене. Критерии остановки мы записали до интервью. Стоимость на активного пользователя посчитана по опубликованным ценам облака: около 126 тенге при тысяче пользователей и 8 при ста тысячах. Цена, доля платящих и стоимость привлечения являются допущениями, поэтому маржа это расчёт, а не результат. У нас пятнадцать записей интервью, команда подтвердила их по скринеру на семь городов; одиннадцать подходят под исходные два города. Пробел в использовании: подтверждённых внешних пользователей нет, писем о намерениях нет.",
+        "notes": "An agent ran the four gstack reviews, and they moved our headline from price alerts to total monthly cost. We wrote kill criteria before any interview. We modelled cost per active user from published cloud prices: about 126 tenge at one thousand users and 8 at one hundred thousand. The price, the share who pay and the acquisition cost are assumptions, so the margin is a calculation and not a result. We have fifteen interview records; at most eleven fit our original two-city screener. The gap is use: no verified external users and no letters of intent.",
+        "notes_ru": "Агент прогнал четыре ревью gstack, после них главным стала полная стоимость в месяц вместо уведомлений о цене. Критерии остановки мы записали до интервью. Стоимость на активного пользователя посчитана по опубликованным ценам облака: около 126 тенге при тысяче пользователей и 8 при ста тысячах. Цена, доля платящих и стоимость привлечения являются допущениями, поэтому маржа это расчёт, а не результат. У нас пятнадцать записей интервью; под исходный скринер на два города подходят максимум одиннадцать. Пробел в использовании: подтверждённых внешних пользователей нет, писем о намерениях нет.",
     },
     {
         "id": "s4", "section": "arch", "seconds": 40, "layout": "architecture",
@@ -182,8 +182,8 @@ SLIDES = [
     },
     {
         "id": "s8", "section": "infra", "seconds": 40, "layout": "infra",
-        "title": "Drilled on one laptop, public since 17 December",
-        "lead": "Drills ran in a local kind cluster. The site is public at turaq.com.kz. Dashed boxes do not exist yet.",
+        "title": "Drilled on one laptop, public at turaq.com.kz",
+        "lead": "Drills ran in a local kind cluster. The public site was checked on 17 December. Dashed boxes do not exist yet.",
         "proofs": [
             ("70 / 70", "requests answered while an API pod was killed"),
             ("64 s", "DEV rollout; a broken one rolled back by itself"),
@@ -192,8 +192,8 @@ SLIDES = [
             ("~125 600 ₸", "a month to host it in Kazakhstan (estimate)"),
         ],
         "ev": ["I1", "I2", "I3", "I4", "I5", "I6", "I7"],
-        "notes": "The site has been public at turaq.com.kz since today, with a Let's Encrypt certificate. Everything else on this slide was measured on one laptop: the API scales from two to six pods in prod, and PgBouncer sits before one PostgreSQL pod. We killed a pod, restored a backup and rolled back a broken release. The alert names the cause, the endpoint and the deployed commit, but goes to a mock phone. We have no SSL Labs grade yet, and no drill or load test has run against the public server.",
-        "notes_ru": "С сегодняшнего дня сайт открыт по адресу turaq.com.kz, с сертификатом Let's Encrypt. Остальное на слайде измерено на одном ноутбуке: API в prod масштабируется от двух до шести подов, перед одним подом PostgreSQL стоит PgBouncer. Мы убивали под, восстанавливали бэкап и откатывали сломанный релиз. Алерт называет причину, эндпоинт и задеплоенный коммит, но уходит на имитацию телефона. Оценки SSL Labs пока нет, учения и нагрузочные тесты на публичном сервере не проводились.",
+        "notes": "On 17 December the site is public at turaq.com.kz, with a Let's Encrypt certificate. Everything else on this slide was measured on one laptop: the API scales from two to six pods in prod, and PgBouncer sits before one PostgreSQL pod. We killed a pod, restored a backup and rolled back a broken release. The alert names the cause, the endpoint and the deployed commit, but goes to a mock phone. We have no SSL Labs grade yet, and no drill or load test has run against the public server.",
+        "notes_ru": "17 декабря сайт открыт по адресу turaq.com.kz, с сертификатом Let's Encrypt. Остальное на слайде измерено на одном ноутбуке: API в prod масштабируется от двух до шести подов, перед одним подом PostgreSQL стоит PgBouncer. Мы убивали под, восстанавливали бэкап и откатывали сломанный релиз. Алерт называет причину, эндпоинт и задеплоенный коммит, но уходит на имитацию телефона. Оценки SSL Labs пока нет, учения и нагрузочные тесты на публичном сервере не проводились.",
     },
     {
         "id": "s9", "section": "infra", "seconds": 60, "layout": "load",

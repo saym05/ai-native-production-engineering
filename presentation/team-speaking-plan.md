@@ -13,7 +13,7 @@ Names are not known to the repository. Put them into `TEAM` in `presentation/sou
 | 2:25 to 3:10 | 5. How every change was built | AI & Agent Systems | name: fill in |
 | 3:10 to 3:45 | 6. Orchestrator: sandboxed, not yet run with a real model | AI & Agent Systems | name: fill in |
 | 3:45 to 4:45 | 7. Demo: compare flats by what they cost | Full-Stack & API | name: fill in |
-| 4:45 to 5:25 | 8. Drilled on one laptop, public since 17 December | Platform, SRE & Load | name: fill in |
+| 4:45 to 5:25 | 8. Drilled on one laptop, public at turaq.com.kz | Platform, SRE & Load | name: fill in |
 | 5:25 to 6:25 | 9. Load test: passes to 10K, unstable at 25K, fails from 50K | Platform, SRE & Load | name: fill in |
 
 | Role | Speaker | Talk time |

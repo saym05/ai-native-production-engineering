@@ -16,9 +16,9 @@ A listing usually shows rent. Utilities, deposit and commission come up on the p
 
 ## Slide 3. Validation: interviews support the problem, use is not shown yet
 
-0:50 to 1:45 (55 s), Product & Growth. 103 words.
+0:50 to 1:45 (55 s), Product & Growth. 97 words.
 
-An agent ran the four gstack reviews, and they moved our headline from price alerts to total monthly cost. We wrote kill criteria before any interview. We modelled cost per active user from published cloud prices: about 126 tenge at one thousand users and 8 at one hundred thousand. The price, the share who pay and the acquisition cost are assumptions, so the margin is a calculation and not a result. We have fifteen interview records, confirmed by the team against a seven-city screener; eleven fit the original two cities. The gap is use: no verified external users and no letters of intent.
+An agent ran the four gstack reviews, and they moved our headline from price alerts to total monthly cost. We wrote kill criteria before any interview. We modelled cost per active user from published cloud prices: about 126 tenge at one thousand users and 8 at one hundred thousand. The price, the share who pay and the acquisition cost are assumptions, so the margin is a calculation and not a result. We have fifteen interview records; at most eleven fit our original two-city screener. The gap is use: no verified external users and no letters of intent.
 
 ## Slide 4. Application architecture
 
@@ -44,11 +44,11 @@ The orchestrator follows the course graph: intake, spec, review, dev, QA, deploy
 
 Demo, no login. I choose Almaty, set the monthly total to at most 320 000 tenge and search. First card: rent is 230 000, but you pay 249 000 a month. Third card: the owner did not state utilities, so the price is marked as incomplete and not shown as cheap. Move-in cash for it is 687 500, two and a half times the rent. All listings are invented.
 
-## Slide 8. Drilled on one laptop, public since 17 December
+## Slide 8. Drilled on one laptop, public at turaq.com.kz
 
 4:45 to 5:25 (40 s), Platform, SRE & Load. 90 words.
 
-The site has been public at turaq.com.kz since today, with a Let's Encrypt certificate. Everything else on this slide was measured on one laptop: the API scales from two to six pods in prod, and PgBouncer sits before one PostgreSQL pod. We killed a pod, restored a backup and rolled back a broken release. The alert names the cause, the endpoint and the deployed commit, but goes to a mock phone. We have no SSL Labs grade yet, and no drill or load test has run against the public server.
+On 17 December the site is public at turaq.com.kz, with a Let's Encrypt certificate. Everything else on this slide was measured on one laptop: the API scales from two to six pods in prod, and PgBouncer sits before one PostgreSQL pod. We killed a pod, restored a backup and rolled back a broken release. The alert names the cause, the endpoint and the deployed commit, but goes to a mock phone. We have no SSL Labs grade yet, and no drill or load test has run against the public server.
 
 ## Slide 9. Load test: passes to 10K, unstable at 25K, fails from 50K
 

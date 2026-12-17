@@ -7,9 +7,9 @@ Q&A is 3 minutes and checks each person's own contribution. These answers descri
 1. **What is the product in one sentence?** Long-term rentals in Kazakhstan, seven cities, where the full monthly cost in tenge is visible before you contact anyone.
 2. **Which track?** Track B, row 12, Airbnb, narrowed to long-term rentals.
 3. **Where did the idea come from?** The monthly-cost idea came from an earlier rental-comparison assignment. No code from it was reused (ADR-0001).
-4. **How many customer interviews did you do?** Fifteen: ten student renters and five landlords. Eleven fit our original screener for Almaty and Astana; the team confirmed all fifteen against the seven-city screener on 17 December. There are notes in `docs/product/cusdev-log.md` and no recordings in the repository.
+4. **How many customer interviews did you do?** Fifteen: ten student renters and five landlords. At most eleven fit our original screener for Almaty and Astana; four landlords are in other cities. There are notes in `docs/product/cusdev-log.md` and no recordings in the repository.
 5. **So how do you know the problem exists?** We do not. It is a hypothesis. The nearest fact is that OLX search showed no commission, utilities or deposit filter when we looked.
-6. **Any users, revenue or letters of intent?** The site is public since 17 December, but we have no verified external users yet, no revenue and no letters of intent.
+6. **Any users, revenue or letters of intent?** The site is public, but we have no verified external users yet, no revenue and no letters of intent.
 7. **Which demand proofs do you have?** Only the written anti-wrapper argument. It is not a demand measurement. No fake door was launched, no concierge pilot ran, and no 100 complaints were collected.
 8. **Why not collect complaints automatically?** The attempt was stopped by robots rules and a permission refusal, and we did not work around them.
 9. **What are your kill criteria?** Five hypotheses with thresholds in `docs/product/kill-criteria.md`, set before any interview. For example, if 2 of 10 renters or fewer were surprised by the total cost, the wedge is dead.
@@ -54,7 +54,7 @@ Q&A is 3 minutes and checks each person's own contribution. These answers descri
 
 ## Infrastructure and load (Platform, SRE & Load)
 
-42. **Where is it deployed?** At https://turaq.com.kz since 17 December, with a Let's Encrypt certificate. Our drills and load tests ran on a local kind cluster, not on that server.
+42. **Where is it deployed?** At https://turaq.com.kz (checked on 17 December), with a Let's Encrypt certificate. Our drills and load tests ran on a local kind cluster, not on that server.
 43. **Why not the cloud?** A .kz name needs hosting in Kazakhstan, so the AWS target does not fit. Its Terraform is validated but was never planned or applied.
 44. **Is your TLS rated A+?** No rating has been taken. The public certificate is from Let's Encrypt; the local cluster uses a self-signed one.
 45. **What happens if an API pod dies?** In the drill, 70 of 70 requests were answered and a new pod was ready after 15.4 s.

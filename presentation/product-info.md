@@ -2,7 +2,7 @@
 
 Part 1 of the rubric, 30%. State on 2026-12-17. Not part of the 7 minute talk.
 
-Turaq is long-term rentals in Kazakhstan with the full monthly cost in KZT, in seven cities. It is Track B, row 12 (Airbnb), narrowed to long-term rentals. The product is built and has been public at turaq.com.kz since 17 December. No external user has been verified yet, and no market claim on this page is proven.
+Turaq is long-term rentals in Kazakhstan with the full monthly cost in KZT, in seven cities. It is Track B, row 12 (Airbnb), narrowed to long-term rentals. The product is built and was public at turaq.com.kz when checked on 17 December. No external user has been verified yet, and no market claim on this page is proven.
 
 ## The problem we assume
 
@@ -64,10 +64,10 @@ Provisional result on the team's 15 interview records (`docs/product/cusdev-synt
 
 | Requirement | Target | Achieved | What exists |
 |---|---|---|---|
-| Mom Test interviews | 15 | **15 records** | Confirmed by the team for seven cities; 11 fit the original two-city screener. No recordings in the repository |
+| Mom Test interviews | 15 | **15 records** | At most 11 pass the original two-city screener. No recordings in the repository |
 | AI-era demand or payment proofs | 3 | **1 argument, 0 measurements** | Anti-wrapper test; fake door not launched; concierge 0 of 5; pain mining 0 of 100 |
 | Letters of intent or deposits | 3 | **0** | Template |
-| External users | 20 | **0 verified** | Public since 17 December; invitations sent, no verified count |
+| External users | 20 | **0 verified** | Site public on 17 December; no verified count |
 | Feedback-to-ship cycles under 24 h | 3 | **0** | `CHANGELOG.md` has one Unreleased section |
 
 ## Why a chat prompt is not a substitute

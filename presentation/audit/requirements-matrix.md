@@ -29,7 +29,7 @@ Statuses are this project's own assessment, not a grade. Counts are numbers of r
 | R2 | Order: Product, Architecture and AI process, one demo, Infrastructure and load | VERIFIED | presentation/source/deck_content.py | build.py lint | #26 | - | presentation-structure.md | - | 1-9 |
 | R3 | Demo exactly one feature, no login or CRUD tour | VERIFIED | frontend/src | e2e specs | #14 | #39 9c83ce2 | demo-script.md | - | 7 |
 | R4 | Team of 4 with individual contribution and commits by every member | MISSING EVIDENCE | - | - | - | - | audit/missing-materials.md | Names unknown; all commits on main from one account | 1, 5 |
-| R5 | Public GitHub repository | VERIFIED | - | - | #50 | - | - | Public on 17 December | - |
+| R5 | Public GitHub repository | VERIFIED | - | - | #50 | - | - | Public when checked on 17 December | - |
 | R6 | Submit repository URL as .txt on Moodle by 17 December 23:59 | BLOCKED BY EXTERNAL REQUIREMENT | - | - | - | - | audit/missing-materials.md | Manual step by the team | - |
 | R7 | No .env files or secrets in tree and history | VERIFIED | .gitignore, .gitleaks.toml | secret-scan.yml | #49 | #67 2a88ae0 | docs/security/AUDIT.md | gitleaks clean on full history; old commits contain local paths with the account name, which are not secrets | - |
 | R8 | Every change through a labelled Issue; PRs reference it | VERIFIED | - | - | all | all merged PRs | AGENTS.md | Every listed Issue is labelled and every merged PR names one; one initial commit predates the rule | 5 |
@@ -40,12 +40,12 @@ Statuses are this project's own assessment, not a grade. Counts are numbers of r
 |---|---|---|---|---|---|---|---|---|---|
 | P1 | Track A or B with depth on the core complexity (geo search, no double booking, pricing, review state machine) | PARTIALLY VERIFIED | backend/app/routers | backend/tests | #14, #77 | #31, #83, #88 | docs/specs/PRD.md | Escrow is a sandbox with no money; pricing is a stated demand rule, not a fitted model; no requested state; price history not in the UI | 1, 4 |
 | P2 | gstack office-hours, CEO, design and eng reviews committed, with cuts shown | PARTIALLY VERIFIED | - | - | #8 | #28 454b8f2 | docs/product/*-review.md | Run by an AI agent without a founder answering; reviews were committed less than a minute before the first backend commit, so 'before code' is not shown | 3 |
-| P3 | At least 15 Mom Test interviews | PARTIALLY VERIFIED | - | - | #9, #148 | #32 3cf3a8b | docs/product/cusdev-log.md | 15 records confirmed by the team for seven cities; 11 in the original scope; no recordings in the repository | 3 |
+| P3 | At least 15 Mom Test interviews | PARTIALLY VERIFIED | - | - | #9, #148 | #32 3cf3a8b | docs/product/cusdev-log.md | 15 records; at most 11 pass the original two-city screener; no recordings in the repository | 3 |
 | P4 | Interview script, log and synthesis files | PARTIALLY VERIFIED | - | - | #9 | #32 3cf3a8b | docs/product/cusdev-script.md | Log and synthesis filled in; some screening answers are retrospective | 3 |
 | P5 | At least 3 AI-era demand or willingness-to-pay proofs | PARTIALLY VERIFIED | - | - | #8, #45 | #53 2ffb371 | docs/product/anti-wrapper.md | 1 written argument, 0 demand measurements | 3 |
 | P6 | Benchmark 3 competitors: pricing, onboarding, retention, unit economics | PARTIALLY VERIFIED | - | - | #45 | #53 2ffb371 | docs/product/competitors.md | Several cells are Unknown (krisha.kz refused automated requests) | 2 |
 | P7 | Kill or pivot criteria defined up front | VERIFIED | - | - | #8 | #28 454b8f2 | docs/product/kill-criteria.md | - | 3 |
-| P8 | 7-day walking skeleton live to real users, features traced to validated pains | PARTIALLY VERIFIED | - | - | - | - | - | Public at turaq.com.kz since 17 December; no verified external users | 3 |
+| P8 | 7-day walking skeleton live to real users, features traced to validated pains | PARTIALLY VERIFIED | - | - | - | - | - | Public at turaq.com.kz when checked on 17 December; no verified external users | 3 |
 | P9 | At least 20 external users or 5 pilot teams | NOT IMPLEMENTED | - | - | - | - | docs/product/GROWTH.md | 0 verified external users | 3 |
 | P10 | Instrumented funnel: UTM, signup, core action, day-7 retention | VERIFIED | backend/app/funnel.py | backend/tests | #46 | #58 27adb21 | docs/product/GROWTH.md | Built; no traffic, so no results | - |
 | P11 | Unit economics at 1K, 10K, 100K against ARPU, margin and CAC payback | PARTIALLY VERIFIED | - | - | #45, #91 | #92 | docs/product/unit-economics.md | Modelled; price, conversion and CAC are assumptions; no revenue | 3 |
@@ -86,8 +86,8 @@ Statuses are this project's own assessment, not a grade. Counts are numbers of r
 
 | ID | Requirement | Status | Code | Test | Issue | PR / commit | Doc | Blocker or limit | Slide |
 |---|---|---|---|---|---|---|---|---|---|
-| I1 | Registered .kz domain with prod, api, dev and obs hosts | PARTIALLY VERIFIED | - | - | - | - | docs/infra/VPS.md | turaq.com.kz answers over HTTPS on 17 December; api, dev and obs hosts not verified | 8 |
-| I2 | Automated public TLS, A or A+ on SSL Labs, proof image | PARTIALLY VERIFIED | infra/vps/ | - | #19 | #44 8fd2840 | docs/infra/tls.md | Let's Encrypt certificate seen on 17 December, HTTP redirects to HTTPS; no SSL Labs result or proof image | 8 |
+| I1 | Registered .kz domain with prod, api, dev and obs hosts | PARTIALLY VERIFIED | - | - | - | - | docs/infra/evidence/public-site-2026-12-17.txt | turaq.com.kz answers over HTTPS on 17 December; api, dev and obs hosts not verified | 8 |
+| I2 | Automated public TLS, A or A+ on SSL Labs, proof image | PARTIALLY VERIFIED | infra/vps/ | - | #19 | #44 8fd2840 | docs/infra/evidence/public-site-2026-12-17.txt | Let's Encrypt certificate seen on 17 December, HTTP redirects to HTTPS; no SSL Labs result or proof image | 8 |
 | I3 | HTTP to HTTPS redirect and HSTS | PARTIALLY VERIFIED | infra/kind/ingress-nginx-values.yaml | curl evidence | #19 | #44 8fd2840 | docs/infra/evidence/ingress-curl.txt | Local, self-signed certificate | 8 |
 | I4 | Ingress: routing, rate limits, body caps, security headers, gzip | VERIFIED | infra/k8s/base/ingress.yaml | curl evidence | #19 | #44 8fd2840 | docs/infra/README.md | Verified on the local cluster | 8 |
 | I5 | ECR and EKS or an approved managed equivalent | BLOCKED BY EXTERNAL REQUIREMENT | infra/terraform/aws/ | terraform validate | #48 | #61 c750256 | docs/infra/iac.md | Needs a cloud account and budget; kind is not an approved equivalent | 8 |
