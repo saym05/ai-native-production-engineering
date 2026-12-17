@@ -194,3 +194,41 @@ def test_resume_quota_after_restart(make_ctx: MakeCtx) -> None:
     bot.handle(text_update(5, "/resume ../bad"))
     assert isinstance(ctx.github, FakeGitHub)
     assert len(ctx.github.issues) == len(ctx.github.prs) == 1
+
+
+def test_clarification_survives_bot_restart(make_ctx: MakeCtx) -> None:
+    decisions = iter(["clarify", "approve"])
+
+    def script(node: str, prompt: str, n: int) -> LLMResult:
+        if node == "intake":
+            return LLMResult(
+                True,
+                json.dumps(dict(decision=next(decisions), questions=["Which role?"])),
+                0.01,
+                {},
+                1,
+                1,
+            )
+        return default_fake(node, 0.01)
+
+    ctx = make_ctx(script=script)
+    bot, transport = make(ctx)
+    bot.handle(text_update(1, "Show listings"))
+    rid = bot.pending[OWNER].run_id
+    bot, transport = make(ctx)
+    bot.handle(text_update(2, "/resume " + rid))
+    assert "Which role?" in transport.sent[-1][1]
+    bot.handle(text_update(3, "Renters"))
+    assert "Ready for review" in transport.sent[-1][1]
+    assert isinstance(ctx.github, FakeGitHub)
+    assert len(ctx.github.issues) == len(ctx.github.prs) == 1
+
+
+def test_phone_bug_has_correct_label_and_cannot_skip_red(make_ctx: MakeCtx) -> None:
+    ctx = make_ctx()
+    bot, transport = make(ctx)
+    bot.handle(text_update(1, "/bug incorrect total"))
+    assert isinstance(ctx.github, FakeGitHub)
+    assert "bug" in ctx.github.issues[0]["labels"]  # type: ignore[operator]
+    assert not ctx.github.prs
+    assert "Escalated" in transport.sent[-1][1]

@@ -40,7 +40,9 @@ def test_happy_path_stops_at_human_gate_without_merge(make_ctx: MakeCtx, state: 
         "pm->eng_review",
         "eng_review->dev",
         "dev->qa",
-        "qa->deploy_dev",
+        "qa->red_team",
+        "red_team->browser",
+        "browser->deploy_dev",
         "deploy_dev->human_gate",
     ]
     gh = ctx.github
@@ -268,6 +270,11 @@ def test_fake_scenarios_cover_every_edge_in_the_table(make_ctx: MakeCtx) -> None
     for node in ("intake", "pm", "eng_review", "dev"):
         runs.append(Runner(make_ctx(script=fail_on(node))).run(fresh()))
     runs.append(Runner(make_ctx(fail_pr=True)).run(fresh()))
+    from unittest.mock import patch
+
+    for gate in ("red_team", "browser"):
+        with patch(f"orchestrator.graph.gates.{gate}", return_value={"ok": False}):
+            runs.append(Runner(make_ctx()).run(fresh()))
     taken = {(t["from"], t["outcome"]) for run in runs for t in run.transitions}
     assert taken == {(e.src, e.outcome) for e in EDGES}
     for e in EDGES:

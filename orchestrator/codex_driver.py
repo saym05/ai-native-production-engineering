@@ -60,6 +60,8 @@ def parse_events(stdout: str, code: int) -> LLMResult:
     )
     for event in events(stdout):
         kind = event.get("type")
+        if isinstance(event.get("model"), str):
+            result.raw_meta["model"] = event["model"]
         if kind == "item.completed":
             item = event.get("item") or {}
             if item.get("type") == "agent_message":

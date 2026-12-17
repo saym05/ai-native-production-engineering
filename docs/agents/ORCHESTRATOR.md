@@ -22,6 +22,8 @@ flowchart LR
     eng_review["3. Eng review"]
     dev["4. Dev agent, isolated worktree"]
     qa["5. QA and security"]
+    red_team["5a. Adversarial QA agent"]
+    browser["5b. Browser E2E"]
     escalate["Escalate to human"]
     deploy_dev["6. Deploy to DEV and open PR with evidence"]
     human_gate["Human approval gate"]
@@ -38,7 +40,11 @@ flowchart LR
     dev -->|driver error / budget exhausted| escalate
     qa -->|fail and retries left| dev
     qa -->|retries exhausted / budget exhausted| escalate
-    qa -->|all checks pass| deploy_dev
+    qa -->|tests and scan pass| red_team
+    red_team -->|defensive checks pass| browser
+    red_team -->|regression or security failure| escalate
+    browser -->|Chromium verified| deploy_dev
+    browser -->|missing browser evidence| escalate
     deploy_dev -->|PR opened| human_gate
     deploy_dev -->|push, PR or DEV rollout failed| escalate
     human_gate -->|human approval| deploy_prod
@@ -71,7 +77,9 @@ Changes from the graph in requirements 2.3:
 | pm | Creates the isolated worktree `.orchestrator/worktrees/<run_id>` on branch `agent/<issue>-<slug>` from `origin/main`, then has the model update `docs/specs/PRD.md` and `ACCEPTANCE.md`. Commits `docs(spec): ... Refs #n` | yes, edit tools |
 | eng_review | Implementation plan: files, route, schema, authz, tests, risks | yes, read-only tools |
 | dev | Implements in the worktree and runs the QA command itself. The runner commits `feat: ... Closes #n` | yes, edit tools plus `uv run` |
-| qa | `cd backend`: ruff, mypy, pytest, `alembic upgrade head` and `alembic check` (local development database), then an OpenAPI regeneration that must leave `openapi.yaml` unchanged; frontend lint/typecheck/test/build if `frontend/package.json` exists, `gitleaks dir` on every changed file and `gitleaks git` over the branch commits. Fails if dev committed nothing | no |
+| qa | `cd backend`: ruff, mypy, pytest, `alembic upgrade head` and `alembic check` (disposable test database), then an OpenAPI regeneration that must leave `openapi.yaml` unchanged; frontend lint/typecheck/test/build if `frontend/package.json` exists, `gitleaks dir` on every changed file and `gitleaks git` over the branch commits. Fails if dev committed nothing | no |
+| red_team | Run the independent defensive regression suite and verify the unchanged bug test | no |
+| browser | Verify a disposable preview with Chromium before publication or DEV rollout | no |
 | deploy_dev | Build, roll out to DEV (migration Job, image update, rollout status, smoke, rollback on failure), `git push`, `gh pr create` with the spec diff, test report, gitleaks summary, DEV result and a per-node cost table | no |
 | human_gate | Status `awaiting_human_approval` | no |
 | deploy_prod | Promotes the DEV images to PROD with the same rollout and rollback. Status `promoted_to_prod` or `escalated` | no |
@@ -215,3 +223,17 @@ See `docs/agents/runs/`. Each file is the unedited state the runner wrote.
 
 To retry after `claude` is logged in on this machine, start a new run on the same Issue:
 `uv run --project orchestrator python -m orchestrator run --issue 35 --title "Show price history on a listing" --body "..."`.
+
+## Verified delivery gates
+
+Before a paid run, install the QA image with `python -m orchestrator sandbox-build`, run `npm ci` and `npx playwright install chromium` inside the trusted frontend checkout, and check Docker availability. Use the default Docker sandbox. The host-only debug path is unsuitable for untrusted code.
+
+- A request labeled bug must add only backend/tests/test_regression_ISSUE.py first. The dedicated test must fail an assertion in sandbox PostgreSQL. Infrastructure and import errors do not qualify. The runner commits the regression before requesting a fix, then checks the unchanged SHA256 and a passing test. Unsupported bug types escalate.
+- The red_team node runs openapi-drift-auditor and turaq-cost-invariants (including its detector self-test) in the Docker sandbox. It independently runs the existing defensive security, concurrency, cost, API, funnel, open-findings and email rendering tests against isolated PostgreSQL. This is a deterministic regression agent. Its findings are limited to covered cases.
+- The browser node starts a temporary Compose project with PostgreSQL on tmpfs and external APIs disabled. Chromium registers a synthetic renter and checks the listing response. Only a pre-authentication screenshot and checksum are retained. Missing prerequisites, a blocked gate or a failed smoke stop publication and DEV deployment. Simulated runs are marked and cannot prove a live delivery.
+- The default run has a ceiling of 30 stages plus final escalation and 400,000 reported tokens. Cached input is counted once for Codex. The runner checks at call boundaries. A single in-flight CLI call can exceed the token threshold before usage is returned. Provider USD caps cannot measure subscription charges.
+- Private resume files contain operational context. Keep them off Git. The companion runs/traces directory contains a separate allow-listed JSON trace with stage timing, transitions, retries, usage, available model IDs and checksums. It omits request text, transcripts, credentials, raw test output and workstation paths. Review artifacts before sharing them.
+
+### Verification for #167
+
+On Docker Desktop, the seven regression suites passed 76 tests on the merged baseline. The cost checks and self-test passed. The contract audit found 39 unique operations and matching TypeScript declarations. The outbox assertion reproduced the missing delivery span before the change and passed with the identical test after the #166 patch on a temporary checkout. Playwright completed registration and a listing read in a disposable preview. [Pre-authentication screenshot](evidence/167-register.png). No paid model, live phone or remote DEV deployment was used for these checks.
