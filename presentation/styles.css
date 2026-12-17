@@ -67,6 +67,7 @@ p { margin: 0; }
 .chip-measured { background: var(--accent); color: #fff; }
 .chip-calculated, .chip-estimate, .chip-tested { border-color: var(--accent); color: var(--accent); }
 .chip-hypothesis, .chip-demo { background: #e4e7ec; color: var(--ink); }
+.chip-partial { border: 2px solid var(--warn); color: var(--warn); }
 .chip-missing, .chip-notbuilt { border: 2px dashed var(--warn); color: var(--warn); background: var(--warn-soft); }
 .chip-required { border-color: var(--ink-3); color: var(--ink-2); }
 

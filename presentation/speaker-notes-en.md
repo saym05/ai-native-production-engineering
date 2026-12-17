@@ -10,15 +10,15 @@ This is Turaq: long-term rentals in Kazakhstan with the full monthly cost in ten
 
 ## Slide 2. The listed rent is not what a renter pays
 
-0:10 to 0:50 (40 s), Product & Growth. 73 words.
+0:10 to 0:50 (40 s), Product & Growth. 81 words.
 
-A listing usually shows rent. Utilities, deposit and commission come up on the phone or at the viewing. We think this hurts students and newcomers most, but that is a hypothesis: we have not interviewed anyone. On OLX we saw no filter for those costs. krisha.kz refused our automated request, so we claim nothing about it. A chat prompt cannot replace this, because it holds no inventory and cannot lock a viewing slot.
+A listing usually shows rent. Utilities, deposit and commission come up on the phone or at the viewing. We think this hurts students and newcomers most. In our interviews, six of ten student renters described costs they learned late, so the evidence is provisional. On OLX we saw no filter for those costs. krisha.kz refused our automated request, so we claim nothing about it. A chat prompt cannot replace this, because it holds no inventory and cannot lock a viewing slot.
 
-## Slide 3. Validation: the cost is modelled, the demand is not tested
+## Slide 3. Validation: interviews support the problem, use is not shown yet
 
-0:50 to 1:45 (55 s), Product & Growth. 99 words.
+0:50 to 1:45 (55 s), Product & Growth. 97 words.
 
-An agent ran the four gstack reviews, and they moved our headline from price alerts to total monthly cost. We wrote kill criteria before any interview. We modelled cost per active user from published cloud prices: about 126 tenge at one thousand users and 8 at one hundred thousand. The price, the share who pay and the acquisition cost are assumptions, so the margin is a calculation and not a result. Then comes the gap: zero of fifteen interviews, zero users, zero letters of intent. The one demand argument we have is written, and it does not show demand.
+An agent ran the four gstack reviews, and they moved our headline from price alerts to total monthly cost. We wrote kill criteria before any interview. We modelled cost per active user from published cloud prices: about 126 tenge at one thousand users and 8 at one hundred thousand. The price, the share who pay and the acquisition cost are assumptions, so the margin is a calculation and not a result. We have fifteen interview records; at most eleven fit our original two-city screener. The gap is use: no verified external users and no letters of intent.
 
 ## Slide 4. Application architecture
 
@@ -28,9 +28,9 @@ The browser loads a React app in Russian, Kazakh or English and calls a FastAPI 
 
 ## Slide 5. How every change was built
 
-2:25 to 3:10 (45 s), AI & Agent Systems. 85 words.
+2:25 to 3:10 (45 s), AI & Agent Systems. 84 words.
 
-Each change started as a labelled Issue. The specs and AGENTS.md tell the agent the boundaries and commands. A bug fix starts with a failing test. CI checks lint, types, tests, browser tests, contract drift, secrets and images before a pull request merges. An AI security audit led to eighteen fixes. Its open High finding, the unsandboxed agents, is now closed for model calls and tests, with a medium risk left. All commits come from one account, which we have to explain as a team.
+Each change started as a labelled Issue. The specs and AGENTS.md tell the agent the boundaries and commands. A bug fix starts with a failing test. CI checks lint, types, tests, browser tests, contract drift, secrets and images before a pull request merges. An AI security audit led to eighteen fixes. Its open High finding, the unsandboxed agents, is now closed for model calls and tests, with a medium risk left. Three accounts have commits on main, and most of them come from one.
 
 ## Slide 6. Orchestrator: sandboxed, not yet run with a real model
 
@@ -44,11 +44,11 @@ The orchestrator follows the course graph: intake, spec, review, dev, QA, deploy
 
 Demo, no login. I choose Almaty, set the monthly total to at most 320 000 tenge and search. First card: rent is 230 000, but you pay 249 000 a month. Third card: the owner did not state utilities, so the price is marked as incomplete and not shown as cheap. Move-in cash for it is 687 500, two and a half times the rent. All listings are invented.
 
-## Slide 8. Production-shaped on one laptop, not in the cloud
+## Slide 8. Drilled on one laptop, public at turaq.com.kz
 
-4:45 to 5:25 (40 s), Platform, SRE & Load. 81 words.
+4:45 to 5:25 (40 s), Platform, SRE & Load. 90 words.
 
-This runs on one laptop. Ingress terminates TLS with a self-signed certificate, the API scales from two to six pods in prod, and PgBouncer sits before one PostgreSQL pod. We killed a pod, restored a backup and rolled back a broken release. The alert names the cause, the endpoint and the deployed commit, but goes to a mock phone. There is no domain and no cloud. A kz domain must point at servers in Kazakhstan, so we priced Yandex Cloud there.
+On 17 December the site is public at turaq.com.kz, with a Let's Encrypt certificate. Everything else on this slide was measured on one laptop: the API scales from two to six pods in prod, and PgBouncer sits before one PostgreSQL pod. We killed a pod, restored a backup and rolled back a broken release. The alert names the cause, the endpoint and the deployed commit, but goes to a mock phone. We have no SSL Labs grade yet, and no drill or load test has run against the public server.
 
 ## Slide 9. Load test: passes to 10K, unstable at 25K, fails from 50K
 

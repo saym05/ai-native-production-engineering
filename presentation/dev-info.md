@@ -1,6 +1,6 @@
 # Turaq: development summary
 
-Part 2 of the rubric, 40%. State on 2026-12-13. Not part of the 7 minute talk.
+Part 2 of the rubric, 40%. State on 2026-12-17. Not part of the 7 minute talk.
 
 ## Application architecture
 
@@ -19,14 +19,14 @@ React 19 web app in Russian, Kazakh and English; FastAPI; PostgreSQL 17 behind P
 
 ## How the repository was actually built
 
-Interactive Claude Code sessions, each following labelled Issue, branch, proof, pull request. The orchestrator did not build it. 70 Issues, all labelled; 67 merged pull requests, each naming an Issue. Every commit on main comes from one GitHub account.
+Interactive Claude Code sessions, each following labelled Issue, branch, proof, pull request. The orchestrator did not build it. 88 Issues, all labelled; more than 80 merged pull requests, each naming an Issue. Three GitHub accounts have commits on main; most come from one.
 
 | Tests | Count |
 |---|---|
-| Backend | 155 |
-| Orchestrator | 72 |
-| Web unit | 53 |
-| Browser end to end | 12 |
+| Backend (includes 12 golden cases for the AI advisor, run with a stubbed model) | 259 |
+| Orchestrator | 88 |
+| Web unit | 55 |
+| Browser end to end | 14 |
 | On-call helper | 12 |
 
 ## Orchestrator
@@ -58,7 +58,7 @@ Alerts reach a mock phone service in a drill (110 s). The on-call helper is read
 | Telegram Bot API | Notifications to renters and listers | Same client; webhook secret check; idempotency key per notification; English text only |
 | Google OAuth 2.0 | Sign-in (code flow with PKCE, verified ID token) | Same client; shown only when a client id is configured |
 | SMTP (any provider) | Password recovery mail | 10 s timeout, retries, breaker; address never logged |
-| OpenAI Responses API | Rental advisor | Same client, 20 s timeout, 2 attempts; login, hourly quota; off without a key |
+| OpenAI Responses API | Rental advisor | Same client, 20 s timeout, 2 attempts; login, hourly quota, daily USD ceiling; off without a key |
 
 Four providers: OpenStreetMap, Telegram, Google, OpenAI. Tests use fixtures and fakes. Live on 2026-12-13: Nominatim answered; Overpass returned 502 and the app degraded. Telegram, Google and OpenAI have never run live; recovery mail has only reached a local test inbox.
 

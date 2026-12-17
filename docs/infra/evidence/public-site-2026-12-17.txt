@@ -1,0 +1,25 @@
+Read-only checks of https://turaq.com.kz from a developer laptop, 2026-12-17 09:48 UTC.
+They show what answered at this time. They say nothing about when the site went live, how it is hosted or its SSL Labs grade.
+
+GET https://turaq.com.kz/
+  status 200, content-type text/html, location , tls_verify 0
+
+GET http://turaq.com.kz/
+  status 308, content-type , location https://turaq.com.kz/, tls_verify 0
+
+GET https://turaq.com.kz/api/v1/listings/61
+  status 200, content-type application/json, location , tls_verify 0
+
+GET https://turaq.com.kz/api/v1/advisor
+  status 200, content-type application/json, location , tls_verify 0
+
+GET https://turaq.com.kz/readyz
+  status 200, content-type text/html, location , tls_verify 0
+
+Certificate
+  issuer=C=US, O=Let's Encrypt, CN=YE1
+  subject=CN=turaq.com.kz
+  notBefore=Dec 17 05:41:10 2026 GMT
+  notAfter=Mar 17 05:41:09 2027 GMT
+
+Note: /readyz answers with the web app's HTML, so it is not a health check of the API.

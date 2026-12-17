@@ -15,11 +15,11 @@ Statuses are this project's own assessment, not a grade. Counts are numbers of r
 
 | Category | Rows | VERIFIED | PARTIALLY VERIFIED | NOT IMPLEMENTED | NOT VERIFIED | MISSING EVIDENCE | BLOCKED BY EXTERNAL REQUIREMENT |
 |---|---|---|---|---|---|---|---|
-| Defense and submission rules (not weighted) | 8 | 4 | 0 | 1 | 1 | 1 | 1 |
-| Part 1: Product (30%) | 13 | 3 | 6 | 4 | 0 | 0 | 0 |
+| Defense and submission rules (not weighted) | 8 | 5 | 0 | 0 | 1 | 1 | 1 |
+| Part 1: Product (30%) | 13 | 3 | 8 | 2 | 0 | 0 | 0 |
 | Part 2: Development (40%) | 25 | 8 | 14 | 2 | 0 | 1 | 0 |
-| Part 3: Infrastructure (30%) | 25 | 8 | 12 | 1 | 0 | 0 | 4 |
-| Repository deliverables checklist | 11 | 5 | 5 | 1 | 0 | 0 | 0 |
+| Part 3: Infrastructure (30%) | 25 | 8 | 14 | 1 | 0 | 0 | 2 |
+| Repository deliverables checklist | 11 | 6 | 5 | 0 | 0 | 0 | 0 |
 
 ## Defense and submission rules (not weighted)
 
@@ -29,7 +29,7 @@ Statuses are this project's own assessment, not a grade. Counts are numbers of r
 | R2 | Order: Product, Architecture and AI process, one demo, Infrastructure and load | VERIFIED | presentation/source/deck_content.py | build.py lint | #26 | - | presentation-structure.md | - | 1-9 |
 | R3 | Demo exactly one feature, no login or CRUD tour | VERIFIED | frontend/src | e2e specs | #14 | #39 9c83ce2 | demo-script.md | - | 7 |
 | R4 | Team of 4 with individual contribution and commits by every member | MISSING EVIDENCE | - | - | - | - | audit/missing-materials.md | Names unknown; all commits on main from one account | 1, 5 |
-| R5 | Public GitHub repository | NOT IMPLEMENTED | - | - | #50 | - | - | Repository is private; the owner decides when to publish | - |
+| R5 | Public GitHub repository | VERIFIED | - | - | #50 | - | - | Public when checked on 17 December | - |
 | R6 | Submit repository URL as .txt on Moodle by 17 December 23:59 | BLOCKED BY EXTERNAL REQUIREMENT | - | - | - | - | audit/missing-materials.md | Manual step by the team | - |
 | R7 | No .env files or secrets in tree and history | VERIFIED | .gitignore, .gitleaks.toml | secret-scan.yml | #49 | #67 2a88ae0 | docs/security/AUDIT.md | gitleaks clean on full history; old commits contain local paths with the account name, which are not secrets | - |
 | R8 | Every change through a labelled Issue; PRs reference it | VERIFIED | - | - | all | all merged PRs | AGENTS.md | Every listed Issue is labelled and every merged PR names one; one initial commit predates the rule | 5 |
@@ -40,13 +40,13 @@ Statuses are this project's own assessment, not a grade. Counts are numbers of r
 |---|---|---|---|---|---|---|---|---|---|
 | P1 | Track A or B with depth on the core complexity (geo search, no double booking, pricing, review state machine) | PARTIALLY VERIFIED | backend/app/routers | backend/tests | #14, #77 | #31, #83, #88 | docs/specs/PRD.md | Escrow is a sandbox with no money; pricing is a stated demand rule, not a fitted model; no requested state; price history not in the UI | 1, 4 |
 | P2 | gstack office-hours, CEO, design and eng reviews committed, with cuts shown | PARTIALLY VERIFIED | - | - | #8 | #28 454b8f2 | docs/product/*-review.md | Run by an AI agent without a founder answering; reviews were committed less than a minute before the first backend commit, so 'before code' is not shown | 3 |
-| P3 | At least 15 Mom Test interviews | NOT IMPLEMENTED | - | - | #9 | #32 3cf3a8b | docs/product/cusdev-log.md | 0 of 15; needs real people | 3 |
-| P4 | Interview script, log and synthesis files | PARTIALLY VERIFIED | - | - | #9 | #32 3cf3a8b | docs/product/cusdev-script.md | Script ready; log and synthesis are empty templates | 3 |
+| P3 | At least 15 Mom Test interviews | PARTIALLY VERIFIED | - | - | #9, #148 | #32 3cf3a8b | docs/product/cusdev-log.md | 15 records; at most 11 pass the original two-city screener; no recordings in the repository | 3 |
+| P4 | Interview script, log and synthesis files | PARTIALLY VERIFIED | - | - | #9 | #32 3cf3a8b | docs/product/cusdev-script.md | Log and synthesis filled in; some screening answers are retrospective | 3 |
 | P5 | At least 3 AI-era demand or willingness-to-pay proofs | PARTIALLY VERIFIED | - | - | #8, #45 | #53 2ffb371 | docs/product/anti-wrapper.md | 1 written argument, 0 demand measurements | 3 |
 | P6 | Benchmark 3 competitors: pricing, onboarding, retention, unit economics | PARTIALLY VERIFIED | - | - | #45 | #53 2ffb371 | docs/product/competitors.md | Several cells are Unknown (krisha.kz refused automated requests) | 2 |
 | P7 | Kill or pivot criteria defined up front | VERIFIED | - | - | #8 | #28 454b8f2 | docs/product/kill-criteria.md | - | 3 |
-| P8 | 7-day walking skeleton live to real users, features traced to validated pains | NOT IMPLEMENTED | - | - | - | - | - | Nothing is deployed publicly; no validated pain | 3 |
-| P9 | At least 20 external users or 5 pilot teams | NOT IMPLEMENTED | - | - | - | - | docs/product/GROWTH.md | 0 users | 3 |
+| P8 | 7-day walking skeleton live to real users, features traced to validated pains | PARTIALLY VERIFIED | - | - | - | - | - | Public at turaq.com.kz when checked on 17 December; no verified external users | 3 |
+| P9 | At least 20 external users or 5 pilot teams | NOT IMPLEMENTED | - | - | - | - | docs/product/GROWTH.md | 0 verified external users | 3 |
 | P10 | Instrumented funnel: UTM, signup, core action, day-7 retention | VERIFIED | backend/app/funnel.py | backend/tests | #46 | #58 27adb21 | docs/product/GROWTH.md | Built; no traffic, so no results | - |
 | P11 | Unit economics at 1K, 10K, 100K against ARPU, margin and CAC payback | PARTIALLY VERIFIED | - | - | #45, #91 | #92 | docs/product/unit-economics.md | Modelled; price, conversion and CAC are assumptions; no revenue | 3 |
 | P12 | At least one built-in growth loop | VERIFIED | frontend/src, backend/app/funnel.py | frontend and backend tests | #46 | #58 27adb21 | docs/product/GROWTH.md | Share loop built, never used by real users | - |
@@ -86,8 +86,8 @@ Statuses are this project's own assessment, not a grade. Counts are numbers of r
 
 | ID | Requirement | Status | Code | Test | Issue | PR / commit | Doc | Blocker or limit | Slide |
 |---|---|---|---|---|---|---|---|---|---|
-| I1 | Registered .kz domain with prod, api, dev and obs hosts | BLOCKED BY EXTERNAL REQUIREMENT | - | - | - | - | docs/infra/finops.md | Needs purchase and a host in Kazakhstan; hosts are *.turaq.local | 8 |
-| I2 | Automated public TLS, A or A+ on SSL Labs, proof image | BLOCKED BY EXTERNAL REQUIREMENT | infra/kind/up.sh | - | #19 | #44 8fd2840 | docs/infra/tls.md | Needs a domain; self-signed only | 8 |
+| I1 | Registered .kz domain with prod, api, dev and obs hosts | PARTIALLY VERIFIED | - | - | - | - | docs/infra/evidence/public-site-2026-12-17.txt | turaq.com.kz answers over HTTPS on 17 December; api, dev and obs hosts not verified | 8 |
+| I2 | Automated public TLS, A or A+ on SSL Labs, proof image | PARTIALLY VERIFIED | infra/vps/ | - | #19 | #44 8fd2840 | docs/infra/evidence/public-site-2026-12-17.txt | Let's Encrypt certificate seen on 17 December, HTTP redirects to HTTPS; no SSL Labs result or proof image | 8 |
 | I3 | HTTP to HTTPS redirect and HSTS | PARTIALLY VERIFIED | infra/kind/ingress-nginx-values.yaml | curl evidence | #19 | #44 8fd2840 | docs/infra/evidence/ingress-curl.txt | Local, self-signed certificate | 8 |
 | I4 | Ingress: routing, rate limits, body caps, security headers, gzip | VERIFIED | infra/k8s/base/ingress.yaml | curl evidence | #19 | #44 8fd2840 | docs/infra/README.md | Verified on the local cluster | 8 |
 | I5 | ECR and EKS or an approved managed equivalent | BLOCKED BY EXTERNAL REQUIREMENT | infra/terraform/aws/ | terraform validate | #48 | #61 c750256 | docs/infra/iac.md | Needs a cloud account and budget; kind is not an approved equivalent | 8 |
@@ -116,11 +116,11 @@ Statuses are this project's own assessment, not a grade. Counts are numbers of r
 
 | ID | Requirement | Status | Code | Test | Issue | PR / commit | Doc | Blocker or limit | Slide |
 |---|---|---|---|---|---|---|---|---|---|
-| C1 | Public repository URL with source, .env.example only | NOT IMPLEMENTED | .env.example | - | #50 | - | - | Private repository | - |
+| C1 | Public repository URL with source, .env.example only | VERIFIED | .env.example | - | #50 | - | - | - | - |
 | C2 | Issues and linked PRs finished by the deadline | PARTIALLY VERIFIED | - | - | all | - | - | 8 Issues open after the 2026-12-15 client round | 5 |
 | C3 | README with overview, live URLs, diagram, quickstart | PARTIALLY VERIFIED | - | - | #50 | #65 7da681e | README.md | No live URL exists | - |
 | C4 | AGENTS.md or CLAUDE.md harness | VERIFIED | - | - | #12 | #34 5d6fcae | AGENTS.md | - | 5 |
-| C5 | docs/product: gstack, interviews, validation, unit economics, CHANGELOG.md | PARTIALLY VERIFIED | - | - | #8, #9 | #28, #32 | docs/product/ | Interview results empty; CHANGELOG.md sits at the root | 3 |
+| C5 | docs/product: gstack, interviews, validation, unit economics, CHANGELOG.md | PARTIALLY VERIFIED | - | - | #8, #9 | #28, #32 | docs/product/ | CHANGELOG.md sits at the root; no completed feedback-to-ship cycle | 3 |
 | C6 | docs/specs and docs/adr | VERIFIED | - | - | #11 | #30 0147d18 | docs/specs/ | - | 5 |
 | C7 | docs/agents: inventory, custom skills, graph and traces, cost per feature log | PARTIALLY VERIFIED | - | - | #21, #22 | #40 cc64d1f | docs/agents/ | No cost-per-feature log | 5, 6 |
 | C8 | docs/load-testing: suite and report for 7 tiers | VERIFIED | load-testing/ | - | #24 | #69 41e009f | docs/load-testing/REPORT.md | Local results only | 9 |

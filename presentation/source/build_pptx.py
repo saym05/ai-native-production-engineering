@@ -98,6 +98,7 @@ def chip(slide, x, y, status):
         "measured": (ACCENT, None, False, WHITE),
         "calculated": (None, ACCENT, False, ACCENT),
         "tested": (None, ACCENT, False, ACCENT),
+        "partial": (WARN_SOFT, WARN, False, WARN),
         "missing": (WARN_SOFT, WARN, True, WARN),
         "notbuilt": (WARN_SOFT, WARN, True, WARN),
         "required": (None, INK3, False, INK2),

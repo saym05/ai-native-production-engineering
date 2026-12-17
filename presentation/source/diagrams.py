@@ -85,7 +85,7 @@ INFRA = {
     "w": 1728, "h": 560,
     "groups": [
         ("cluster", "kind cluster on one Windows laptop", 200, 0, 1170, 420),
-        ("missing", "Not built", 1420, 0, 308, 560),
+        ("missing", "Not built", 1420, 0, 308, 460),
     ],
     "nodes": [
         ("user", "Browser, k6", "same laptop", 0, 70, 160, 80, "built"),
@@ -102,11 +102,11 @@ INFRA = {
         ("mock", "Mock phone", "not Telegram", 1180, 300, 170, 80, "unrun"),
         ("ci", "GitHub Actions", "tests, drift, gitleaks, Semgrep, Trivy", 200, 460, 420, 80, "built"),
         ("tf", "Terraform code", "validated, never applied", 660, 460, 330, 80, "unrun"),
-        ("dns", ".kz domain, public TLS", "no A+ rating", 1440, 50, 268, 80, "notbuilt"),
-        ("eks", "EKS and ECR", "no cloud account", 1440, 150, 268, 80, "notbuilt"),
-        ("rds", "Managed database", "off-node backups", 1440, 250, 268, 80, "notbuilt"),
-        ("waf", "WAF, budget alerts", "code only for alerts", 1440, 350, 268, 80, "notbuilt"),
-        ("sec", "Secrets manager", "and OIDC deploy", 1440, 450, 268, 80, "notbuilt"),
+        ("dns", "turaq.com.kz", "public TLS, no grade yet", 1030, 460, 320, 80, "built"),
+        ("eks", "EKS and ECR", "no cloud account", 1440, 50, 268, 80, "notbuilt"),
+        ("rds", "Managed database", "off-node backups", 1440, 150, 268, 80, "notbuilt"),
+        ("waf", "WAF, budget alerts", "code only for alerts", 1440, 250, 268, 80, "notbuilt"),
+        ("sec", "Secrets manager", "and OIDC deploy", 1440, 350, 268, 80, "notbuilt"),
     ],
     "edges": [
         (["user.r", "ingress.l"], "main", "", None),

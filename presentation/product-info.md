@@ -1,8 +1,8 @@
 # Turaq: product summary
 
-Part 1 of the rubric, 30%. State on 2026-12-13. Not part of the 7 minute talk.
+Part 1 of the rubric, 30%. State on 2026-12-17. Not part of the 7 minute talk.
 
-Turaq is long-term rentals in Kazakhstan with the full monthly cost in KZT, in seven cities. It is Track B, row 12 (Airbnb), narrowed to long-term rentals. The product is built and runs locally. No person outside the team has used it, and no market claim on this page is proven.
+Turaq is long-term rentals in Kazakhstan with the full monthly cost in KZT, in seven cities. It is Track B, row 12 (Airbnb), narrowed to long-term rentals. The product is built and was public at turaq.com.kz when checked on 17 December. No external user has been verified yet, and no market claim on this page is proven.
 
 ## The problem we assume
 
@@ -11,7 +11,7 @@ Turaq is long-term rentals in Kazakhstan with the full monthly cost in KZT, in s
 | Monthly total | rent + utilities | Unknown utilities are flagged and never counted as zero |
 | Move-in cost | monthly total + deposit + commission | The cash needed on the first day |
 
-Hypothesis: students and newcomers cannot compare flats, because utilities, deposit and commission come up on the phone or at the viewing. It has not been tested.
+Hypothesis: students and newcomers cannot compare flats, because utilities, deposit and commission come up on the phone or at the viewing. In the interviews, 6 of 10 student renters described costs they learned late: provisional support, not proof.
 
 ![Demo listing cards with monthly total and move-in cost](assets/screens/demo-search-cards.png)
 *Real app running locally, invented listings, captured 2026-12-15 after the client changes.*
@@ -58,16 +58,16 @@ Four reviews (office-hours, CEO, design, engineering) were run by an AI agent, w
 | H4 listers will enter cost data | 3 of 5 listers | 0 or 1 |
 | H5 people commit to something | 5 of 15 interviewees | 1 or fewer |
 
-None has been tested.
+Provisional result on the team's 15 interview records (`docs/product/cusdev-synthesis.md`): H1 and H3 reach their continue thresholds on the renter records, H2 and H4 are open, H5 is met only provisionally.
 
 ## Validation results against the course targets
 
 | Requirement | Target | Achieved | What exists |
 |---|---|---|---|
-| Mom Test interviews | 15 | **0** | Script and empty log |
+| Mom Test interviews | 15 | **15 records** | At most 11 pass the original two-city screener. No recordings in the repository |
 | AI-era demand or payment proofs | 3 | **1 argument, 0 measurements** | Anti-wrapper test; fake door not launched; concierge 0 of 5; pain mining 0 of 100 |
 | Letters of intent or deposits | 3 | **0** | Template |
-| External users | 20 | **0** | No public deployment |
+| External users | 20 | **0 verified** | Site public on 17 December; no verified count |
 | Feedback-to-ship cycles under 24 h | 3 | **0** | `CHANGELOG.md` has one Unreleased section |
 
 ## Why a chat prompt is not a substitute
@@ -94,6 +94,6 @@ Published inputs: Yandex Cloud Kazakhstan prices and the National Bank rate. Ass
 
 ## Next steps that need people
 
-1. Run 10 renter and 5 lister interviews with `docs/product/cusdev-script.md`, then apply the kill criteria.
+1. Interview four more listers in Almaty or Astana to close H4, and follow up the open H2 answers.
 2. Offer the concierge pilot to 5 renters and record what they do with the cost summary.
-3. Publish the app, invite 20 users outside the course and read the funnel.
+3. Invite 20 users outside the course to turaq.com.kz and read the funnel.
